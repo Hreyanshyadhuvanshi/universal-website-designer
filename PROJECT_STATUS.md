@@ -17,7 +17,7 @@
 | Approved delivery export, static and dynamic | PASS in automated tests with temporary data only |
 | Dynamic export with only some modules | PASS |
 | 19 templates, full static QC each | 22 PASS, 0 WARNING, 0 FAIL each |
-| New clinic designs `clinic-harbour`, `clinic-meadow`, `clinic-coral`: desktop, 375 px phone, Hindi, inner pages, no pictures, ordinary photo, long service names (screenshots viewed) | looked at; card, chip, phone strip and About page faults found and fixed; owner has not seen them yet |
+| New clinic designs `clinic-harbour`, `clinic-meadow`, `clinic-coral`: desktop, 375 px phone, Hindi, inner pages, no pictures, ordinary photo, long service names (screenshots viewed) | looked at; card, chip, phone strip and About page faults found and fixed; accepted by the owner on 2026-12-03 |
 | Dynamic quality check, `clinic-harbour`, `clinic-meadow`, `clinic-coral`, Hindi only | 26 PASS, 0 FAIL, 4 NOT TESTED each; draft export of the `clinic-coral` one verified |
 | Admin pages, enquiry form (desktop and mobile, screenshots viewed), Hindi contact form | looked at; two spacing/mobile faults found and fixed |
 | Dashboard website type selector (separate temporary build and data) | saves `dynamic`; no page errors |
@@ -37,7 +37,6 @@ Measured on the demo: quality check about 11 s static, 31 s dynamic; export with
 - Restart the dashboard (the one started earlier runs the old program).
 - Try the clinic demo and say what the form and admin area still need.
 - Proof-read the Hindi clinic wording.
-- Look at the three new clinic designs and say what to change.
 - Decide: the next profession pack, and whether to try a real deployment (hosting may cost money).
 - No real customer export has been approved; demo exports are DRAFTS on purpose.
 

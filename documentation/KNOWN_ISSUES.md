@@ -12,7 +12,7 @@
 1g. The dashboard must be restarted after an engine update; one started before this change does not know dynamic websites.
 2. No visual editor; changes through the wizard or JSON.
 3. The owner accepted the four bakery designs on 2026-12-03. The other templates have only been reviewed by Claude. Inner pages were not all reviewed by eye.
-3b. The three newer clinic designs were reviewed by Claude only; the owner has not accepted them yet. They were previewed with drawings and one plain test photo, not real photographs. Their chips, cards and pills repeat the first services or highlights, so very long names make them tall.
+3b. The owner accepted the three newer clinic designs on 2026-12-03. They were previewed with drawings and one plain test photo, not real photographs. Their chips, cards and pills repeat the first services or highlights, so very long names make them tall.
 3a. Bakery designs were previewed with drawings, not photographs; check them again with real bakery photos. The `poster` layout looks best with a cut-out (transparent background) product picture. There is no cart: ordering goes through the contact page or WhatsApp.
 4. Hindi interface labels (including the new enquiry form messages) and template headings were written by AI and need a Hindi proof-read.
 5. Lighthouse not run. Host configurations and Dockerfile untested.
