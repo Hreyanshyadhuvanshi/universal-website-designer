@@ -291,24 +291,6 @@
     "documentation": "Not implemented yet."
   },
   {
-    "id": "property-listings",
-    "name": "Property listings with filters",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 10,
-    "modes": [
-      "dynamic",
-      "custom"
-    ],
-    "dependencies": [
-      "product-catalogue"
-    ],
-    "requiredTables": [
-      "properties"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
     "id": "course-management",
     "name": "Course management",
     "version": "0.0.0",

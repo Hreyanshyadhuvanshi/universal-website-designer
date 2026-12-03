@@ -161,6 +161,26 @@ Personal data that may concern children. No date of birth, marks, documents or i
 
 Personal data, including pick-up and drop places. No identity documents and no payment data. Kept until the owner deletes it.
 
+## site-visits
+
+### site_visits
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| name, phone | TEXT | required |
+| email | TEXT | optional |
+| property_id, property_name | TEXT | the listing as offered when the request was sent, or empty; the name stays if the listing is later changed or removed |
+| preferred_date | TEXT | `yyyy-mm-dd` |
+| preferred_time | TEXT | `any`, `morning`, `afternoon` or `evening` |
+| note | TEXT | visitor's text, up to 500 characters |
+| confirmed_date, confirmed_time | TEXT | set by staff; empty until confirmed |
+| staff_note | TEXT | staff only, up to 2000 characters, never shown to visitors or written to the activity log |
+| locale | TEXT | language of the form |
+| status | TEXT | `new`, `confirmed`, `declined`, `completed` or `cancelled` |
+
+Personal data. No identity documents, income details or payment data are asked for. Kept until the owner deletes it.
+
 ## content-editing
 
 ### content_revisions

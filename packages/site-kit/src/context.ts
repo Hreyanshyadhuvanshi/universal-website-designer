@@ -29,6 +29,16 @@ export interface RenderContext {
   telUrl: () => string;
 }
 
+/** A page of its own that a section adds for each of its items, such as one per property. */
+export interface DetailPage {
+  /** Address below the language folder, such as "property/sample-flat" */
+  slug: string;
+  image: string;
+  title: (ctx: RenderContext) => string;
+  description: (ctx: RenderContext) => string;
+  render: (ctx: RenderContext) => React.ReactNode;
+}
+
 export interface SectionDef {
   type: string;
   version: string;
@@ -38,6 +48,8 @@ export interface SectionDef {
   /** Return false to leave the section out (for example no testimonials supplied). */
   hasContent?: (site: SiteConfig, section: Section) => boolean;
   render: (ctx: RenderContext, section: Section) => React.ReactNode;
+  /** Pages added to a website that uses this section */
+  details?: (site: SiteConfig) => DetailPage[];
 }
 
 export function digitsForWhatsApp(phone: string): string {
@@ -57,6 +69,9 @@ export function addressLine(street: string, ...parts: string[]): string {
   const lower = street.toLowerCase();
   return [street, ...parts.filter((p) => p && !lower.includes(p.toLowerCase()))].filter(Boolean).join(", ");
 }
+
+/** The address of the page being shown, without the language folder and the closing slash. */
+export const slugOf = (ctx: RenderContext) => (ctx.locale === ctx.site.locales.default ? ctx.path : ctx.path.slice(ctx.locale.length + 1)).replace(/\/$/, "");
 
 export function createContext(site: SiteConfig, locale: string, page: Page | null, path: string, root: string): RenderContext {
   const fallback = site.locales.default;

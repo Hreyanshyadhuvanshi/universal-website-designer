@@ -1,7 +1,7 @@
 /**
  * End-to-end demonstration with a clearly fictional business:
  * create → generate → quality check → draft export → independent verification,
- * once as a static website, once as a dynamic one, once as a clinic, a gym, a restaurant, a coaching institute and a hotel.
+ * once as a static website, once as a dynamic one, once as a clinic, a gym, a restaurant, a coaching institute, a hotel and a property agency.
  * All exports stay drafts because only a person may approve a website.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -254,4 +254,28 @@ const stayReady = await deliver("Demo customer (fictional, hotel)", {
   highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
   faqs: [{ q: L("Is this a real hotel?", "क्या यह असली होटल है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
 });
-if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady) process.exitCode = 2;
+console.log("Property website (property pack: list that narrows, property pages, site visit requests)");
+const propertyReady = await deliver("Demo customer (fictional, property)", {
+  ...input,
+  mode: "dynamic",
+  businessName: "Sample Aangan Estates",
+  industryId: "real-estate",
+  templateId: "estate-prime",
+  tagline: L("A fictional property agency for demonstration", "प्रदर्शन के लिए एक काल्पनिक प्रॉपर्टी एजेंसी"),
+  description: L(
+    "Sample Aangan Estates is a fictional property agency used to demonstrate this website engine. Its listings, prices, areas and numbers are made-up samples.",
+    "सैंपल आँगन एस्टेट्स इस वेबसाइट इंजन को दिखाने के लिए बनाई गई एक काल्पनिक प्रॉपर्टी एजेंसी है। इसकी प्रॉपर्टी, कीमत, क्षेत्रफल और नंबर सिर्फ़ नमूने हैं।",
+  ),
+  servicesCsv: undefined,
+  services: [],
+  properties: [
+    { name: L("Sample two-bedroom flat", "नमूना दो कमरों का फ़्लैट"), purpose: "sale", type: "apartment", status: "ready", location: L("Sample Nagar", "सैंपल नगर"), price: L("₹00 lakh", "₹00 लाख"), size: L("000 sq ft", "000 वर्ग फ़ुट"), configuration: "2 BHK", summary: L("Sample listing.", "नमूना प्रॉपर्टी।"), description: L("A made-up flat used to show the layout.", "लेआउट दिखाने के लिए बनाया गया काल्पनिक फ़्लैट।"), features: L("Sample feature one\nSample feature two", "नमूना खूबी एक\nनमूना खूबी दो"), registration: "SAMPLE-0000", image: "work-1.svg" },
+    { name: L("Sample corner plot", "नमूना कोने का प्लॉट"), purpose: "sale", type: "plot", location: L("Demo Vihar", "डेमो विहार"), price: L("₹00 lakh", "₹00 लाख"), size: L("000 sq yd", "000 वर्ग गज़"), summary: L("Sample listing.", "नमूना प्रॉपर्टी।"), image: "work-2.svg" },
+    { name: L("Sample shop on rent", "नमूना किराए की दुकान"), purpose: "rent", type: "shop", location: L("Sample Nagar", "सैंपल नगर"), price: L("₹0,000 per month", "₹0,000 प्रति माह"), summary: L("Sample listing.", "नमूना प्रॉपर्टी।") },
+    { name: L("Sample house", "नमूना मकान"), purpose: "sale", type: "house", status: "sold", location: L("Demo Vihar", "डेमो विहार"), configuration: "3 BHK", summary: L("Sample listing.", "नमूना प्रॉपर्टी।"), image: "work-3.svg" },
+  ],
+  team: [{ name: L("Sample Advisor", "नमूना सलाहकार"), role: L("Sample role", "नमूना पद") }],
+  highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
+  faqs: [{ q: L("Is this a real agency?", "क्या यह असली एजेंसी है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
+});
+if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady) process.exitCode = 2;

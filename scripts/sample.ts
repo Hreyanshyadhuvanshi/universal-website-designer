@@ -52,6 +52,14 @@ export function sampleInput(template: Template): Record<string, unknown> {
     services: serviceNames.map((n, i) => ({ name: n, summary: text, price: "₹000", ...(template.id === "stay-resort" && { capacity: "Sample number of guests", features: "Sample facility one\nSample facility two" }), ...(salon && { duration: "00 minutes", category: i < 2 ? "Hair" : "Skin and nails" }) })),
     ...(salon && { plans: ["Sample package one", "Sample package two", "Sample package three"].map((n) => ({ name: n, price: "₹0,000", period: "sample period", features: "Sample point one\nSample point two" })) }),
     ...(template.id === "academy-bright" && { batches: ["Sample morning batch", "Sample evening batch", "Sample weekend batch"].map((n) => ({ name: n, course: "First sample item", starts: "Sample date", days: "Sample days", time: "00:00 – 00:00" })) }),
+    ...(template.id === "estate-prime" && {
+      properties: [
+        { name: "Sample two-bedroom flat", purpose: "sale", type: "apartment", status: "ready", location: "Sample Nagar", price: "₹00 lakh", size: "000 sq ft", configuration: "2 BHK", summary: text, description: text, features: "Sample feature one\nSample feature two", registration: "SAMPLE-0000", image: "work-1.svg" },
+        { name: "Sample corner plot", purpose: "sale", type: "plot", location: "Demo Vihar", price: "₹00 lakh", size: "000 sq yd", summary: text, image: "work-2.svg" },
+        { name: "Sample shop on rent", purpose: "rent", type: "shop", location: "Sample Nagar", price: "₹0,000 per month", size: "000 sq ft", summary: text },
+        { name: "Sample independent house", purpose: "sale", type: "house", status: "sold", location: "Demo Vihar", configuration: "3 BHK", summary: text, image: "work-3.svg" },
+      ],
+    }),
     products: productNames.map((n) => ({ name: n, summary: text, price: "₹0,000", category: "Sample" })),
     // Marks only on the food designs; every dish and mark here is a fictional sample.
     menu: ["Starters", "Mains"].map((category) => ({ category, items: items.slice(0, 3).map((n, i) => ({ name: n, price: "₹000", description: text, diet: ["veg", "nonveg", "egg"][i] })) })),

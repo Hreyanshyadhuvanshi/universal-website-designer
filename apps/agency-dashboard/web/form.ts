@@ -35,6 +35,7 @@ export const LISTS = {
   plans: ["name", "price", "period", "summary", "features"],
   classes: ["day", "time", "name", "trainer"],
   batches: ["name", "course", "starts", "days", "time", "teacher"],
+  properties: ["name", "purpose", "type", "location", "price", "size", "configuration", "status", "summary", "features", "registration", "image"],
 } as const;
 export type ListKey = keyof typeof LISTS;
 
@@ -47,7 +48,8 @@ export function parseList(key: ListKey, text: string, previous: any[] = []): any
   return rows(text).map((cells) => {
     const entries = columns.map((c, i) => {
       const cell = cells[i] ?? "";
-      if (c === "image" || c === "registration") return [c, cell] as const;
+      // File names, numbers and fixed choices are the same in every language.
+      if (["image", "registration", "purpose", "type", "status"].includes(c)) return [c, cell] as const;
       return [c, c === "features" ? toLines(toText(cell)) : toText(cell)] as const;
     });
     const item = Object.fromEntries(entries) as Record<string, unknown>;

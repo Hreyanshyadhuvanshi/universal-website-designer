@@ -193,7 +193,22 @@ export function renderSite(site: SiteConfig, options: RenderOptions): RenderResu
     }
   }
 
+  // Sections that give each of their items a page of its own.
+  const details = [...new Set(site.pages.flatMap((p) => p.sections.map((s) => s.type)))].flatMap((type) => registry[type]?.details?.(site) ?? []);
+  for (const locale of site.locales.list) {
+    for (const detail of details) {
+      emit(locale, detail.slug, null, (ctx) => ({
+        title: `${detail.title(ctx)} | ${site.business.name}`,
+        description: truncate(detail.description(ctx) || detail.title(ctx)),
+        ogImage: detail.image,
+        structured: [],
+        main: detail.render(ctx),
+      }));
+    }
+  }
+
   for (const page of site.pages) slugs.push({ slug: page.slug });
+  for (const detail of details) slugs.push({ slug: detail.slug });
   if (site.features.serviceDetailPages) for (const s of site.content.services) slugs.push({ slug: `service/${s.id}` });
 
   const notFound = createContext(site, site.locales.default, null, "", options.basePath ?? "/");

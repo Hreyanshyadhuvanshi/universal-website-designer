@@ -357,6 +357,78 @@ describe("hotel and travel packs", () => {
   }
 });
 
+describe("property packs", () => {
+  const properties = [
+    { name: "Sample flat", purpose: "sale", type: "apartment", status: "ready", location: "Sample Nagar", price: "₹00", configuration: "2 BHK", features: "Sample point one\nSample point two", registration: "SAMPLE-0000" },
+    { name: "Sample shop", purpose: "rent", type: "shop", location: "Demo Vihar" },
+    { name: "Sample house", purpose: "sale", type: "house", status: "sold", location: "Demo Vihar" },
+  ];
+  const make = async (industryId: string, templateId: string, change: object = {}) => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId, templateId, products: [], properties, ...change });
+    await projects.generate(id);
+    return { id, site: projects.getSite(id) };
+  };
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+  const english = (text: unknown) => (typeof text === "string" ? text : (text as { en?: string } | undefined)?.en);
+
+  it("gives an agency a list that can be narrowed, a page per property and site visits", async () => {
+    const { id, site } = await make("real-estate", "estate-prime", { languages: ["en", "hi"] });
+    expect(site.server?.modules).toContain("site-visits");
+    expect(site.header.cta?.href).toBe("page:visit");
+    expect(site.pages.flatMap((p) => p.sections.map((s) => s.type))).not.toContain("products");
+    const list = html(id, "properties");
+    for (const mark of ['class="f-sale"', 'class="f-shop"', 'class="f-at1"', "prop is-sale is-apartment is-at0"]) expect(list).toContain(mark);
+    expect(list).toContain('href="../property/sample-flat/"');
+    const flat = html(id, "property/sample-flat");
+    expect(flat).toContain("SAMPLE-0000");
+    expect(flat).toContain("<li>Sample point two</li>");
+    expect(flat).toContain('name="property" value="sample-flat"');
+    expect(flat).toContain('action="../../visit-request"');
+    // The language switch stays on the same property.
+    expect(flat).toContain('href="../../hi/property/sample-flat/"');
+    expect(html(id, "property/sample-house")).not.toContain("visit-request");
+    expect(html(id, "visit")).not.toContain('value="sample-house"');
+  });
+
+  it("adds a list page to a design without one, offers WhatsApp on static websites and calls them projects for a construction company", async () => {
+    const { id, site } = await make("construction-company", "business-modern", { mode: "static", languages: ["en"] });
+    expect(site.server).toBeUndefined();
+    expect(english(site.pages.find((p) => p.id === "products")?.navLabel)).toBe("Projects");
+    expect(html(id, "projects")).toContain("prop is-rent is-shop");
+    const page = html(id, "property/sample-flat");
+    expect(page).not.toContain("visit-request");
+    expect(page).toContain("https://wa.me/");
+    const built = html(id, "");
+    expect(built).toContain("Sample flat");
+  });
+
+  it("asks for listings where none were entered", async () => {
+    const { id } = await make("builder", "industry-forge", { languages: ["en"], properties: [] });
+    expect(html(id, "products")).toContain('data-placeholder="addProperties"');
+  });
+
+  for (const [industryId, templateId] of [["real-estate", "estate-prime"], ["builder", "industry-forge"]] as const) {
+    it(`runs the shipped server tests of a ${industryId} website`, async () => {
+      const { id } = await make(industryId, templateId);
+      const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+      expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+    }, 300_000);
+  }
+
+  it("passes the quality check and works alone after delivery", async () => {
+    const { id } = await make("real-estate", "estate-prime", { languages: ["en"] });
+    const report = await runQc(id);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    expect(report.checks.find((c) => c.name === "Property list can be narrowed")?.result).toBe("PASS");
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    expect(result.verified).toBe(true);
+  }, 400_000);
+});
+
 describe("delivery", () => {
   const zipNames = (file: string) => {
     const zip = unzipSync(readFileSync(file));

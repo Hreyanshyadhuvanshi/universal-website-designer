@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-12-03: Property and Project packs
+- Packs `property` (real estate agency, builder or developer) and `projects` (construction company): a property or project list on the home page and its own page, a page for each entry and a site visit request page. New pack setting `extraPages` adds the list page to a design that has none.
+- New content `properties` (name, sale or rent, kind, status, location, price, area, layout, summary, description, features, registration number, one picture) in the wizard, CSV import (usual words such as "flat", "villa" or "under construction" are understood) and admin content editing. Sold and rented entries are marked and cannot be asked for.
+- New section `properties` (`list`, `featured`, `visit`). The list can be narrowed by sale or rent, kind and place without any script; browsers without `:has()` show the whole list without the filter. Sections can now add a page for each of their items (`details`), and the language switcher stays on that page.
+- New module `site-visits`: admin list filtered by status and property with upcoming visits, confirm with date and time, other visits confirmed that day, decline, complete, cancel, reopen, private staff note, owner-only deletion, prepared WhatsApp confirmation that staff send themselves.
+- The static module `property-listings` is built. The quality check now tries the list filter and the site visit flow; export verification, customer documents and the demo script (fictional property agency) cover the new module. Fixed during testing: the visit form's error page could not be filled in again by the quality check.
+
 ## Unreleased — 2026-12-03: Hotel and Travel packs
 - Packs `stay` (hotel, resort, guest house), `tours` (travel agency) and `taxi` (taxi and car rental): a booking, trip or ride request page, and the design's list renamed to "Rooms", "Tour packages" or "Cars and services" (new pack setting `retitle`).
 - Services may say how many they are for (`capacity`) and what is included (`features`, one point per line); shown on the list and detail pages, editable in the wizard (two more columns), CSV import and admin content editing.

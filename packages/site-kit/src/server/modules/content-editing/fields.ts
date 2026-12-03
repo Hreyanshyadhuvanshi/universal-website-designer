@@ -2,7 +2,7 @@
  * What the owner may edit, and how a submitted form becomes website content.
  * Images, page layout and design are deliberately not editable here.
  */
-import { emailSchema, type LText, phoneSchema, type SiteConfig, webUrlSchema } from "../../../schema";
+import { emailSchema, type LText, phoneSchema, PROPERTY_PURPOSES, PROPERTY_STATES, PROPERTY_TYPES, type SiteConfig, webUrlSchema } from "../../../schema";
 
 export interface Field {
   key: string;
@@ -53,7 +53,7 @@ const BUSINESS_FIELDS: Field[] = [
 
 const SOCIAL_FIELDS: Field[] = ["facebook", "instagram", "youtube", "linkedin", "x"].map((key) => ({ key, label: key === "x" ? "X" : key.charAt(0).toUpperCase() + key.slice(1), kind: "url" }));
 
-type ContentKey = "services" | "products" | "team" | "faqs" | "highlights" | "testimonials" | "plans" | "classes" | "batches";
+type ContentKey = "services" | "products" | "team" | "faqs" | "highlights" | "testimonials" | "plans" | "classes" | "batches" | "properties";
 
 function contentList(key: ContentKey, label: string, sectionType: string | string[], fields: Field[], blank: Item, idPrefix?: string): EditableSection {
   return {
@@ -82,6 +82,24 @@ const DIET_FIELD: Field = {
     ["egg", "Contains egg"],
   ],
 };
+
+/** What the owner reads for each stored value of a listing. */
+const choice = <T extends string>(key: string, label: string, values: readonly T[], names: Record<Exclude<T, "">, string>): Field => ({ key, label, kind: "choice", options: values.map((v) => [v, v === "" ? "Not said" : names[v as Exclude<T, "">]]) });
+
+const PROPERTY_FIELDS: Field[] = [
+  text("name", "Name of the property or project", true),
+  choice("purpose", "For sale or rent", PROPERTY_PURPOSES, { sale: "For sale", rent: "For rent" }),
+  choice("type", "Type", PROPERTY_TYPES, { apartment: "Flat or apartment", house: "House or villa", plot: "Plot or land", shop: "Shop", office: "Office", other: "Other" }),
+  choice("status", "Status", PROPERTY_STATES, { ready: "Ready to move", construction: "Under construction", upcoming: "Coming soon", completed: "Completed", sold: "Sold", rented: "Rented out" }),
+  text("location", "Locality"),
+  text("price", "Price"),
+  text("size", "Area (such as 1,200 sq ft carpet)"),
+  text("configuration", "Layout (such as 2 BHK)"),
+  text("summary", "Short summary"),
+  long("description", "Description"),
+  long("features", "Features, one point per line"),
+  plain("registration", "RERA or registration number (only the real one)"),
+];
 
 /** Two headings are one when they agree in every language both of them have. */
 function sameHeading(a: LText, b: LText, locale: string): boolean {
@@ -153,6 +171,7 @@ export const SECTIONS: EditableSection[] = [
   contentList("plans", "Plans and packages", "plans", [text("name", "Name", true), text("price", "Price"), text("period", "Price covers (such as per month)"), text("summary", "Short summary"), long("features", "What is included, one point per line")], { name: "", price: "", period: "", summary: "", features: "" }),
   contentList("classes", "Class timetable", "timetable", [text("day", "Day", true), text("time", "Time", true), text("name", "Class", true), text("trainer", "Trainer")], { day: "", time: "", name: "", trainer: "" }),
   contentList("batches", "Batches", "batches", [text("name", "Batch name", true), text("course", "Course"), text("starts", "Starts (such as 5 January)"), text("days", "Days"), text("time", "Time"), text("teacher", "Teacher")], { name: "", course: "", starts: "", days: "", time: "", teacher: "" }),
+  contentList("properties", "Properties and projects", "properties", PROPERTY_FIELDS, { name: "", purpose: "", type: "", status: "", location: "", price: "", size: "", configuration: "", summary: "", description: "", features: "", registration: "", image: "" }, "property"),
   MENU,
   contentList("products", "Products", "products", [text("name", "Name", true), text("summary", "Short summary"), text("price", "Price"), text("category", "Category")], { name: "", summary: "", price: "", category: "", image: "" }, "product"),
   contentList(

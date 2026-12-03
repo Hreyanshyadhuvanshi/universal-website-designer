@@ -10,11 +10,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "product-catalogue"
+      "property-listings"
     ],
     "complianceNotes": [
-      "Check RERA registration and disclosure requirements for property advertising."
-    ]
+      "Check RERA registration and disclosure requirements for property advertising.",
+      "Confirm every listing's price, area (and how it is measured), status and registration number with the customer before publishing."
+    ],
+    "pack": "property"
   },
   {
     "id": "builder",
@@ -27,11 +29,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "product-catalogue"
+      "property-listings"
     ],
     "complianceNotes": [
-      "Check RERA registration and disclosure requirements for property advertising."
-    ]
+      "Check RERA registration and disclosure requirements for property advertising.",
+      "Confirm every listing's price, area (and how it is measured), status and registration number with the customer before publishing."
+    ],
+    "pack": "property"
   },
   {
     "id": "construction-company",
@@ -44,10 +48,12 @@
     ],
     "modules": [
       "contact-enquiry",
-      "product-catalogue"
+      "property-listings"
     ],
     "complianceNotes": [
-      "Check RERA registration and disclosure requirements for property advertising."
-    ]
+      "Check RERA registration and disclosure requirements for property advertising.",
+      "Confirm every listing's price, area (and how it is measured), status and registration number with the customer before publishing."
+    ],
+    "pack": "projects"
   }
 ]

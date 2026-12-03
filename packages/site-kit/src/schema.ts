@@ -120,6 +120,33 @@ export const classSchema = z.object({ day: textSchema, time: textSchema, name: t
 /** A batch that can be joined. Every value is the institute's own wording; nothing is calculated from it. */
 export const batchSchema = z.object({ name: textSchema, course: optionalText, starts: optionalText, days: optionalText, time: optionalText, teacher: optionalText });
 
+/** Empty means the business has not said; nothing is shown for it. */
+export const PROPERTY_PURPOSES = ["", "sale", "rent"] as const;
+export const PROPERTY_TYPES = ["", "apartment", "house", "plot", "shop", "office", "other"] as const;
+export const PROPERTY_STATES = ["", "ready", "construction", "upcoming", "completed", "sold", "rented"] as const;
+/** A property or project in the business's own words. Prices, areas and registration numbers are never calculated or invented. */
+export const propertySchema = z.object({
+  id: idSchema,
+  name: textSchema,
+  purpose: z.enum(PROPERTY_PURPOSES).default(""),
+  type: z.enum(PROPERTY_TYPES).default(""),
+  status: z.enum(PROPERTY_STATES).default(""),
+  location: optionalText,
+  price: optionalText,
+  /** Area, such as "1,200 sq ft carpet" */
+  size: optionalText,
+  /** Layout, such as "2 BHK" */
+  configuration: optionalText,
+  summary: optionalText,
+  description: optionalText,
+  /** One point per line */
+  features: optionalText,
+  /** RERA or other registration number exactly as the business supplies it */
+  registration: z.string().default(""),
+  image: imageKey,
+});
+export type Property = z.infer<typeof propertySchema>;
+
 export const contentSchema = z.object({
   services: z.array(serviceSchema).default([]),
   products: z.array(productSchema).default([]),
@@ -132,6 +159,7 @@ export const contentSchema = z.object({
   plans: z.array(planSchema).default([]),
   classes: z.array(classSchema).default([]),
   batches: z.array(batchSchema).default([]),
+  properties: z.array(propertySchema).default([]),
 });
 export type Content = z.infer<typeof contentSchema>;
 
@@ -216,7 +244,7 @@ export const pageSchema = z.object({
 export type Page = z.infer<typeof pageSchema>;
 
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -255,6 +283,7 @@ export const siteSchema = z
     unique(site.pages.map((p) => p.slug), "page slug");
     unique(site.content.services.map((s) => s.id), "service id");
     unique(site.content.products.map((s) => s.id), "product id");
+    unique(site.content.properties.map((s) => s.id), "property id");
     for (const p of site.pages) {
       unique(p.sections.map((s) => s.id), `section id on page ${p.id}`);
       if (site.locales.list.includes(p.slug)) fail(`page slug "${p.slug}" collides with a language folder`);
@@ -280,6 +309,9 @@ export const siteSchema = z
       if (site.server.modules.includes("travel-requests") && !site.pages.some((p) => p.sections.some((s) => s.type === "travelrequest"))) {
         fail("booking and trip requests need a page with a travel request section");
       }
+      if (site.server.modules.includes("site-visits") && !site.pages.some((p) => p.sections.some((s) => s.type === "properties" && s.variant === "visit"))) {
+        fail("site visit requests need a page with a site visit form");
+      }
     }
     const pageIds = new Set(site.pages.map((p) => p.id));
     const links = [site.header.cta, ...site.pages.flatMap((p) => p.sections.flatMap((s) => [s.props.primary, s.props.secondary]))];
@@ -292,6 +324,7 @@ export const siteSchema = z
       ...site.content.products.map((s) => s.image),
       ...site.content.team.map((s) => s.image),
       ...site.content.gallery.map((s) => s.image),
+      ...site.content.properties.map((s) => s.image),
       ...site.pages.flatMap((p) => p.sections.map((s) => s.props.image ?? "")),
     ];
     for (const key of images) if (key && !site.assets[key]) fail(`image "${key}" is not listed in assets`);

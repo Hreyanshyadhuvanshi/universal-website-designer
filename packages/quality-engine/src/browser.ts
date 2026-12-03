@@ -53,6 +53,8 @@ export async function browserChecks(outDir: string, pages: PageRef[], shotsDir: 
   const serious: string[] = [];
   const minor: string[] = [];
   const menu: string[] = [];
+  const narrowing: string[] = [];
+  let narrowed = 0;
   let bytes = 0;
   mkdirSync(shotsDir, { recursive: true });
   try {
@@ -95,6 +97,21 @@ export async function browserChecks(outDir: string, pages: PageRef[], shotsDir: 
         }));
         if (info.overflow > 1) overflow.push(`${label} is ${info.overflow}px too wide`);
         images.push(...info.broken.map((s) => `${label}: ${s}`));
+        // Property lists are narrowed by the style sheet alone: try every choice.
+        if (device !== "tablet" && (await page.locator(".properties .finder").count())) {
+          const shown = page.locator(".properties .shelf .prop:visible");
+          const all = await page.locator(".properties .shelf .prop").count();
+          const choices = await page.locator('.properties .finder input[class^="f-"]').evaluateAll((inputs) => inputs.map((i) => i.className));
+          for (const choice of choices) {
+            await page.locator(`.properties .finder input.${choice}`).check();
+            const expected = await page.locator(`.properties .shelf .prop.is-${choice.slice(2)}`).count();
+            const seen = await shown.count();
+            if (!expected || seen !== expected) narrowing.push(`${label}: choice ${choice.slice(2)} shows ${seen} of the expected ${expected}`);
+            await page.locator(".properties .finder .clear").click();
+            if ((await shown.count()) !== all) narrowing.push(`${label}: clearing does not show all ${all}`);
+            narrowed++;
+          }
+        }
         if (device !== "tablet") {
           await page.evaluate(axe);
           const found = (await page.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}).then(r=>r.violations.map(v=>({id:v.id,impact:v.impact,n:v.nodes.length,target:String(v.nodes[0].target)})))")) as { id: string; impact: string; n: number; target: string }[];
@@ -127,6 +144,7 @@ export async function browserChecks(outDir: string, pages: PageRef[], shotsDir: 
   add("Visual", "No horizontal overflow (desktop, tablet, mobile)", overflow, true, total);
   add("Visual", "Images load", images, true, total);
   add("Functional", "Mobile navigation opens", menu, true, "opened and links visible");
+  if (narrowed) add("Functional", "Property list can be narrowed", narrowing, true, `${narrowed} choices tried on desktop and mobile`);
   add("Functional", "No failed requests", failed, true, total);
   add("Technical", "No browser console errors", consoleErrors, true, total);
   add("Security", "No requests to third-party servers", external, false, "all resources are local");

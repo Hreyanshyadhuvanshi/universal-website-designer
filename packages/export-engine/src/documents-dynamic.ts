@@ -26,6 +26,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     ...(has("food-requests") ? ["- Table and order requests: visitors send them through the website; staff confirm or decline in the admin area"] : []),
     ...(has("admission-enquiries") ? ["- Admission enquiries: sent through the website; staff record the status, a follow-up date and a note"] : []),
     ...(has("travel-requests") ? ["- Booking, trip or ride requests with dates: sent through the website; staff confirm, decline, complete or cancel them"] : []),
+    ...(has("site-visits") ? ["- Site visit requests: sent from the visit page or from a property's own page; staff confirm a time, decline, complete or cancel and keep a private note"] : []),
     ...(has("content-editing") ? ["- Editing of business details, opening hours, social links and lists (such as services and questions), with earlier versions"] : []),
     "- Fonts and images stored with the website (no third-party requests)",
   ];
@@ -137,6 +138,14 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             "",
           ]
         : []),
+      ...(has("site-visits")
+        ? [
+            "## Site visit requests",
+            "",
+            "Open **Site visits**. A request is not a fixed visit until you confirm it. Open it, call the person, choose date and time and press **Confirm visit**, or **Decline** it; then use **Open WhatsApp with a confirmation message** or call. The website sends **nothing** by itself. The private note is for your team only. When something is sold or rented, open **Content**, then **Properties and projects**, and change its status: it is then marked on the website and can no longer be asked about. Delete requests you no longer need.",
+            "",
+          ]
+        : []),
       ...(has("content-editing")
         ? [
             "## Changing text",
@@ -194,8 +203,9 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(has("appointment-requests") ? ["- Appointments are requests confirmed by staff: no fixed time slots, doctor calendars, holiday list, automatic confirmation or reminders."] : []),
       ...(has("food-requests") ? ["- Tables and orders are requests confirmed by staff: no seat or stock count, shopping cart, delivery address, order tracking or automatic confirmation."] : []),
       ...(has("travel-requests") ? ["- Booking requests only: no live availability, room, seat or vehicle inventory, fare or tariff calculation, channel manager, identity documents, cancellations by the visitor or reminders."] : []),
+      ...(has("site-visits") ? ["- Site visits are requests confirmed by staff: no fixed slots, automatic confirmation, reminders, map, price search, booking amount, loan calculator or listing upload by outsiders. One picture per property."] : []),
       ...(has("admission-enquiries") ? ["- Admission enquiries only: no application form, document upload, seat or fee management, student accounts or reminders."] : []),
-      has("appointment-requests") || has("food-requests") || has("admission-enquiries") || has("travel-requests") ? "- No online payment." : "- No online booking, shopping cart or payments.",
+      has("appointment-requests") || has("food-requests") || has("admission-enquiries") || has("travel-requests") || has("site-visits") ? "- No online payment." : "- No online booking, shopping cart or payments.",
       "- No email or message notification when something arrives; look in the admin area regularly.",
       "- No password reset by email and no two-step sign-in; accounts are managed with commands on the server.",
       "- Pictures, page layout and design cannot be edited in the admin area. The admin area is in English only.",
@@ -220,6 +230,8 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(site.content.menu.length ? ["- [ ] Dish names, prices and veg / non-veg / egg marks confirmed by the customer; FSSAI licence number shown where required"] : []),
       ...(has("admission-enquiries") ? ["- [ ] Test admission enquiry sent and followed up; course names, fees, batch dates, results and affiliations confirmed by the customer"] : []),
       ...(has("travel-requests") ? ["- [ ] Test booking request sent and confirmed; room, package or car names, rates, inclusions and cancellation terms confirmed by the customer"] : []),
+      ...(has("site-visits") ? ["- [ ] Test site visit requested and confirmed"] : []),
+      ...(site.content.properties.length ? ["- [ ] Every property or project confirmed by the customer: price, area and how it is measured, status, registration (such as RERA) number and the right to show its pictures"] : []),
       "- [ ] Automatic restart and regular off-server backups set up; one restore tried",
       "- [ ] Privacy notice published; legal / professional compliance reviewed",
       "- [ ] Pages checked on a real phone",

@@ -112,8 +112,8 @@ export function importFiles(raw: Record<string, unknown>, baseDir: string, origi
     return name;
   };
   for (const key of ["logo", "heroImage", "aboutImage"]) if (data[key]) data[key] = bring(data[key]);
-  for (const list of ["services", "products", "team", "gallery"]) for (const item of data[list] ?? []) if (item.image) item.image = bring(item.image);
-  for (const kind of ["services", "products", "faqs"] as const) {
+  for (const list of ["services", "products", "team", "gallery", "properties"]) for (const item of data[list] ?? []) if (item.image) item.image = bring(item.image);
+  for (const kind of ["services", "products", "faqs", "properties"] as const) {
     const key = `${kind}Csv`;
     if (data[key]) data[kind] = [...(data[kind] ?? []), ...importList(kind, readFileSync(resolve(baseDir, data[key]), "utf8"))];
     delete data[key];

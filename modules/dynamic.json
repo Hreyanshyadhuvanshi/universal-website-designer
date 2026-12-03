@@ -117,6 +117,26 @@
     "documentation": "A visitor asks for a stay (check-in, check-out, adults, children, rooms), a trip (date, travellers) or a ride (pick-up, drop, date, time, passengers); staff confirm the dates, decline, complete or cancel, see other confirmed requests for the same days and can start a WhatsApp confirmation. No room, seat or vehicle inventory, fare calculation, identity documents or payment."
   },
   {
+    "id": "site-visits",
+    "name": "Site visit requests",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "components": [
+      "properties"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/site-visits/visits.test.ts"
+    ],
+    "documentation": "A visitor asks for a day to see a property or project; staff confirm a time, decline, complete or cancel, keep a private note, see what else is confirmed that day and can start a WhatsApp confirmation. No fixed slots, automatic confirmation, reminders, booking amount or identity documents."
+  },
+  {
     "id": "content-editing",
     "name": "Basic content editing",
     "version": "1.0.0",

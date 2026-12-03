@@ -4,6 +4,7 @@ import { formatList, formatMenu, fromText, type ListKey, parseList, parseMenu, t
 
 const LIST_FIELDS: [ListKey, string, string][] = [
   ["services", "Services", "Name | short summary | price | duration | image file | price list heading (such as Hair) | how many it is for (rooms, cars) | included point; next point"],
+  ["properties", "Properties or projects (only real ones)", "Name | sale or rent | flat, house, plot, shop, office | locality | price | area | layout (such as 2 BHK) | ready, under construction, sold … | short summary | feature; next feature | RERA or registration number | image file"],
   ["products", "Products or listings", "Name | summary | price | category | image file"],
   ["team", "Team members, doctors or trainers", "Name | role | short bio | image file | qualifications | registration number | available days and times"],
   ["highlights", "Highlights (only true points)", "Title | text"],
@@ -15,11 +16,11 @@ const LIST_FIELDS: [ListKey, string, string][] = [
   ["batches", "Batches (courses are entered as Services)", "Batch | course | starts | days | time | teacher"],
 ];
 /** Boxes shown only when the profession pack of the chosen business has the matching section. */
-const PACK_ONLY: Partial<Record<ListKey, string>> = { plans: "plans", classes: "timetable", batches: "batches" };
+const PACK_ONLY: Partial<Record<ListKey, string>> = { plans: "plans", classes: "timetable", batches: "batches", properties: "properties" };
 const SOCIAL = ["facebook", "instagram", "youtube", "linkedin", "x"] as const;
 const MODE_LABELS: Record<string, string> = {
   static: "Static: pages only, any simple hosting",
-  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing (plus appointment requests for clinics, salons and fitness, table and order requests for food businesses, admission enquiries for education, or booking, trip and ride requests for hotels, travel agencies and taxis)",
+  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing (plus appointment requests for clinics, salons and fitness, table and order requests for food businesses, admission enquiries for education, booking, trip and ride requests for hotels, travel agencies and taxis, or site visit requests for property businesses)",
   catalogue: "Catalogue: static pages with a product list",
 };
 
@@ -34,6 +35,8 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
   const industry = registry.industries.find((i: any) => i.id === data.industryId);
   const pack = registry.packs?.find((p: any) => p.id === industry?.pack);
   const packUses = (type?: string) => pack?.inserts?.some((i: any) => i.sections.some((s: any) => s.type === type)) ?? false;
+  /** A pack that puts its own list where the product list was */
+  const packReplaces = (type: string) => pack?.inserts?.some((i: any) => i.replace && i.after === type) ?? false;
   const templates = [...registry.templates].sort((a: any, b: any) => rank(a.id) - rank(b.id));
   function rank(id: string) {
     const i = industry?.templates.indexOf(id) ?? -1;
@@ -197,7 +200,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
       </fieldset>
       <fieldset>
         <legend>4. Content (one item per line)</legend>
-        {LIST_FIELDS.filter(([key]) => !PACK_ONLY[key] || lists[key] || packUses(PACK_ONLY[key])).map(([key, label, format]) => (
+        {LIST_FIELDS.filter(([key]) => lists[key] || (!packReplaces(key) && (!PACK_ONLY[key] || packUses(PACK_ONLY[key])))).map(([key, label, format]) => (
           <label className="wide" key={key}>
             {label} <small>{format}</small>
             <textarea rows={3} value={lists[key] ?? ""} onChange={(e) => setLists((l) => ({ ...l, [key]: e.target.value }))} />

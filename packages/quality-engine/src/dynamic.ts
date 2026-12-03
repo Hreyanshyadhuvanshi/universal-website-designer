@@ -159,6 +159,31 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await inspect("admission-sent");
       }
 
+      const visiting = site.pages.find((p) => p.sections.some((s) => s.type === "properties" && s.variant === "visit"));
+      const listed = site.content.properties.find((p) => p.status !== "sold" && p.status !== "rented");
+      if (ids.includes("site-visits") && visiting) {
+        const day = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+        const ask = async (path: string, scope: string, name: string, mistake: boolean) => {
+          const form = `${scope} form[action$="visit-request"]`;
+          await page.goto(`${url}/${path}`);
+          await page.fill(`${form} [name="name"]`, name);
+          await page.fill(`${form} [name="phone"]`, "+91 00000 00000");
+          await page.fill(`${form} [name="date"]`, mistake ? "2000-01-01" : day);
+          await page.check(`${form} [name="consent"]`);
+          await submit(`${form} button[type="submit"]`);
+          if (mistake) {
+            await page.waitForSelector(".field-error");
+            await inspect("visit-request-error");
+            await page.fill(`${form} [name="date"]`, day);
+            await submit(`${form} button[type="submit"]`);
+          }
+          await page.waitForURL(/\/visit-request\/sent/);
+        };
+        await ask(visiting.slug ? `${visiting.slug}/` : "", ".properties-visit", "Quality Check visitor", true);
+        await inspect("visit-request-sent");
+        if (listed) await ask(`property/${listed.id}/`, ".properties-detail", "Quality Check property page", false);
+      }
+
       for (const kind of trips) {
         const asking = site.pages.find((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === kind)) as SiteConfig["pages"][number];
         const form = `.travelrequest-${kind} form`;
@@ -260,6 +285,23 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.goto(`${url}/admin/admissions`);
         await inspect("admissions");
         done.push(`${device}: admission enquiry sent and followed up`);
+      }
+      if (ids.includes("site-visits") && visiting) {
+        await page.goto(`${url}/admin/visits?view=new`);
+        await page.getByRole("link", { name: listed ? "Quality Check property page" : "Quality Check visitor" }).first().click();
+        await page.waitForURL(/\/admin\/visits\/\d+/);
+        if (listed && !(await page.locator("main").textContent())?.includes("All requests for it")) throw new Error("the property of the request is not shown");
+        await page.fill('main [name="time"]', "11:00");
+        await submit('main form[action$="/confirm"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        await page.fill('main [name="note"]', "Fictional note by the quality check.");
+        await submit('main form[action$="/note"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        if (!(await page.locator("main").textContent())?.includes("Confirmed for")) throw new Error("the confirmation is not shown");
+        await inspect("visit");
+        await page.goto(`${url}/admin/visits`);
+        await inspect("visits");
+        done.push(`${device}: site visit requested and confirmed`);
       }
       for (const kind of trips) {
         await page.goto(`${url}/admin/bookings?view=new`);

@@ -105,9 +105,14 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   const services = await withImages(withIds(input.services, "service"));
   const products = await withImages(withIds(input.products, "product"));
   const team = await withImages(input.team);
+  const properties = await withImages(withIds(input.properties, "property"));
   const gallery: SiteConfig["content"]["gallery"] = [];
   for (const g of input.gallery) gallery.push({ image: await addImage(g.image, g.alt || g.caption), caption: g.caption });
   const uniqueGallery = gallery.filter((g, i) => gallery.findIndex((x) => x.image === g.image) === i);
+
+  const shows = (type: string) => pages.some((p) => p.sections.some((s) => s.type === type));
+  if (input.products.length && !shows("products")) notes.push(`Products were entered but this website has no product list${shows("properties") ? "; enter listings as properties or projects" : ""}.`);
+  if (input.properties.length && !shows("properties")) notes.push("Properties were entered but this website has no property list; choose a property or construction business.");
 
   const ids = new Set(pages.map((p) => p.id));
   for (const page of pages) {
@@ -157,6 +162,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
       plans: input.plans,
       classes: input.classes,
       batches: input.batches,
+      properties,
     },
     theme,
     header: { variant: template.header.variant, ...(cta && { cta }) },

@@ -1,0 +1,131 @@
+{
+  "id": "projects",
+  "name": "Project pack",
+  "description": "A project list with a page for each project (status, location, area) and a site visit request. On dynamic websites, requests that staff confirm.",
+  "sectionType": "properties",
+  "dynamicModules": [
+    "site-visits"
+  ],
+  "cta": {
+    "label": {
+      "en": "Site visit",
+      "hi": "साइट देखें"
+    },
+    "href": "page:visit"
+  },
+  "retitle": {
+    "Products": {
+      "en": "Projects",
+      "hi": "प्रोजेक्ट"
+    },
+    "Properties": {
+      "en": "Projects",
+      "hi": "प्रोजेक्ट"
+    }
+  },
+  "page": {
+    "id": "visit",
+    "slug": "visit",
+    "navLabel": {
+      "en": "Site visit",
+      "hi": "साइट देखें"
+    },
+    "title": {
+      "en": "Request a site visit",
+      "hi": "साइट देखने का अनुरोध करें"
+    },
+    "sections": [
+      {
+        "id": "head",
+        "type": "pagehead",
+        "variant": "center",
+        "props": {
+          "title": {
+            "en": "Request a site visit",
+            "hi": "साइट देखने का अनुरोध करें"
+          }
+        }
+      },
+      {
+        "id": "visit",
+        "type": "properties",
+        "variant": "visit",
+        "props": {}
+      }
+    ]
+  },
+  "extraPages": [
+    {
+      "id": "products",
+      "slug": "projects",
+      "navLabel": {
+        "en": "Projects",
+        "hi": "प्रोजेक्ट"
+      },
+      "title": {
+        "en": "Projects",
+        "hi": "प्रोजेक्ट"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Projects",
+              "hi": "प्रोजेक्ट"
+            }
+          }
+        },
+        {
+          "id": "listings",
+          "type": "properties",
+          "variant": "list",
+          "props": {}
+        }
+      ]
+    }
+  ],
+  "inserts": [
+    {
+      "page": "products",
+      "after": "products",
+      "replace": true,
+      "sections": [
+        {
+          "id": "listings",
+          "type": "properties",
+          "variant": "list",
+          "props": {}
+        }
+      ]
+    },
+    {
+      "page": "home",
+      "after": "products",
+      "replace": true,
+      "sections": [
+        {
+          "id": "featured",
+          "type": "properties",
+          "variant": "featured",
+          "props": {
+            "title": {
+              "en": "Projects",
+              "hi": "प्रोजेक्ट"
+            },
+            "limit": 3,
+            "primary": {
+              "label": {
+                "en": "See all",
+                "hi": "सभी देखें"
+              },
+              "href": "page:products"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

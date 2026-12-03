@@ -59,6 +59,8 @@ export const packSchema = z.object({
   dynamicModules: z.array(z.string()).default([]),
   cta: linkSchema,
   page: templatePageSchema,
+  /** Pages added only to a template that has no page with the same id */
+  extraPages: z.array(templatePageSchema).default([]),
   /** English labels of a template's contact-page buttons that promise what the pack's page does; the pack's button takes their place */
   replacesButtons: z.array(z.string()).default([]),
   /** A template's titles, menu names and button labels with this English wording take the pack's wording */
@@ -128,6 +130,11 @@ export function getPack(id: string): Pack {
 export function withPack(template: Template, pack: Pack): Template {
   if (template.pages.some((p) => p.sections.some((s) => s.type === pack.sectionType))) return template;
   const result = structuredClone(template);
+  for (const extra of pack.extraPages) {
+    if (result.pages.some((p) => p.id === extra.id)) continue;
+    const at = result.pages.findIndex((p) => p.id === "contact");
+    result.pages.splice(at < 0 ? result.pages.length : at, 0, structuredClone(extra));
+  }
   const contact = result.pages.findIndex((p) => p.id === "contact");
   // The header button leads there; a menu entry as well would crowd the bar. Minimal headers have no button.
   result.pages.splice(contact < 0 ? result.pages.length : contact, 0, { ...structuredClone(pack.page), inNav: template.header.variant === "minimal" });

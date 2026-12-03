@@ -10,6 +10,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | food-requests | available | 3 | yes | customer-accounts | food_requests |
 | admission-enquiries | available | 3 | yes | customer-accounts | admission_enquiries |
 | travel-requests | available | 3 | yes | customer-accounts | travel_requests |
+| site-visits | available | 3 | yes | customer-accounts | site_visits |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
@@ -27,7 +28,6 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | ecommerce | planned | 6 |  | online-payments, shipping | carts |
 | quotation-management | planned | 6 |  | enquiry-management, product-catalogue | quotations |
 | food-ordering | planned | 10 |  | restaurant-menu, order-management | food_orders |
-| property-listings | planned | 10 |  | product-catalogue | properties |
 | course-management | planned | 10 |  | cms | courses |
 | admissions | planned | 10 |  | course-management, custom-forms | applications |
 | membership | planned | 10 |  | customer-management, online-payments | memberships |
@@ -40,6 +40,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | product-catalogue | available | 2 |  |  |  |
 | restaurant-menu | available | 2 |  |  |  |
 | portfolio | available | 2 |  |  |  |
+| property-listings | available | 3 |  |  |  |
 
 ## Server modules
 
@@ -207,6 +208,36 @@ Migrations: 0001_travel_requests.sql.
 | TRAVEL_REQUEST_MAX_DAYS_AHEAD | 365 | How many days ahead a visitor may ask for. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
+### site-visits 1.0.0
+
+A visitor asks for a day to see a property or project; staff confirm a time, decline, complete or cancel, keep a private note, see what else is confirmed that day and can start a WhatsApp confirmation. No fixed slots, automatic confirmation, reminders, booking amount or identity documents.
+
+Migrations: 0001_site_visits.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| POST | /visit-request | public | origin | Receive a site visit request |
+| GET | /visit-request/sent | public | none | Thank-you page |
+| GET | /admin/visits | visits.read | none | List of site visit requests |
+| GET | /admin/visits/:id | visits.read | none | One request |
+| POST | /admin/visits/:id/confirm | visits.update | session | Confirm the visit |
+| POST | /admin/visits/:id/note | visits.update | session | Save the private note |
+| POST | /admin/visits/:id/status | visits.update | session | Decline, complete, cancel or reopen |
+| POST | /admin/visits/:id/delete | visits.delete | session | Delete a request |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| visits.read | owner, manager, employee | See site visit requests |
+| visits.update | owner, manager, employee | Confirm, decline, complete or cancel visits and keep notes |
+| visits.delete | owner | Delete visit requests permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| VISIT_REQUEST_LIMIT_PER_HOUR | 5 | Most visit requests accepted from one network address in an hour. |
+| VISIT_REQUEST_TOTAL_PER_HOUR | 200 | Most visit requests accepted from everyone in an hour (protects the disk). |
+| VISIT_REQUEST_MAX_DAYS_AHEAD | 90 | How many days ahead a visitor may ask for. |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
+
 ### content-editing 1.0.0
 
 Owner edits business details, hours, social links, services, menu, products, team, plans, class timetable, batches, questions, highlights and quotes. Versions can be restored. Pictures, page layout and design are not editable.
@@ -239,6 +270,9 @@ Migrations: 0001_content.sql.
 | GET | /admin/content/batches | content.edit | none | Edit form: Batches |
 | POST | /admin/content/batches | content.edit | session | Save: Batches |
 | POST | /admin/content/batches/reset | content.edit | session | Return to the file version: Batches |
+| GET | /admin/content/properties | content.edit | none | Edit form: Properties and projects |
+| POST | /admin/content/properties | content.edit | session | Save: Properties and projects |
+| POST | /admin/content/properties/reset | content.edit | session | Return to the file version: Properties and projects |
 | GET | /admin/content/menu | content.edit | none | Edit form: Menu |
 | POST | /admin/content/menu | content.edit | session | Save: Menu |
 | POST | /admin/content/menu/reset | content.edit | session | Return to the file version: Menu |

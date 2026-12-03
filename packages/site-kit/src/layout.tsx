@@ -1,5 +1,5 @@
 /** Header, footer and the floating WhatsApp button. */
-import { addressLine, digitsForWhatsApp, pagePath, type RenderContext } from "./context";
+import { addressLine, digitsForWhatsApp, pagePath, type RenderContext, slugOf } from "./context";
 import { LOCALE_NAMES } from "./i18n";
 import { Button, Placeholder } from "./parts";
 
@@ -34,7 +34,7 @@ function Languages({ ctx }: { ctx: RenderContext }) {
   return (
     <div className="langs">
       {ctx.site.locales.list.map((loc) => (
-        <a key={loc} lang={loc} hrefLang={loc} aria-current={loc === ctx.locale ? "true" : undefined} href={ctx.pathUrl(pagePath(ctx.site, loc, ctx.page?.slug ?? ""))}>
+        <a key={loc} lang={loc} hrefLang={loc} aria-current={loc === ctx.locale ? "true" : undefined} href={ctx.pathUrl(pagePath(ctx.site, loc, slugOf(ctx)))}>
           {LOCALE_NAMES[loc] ?? loc}
         </a>
       ))}

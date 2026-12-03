@@ -1,0 +1,135 @@
+{
+  "id": "property",
+  "name": "Property pack",
+  "description": "A property list that visitors can narrow by sale or rent, type and place, a page for each property, and a site visit request. On dynamic websites, requests that staff confirm.",
+  "sectionType": "properties",
+  "dynamicModules": [
+    "site-visits"
+  ],
+  "cta": {
+    "label": {
+      "en": "Site visit",
+      "hi": "साइट देखें"
+    },
+    "href": "page:visit"
+  },
+  "retitle": {
+    "Products": {
+      "en": "Properties",
+      "hi": "प्रॉपर्टी"
+    },
+    "Need a quotation?": {
+      "en": "Want to see a property?",
+      "hi": "कोई प्रॉपर्टी देखनी है?"
+    },
+    "Request a quotation": {
+      "en": "Site visit",
+      "hi": "साइट देखें"
+    }
+  },
+  "page": {
+    "id": "visit",
+    "slug": "visit",
+    "navLabel": {
+      "en": "Site visit",
+      "hi": "साइट देखें"
+    },
+    "title": {
+      "en": "Request a site visit",
+      "hi": "साइट देखने का अनुरोध करें"
+    },
+    "sections": [
+      {
+        "id": "head",
+        "type": "pagehead",
+        "variant": "center",
+        "props": {
+          "title": {
+            "en": "Request a site visit",
+            "hi": "साइट देखने का अनुरोध करें"
+          }
+        }
+      },
+      {
+        "id": "visit",
+        "type": "properties",
+        "variant": "visit",
+        "props": {}
+      }
+    ]
+  },
+  "extraPages": [
+    {
+      "id": "products",
+      "slug": "properties",
+      "navLabel": {
+        "en": "Properties",
+        "hi": "प्रॉपर्टी"
+      },
+      "title": {
+        "en": "Properties",
+        "hi": "प्रॉपर्टी"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Properties",
+              "hi": "प्रॉपर्टी"
+            }
+          }
+        },
+        {
+          "id": "listings",
+          "type": "properties",
+          "variant": "list",
+          "props": {}
+        }
+      ]
+    }
+  ],
+  "inserts": [
+    {
+      "page": "products",
+      "after": "products",
+      "replace": true,
+      "sections": [
+        {
+          "id": "listings",
+          "type": "properties",
+          "variant": "list",
+          "props": {}
+        }
+      ]
+    },
+    {
+      "page": "home",
+      "after": "products",
+      "replace": true,
+      "sections": [
+        {
+          "id": "featured",
+          "type": "properties",
+          "variant": "featured",
+          "props": {
+            "title": {
+              "en": "Properties",
+              "hi": "प्रॉपर्टी"
+            },
+            "limit": 3,
+            "primary": {
+              "label": {
+                "en": "See all",
+                "hi": "सभी देखें"
+              },
+              "href": "page:products"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

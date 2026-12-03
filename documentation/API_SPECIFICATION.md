@@ -31,6 +31,7 @@ HTML forms only (`application/x-www-form-urlencoded`), no JSON API, no scripts. 
 | `POST /food-request` (`kind` = `table` or `order`, `name`, `phone`, `email?`, `date`, `time` (required for a table), `guests` (table, 1–50), `details` (required for an order), `quantity?`, `handover?`, `consent`, `locale`) | 303 to `/food-request/sent`; 400 for wrong input or a kind the website does not offer; 429 when limited |
 | `POST /admission-enquiry` (`student`, `guardian?`, `phone`, `email?`, `course?`, `batch?`, `level?`, `message?`, `consent`, `locale`) | 303 to `/admission-enquiry/sent`; 400 for wrong input or a course or batch the website does not offer; 429 when limited |
 | `POST /travel-request` (`kind` = `stay`, `tour` or `ride`, `name`, `phone`, `email?`, `choice?`, `date`, `endDate` (stay: required, later, at most 60 nights; otherwise an optional return), `time` (ride), `people`, `children` and `rooms` (stay), `from` and `to` (ride: required; tour: `from` optional), `note?`, `consent`, `locale`) | 303 to `/travel-request/sent`; 400 for wrong input or a kind the website does not offer; 429 when limited |
+| `POST /visit-request` (`name`, `phone`, `email?`, `property?` (id of a listed property that is not sold or rented), `date`, `time` = `any`, `morning`, `afternoon` or `evening`, `note?`, `consent`, `locale`) | 303 to `/visit-request/sent`; 400 for wrong input or a property that is not offered; 429 when limited |
 | `GET /admin…` without a session | 303 to `/admin/login` |
 | `POST /admin…` without a session / permission / token | 401 / 403 / 403 |
 

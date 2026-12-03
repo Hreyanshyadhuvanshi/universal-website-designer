@@ -9,6 +9,10 @@ import {
   menuGroupSchema,
   phoneSchema,
   planSchema,
+  PROPERTY_PURPOSES,
+  PROPERTY_STATES,
+  PROPERTY_TYPES,
+  propertySchema,
   testimonialSchema,
   textSchema,
   webUrlSchema,
@@ -23,6 +27,16 @@ export const fileNameSchema = z
   .refine((v) => v === "" || (/^[^\\/:*?"<>|]+$/.test(v) && v !== "." && v !== ".."), "image must be a plain file name");
 const image = fileNameSchema.default("");
 const color = z.string().regex(/^(#[0-9a-fA-F]{6})?$/, "colour must look like #1a2b3c").default("");
+
+/** The words a person may type for the fixed choices of a listing; anything else is reported. */
+const word = <T extends readonly [string, ...string[]]>(values: T, other: Record<string, T[number]>) =>
+  z.preprocess((value) => (typeof value === "string" ? (other[value.trim().toLowerCase()] ?? value.trim().toLowerCase()) : value), z.enum(values).default("" as T[number]));
+const property = propertySchema.omit({ id: true }).extend({
+  purpose: word(PROPERTY_PURPOSES, { "for sale": "sale", sell: "sale", "for rent": "rent", rental: "rent" }),
+  type: word(PROPERTY_TYPES, { flat: "apartment", villa: "house", land: "plot" }),
+  status: word(PROPERTY_STATES, { "ready to move": "ready", "under construction": "construction", ongoing: "construction", "coming soon": "upcoming", "new launch": "upcoming", "rented out": "rented" }),
+  image,
+});
 
 export const inputSchema = z
   .object({
@@ -58,6 +72,7 @@ export const inputSchema = z
     plans: z.array(planSchema).default([]),
     classes: z.array(classSchema).default([]),
     batches: z.array(batchSchema).default([]),
+    properties: z.array(property).default([]),
     gallery: z.array(z.object({ image: fileNameSchema.refine(Boolean, "gallery image is required"), caption: text, alt: text })).default([]),
     /** Template page ids to include; empty means all pages of the template. */
     pages: z.array(z.string()).default([]),

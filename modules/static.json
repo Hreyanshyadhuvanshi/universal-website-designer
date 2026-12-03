@@ -94,5 +94,24 @@
       "tests/engine.test.ts"
     ],
     "documentation": "Image gallery from customer-supplied photographs."
+  },
+  {
+    "id": "property-listings",
+    "name": "Property and project listings",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "static",
+      "dynamic",
+      "catalogue"
+    ],
+    "components": [
+      "properties"
+    ],
+    "tests": [
+      "tests/dynamic.test.ts"
+    ],
+    "documentation": "Properties or projects entered by the business, a page for each, and a list narrowed by sale or rent, type and place without scripts. No map, search by price or live availability."
   }
 ]

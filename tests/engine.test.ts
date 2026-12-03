@@ -149,6 +149,17 @@ describe("imports and scans", () => {
     expect(importList("services", "name,capacity,features,features_hi\nSample room,Up to 2,One; Two,एक; दो")).toEqual([{ name: "Sample room", capacity: "Up to 2", features: { en: "One\nTwo", hi: "एक\nदो" } }]);
   });
 
+  it("takes listings from the wizard box and CSV, understanding the usual words", () => {
+    const [flat] = parseList("properties", "Sample flat // नमूना फ़्लैट | For Sale | Flat | Sample Nagar | 000 | 000 sq ft | 2 BHK | under construction | Short | One; Two | SAMPLE-1 | flat.jpg");
+    expect(flat).toMatchObject({ name: { en: "Sample flat", hi: "नमूना फ़्लैट" }, purpose: "For Sale", type: "Flat", status: "under construction", registration: "SAMPLE-1", image: "flat.jpg" });
+    expect(parseList("properties", formatList("properties", [flat]))).toEqual([flat]);
+    const csv = importList("properties", "name,purpose,type,status,features\nSample plot,for rent,land,coming soon,One; Two");
+    const { properties } = parseInput({ ...fullInput, properties: [flat, ...csv, { name: "Bare" }] });
+    expect(properties.map((p) => [p.purpose, p.type, p.status])).toEqual([["sale", "apartment", "construction"], ["rent", "plot", "upcoming"], ["", "", ""]]);
+    expect(properties[1]?.features).toBe("One\nTwo");
+    expect(() => parseInput({ ...fullInput, properties: [{ name: "Bad", type: "castle" }] })).toThrow(/type/);
+  });
+
   it("reads CSV with quotes and Hindi columns", () => {
     expect(parseCsv('name,summary\n"A, B","say ""hi"""')).toEqual([{ name: "A, B", summary: 'say "hi"' }]);
     expect(importList("services", "name,name_hi\nTea,चाय")).toEqual([{ name: { en: "Tea", hi: "चाय" } }]);

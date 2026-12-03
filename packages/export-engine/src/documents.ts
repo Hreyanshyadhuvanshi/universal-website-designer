@@ -34,6 +34,7 @@ function staticDocuments({ site, version, draft, pageCount, components }: DocCon
     ...(site.content.services.length ? [`- ${site.content.services.length} services${site.features.serviceDetailPages ? " with individual detail pages" : ""}`] : []),
     ...(site.content.products.length ? [`- Catalogue of ${site.content.products.length} items with WhatsApp enquiry (no online payment)`] : []),
     ...(site.content.menu.length ? ["- Menu / price list"] : []),
+    ...(site.content.properties.length ? [`- ${site.content.properties.length} properties or projects, each with its own page, and a list that can be narrowed`] : []),
     ...(site.content.gallery.length ? [`- Gallery with ${site.content.gallery.length} images`] : []),
   ];
 
