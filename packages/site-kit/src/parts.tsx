@@ -167,3 +167,113 @@ export function DirectContact({ ctx, message }: { ctx: RenderContext; message: s
     </div>
   );
 }
+
+export interface FinderGroup {
+  id: string;
+  label: UiKey;
+  options: { key: string; text: string }[];
+}
+
+/** Choices that narrow a list without any script. Each choice hides the items that lack its mark. */
+export function Finder({ ctx, groups }: { ctx: RenderContext; groups: FinderGroup[] }) {
+  return groups.length ? (
+    <form className="finder" aria-label={ctx.ui("propFilter")}>
+      {groups.map((group) => (
+        <fieldset key={group.id}>
+          <legend>{ctx.ui(group.label)}</legend>
+          <div className="chips">
+            <label>
+              <input type="radio" name={group.id} defaultChecked />
+              <span>{ctx.ui("propAll")}</span>
+            </label>
+            {group.options.map((option) => (
+              <label key={option.key}>
+                <input type="radio" name={group.id} className={`f-${option.key}`} />
+                <span>{option.text}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <button type="reset" className="clear">
+        {ctx.ui("propClear")}
+      </button>
+    </form>
+  ) : null;
+}
+
+/** The list under a finder. Its items carry `entry` and one `is-<key>` class for every choice they match. */
+export function Shelf({ ctx, counted, children }: { ctx: RenderContext; counted: boolean; children: React.ReactNode }) {
+  return (
+    <div className="shelf">
+      <ul className="grid listings">{children}</ul>
+      {/* The number is counted by the style sheet, so it follows the choices above. */}
+      {counted ? <p className="shown">{ctx.ui("propShown")}</p> : null}
+    </div>
+  );
+}
+
+/** `keys` are all choices there can ever be, so that the style sheet never depends on the entries. */
+export const listingCss = (scope: string, keys: string[]) => {
+  const base = `
+& .listings{list-style:none;margin:0;padding:0}
+& .entry{display:flex;counter-increment:shown}
+& .entry .card{display:flex;flex-direction:column;gap:.55rem;width:100%}
+& .card p:empty{display:none}
+& .price{font-family:var(--font-heading);font-size:1.25rem;font-weight:700}
+& .more{margin-top:auto;padding-top:.5rem;font-weight:600}
+& .tags{display:flex;flex-wrap:wrap;gap:.4rem;margin:0}
+& .tags span{font-size:.8rem;font-weight:700;padding:.15rem .65rem;border:1px solid var(--border);border-radius:99px;background:var(--surface);color:var(--text)}
+& .tags.gone span{background:var(--text);border-color:var(--text);color:var(--bg)}
+& .shelf{display:flex;flex-direction:column;counter-reset:shown}
+& .shown{order:-1;font-weight:600;margin:0 0 1rem}
+& .shown::after{content:" " counter(shown)}
+& .finder{display:none;gap:1rem;margin-bottom:2rem}
+& .finder fieldset{border:0;margin:0;padding:0;min-width:0}
+& .finder legend{padding:0;margin-bottom:.45rem;font-weight:700;font-size:.95rem}
+& .chips{display:flex;flex-wrap:wrap;gap:.5rem}
+& .chips label{position:relative}
+& .chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+& .chips span{display:flex;align-items:center;min-height:2.75rem;padding:.35rem 1.1rem;border:1px solid var(--muted);border-radius:var(--radius-button);font-size:.95rem;font-weight:600}
+& .chips input:checked+span{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+& .chips input:focus-visible+span{outline:3px solid var(--link);outline-offset:3px}
+& .clear{justify-self:start;min-height:2.75rem;padding:0;border:0;background:none;color:var(--link);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+@supports selector(:has(*)){& .finder{display:grid}}
+`.replaceAll("&", scope);
+  return base + keys.map((key) => `${scope}:has(.f-${key}:checked) .entry:not(.is-${key}){display:none}`).join("\n");
+};
+
+/** The page of one entry: pictures and words beside the facts. */
+export const detailCss = (scope: string) =>
+  `
+& h1{font-size:clamp(2rem,4.5vw,3.25rem);margin:.6rem 0 1.5rem}
+& .tags{margin-top:1rem}
+& .about{display:grid;gap:2rem;align-items:start}
+& .sub{font-size:1.35rem;margin:1.5rem 0 .75rem}
+& .facts{background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--radius) * 1.4);padding:clamp(1.25rem,3vw,1.75rem)}
+& .facts .price{font-size:1.75rem}
+& dl{display:grid;gap:.9rem;margin:0 0 1.25rem}
+& dt{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+& dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+& .small{font-size:.92rem;margin:0}
+& .ask{margin-top:3rem;max-width:40rem}
+@media(min-width:900px){& .about{grid-template-columns:3fr 2fr;gap:3rem}& .about.solo{grid-template-columns:minmax(0,28rem)}}
+`.replaceAll("&", scope);
+
+export function Facts({ ctx, rows }: { ctx: RenderContext; rows: [UiKey, string][] }) {
+  return (
+    <dl>
+      {rows
+        .filter(([, value]) => value)
+        .map(([label, value]) => (
+          <div key={label}>
+            <dt>{ctx.ui(label)}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+    </dl>
+  );
+}
+
+/** Address of a page made for one entry, in the language being built. */
+export const entryUrl = (ctx: RenderContext, slug: string) => ctx.pathUrl(`${ctx.locale === ctx.site.locales.default ? "" : `${ctx.locale}/`}${slug}/`);

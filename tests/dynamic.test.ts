@@ -422,10 +422,92 @@ describe("property packs", () => {
     const { id } = await make("real-estate", "estate-prime", { languages: ["en"] });
     const report = await runQc(id);
     expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
-    expect(report.checks.find((c) => c.name === "Property list can be narrowed")?.result).toBe("PASS");
+    expect(report.checks.find((c) => c.name === "Lists can be narrowed")?.result).toBe("PASS");
     const result = await exportProject(id, { draft: true });
     expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
     expect(result.verified).toBe(true);
+  }, 400_000);
+});
+
+describe("retail pack", () => {
+  const products = [
+    { name: "Sample saree", category: "Silk", availability: "available", price: "₹00", options: "Sample colours", code: "SAMPLE-1", features: "Sample point one\nSample point two", image: "item.svg" },
+    { name: "Sample dupatta", category: "Cotton", availability: "made to order" },
+    { name: "Sample stole", category: "Cotton", availability: "sold out" },
+  ];
+  const make = async (industryId: string, templateId: string, change: object = {}) => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId, templateId, services: [], products, ...change });
+    projects.addUpload(id, "item.svg", new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="400" height="500" fill="#999"/></svg>'));
+    await projects.generate(id);
+    return { id, site: projects.getSite(id) };
+  };
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+  const english = (text: unknown) => (typeof text === "string" ? text : (text as { en?: string } | undefined)?.en);
+
+  it("gives a shop a catalogue that can be narrowed, a page per product and an enquiry", async () => {
+    const { id, site } = await make("saree-store", "boutique-saree", { languages: ["en", "hi"] });
+    expect(site.server?.modules).toContain("product-enquiries");
+    expect(site.header.cta?.href).toBe("page:ask");
+    expect(site.pages.flatMap((p) => p.sections.map((s) => s.type))).not.toContain("products");
+    // The design keeps its own words for the list it already had.
+    const featured = site.pages[0]!.sections.find((s) => s.type === "catalogue");
+    expect([featured?.variant, english(featured?.props.title), featured?.props.limit]).toEqual(["featured", "Our collection", 8]);
+    const list = html(id, "collection");
+    for (const mark of ['class="f-cat0"', 'class="f-cat1"', 'class="f-order"', "entry ware is-cat0 is-available"]) expect(list).toContain(mark);
+    expect(list).toContain('href="../product/sample-saree/"');
+    const saree = html(id, "product/sample-saree");
+    expect(saree).toContain("SAMPLE-1");
+    expect(saree).toContain("<li>Sample point two</li>");
+    expect(saree).toContain('name="product" value="sample-saree"');
+    expect(saree).toContain('action="../../product-enquiry"');
+    expect(saree).toContain('href="../../hi/product/sample-saree/"');
+    // Something out of stock can still be asked about.
+    expect(html(id, "product/sample-stole")).toContain("product-enquiry");
+  });
+
+  it("adds a products page to a design without one and offers WhatsApp on static websites", async () => {
+    const { id, site } = await make("hardware-store", "business-modern", { mode: "static", languages: ["en"] });
+    expect(site.server).toBeUndefined();
+    expect(site.pages.some((p) => p.id === "products" && p.slug === "products")).toBe(true);
+    expect(html(id, "products")).toContain("entry ware is-cat1 is-order");
+    const page = html(id, "product/sample-saree");
+    expect(page).not.toContain("product-enquiry");
+    expect(page).toContain("https://wa.me/");
+    expect(html(id, "")).toContain("Sample saree");
+    // On a design that had no product list the products follow the opening.
+    expect(site.pages[0]!.sections.map((s) => s.type).slice(0, 2)).toEqual(["hero", "catalogue"]);
+    // A product with nothing but its facts gets no empty column beside them.
+    expect(html(id, "product/sample-dupatta")).toContain('class="about solo"');
+    expect(page).not.toContain('class="about solo"');
+  });
+
+  it("asks for products where none were entered", async () => {
+    const { id } = await make("gift-shop", "boutique-saree", { languages: ["en"], products: [] });
+    expect(html(id, "collection")).toContain('data-placeholder="addProducts"');
+  });
+
+  for (const [industryId, templateId] of [["saree-store", "boutique-saree"], ["grocery-store", "business-modern"]] as const) {
+    it(`runs the shipped server tests of a ${industryId} website`, async () => {
+      // A grocery list is long: the owner must still be able to save it in the admin area.
+      const long = industryId === "grocery-store" ? [...products, ...Array.from({ length: 147 }, (_, i) => ({ name: `Sample item ${i + 1}` }))] : products;
+      const { id } = await make(industryId, templateId, { products: long });
+      const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+      expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+    }, 300_000);
+  }
+
+  it("passes the quality check and works alone after delivery, with the original pictures", async () => {
+    const { id } = await make("saree-store", "boutique-saree", { languages: ["en"] });
+    const report = await runQc(id);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    expect(report.checks.find((c) => c.name === "Lists can be narrowed")?.result).toBe("PASS");
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    expect(result.verified).toBe(true);
+    expect(existsSync(join(result.folder, "assets", "item.svg"))).toBe(true);
   }, 400_000);
 });
 

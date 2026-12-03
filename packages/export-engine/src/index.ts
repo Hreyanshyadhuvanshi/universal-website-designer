@@ -8,6 +8,7 @@ import type { QcReport } from "@uwe/quality-engine";
 import { type Check, reportMarkdown, summarise } from "@uwe/quality-engine/report";
 import { describe, scanTree } from "@uwe/quality-engine/scan";
 import { zipSync } from "fflate";
+import { registry } from "@uwe/site-kit/sections/index";
 import { serverModules } from "@uwe/site-kit/server/modules/index";
 import { packageDocuments } from "./documents";
 import { lockfilePath, runtimePackageJson, writeWebsiteSource } from "./runtime";
@@ -96,7 +97,7 @@ export async function exportProject(id: string, options: { draft?: boolean } = {
   const { components } = writeWebsiteSource({ site, siteDir: siteDir(id), target: source, packageName: slugify(record.businessName, "website"), version: `${version}.0` });
 
   const input = getInput(id);
-  const originals = [input.logo, input.heroImage, input.aboutImage, ...[input.services, input.products, input.team, input.gallery].flatMap((list) => list.map((i) => i.image))];
+  const originals = [input.logo, input.heroImage, input.aboutImage, ...[input.services, input.products, input.team, input.gallery, input.properties].flatMap((list) => list.map((i) => i.image))];
   mkdirSync(join(folder, "assets"), { recursive: true });
   let copied = 0;
   for (const file of new Set(originals.filter(Boolean))) {
@@ -105,7 +106,8 @@ export async function exportProject(id: string, options: { draft?: boolean } = {
   }
   if (!copied) writeFileAtomic(join(folder, "assets", "README.md"), "No images were supplied for this website.\n");
 
-  const pageCount = site.pages.length * site.locales.list.length + (site.features.serviceDetailPages ? site.content.services.length * site.locales.list.length : 0);
+  const itemPages = [...new Set(site.pages.flatMap((p) => p.sections.map((s) => s.type)))].reduce((sum, type) => sum + (registry[type]?.details?.(site).length ?? 0), 0);
+  const pageCount = (site.pages.length + itemPages + (site.features.serviceDetailPages ? site.content.services.length : 0)) * site.locales.list.length;
   for (const [file, text] of Object.entries(packageDocuments({ site, version, draft, pageCount, components }))) writeFileAtomic(join(folder, file), text);
   writeFileAtomic(join(folder, "LICENSE_NOTICES.md"), licenseNotices(source, modules.length > 0));
   // A readable copy of the database definition; the server applies the files inside website-source.

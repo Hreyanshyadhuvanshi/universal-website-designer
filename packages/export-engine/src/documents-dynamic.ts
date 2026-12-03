@@ -27,6 +27,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     ...(has("admission-enquiries") ? ["- Admission enquiries: sent through the website; staff record the status, a follow-up date and a note"] : []),
     ...(has("travel-requests") ? ["- Booking, trip or ride requests with dates: sent through the website; staff confirm, decline, complete or cancel them"] : []),
     ...(has("site-visits") ? ["- Site visit requests: sent from the visit page or from a property's own page; staff confirm a time, decline, complete or cancel and keep a private note"] : []),
+    ...(has("product-enquiries") ? ["- Product enquiries: sent from the enquiry page or from a product's own page; staff mark them replied, waiting for stock, completed or closed and keep a private note"] : []),
     ...(has("content-editing") ? ["- Editing of business details, opening hours, social links and lists (such as services and questions), with earlier versions"] : []),
     "- Fonts and images stored with the website (no third-party requests)",
   ];
@@ -146,6 +147,14 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             "",
           ]
         : []),
+      ...(has("product-enquiries")
+        ? [
+            "## Product enquiries",
+            "",
+            "Open **Product enquiries**. An enquiry orders and reserves nothing. Open it, call the person or use **Open WhatsApp with a reply started** and write price and availability yourself, then press **Mark as replied**, **Waiting for stock**, **Mark as completed** or **Close**. The website sends **nothing** by itself and counts no stock. The private note is for your team only. When a product runs out, open **Content**, then **Products**, and set its availability to **Out of stock**. Delete enquiries you no longer need.",
+            "",
+          ]
+        : []),
       ...(has("content-editing")
         ? [
             "## Changing text",
@@ -204,8 +213,9 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(has("food-requests") ? ["- Tables and orders are requests confirmed by staff: no seat or stock count, shopping cart, delivery address, order tracking or automatic confirmation."] : []),
       ...(has("travel-requests") ? ["- Booking requests only: no live availability, room, seat or vehicle inventory, fare or tariff calculation, channel manager, identity documents, cancellations by the visitor or reminders."] : []),
       ...(has("site-visits") ? ["- Site visits are requests confirmed by staff: no fixed slots, automatic confirmation, reminders, map, price search, booking amount, loan calculator or listing upload by outsiders. One picture per property."] : []),
+      ...(has("product-enquiries") ? ["- Product enquiries only: no shopping cart, order, reservation, stock count, delivery, delivery address, invoice or order tracking. Prices and availability are what the business types. One picture per product."] : []),
       ...(has("admission-enquiries") ? ["- Admission enquiries only: no application form, document upload, seat or fee management, student accounts or reminders."] : []),
-      has("appointment-requests") || has("food-requests") || has("admission-enquiries") || has("travel-requests") || has("site-visits") ? "- No online payment." : "- No online booking, shopping cart or payments.",
+      has("appointment-requests") || has("food-requests") || has("admission-enquiries") || has("travel-requests") || has("site-visits") || has("product-enquiries") ? "- No online payment." : "- No online booking, shopping cart or payments.",
       "- No email or message notification when something arrives; look in the admin area regularly.",
       "- No password reset by email and no two-step sign-in; accounts are managed with commands on the server.",
       "- Pictures, page layout and design cannot be edited in the admin area. The admin area is in English only.",
@@ -231,6 +241,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(has("admission-enquiries") ? ["- [ ] Test admission enquiry sent and followed up; course names, fees, batch dates, results and affiliations confirmed by the customer"] : []),
       ...(has("travel-requests") ? ["- [ ] Test booking request sent and confirmed; room, package or car names, rates, inclusions and cancellation terms confirmed by the customer"] : []),
       ...(has("site-visits") ? ["- [ ] Test site visit requested and confirmed"] : []),
+      ...(has("product-enquiries") ? ["- [ ] Test product enquiry sent and answered; product names, prices, availability, choices, return and warranty terms and the right to show the pictures confirmed by the customer"] : []),
       ...(site.content.properties.length ? ["- [ ] Every property or project confirmed by the customer: price, area and how it is measured, status, registration (such as RERA) number and the right to show its pictures"] : []),
       "- [ ] Automatic restart and regular off-server backups set up; one restore tried",
       "- [ ] Privacy notice published; legal / professional compliance reviewed",

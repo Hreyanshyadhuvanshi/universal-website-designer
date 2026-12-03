@@ -2,7 +2,7 @@
  * What the owner may edit, and how a submitted form becomes website content.
  * Images, page layout and design are deliberately not editable here.
  */
-import { emailSchema, type LText, phoneSchema, PROPERTY_PURPOSES, PROPERTY_STATES, PROPERTY_TYPES, type SiteConfig, webUrlSchema } from "../../../schema";
+import { AVAILABILITY, emailSchema, type LText, phoneSchema, PROPERTY_PURPOSES, PROPERTY_STATES, PROPERTY_TYPES, type SiteConfig, webUrlSchema } from "../../../schema";
 
 export interface Field {
   key: string;
@@ -101,6 +101,17 @@ const PROPERTY_FIELDS: Field[] = [
   plain("registration", "RERA or registration number (only the real one)"),
 ];
 
+const PRODUCT_FIELDS: Field[] = [text("name", "Name", true), text("summary", "Short summary"), text("price", "Price"), text("category", "Category")];
+/** More to say where every product has its own page. */
+const CATALOGUE_FIELDS: Field[] = [
+  ...PRODUCT_FIELDS,
+  choice("availability", "Availability", AVAILABILITY, { available: "Available", order: "Made to order", out: "Out of stock" }),
+  text("options", "Sizes, colours or choices"),
+  plain("code", "Item code"),
+  long("description", "Description"),
+  long("features", "Details, one point per line"),
+];
+
 /** Two headings are one when they agree in every language both of them have. */
 function sameHeading(a: LText, b: LText, locale: string): boolean {
   const map = (value: LText) => (typeof value === "string" ? { [locale]: value } : value) as Record<string, string>;
@@ -173,7 +184,7 @@ export const SECTIONS: EditableSection[] = [
   contentList("batches", "Batches", "batches", [text("name", "Batch name", true), text("course", "Course"), text("starts", "Starts (such as 5 January)"), text("days", "Days"), text("time", "Time"), text("teacher", "Teacher")], { name: "", course: "", starts: "", days: "", time: "", teacher: "" }),
   contentList("properties", "Properties and projects", "properties", PROPERTY_FIELDS, { name: "", purpose: "", type: "", status: "", location: "", price: "", size: "", configuration: "", summary: "", description: "", features: "", registration: "", image: "" }, "property"),
   MENU,
-  contentList("products", "Products", "products", [text("name", "Name", true), text("summary", "Short summary"), text("price", "Price"), text("category", "Category")], { name: "", summary: "", price: "", category: "", image: "" }, "product"),
+  { ...contentList("products", "Products", ["products", "catalogue"], PRODUCT_FIELDS, { name: "", summary: "", price: "", category: "", image: "", description: "", options: "", code: "", features: "", availability: "" }, "product"), maxItems: 300 },
   contentList(
     "team",
     "Team",
@@ -188,7 +199,7 @@ export const SECTIONS: EditableSection[] = [
 
 export function sectionsFor(site: SiteConfig): EditableSection[] {
   const types = new Set(site.pages.flatMap((p) => p.sections.map((s) => s.type)));
-  return SECTIONS.filter((s) => !s.sectionType || [s.sectionType].flat().some((type) => types.has(type)));
+  return SECTIONS.filter((s) => !s.sectionType || [s.sectionType].flat().some((type) => types.has(type))).map((s) => (s.key === "products" && types.has("catalogue") ? { ...s, fields: CATALOGUE_FIELDS } : s));
 }
 
 export const MAX_ITEMS = 100;

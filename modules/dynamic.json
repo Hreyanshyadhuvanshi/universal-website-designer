@@ -137,6 +137,26 @@
     "documentation": "A visitor asks for a day to see a property or project; staff confirm a time, decline, complete or cancel, keep a private note, see what else is confirmed that day and can start a WhatsApp confirmation. No fixed slots, automatic confirmation, reminders, booking amount or identity documents."
   },
   {
+    "id": "product-enquiries",
+    "name": "Product enquiries",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "components": [
+      "catalogue"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/product-enquiries/enquiries.test.ts"
+    ],
+    "documentation": "A visitor asks about a product or sends a list; staff mark it replied, waiting for stock, completed or closed, keep a private note and can start a WhatsApp reply. No cart, order, reservation, stock count, delivery or payment."
+  },
+  {
     "id": "content-editing",
     "name": "Basic content editing",
     "version": "1.0.0",

@@ -184,6 +184,30 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         if (listed) await ask(`property/${listed.id}/`, ".properties-detail", "Quality Check property page", false);
       }
 
+      const shopPage = site.pages.find((p) => p.sections.some((s) => s.type === "catalogue" && s.variant === "request"));
+      const item = site.content.products[0];
+      if (ids.includes("product-enquiries") && shopPage) {
+        const ask = async (path: string, scope: string, name: string, mistake: boolean) => {
+          const form = `${scope} form[action$="product-enquiry"]`;
+          await page.goto(`${url}/${path}`);
+          await page.fill(`${form} [name="name"]`, name);
+          await page.fill(`${form} [name="phone"]`, "+91 00000 00000");
+          await page.check(`${form} [name="consent"]`);
+          if (mistake) {
+            // Neither a product nor a message: the shop would not know what is wanted.
+            await submit(`${form} button[type="submit"]`);
+            await page.waitForSelector(".field-error");
+            await inspect("product-enquiry-error");
+          }
+          await page.fill(`${form} [name="message"]`, "Fictional question by the quality check.");
+          await submit(`${form} button[type="submit"]`);
+          await page.waitForURL(/\/product-enquiry\/sent/);
+        };
+        await ask(shopPage.slug ? `${shopPage.slug}/` : "", ".catalogue-request", "Quality Check shopper", true);
+        await inspect("product-enquiry-sent");
+        if (item) await ask(`product/${item.id}/`, ".catalogue-detail", "Quality Check product page", false);
+      }
+
       for (const kind of trips) {
         const asking = site.pages.find((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === kind)) as SiteConfig["pages"][number];
         const form = `.travelrequest-${kind} form`;
@@ -302,6 +326,21 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.goto(`${url}/admin/visits`);
         await inspect("visits");
         done.push(`${device}: site visit requested and confirmed`);
+      }
+      if (ids.includes("product-enquiries") && shopPage) {
+        await page.goto(`${url}/admin/product-enquiries?view=new`);
+        await page.getByRole("link", { name: item ? "Quality Check product page" : "Quality Check shopper" }).first().click();
+        await page.waitForURL(/\/admin\/product-enquiries\/\d+/);
+        if (item && !(await page.locator("main").textContent())?.includes("All enquiries about it")) throw new Error("the product of the enquiry is not shown");
+        await page.fill('main [name="note"]', "Fictional note by the quality check.");
+        await submit('main form[action$="/note"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        await submit('main button[name="status"][value="replied"]');
+        await page.waitForURL(/saved=1/);
+        await inspect("product-enquiry");
+        await page.goto(`${url}/admin/product-enquiries`);
+        await inspect("product-enquiries");
+        done.push(`${device}: product enquiry sent and answered`);
       }
       for (const kind of trips) {
         await page.goto(`${url}/admin/bookings?view=new`);

@@ -32,7 +32,7 @@ function staticDocuments({ site, version, draft, pageCount, components }: DocCon
     "- Fonts and images stored with the website (no third-party requests)",
     site.forms.endpoint ? "- Enquiry form posting to your configured form service" : "- Contact by phone, email and WhatsApp links (no enquiry form service configured)",
     ...(site.content.services.length ? [`- ${site.content.services.length} services${site.features.serviceDetailPages ? " with individual detail pages" : ""}`] : []),
-    ...(site.content.products.length ? [`- Catalogue of ${site.content.products.length} items with WhatsApp enquiry (no online payment)`] : []),
+    ...(site.content.products.length ? [`- Catalogue of ${site.content.products.length} items with WhatsApp enquiry (no online payment)${site.pages.some((p) => p.sections.some((s) => s.type === "catalogue")) ? ", a page for each and a list that can be narrowed" : ""}`] : []),
     ...(site.content.menu.length ? ["- Menu / price list"] : []),
     ...(site.content.properties.length ? [`- ${site.content.properties.length} properties or projects, each with its own page, and a list that can be narrowed`] : []),
     ...(site.content.gallery.length ? [`- Gallery with ${site.content.gallery.length} images`] : []),

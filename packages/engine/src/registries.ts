@@ -72,8 +72,12 @@ export const packSchema = z.object({
         page: z.string(),
         /** Placed after the first section of this type, otherwise before the closing call to action */
         after: z.string(),
+        /** Where to go instead of the end when the page has no section of that type */
+        orAfter: z.string().optional(),
         /** Take that section's place instead */
         replace: z.boolean().default(false),
+        /** When taking a place, keep the title, buttons and other settings the design gave that section */
+        keepProps: z.boolean().default(false),
         sections: z.array(sectionSchema).min(1),
       }),
     )
@@ -164,7 +168,11 @@ export function withPack(template: Template, pack: Pack): Template {
     if (!added.length) continue;
     const anchor = page.sections.findIndex((s) => s.type === insert.after);
     const closing = page.sections.findIndex((s) => s.type === "cta");
+    const replaced = insert.replace ? page.sections[anchor] : undefined;
+    if (replaced && insert.keepProps && added[0]) added[0].props = { ...added[0].props, ...replaced.props };
+    const other = page.sections.findIndex((s) => s.type === insert.orAfter);
     if (anchor >= 0) page.sections.splice(insert.replace ? anchor : anchor + 1, insert.replace ? 1 : 0, ...added);
+    else if (other >= 0) page.sections.splice(other + 1, 0, ...added);
     else page.sections.splice(closing < 0 ? page.sections.length : closing, 0, ...added);
   }
   return result;

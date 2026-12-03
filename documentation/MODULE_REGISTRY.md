@@ -11,6 +11,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | admission-enquiries | available | 3 | yes | customer-accounts | admission_enquiries |
 | travel-requests | available | 3 | yes | customer-accounts | travel_requests |
 | site-visits | available | 3 | yes | customer-accounts | site_visits |
+| product-enquiries | available | 3 | yes | customer-accounts | product_enquiries |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
@@ -236,6 +237,34 @@ Migrations: 0001_site_visits.sql.
 | VISIT_REQUEST_LIMIT_PER_HOUR | 5 | Most visit requests accepted from one network address in an hour. |
 | VISIT_REQUEST_TOTAL_PER_HOUR | 200 | Most visit requests accepted from everyone in an hour (protects the disk). |
 | VISIT_REQUEST_MAX_DAYS_AHEAD | 90 | How many days ahead a visitor may ask for. |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
+
+### product-enquiries 1.0.0
+
+A visitor asks about a product or sends a list; staff mark it replied, waiting for stock, completed or closed, keep a private note and can start a WhatsApp reply. No cart, order, reservation, stock count, delivery or payment.
+
+Migrations: 0001_product_enquiries.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| POST | /product-enquiry | public | origin | Receive a product enquiry |
+| GET | /product-enquiry/sent | public | none | Thank-you page |
+| GET | /admin/product-enquiries | product-enquiries.read | none | List of product enquiries |
+| GET | /admin/product-enquiries/:id | product-enquiries.read | none | One enquiry |
+| POST | /admin/product-enquiries/:id/note | product-enquiries.update | session | Save the private note |
+| POST | /admin/product-enquiries/:id/status | product-enquiries.update | session | Mark as replied, waiting, completed or closed, or reopen |
+| POST | /admin/product-enquiries/:id/delete | product-enquiries.delete | session | Delete an enquiry |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| product-enquiries.read | owner, manager, employee | See product enquiries |
+| product-enquiries.update | owner, manager, employee | Mark product enquiries and keep notes |
+| product-enquiries.delete | owner | Delete product enquiries permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| PRODUCT_ENQUIRY_LIMIT_PER_HOUR | 5 | Most product enquiries accepted from one network address in an hour. |
+| PRODUCT_ENQUIRY_TOTAL_PER_HOUR | 200 | Most product enquiries accepted from everyone in an hour (protects the disk). |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
 ### content-editing 1.0.0

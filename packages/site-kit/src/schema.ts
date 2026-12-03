@@ -78,6 +78,8 @@ export const serviceSchema = z.object({
   features: optionalText,
   image: imageKey,
 });
+/** Only what the business says; no stock is counted. */
+export const AVAILABILITY = ["", "available", "order", "out"] as const;
 export const productSchema = z.object({
   id: idSchema,
   name: textSchema,
@@ -85,7 +87,16 @@ export const productSchema = z.object({
   price: optionalText,
   category: optionalText,
   image: imageKey,
+  description: optionalText,
+  /** Sizes, colours or other choices, in the business's own words */
+  options: optionalText,
+  /** Item code exactly as the business uses it */
+  code: z.string().default(""),
+  /** One point per line */
+  features: optionalText,
+  availability: z.enum(AVAILABILITY).default(""),
 });
+export type Product = z.infer<typeof productSchema>;
 /** Only the business may say what a dish contains; empty shows no mark. */
 export const DIETS = ["", "veg", "nonveg", "egg"] as const;
 export const menuGroupSchema = z.object({
@@ -244,7 +255,7 @@ export const pageSchema = z.object({
 export type Page = z.infer<typeof pageSchema>;
 
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -311,6 +322,9 @@ export const siteSchema = z
       }
       if (site.server.modules.includes("site-visits") && !site.pages.some((p) => p.sections.some((s) => s.type === "properties" && s.variant === "visit"))) {
         fail("site visit requests need a page with a site visit form");
+      }
+      if (site.server.modules.includes("product-enquiries") && !site.pages.some((p) => p.sections.some((s) => s.type === "catalogue" && s.variant === "request"))) {
+        fail("product enquiries need a page with a product enquiry form");
       }
     }
     const pageIds = new Set(site.pages.map((p) => p.id));

@@ -141,6 +141,12 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
       expect(sent.status === 303 && sent.location.startsWith("/visit-request/sent"), `site visit request ${sent.status}`);
       received.push({ page: "/admin/visits", text: name });
     }
+    if (modules.includes("product-enquiries")) {
+      const name = `Verification ${randomBytes(4).toString("hex")}`;
+      const sent = await get("/product-enquiry", { name, phone: "+91 00000 00000", email: "", product: "", option: "", quantity: "", message: "Verification question", consent: "yes", locale: "en", company_url: "" });
+      expect(sent.status === 303 && sent.location.startsWith("/product-enquiry/sent"), `product enquiry ${sent.status}`);
+      received.push({ page: "/admin/product-enquiries", text: name });
+    }
     if (modules.includes("travel-requests")) {
       const day = (ahead: number) => new Date(Date.now() + ahead * 86_400_000).toISOString().slice(0, 10);
       for (const kind of ["stay", "tour", "ride"].filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === k)))) {

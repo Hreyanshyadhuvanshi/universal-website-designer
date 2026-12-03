@@ -181,6 +181,24 @@ Personal data, including pick-up and drop places. No identity documents and no p
 
 Personal data. No identity documents, income details or payment data are asked for. Kept until the owner deletes it.
 
+## product-enquiries
+
+### product_enquiries
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| name, phone | TEXT | required |
+| email | TEXT | optional |
+| product_id, product_name | TEXT | the product as listed when the enquiry was sent, or empty; the name stays if the product is later changed or removed |
+| wanted_option, quantity | TEXT | size or colour and quantity as the visitor typed them, optional |
+| message | TEXT | visitor's text, up to 1000 characters; may be a shopping list |
+| staff_note | TEXT | staff only, up to 2000 characters, never shown to visitors or written to the activity log |
+| locale | TEXT | language of the form |
+| status | TEXT | `new`, `replied`, `waiting` (for stock), `completed` or `closed` |
+
+Personal data. No delivery address and no payment data are asked for. Kept until the owner deletes it.
+
 ## content-editing
 
 ### content_revisions

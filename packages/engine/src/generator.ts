@@ -111,7 +111,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   const uniqueGallery = gallery.filter((g, i) => gallery.findIndex((x) => x.image === g.image) === i);
 
   const shows = (type: string) => pages.some((p) => p.sections.some((s) => s.type === type));
-  if (input.products.length && !shows("products")) notes.push(`Products were entered but this website has no product list${shows("properties") ? "; enter listings as properties or projects" : ""}.`);
+  if (input.products.length && !shows("products") && !shows("catalogue")) notes.push(`Products were entered but this website has no product list${shows("properties") ? "; enter listings as properties or projects" : ""}.`);
   if (input.properties.length && !shows("properties")) notes.push("Properties were entered but this website has no property list; choose a property or construction business.");
 
   const ids = new Set(pages.map((p) => p.id));

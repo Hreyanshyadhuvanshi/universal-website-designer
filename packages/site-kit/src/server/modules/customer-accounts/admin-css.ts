@@ -38,7 +38,7 @@ th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid #e4e6eb;vertic
 tr.new td{font-weight:700}
 .badge{display:inline-block;font-size:.8rem;font-weight:700;padding:.05rem .55rem;border-radius:99px;background:#e6e8ee;color:#2d323c}
 .badge-new{background:#dbe8ff;color:#0f3678}
-.badge-confirmed,.badge-admitted{background:#d9f0df;color:#14421f}
+.badge-confirmed,.badge-admitted,.badge-completed{background:#d9f0df;color:#14421f}
 .badge-declined,.badge-cancelled{background:#fbe0e2;color:#6d1119}
 .tiles{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));list-style:none;margin:0;padding:0}
 .tiles a{display:block;background:#fff;border:1px solid #d8dbe2;border-radius:8px;padding:1.25rem;font-weight:700;text-decoration:none}

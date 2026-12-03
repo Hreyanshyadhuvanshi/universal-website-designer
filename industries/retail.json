@@ -13,8 +13,9 @@
       "product-catalogue"
     ],
     "complianceNotes": [
-      "Review consumer protection, return policy and GST disclosure requirements."
-    ]
+      "Review consumer protection, return policy and GST disclosure requirements.", "Confirm every product's price, availability and details with the customer before publishing."
+    ],
+    "pack": "retail"
   },
   {
     "id": "saree-store",
@@ -30,8 +31,9 @@
       "product-catalogue"
     ],
     "complianceNotes": [
-      "Review consumer protection, return policy and GST disclosure requirements."
-    ]
+      "Review consumer protection, return policy and GST disclosure requirements.", "Confirm every product's price, availability and details with the customer before publishing."
+    ],
+    "pack": "retail"
   },
   {
     "id": "jewellery-store",
@@ -47,8 +49,9 @@
       "product-catalogue"
     ],
     "complianceNotes": [
-      "Review consumer protection, return policy and GST disclosure requirements."
-    ]
+      "Review consumer protection, return policy and GST disclosure requirements.", "Confirm every product's price, availability and details with the customer before publishing."
+    ],
+    "pack": "retail"
   },
   {
     "id": "grocery-store",
@@ -64,8 +67,9 @@
       "product-catalogue"
     ],
     "complianceNotes": [
-      "Review consumer protection, return policy and GST disclosure requirements."
-    ]
+      "Review consumer protection, return policy and GST disclosure requirements.", "Confirm every product's price, availability and details with the customer before publishing."
+    ],
+    "pack": "retail"
   },
   {
     "id": "electronics-store",
@@ -81,8 +85,9 @@
       "product-catalogue"
     ],
     "complianceNotes": [
-      "Review consumer protection, return policy and GST disclosure requirements."
-    ]
+      "Review consumer protection, return policy and GST disclosure requirements.", "Confirm every product's price, availability and details with the customer before publishing."
+    ],
+    "pack": "retail"
   },
   {
     "id": "furniture-store",
@@ -98,8 +103,9 @@
       "product-catalogue"
     ],
     "complianceNotes": [
-      "Review consumer protection, return policy and GST disclosure requirements."
-    ]
+      "Review consumer protection, return policy and GST disclosure requirements.", "Confirm every product's price, availability and details with the customer before publishing."
+    ],
+    "pack": "retail"
   },
   {
     "id": "gift-shop",
@@ -115,8 +121,9 @@
       "product-catalogue"
     ],
     "complianceNotes": [
-      "Review consumer protection, return policy and GST disclosure requirements."
-    ]
+      "Review consumer protection, return policy and GST disclosure requirements.", "Confirm every product's price, availability and details with the customer before publishing."
+    ],
+    "pack": "retail"
   },
   {
     "id": "hardware-store",
@@ -132,8 +139,9 @@
       "product-catalogue"
     ],
     "complianceNotes": [
-      "Review consumer protection, return policy and GST disclosure requirements."
-    ]
+      "Review consumer protection, return policy and GST disclosure requirements.", "Confirm every product's price, availability and details with the customer before publishing."
+    ],
+    "pack": "retail"
   },
   {
     "id": "bookstore",
@@ -149,7 +157,8 @@
       "product-catalogue"
     ],
     "complianceNotes": [
-      "Review consumer protection, return policy and GST disclosure requirements."
-    ]
+      "Review consumer protection, return policy and GST disclosure requirements.", "Confirm every product's price, availability and details with the customer before publishing."
+    ],
+    "pack": "retail"
   }
 ]

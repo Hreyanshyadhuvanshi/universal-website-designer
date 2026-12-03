@@ -1,7 +1,7 @@
 /**
  * End-to-end demonstration with a clearly fictional business:
  * create → generate → quality check → draft export → independent verification,
- * once as a static website, once as a dynamic one, once as a clinic, a gym, a restaurant, a coaching institute, a hotel and a property agency.
+ * once as a static website, once as a dynamic one, once as a clinic, a gym, a restaurant, a coaching institute, a hotel, a property agency and a saree shop.
  * All exports stay drafts because only a person may approve a website.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -278,4 +278,28 @@ const propertyReady = await deliver("Demo customer (fictional, property)", {
   highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
   faqs: [{ q: L("Is this a real agency?", "क्या यह असली एजेंसी है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
 });
-if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady) process.exitCode = 2;
+console.log("Shop website (retail pack: catalogue that narrows, product pages, product enquiries)");
+const retailReady = await deliver("Demo customer (fictional, shop)", {
+  ...input,
+  mode: "dynamic",
+  businessName: "Sample Rang Sarees",
+  industryId: "saree-store",
+  templateId: "boutique-saree",
+  tagline: L("A fictional saree shop for demonstration", "प्रदर्शन के लिए एक काल्पनिक साड़ी की दुकान"),
+  description: L(
+    "Sample Rang Sarees is a fictional shop used to demonstrate this website engine. Its products, prices and item codes are made-up samples.",
+    "सैंपल रंग साड़ीज़ इस वेबसाइट इंजन को दिखाने के लिए बनाई गई एक काल्पनिक दुकान है। इसके सामान, कीमत और कोड सिर्फ़ नमूने हैं।",
+  ),
+  servicesCsv: undefined,
+  services: [],
+  products: [
+    { name: L("Sample silk saree", "नमूना रेशमी साड़ी"), category: L("Silk", "रेशम"), availability: "available", price: L("₹0,000", "₹0,000"), summary: L("Sample product.", "नमूना सामान।"), description: L("A made-up saree used to show the layout.", "लेआउट दिखाने के लिए बनाई गई काल्पनिक साड़ी।"), options: L("Sample colours", "नमूना रंग"), code: "SAMPLE-1", features: L("Sample detail one\nSample detail two", "नमूना विवरण एक\nनमूना विवरण दो"), image: "work-3.svg" },
+    { name: L("Sample wedding saree", "नमूना शादी की साड़ी"), category: L("Silk", "रेशम"), availability: "order", price: L("₹00,000", "₹00,000"), summary: L("Sample product.", "नमूना सामान।"), image: "work-1.svg" },
+    { name: L("Sample cotton saree", "नमूना सूती साड़ी"), category: L("Cotton", "सूती"), availability: "available", price: L("₹000", "₹000"), summary: L("Sample product.", "नमूना सामान।"), image: "work-2.svg" },
+    { name: L("Sample printed saree", "नमूना छपाई वाली साड़ी"), category: L("Cotton", "सूती"), availability: "out", price: L("₹000", "₹000"), summary: L("Sample product.", "नमूना सामान।") },
+  ],
+  team: [{ name: L("Sample Owner", "नमूना मालिक"), role: L("Sample role", "नमूना पद") }],
+  highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
+  faqs: [{ q: L("Is this a real shop?", "क्या यह असली दुकान है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
+});
+if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady) process.exitCode = 2;

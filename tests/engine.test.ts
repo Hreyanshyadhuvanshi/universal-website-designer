@@ -160,6 +160,19 @@ describe("imports and scans", () => {
     expect(() => parseInput({ ...fullInput, properties: [{ name: "Bad", type: "castle" }] })).toThrow(/type/);
   });
 
+  it("takes what a shop says about a product, from the wizard box and CSV", () => {
+    const [saree] = parseList("products", "Sample saree // नमूना साड़ी | Short | 000 | Silk | saree.jpg | In stock | Red; blue | S-1 | One; Two");
+    expect(saree).toMatchObject({ category: "Silk", image: "saree.jpg", availability: "In stock", code: "S-1", features: "One\nTwo" });
+    expect(parseList("products", formatList("products", [saree]))).toEqual([saree]);
+    // The short lines typed before these columns existed still mean the same.
+    expect(parseList("products", "Sample | Short | 000 | Silk")[0]).toMatchObject({ name: "Sample", category: "Silk", availability: "", code: "" });
+    const csv = importList("products", "name,availability,options,code,features\nSample lamp,sold out,Two sizes,L-1,One; Two");
+    const { products } = parseInput({ ...fullInput, products: [saree, ...csv, { name: "Bare" }] });
+    expect(products.map((p) => p.availability)).toEqual(["available", "out", ""]);
+    expect(products[1]).toMatchObject({ options: "Two sizes", code: "L-1", features: "One\nTwo" });
+    expect(() => parseInput({ ...fullInput, products: [{ name: "Bad", availability: "maybe" }] })).toThrow(/availability/);
+  });
+
   it("reads CSV with quotes and Hindi columns", () => {
     expect(parseCsv('name,summary\n"A, B","say ""hi"""')).toEqual([{ name: "A, B", summary: 'say "hi"' }]);
     expect(importList("services", "name,name_hi\nTea,चाय")).toEqual([{ name: { en: "Tea", hi: "चाय" } }]);

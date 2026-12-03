@@ -50,12 +50,14 @@
       "catalogue"
     ],
     "components": [
-      "products"
+      "products",
+      "catalogue"
     ],
     "tests": [
-      "tests/engine.test.ts"
+      "tests/engine.test.ts",
+      "tests/dynamic.test.ts"
     ],
-    "documentation": "Catalogue with WhatsApp enquiry per item. No cart or payment."
+    "documentation": "Catalogue with a WhatsApp enquiry per item; shops also get a page per product and a list narrowed by category and availability without scripts. No cart, stock count or payment."
   },
   {
     "id": "restaurant-menu",

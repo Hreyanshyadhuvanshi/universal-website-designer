@@ -26,7 +26,7 @@ const rows = (text: string) =>
 
 export const LISTS = {
   services: ["name", "summary", "price", "duration", "image", "category", "capacity", "features"],
-  products: ["name", "summary", "price", "category", "image"],
+  products: ["name", "summary", "price", "category", "image", "availability", "options", "code", "features"],
   team: ["name", "role", "bio", "image", "qualifications", "registration", "timings"],
   faqs: ["q", "a"],
   highlights: ["title", "text"],
@@ -49,7 +49,7 @@ export function parseList(key: ListKey, text: string, previous: any[] = []): any
     const entries = columns.map((c, i) => {
       const cell = cells[i] ?? "";
       // File names, numbers and fixed choices are the same in every language.
-      if (["image", "registration", "purpose", "type", "status"].includes(c)) return [c, cell] as const;
+      if (["image", "registration", "purpose", "type", "status", "availability", "code"].includes(c)) return [c, cell] as const;
       return [c, c === "features" ? toLines(toText(cell)) : toText(cell)] as const;
     });
     const item = Object.fromEntries(entries) as Record<string, unknown>;

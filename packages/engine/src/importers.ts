@@ -40,12 +40,13 @@ export function parseCsv(text: string): Record<string, string>[] {
 
 /**
  * Turn CSV rows into wizard lists. Columns: name, summary, description, price, duration,
- * category, capacity, features (points separated by ";") and, for properties, purpose, type,
+ * category, capacity, features (points separated by ";"), for products also availability,
+ * options and code, and for properties purpose, type,
  * location, size, configuration, status and registration. A column such as name_hi supplies
  * the Hindi text of name.
  */
 export function importList(kind: "services" | "products" | "faqs" | "properties", csv: string): Record<string, unknown>[] {
-  const allowed = { services: ["name", "summary", "description", "price", "duration", "category", "capacity", "features"], products: ["name", "summary", "price", "category"], faqs: ["q", "a"], properties: ["name", "purpose", "type", "location", "price", "size", "configuration", "status", "summary", "description", "features", "registration"] }[kind];
+  const allowed = { services: ["name", "summary", "description", "price", "duration", "category", "capacity", "features"], products: ["name", "summary", "price", "category", "availability", "options", "code", "description", "features"], faqs: ["q", "a"], properties: ["name", "purpose", "type", "location", "price", "size", "configuration", "status", "summary", "description", "features", "registration"] }[kind];
   const key = allowed[0] as string;
   const rows = parseCsv(csv);
   if (rows.length && !(key in (rows[0] as object))) throw new Error(`CSV for ${kind} needs a "${key}" column`);

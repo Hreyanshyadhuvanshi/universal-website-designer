@@ -1,4 +1,4 @@
-# Project status — verified 2026-12-03 (version 0.1.0 plus bakery designs, Phase 3 foundation, clinic pack, three more clinic designs, salon, fitness, food, education, hotel, travel, property and project packs)
+# Project status — verified 2026-12-03 (version 0.1.0 plus bakery designs, Phase 3 foundation, clinic pack, three more clinic designs, salon, fitness, food, education, hotel, travel, property, project and retail packs)
 
 **Milestones reached:**
 1. Static workflow: create project → industry → template → details → generate → preview → quality check → human approval → independent export → clean-folder verification → ZIP.
@@ -6,11 +6,20 @@
 
 3. First profession pack, **clinic**: appointment page for nine healthcare industries, doctor details, and on dynamic websites appointment requests that staff confirm.
 
-4. Further profession packs: **salon**, **fitness**, and **food** (`dining` for restaurants and cafes, `food-orders` for bakeries, sweet shops, caterers and cloud kitchens) with table and order requests, food marks and menu editing; and **education** (schools, colleges, coaching institutes, tutors, training centres) with batches and admission enquiries; and **hotel and travel** (`stay` for hotels, resorts and guest houses, `tours` for travel agencies, `taxi` for taxi and car rental) with rooms, packages or cars and booking, trip or ride requests; and **property** (`property` for real estate agencies and builders, `projects` for construction companies) with a list that can be narrowed, a page for each entry and site visit requests.
+4. Further profession packs: **salon**, **fitness**, and **food** (`dining` for restaurants and cafes, `food-orders` for bakeries, sweet shops, caterers and cloud kitchens) with table and order requests, food marks and menu editing; and **education** (schools, colleges, coaching institutes, tutors, training centres) with batches and admission enquiries; and **hotel and travel** (`stay` for hotels, resorts and guest houses, `tours` for travel agencies, `taxi` for taxi and car rental) with rooms, packages or cars and booking, trip or ride requests; and **property** (`property` for real estate agencies and builders, `projects` for construction companies) with a list that can be narrowed, a page for each entry and site visit requests; and **retail** (nine kinds of shop) with a product catalogue that can be narrowed, a page for each product and product enquiries.
 
 ## Verified on this PC (Windows 11, Node 26.14.0)
 | What | Result |
 |---|---|
+| After the retail pack: `npm run check` (type check, lint, 64 tests) | PASS |
+| All 19 templates after the retail pack | PASS: 0 FAIL, 0 WARNING (`boutique-saree` and `estate-prime` 23 checks including the list filter, the others 22) |
+| `npm run demo`: nine fictional draft exports verified, CLIENT-0010 is the saree shop (smoke test includes a product enquiry, before and after a restart) | PASS |
+| Saree shop (`boutique-saree`), fictional, dynamic, English + Hindi: quality check | 28 PASS, 0 FAIL, 0 WARNING, 4 NOT TESTED, 3 NOT APPLICABLE; draft export verified |
+| Real browser, temporary data: list filter (also by keyboard), enquiry from a product page, Hindi phone enquiry and its error message; owner saves a product change and adds a product, which gets its own page | PASS |
+| Product pages, filter and admin screens: desktop, 375 px phone, Hindi, static `business-modern` (screenshots viewed) | looked at; an empty column on a bare product page and products placed too low on a general design fixed |
+| Grocery shop with 150 products: shipped server tests, including saving the unchanged product form in the admin area | PASS |
+| The other shop types: full quality check and export | NOT TESTED (module tests on saree and grocery websites, static hardware shop pages and screenshots only) |
+| Dashboard "Products" box with the new columns in a browser | NOT TESTED (box text and CSV covered by an automated test) |
 | After the property and project packs: `npm run check` (type check, lint, 57 tests) | PASS |
 | All 19 templates after the property and project packs | PASS: 0 FAIL, 0 WARNING (`estate-prime` 23 checks including the list filter, the others 22) |
 | `npm run demo`: eight fictional draft exports verified, CLIENT-0009 is the property agency (smoke test includes a site visit request, before and after a restart) | PASS |
@@ -65,7 +74,7 @@
 Measured on the demo: quality check about 11 s static, 31 s dynamic; export with verification about 9 s static, 25 s dynamic.
 
 ## Status by level
-- **Tested:** static and catalogue generation, 23 sections, 19 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `appointment-requests`, `food-requests`, `admission-enquiries`, `travel-requests`, `site-visits`, `content-editing`; clinic, salon, fitness, food, education, hotel, travel, property and project packs.
+- **Tested:** static and catalogue generation, 24 sections, 19 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `appointment-requests`, `food-requests`, `admission-enquiries`, `travel-requests`, `site-visits`, `product-enquiries`, `content-editing`; clinic, salon, fitness, food, education, hotel, travel, property, project and retail packs.
 - **Built, not tested live:** Netlify/Vercel/nginx/Docker configurations, enquiry form with an external service, "mark delivered/published", dynamic deployment.
 - **Not built:** PostgreSQL, notifications, password reset, staff account screens, image editing, blog, visual editor, booking, e-commerce, AI generator, deployment centre, quotations/invoices, upgrades.
 - **Not production-ready yet:** dynamic websites need a trial deployment with HTTPS; Hindi proof-reading; real photographs; first real customer trial.
@@ -77,9 +86,10 @@ Measured on the demo: quality check about 11 s static, 31 s dynamic; export with
 - Try the salon and gym demo and say what they still need.
 - Try the restaurant demo (table and order requests, menu editing) and say what it still needs; proof-read its Hindi wording.
 - Try the coaching demo (admission enquiry, follow-up, batches) and say what it still needs; proof-read its Hindi wording.
-- Decide: designs for any trade, the next profession pack (Retail is proposed), and whether to try a real deployment (hosting may cost money).
+- Decide: designs for any trade, the next profession pack (Professional is proposed), and whether to try a real deployment (hosting may cost money).
+- Try the shop demo (list filter, product page, enquiry, product editing) and say what the retail pack still needs; proof-read its Hindi wording.
 - Try the hotel demo (booking request, confirm, room editing) and say what the hotel, travel agency and taxi packs still need; proof-read their Hindi wording.
 - Try the property demo (list filter, property page, site visit request, property editing) and say what the property and project packs still need; proof-read their Hindi wording.
 - No real customer export has been approved; demo exports are DRAFTS on purpose.
 
-See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo), CLIENT-0004 (clinic demo), CLIENT-0005 (gym demo), CLIENT-0006 (restaurant demo), CLIENT-0007 (coaching demo), CLIENT-0008 (hotel demo), CLIENT-0009 (property demo).
+See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo), CLIENT-0004 (clinic demo), CLIENT-0005 (gym demo), CLIENT-0006 (restaurant demo), CLIENT-0007 (coaching demo), CLIENT-0008 (hotel demo), CLIENT-0009 (property demo), CLIENT-0010 (saree shop demo).

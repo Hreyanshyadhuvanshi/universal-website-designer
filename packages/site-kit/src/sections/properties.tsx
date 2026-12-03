@@ -6,7 +6,7 @@
 import type { DetailPage, RenderContext, SectionDef } from "../context";
 import type { UiKey } from "../i18n";
 import { pick } from "../i18n";
-import { Actions, DirectContact, Head, Included, Picture, Placeholder, requestCss, sectionClass } from "../parts";
+import { Actions, detailCss, DirectContact, entryUrl, Facts, Finder, Head, Included, listingCss, Picture, Placeholder, requestCss, sectionClass, Shelf } from "../parts";
 import { type Property, PROPERTY_PURPOSES, PROPERTY_TYPES, type SiteConfig } from "../schema";
 
 export const PURPOSE_LABELS = { sale: "propSale", rent: "propRent" } as const;
@@ -140,11 +140,10 @@ function Tags({ ctx, property }: { ctx: RenderContext; property: Property }) {
 
 const facts = (ctx: RenderContext, p: Property) => [ctx.t(p.location), ctx.t(p.configuration), ctx.t(p.size)].filter(Boolean).join(" · ");
 
-const detailUrl = (ctx: RenderContext, p: Property) => ctx.pathUrl(`${ctx.locale === ctx.site.locales.default ? "" : `${ctx.locale}/`}${propertySlug(p)}/`);
 
 function Card({ ctx, property, className }: { ctx: RenderContext; property: Property; className?: string }) {
   return (
-    <li className={className ? `prop ${className}` : "prop"}>
+    <li className={className ? `entry prop ${className}` : "entry prop"}>
       <article className="card">
         {property.image ? (
           <Picture ctx={ctx} image={property.image} sizes="(min-width: 900px) 33vw, 100vw" />
@@ -158,7 +157,7 @@ function Card({ ctx, property, className }: { ctx: RenderContext; property: Prop
         <p className="muted">{facts(ctx, property)}</p>
         <p className="price">{ctx.t(property.price)}</p>
         <p className="muted">{ctx.t(property.summary)}</p>
-        <a className="more" href={detailUrl(ctx, property)} aria-label={`${ctx.ui("details")}: ${ctx.t(property.name)}`}>
+        <a className="more" href={entryUrl(ctx, propertySlug(property))} aria-label={`${ctx.ui("details")}: ${ctx.t(property.name)}`}>
           {ctx.ui("details")} →
         </a>
       </article>
@@ -186,48 +185,17 @@ function filters(ctx: RenderContext) {
 
 const PURPOSE_VALUES = PROPERTY_PURPOSES.filter((v) => v !== "");
 const TYPE_VALUES = PROPERTY_TYPES.filter((v) => v !== "");
-/** One rule for every choice there can be, so that the style sheet never depends on the entries. */
-const NARROW = [...PURPOSE_VALUES, ...TYPE_VALUES, ...Array.from({ length: MAX_PLACES }, (_, i) => `at${i}`)]
-  .map((key) => `.properties:has(.f-${key}:checked) .prop:not(.is-${key}){display:none}`)
-  .join("\n");
 
 function Listing({ ctx }: { ctx: RenderContext }) {
   const { groups, marks } = filters(ctx);
   return (
     <>
-      {groups.length ? (
-        <form className="finder" aria-label={ctx.ui("propFilter")}>
-          {groups.map((group) => (
-            <fieldset key={group.id}>
-              <legend>{ctx.ui(group.label)}</legend>
-              <div className="chips">
-                <label>
-                  <input type="radio" name={group.id} defaultChecked />
-                  <span>{ctx.ui("propAll")}</span>
-                </label>
-                {group.options.map((option) => (
-                  <label key={option.key}>
-                    <input type="radio" name={group.id} className={`f-${option.key}`} />
-                    <span>{option.text}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          ))}
-          <button type="reset" className="clear">
-            {ctx.ui("propClear")}
-          </button>
-        </form>
-      ) : null}
-      <div className="shelf">
-        <ul className="grid listings">
-          {ctx.site.content.properties.map((p) => (
-            <Card key={p.id} ctx={ctx} property={p} className={marks(p)} />
-          ))}
-        </ul>
-        {/* The number is counted by the style sheet, so it follows the choices above. */}
-        {groups.length ? <p className="shown">{ctx.ui("propShown")}</p> : null}
-      </div>
+      <Finder ctx={ctx} groups={groups} />
+      <Shelf ctx={ctx} counted={groups.length > 0}>
+        {ctx.site.content.properties.map((p) => (
+          <Card key={p.id} ctx={ctx} property={p} className={marks(p)} />
+        ))}
+      </Shelf>
     </>
   );
 }
@@ -247,6 +215,7 @@ function Detail({ ctx, property }: { ctx: RenderContext; property: Property }) {
   ];
   const description = ctx.t(property.description) || ctx.t(property.summary);
   const features = ctx.t(property.features);
+  const story = !!(ctx.asset(property.image) || description || features);
   return (
     <article className="section properties properties-detail">
       <div className="wrap">
@@ -255,29 +224,22 @@ function Detail({ ctx, property }: { ctx: RenderContext; property: Property }) {
         </p>
         <Tags ctx={ctx} property={property} />
         <h1>{ctx.t(property.name)}</h1>
-        <div className="about">
-          <div>
-            {property.image ? <Picture ctx={ctx} image={property.image} sizes="(min-width: 900px) 60vw, 100vw" eager /> : null}
-            {description ? <p className="lead">{description}</p> : null}
-            {features ? (
-              <>
-                <h2 className="sub">{ctx.ui("propFeatures")}</h2>
-                <Included text={features} />
-              </>
-            ) : null}
-          </div>
+        <div className={story ? "about" : "about solo"}>
+          {story ? (
+            <div>
+              {property.image ? <Picture ctx={ctx} image={property.image} sizes="(min-width: 900px) 60vw, 100vw" eager /> : null}
+              {description ? <p className="lead">{description}</p> : null}
+              {features ? (
+                <>
+                  <h2 className="sub">{ctx.ui("propFeatures")}</h2>
+                  <Included text={features} />
+                </>
+              ) : null}
+            </div>
+          ) : null}
           <div className="facts">
             {ctx.t(property.price) ? <p className="price">{ctx.t(property.price)}</p> : null}
-            <dl>
-              {rows
-                .filter(([, value]) => value)
-                .map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{ctx.ui(label)}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-            </dl>
+            <Facts ctx={ctx} rows={rows} />
             <p className="muted small">{ctx.ui("propNote")}</p>
           </div>
         </div>
@@ -307,45 +269,12 @@ const details = (site: SiteConfig): DetailPage[] =>
   }));
 
 const css = `${requestCss(".visitbox")}
-.properties .listings{list-style:none;margin:0;padding:0;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
-.properties .prop{display:flex;counter-increment:shown}
-.properties .prop .card{display:flex;flex-direction:column;gap:.55rem;width:100%}
+${listingCss(".properties", [...PURPOSE_VALUES, ...TYPE_VALUES, ...Array.from({ length: MAX_PLACES }, (_, i) => `at${i}`)])}
+${detailCss(".properties-detail")}
+.properties .listings{grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
 .properties .card>img,.properties .card>.tile{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius);margin-bottom:.35rem}
 .properties .card>.tile{display:grid;place-items:center;padding:1rem;text-align:center;background:var(--surface);border:1px solid var(--border);font-family:var(--font-heading);font-size:1.35rem;color:var(--link)}
-.properties .card p:empty{display:none}
-.properties .price{font-family:var(--font-heading);font-size:1.25rem;font-weight:700}
-.properties .more{margin-top:auto;padding-top:.5rem;font-weight:600}
-.properties .tags{display:flex;flex-wrap:wrap;gap:.4rem;margin:0}
-.properties .tags span{font-size:.8rem;font-weight:700;padding:.15rem .65rem;border:1px solid var(--border);border-radius:99px;background:var(--surface);color:var(--text)}
-.properties .tags.gone span{background:var(--text);border-color:var(--text);color:var(--bg)}
-.properties .shelf{display:flex;flex-direction:column;counter-reset:shown}
-.properties .shown{order:-1;font-weight:600;margin:0 0 1rem}
-.properties .shown::after{content:" " counter(shown)}
-.properties .finder{display:none;gap:1rem;margin-bottom:2rem}
-.properties .finder fieldset{border:0;margin:0;padding:0;min-width:0}
-.properties .finder legend{padding:0;margin-bottom:.45rem;font-weight:700;font-size:.95rem}
-.properties .chips{display:flex;flex-wrap:wrap;gap:.5rem}
-.properties .chips label{position:relative}
-.properties .chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.properties .chips span{display:flex;align-items:center;min-height:2.75rem;padding:.35rem 1.1rem;border:1px solid var(--muted);border-radius:var(--radius-button);font-size:.95rem;font-weight:600}
-.properties .chips input:checked+span{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
-.properties .chips input:focus-visible+span{outline:3px solid var(--link);outline-offset:3px}
-.properties .clear{justify-self:start;min-height:2.75rem;padding:0;border:0;background:none;color:var(--link);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
-@supports selector(:has(*)){.properties .finder{display:grid}}
-${NARROW}
-.properties-detail h1{font-size:clamp(2rem,4.5vw,3.25rem);margin:.6rem 0 1.5rem}
-.properties-detail .tags{margin-top:1rem}
-.properties-detail .about{display:grid;gap:2rem;align-items:start}
 .properties-detail .about img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--radius);margin-bottom:1.5rem}
-.properties-detail .sub{font-size:1.35rem;margin:1.5rem 0 .75rem}
-.properties-detail .facts{background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--radius) * 1.4);padding:clamp(1.25rem,3vw,1.75rem)}
-.properties-detail .facts .price{font-size:1.75rem}
-.properties-detail dl{display:grid;gap:.9rem;margin:0 0 1.25rem}
-.properties-detail dt{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.properties-detail dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-.properties-detail .small{font-size:.92rem;margin:0}
-.properties-detail .ask{margin-top:3rem;max-width:40rem}
-@media(min-width:900px){.properties-detail .about{grid-template-columns:3fr 2fr;gap:3rem}}
 `;
 
 export const section: SectionDef = {

@@ -1,0 +1,124 @@
+{
+  "id": "retail",
+  "name": "Retail pack",
+  "description": "A product catalogue that visitors can narrow by category and availability, a page for each product, and a product enquiry. On dynamic websites, enquiries that staff answer. No cart, stock count or payment.",
+  "sectionType": "catalogue",
+  "dynamicModules": [
+    "product-enquiries"
+  ],
+  "cta": {
+    "label": {
+      "en": "Product enquiry",
+      "hi": "सामान पूछें"
+    },
+    "href": "page:ask"
+  },
+  "page": {
+    "id": "ask",
+    "slug": "ask",
+    "navLabel": {
+      "en": "Product enquiry",
+      "hi": "सामान पूछें"
+    },
+    "title": {
+      "en": "Ask about a product",
+      "hi": "किसी सामान के बारे में पूछें"
+    },
+    "sections": [
+      {
+        "id": "head",
+        "type": "pagehead",
+        "variant": "center",
+        "props": {
+          "title": {
+            "en": "Ask about a product",
+            "hi": "किसी सामान के बारे में पूछें"
+          }
+        }
+      },
+      {
+        "id": "ask",
+        "type": "catalogue",
+        "variant": "request",
+        "props": {}
+      }
+    ]
+  },
+  "extraPages": [
+    {
+      "id": "products",
+      "slug": "products",
+      "navLabel": {
+        "en": "Products",
+        "hi": "सामान"
+      },
+      "title": {
+        "en": "Products",
+        "hi": "सामान"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Products",
+              "hi": "सामान"
+            }
+          }
+        },
+        {
+          "id": "listings",
+          "type": "catalogue",
+          "variant": "list",
+          "props": {}
+        }
+      ]
+    }
+  ],
+  "inserts": [
+    {
+      "page": "products",
+      "after": "products",
+      "replace": true,
+      "keepProps": true,
+      "sections": [
+        {
+          "id": "listings",
+          "type": "catalogue",
+          "variant": "list",
+          "props": {}
+        }
+      ]
+    },
+    {
+      "page": "home",
+      "after": "products",
+      "orAfter": "hero",
+      "replace": true,
+      "keepProps": true,
+      "sections": [
+        {
+          "id": "featured",
+          "type": "catalogue",
+          "variant": "featured",
+          "props": {
+            "title": {
+              "en": "Products",
+              "hi": "सामान"
+            },
+            "limit": 4,
+            "primary": {
+              "label": {
+                "en": "See all",
+                "hi": "सभी देखें"
+              },
+              "href": "page:products"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

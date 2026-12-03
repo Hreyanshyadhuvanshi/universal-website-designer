@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — 2026-12-03: Retail pack
+- Pack `retail` for the nine shop types (clothing, saree, jewellery, grocery, electronics, furniture, gift, hardware, bookstore): a product list on the home page and its own page, a page for each product and a product enquiry page. Designs without a product list get a products page, with the products shown right after the opening.
+- Products may now say availability (available, made to order, out of stock), sizes or colours, item code, description and details (one point per line): in the wizard (four more columns), CSV import and admin content editing. Short product lines typed before still mean the same. The admin area now edits up to 300 products (before: 100).
+- New section `catalogue` (`list`, `featured`, `request`). The list can be narrowed by category and availability without any script. The older `products` section is unchanged and still used by other businesses.
+- New module `product-enquiries`: admin list filtered by status and product, replied, waiting for stock, completed, closed and reopen, private staff note, owner-only deletion, a prepared WhatsApp reply that staff finish and send themselves. Nothing is ordered, reserved or paid.
+- The list filter, entry pages and facts box are now shared by the catalogue and property sections. New pack settings `keepProps` (a replacing section keeps the design's title and buttons) and `orAfter` (where to go when the design lacks the expected section).
+- Fixed: original pictures of properties were missing from the `assets` folder of an export, and the page count in customer documents left out the pages made for each entry. A property or product with nothing but facts no longer leaves an empty column on its page.
+- The quality check ("Lists can be narrowed" and the product enquiry flow), export verification, customer documents and the demo script (fictional saree shop) cover the new module.
+
 ## Unreleased — 2026-12-03: Property and Project packs
 - Packs `property` (real estate agency, builder or developer) and `projects` (construction company): a property or project list on the home page and its own page, a page for each entry and a site visit request page. New pack setting `extraPages` adds the list page to a design that has none.
 - New content `properties` (name, sale or rent, kind, status, location, price, area, layout, summary, description, features, registration number, one picture) in the wizard, CSV import (usual words such as "flat", "villa" or "under construction" are understood) and admin content editing. Sold and rented entries are marked and cannot be asked for.

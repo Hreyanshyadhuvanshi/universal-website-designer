@@ -60,7 +60,13 @@ export function sampleInput(template: Template): Record<string, unknown> {
         { name: "Sample independent house", purpose: "sale", type: "house", status: "sold", location: "Demo Vihar", configuration: "3 BHK", summary: text, image: "work-3.svg" },
       ],
     }),
-    products: productNames.map((n) => ({ name: n, summary: text, price: "₹0,000", category: "Sample" })),
+    products: productNames.map((n, i) => ({
+      name: n,
+      summary: text,
+      price: "₹0,000",
+      category: "Sample",
+      ...(template.id === "boutique-saree" && { category: i < 2 ? "Silk" : "Cotton", availability: ["available", "order", "available", "out"][i], options: "Sample colours", code: `SAMPLE-${i + 1}`, description: text, features: "Sample point one\nSample point two", image: ["work-1.svg", "work-2.svg", "work-3.svg", ""][i] }),
+    })),
     // Marks only on the food designs; every dish and mark here is a fictional sample.
     menu: ["Starters", "Mains"].map((category) => ({ category, items: items.slice(0, 3).map((n, i) => ({ name: n, price: "₹000", description: text, diet: ["veg", "nonveg", "egg"][i] })) })),
     team: ["Sample Person One", "Sample Person Two", "Sample Person Three"].map((n) => ({

@@ -1,5 +1,6 @@
 /** Data collected by the project creation wizard. Everything except the name may be missing. */
 import {
+  AVAILABILITY,
   emailSchema,
   faqSchema,
   FONT_IDS,
@@ -9,6 +10,7 @@ import {
   menuGroupSchema,
   phoneSchema,
   planSchema,
+  productSchema,
   PROPERTY_PURPOSES,
   PROPERTY_STATES,
   PROPERTY_TYPES,
@@ -37,6 +39,10 @@ const property = propertySchema.omit({ id: true }).extend({
   status: word(PROPERTY_STATES, { "ready to move": "ready", "under construction": "construction", ongoing: "construction", "coming soon": "upcoming", "new launch": "upcoming", "rented out": "rented" }),
   image,
 });
+const product = productSchema.omit({ id: true }).extend({
+  availability: word(AVAILABILITY, { "in stock": "available", "made to order": "order", "on order": "order", "out of stock": "out", "sold out": "out" }),
+  image,
+});
 
 export const inputSchema = z
   .object({
@@ -63,7 +69,7 @@ export const inputSchema = z
     hours: z.array(z.object({ days: textSchema, time: textSchema })).default([]),
     social: z.partialRecord(z.enum(["facebook", "instagram", "youtube", "linkedin", "x"]), webUrlSchema).default({}),
     services: z.array(z.object({ name: textSchema, summary: text, description: text, price: text, duration: text, category: text, capacity: text, features: text, image })).default([]),
-    products: z.array(z.object({ name: textSchema, summary: text, price: text, category: text, image })).default([]),
+    products: z.array(product).default([]),
     menu: z.array(menuGroupSchema).default([]),
     team: z.array(z.object({ name: textSchema, role: text, bio: text, image, qualifications: text, registration: z.string().default(""), timings: text })).default([]),
     faqs: z.array(faqSchema).default([]),
