@@ -1,0 +1,96 @@
+{
+  "id": "fitness",
+  "name": "Fitness pack",
+  "description": "Membership plans, weekly class timetable, trainer choice, appointment page and, on dynamic websites, appointment requests that staff confirm.",
+  "sectionType": "appointment",
+  "dynamicModules": [
+    "appointment-requests"
+  ],
+  "cta": {
+    "label": {
+      "en": "Request appointment",
+      "hi": "अपॉइंटमेंट लें"
+    },
+    "href": "page:appointment"
+  },
+  "page": {
+    "id": "appointment",
+    "slug": "appointment",
+    "navLabel": {
+      "en": "Appointment",
+      "hi": "अपॉइंटमेंट"
+    },
+    "title": {
+      "en": "Request an appointment",
+      "hi": "अपॉइंटमेंट का अनुरोध"
+    },
+    "sections": [
+      {
+        "id": "head",
+        "type": "pagehead",
+        "variant": "center",
+        "props": {
+          "title": {
+            "en": "Request an appointment",
+            "hi": "अपॉइंटमेंट का अनुरोध"
+          }
+        }
+      },
+      {
+        "id": "appointment",
+        "type": "appointment",
+        "variant": "standard",
+        "props": {}
+      }
+    ]
+  },
+  "inserts": [
+    {
+      "page": "home",
+      "after": "services",
+      "sections": [
+        {
+          "id": "plans",
+          "type": "plans",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "Membership plans",
+              "hi": "सदस्यता प्लान"
+            },
+            "tone": "surface"
+          }
+        }
+      ]
+    },
+    {
+      "page": "services",
+      "after": "services",
+      "sections": [
+        {
+          "id": "timetable",
+          "type": "timetable",
+          "variant": "week",
+          "props": {
+            "title": {
+              "en": "Class timetable",
+              "hi": "क्लास का समय"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "plans",
+          "type": "plans",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "Membership plans",
+              "hi": "सदस्यता प्लान"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

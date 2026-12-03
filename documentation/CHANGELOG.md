@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — 2026-12-03: Salon and Fitness packs
+- Pack `salon` (salon, spa, beauty parlour): the Services page becomes a price list with duration and the business's own headings; packages; appointment page.
+- Pack `fitness` (gym, yoga centre): weekly class timetable, membership plans on the home and Services pages, appointment page.
+- New content: `plans`, `classes`, and a price list heading on services. Wizard boxes, CSV column `category`, admin content editing. Empty plans and timetables are not shown and can be filled in later by the owner.
+- New sections `ratelist` (`table`, `cards`), `plans` (`cards`), `timetable` (`week`).
+- Packs can put sections into pages a template already has (`inserts`).
+- The appointment form offers plans together with services.
+- Demo script adds a fictional gym. Customer documents no longer assume a clinic when appointments are used.
+
 ## Unreleased — 2026-12-03: three more clinic designs
 - Templates `clinic-harbour` (deep teal, numbered specialities, areas of care as rows), `clinic-meadow` (cream and green, framed photo) and `clinic-coral` (coral panel, floating menu bar, for dental and skin practices). Original layouts and neutral English and Hindi text; offered to all nine clinic-pack industries. `clinic-calm` stays the default.
 - New layouts: hero `statement`, `framed`, `bloom`; about `approach`, `aside`, `floating`; services `index`, `showcase`; highlights `numbered`, `badges`, `quad`; team `portrait`; headers `blend`, `pill`.

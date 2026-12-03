@@ -3,9 +3,10 @@
 1. Dynamic websites are a foundation only: enquiries, sign-in and basic text editing. No booking, cart or payments.
 1h. Appointments are requests only: no time slots, doctor calendars, holiday list, automatic confirmation, reminders or payment. Staff confirm each one and tell the visitor themselves. Two appointments at one moment are warned about, not blocked. Old requests are not deleted automatically.
 1i. Clinic pack: the new Hindi wording (form, emergency note, thank-you page) needs a Hindi proof-read. There are four clinic designs (`clinic-calm`, `clinic-harbour`, `clinic-meadow`, `clinic-coral`); the dynamic quality check was run on the new three with fictional content (with Hindi as the only language). Medical advertising rules and the doctors' registration details must be checked by a person.
+1j. Salon and fitness packs: appointments are requests only (no slots or staff calendars; a service's duration is shown but not used for scheduling). Membership plans cannot be bought, renewed or tracked: there are no member accounts, fees or attendance. The timetable does not take class bookings. No salon- or gym-specific designs exist yet (`atelier-salon` and the general designs are used). The new Hindi wording needs a proof-read. The owner has not reviewed these packs yet.
 1a. **Not tested:** a public server with HTTPS, reverse proxy and real domain; the nginx example and Dockerfile; Node.js 24 (tested with 26.14.0); Linux and macOS; load and denial-of-service behaviour; independent security audit.
 1b. Not built: PostgreSQL, email or message notification of enquiries, password reset by email, two-step sign-in, screens for managing staff accounts or reading the activity log, automatic deletion of old enquiries, privacy notice page.
-1c. The admin area cannot change images, page layout, design, menu or price lists, gallery or page texts that are written inside sections. It is in English only. Staff accounts are created with commands on the server.
+1c. The admin area cannot change images, page layout, design, restaurant menu, gallery or page texts that are written inside sections. It is in English only. Staff accounts are created with commands on the server.
 1d. If a developer changes `content/site.json` after the customer edited the same part in the admin area, the admin edit stays on the website; the admin area shows a note. If saved edits no longer fit the file, visitors see the file version and the admin area warns.
 1e. Dynamic websites need one long-running server with a persistent disk (no static or serverless hosting), at the root of a domain.
 1f. The dashboard preview of a dynamic website shows the pages only; its form and admin area work with `npm run uwe -- preview <id>`.
@@ -16,7 +17,7 @@
 3a. Bakery designs were previewed with drawings, not photographs; check them again with real bakery photos. The `poster` layout looks best with a cut-out (transparent background) product picture. There is no cart: ordering goes through the contact page or WhatsApp.
 4. Hindi interface labels (including the new enquiry form messages) and template headings were written by AI and need a Hindi proof-read.
 5. Lighthouse not run. Host configurations and Dockerfile untested.
-6. 15 section types with about 60 layouts (target 200+). Rooms, courses and properties reuse the service and product sections, without their own fields or filters.
+6. 18 section types with about 65 layouts (target 200+). Rooms, courses and properties reuse the service and product sections, without their own fields or filters.
 7. Import: CSV and JSON/text only; no Excel or document import; no natural-language input.
 8. Custom industry name is stored but not used in the website.
 9. No terms/privacy page templates; no dedicated social sharing image size.

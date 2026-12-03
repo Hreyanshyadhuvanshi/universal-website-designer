@@ -53,7 +53,7 @@
     "tests": [
       "packages/site-kit/src/server/modules/appointment-requests/appointments.test.ts"
     ],
-    "documentation": "Visitors ask for a date and part of the day; staff confirm a time, decline, complete or cancel, and can open a prepared WhatsApp message. No fixed slots, automatic confirmation, reminders or medical details."
+    "documentation": "Visitors ask for a date and part of the day; staff confirm a time, decline, complete or cancel, and can open a prepared WhatsApp message. A plan or package can be chosen where the business has them. No fixed slots, automatic confirmation, reminders, payment or medical details."
   },
   {
     "id": "content-editing",

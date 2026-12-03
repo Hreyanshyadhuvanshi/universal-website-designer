@@ -7,7 +7,7 @@ import { z } from "zod";
 import { digitsForWhatsApp } from "../../../context";
 import { ui } from "../../../i18n";
 import { emailSchema, phoneSchema } from "../../../schema";
-import { APPOINTMENT_TIMES, type AppointmentErrors, AppointmentForm, type AppointmentTime, type AppointmentValues, choiceValue, TIME_LABELS } from "../../../sections/appointment";
+import { askableFor, APPOINTMENT_TIMES, type AppointmentErrors, AppointmentForm, type AppointmentTime, type AppointmentValues, choiceValue, TIME_LABELS } from "../../../sections/appointment";
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
@@ -132,7 +132,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
   if (!isDate(values.date) || values.date < dates.min || values.date > dates.max) errors.date = true;
   // Only what the website itself offers can be chosen.
   const offered = (list: { name: Parameters<typeof choiceValue>[1] }[], value: string) => !value || list.some((item) => choiceValue(site, item.name) === value);
-  if (!offered(site.content.services, values.service)) errors.service = true;
+  if (!offered(askableFor(site), values.service)) errors.service = true;
   if (!offered(site.content.team, values.person)) errors.person = true;
   if (!parsed.success || Object.keys(errors).length) return formPage(app, locale, values, errors);
 

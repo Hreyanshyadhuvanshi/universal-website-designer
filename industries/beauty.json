@@ -1,6 +1,7 @@
 [
   {
     "id": "salon",
+    "pack": "salon",
     "name": "Salon",
     "category": "Beauty and Fitness",
     "schemaType": "HairSalon",
@@ -12,10 +13,13 @@
       "contact-enquiry",
       "services"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Confirm prices, durations and staff names with the customer before publishing."
+    ]
   },
   {
     "id": "spa",
+    "pack": "salon",
     "name": "Spa",
     "category": "Beauty and Fitness",
     "schemaType": "DaySpa",
@@ -27,10 +31,13 @@
       "contact-enquiry",
       "services"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Confirm prices, durations and staff names with the customer before publishing."
+    ]
   },
   {
     "id": "beauty-parlour",
+    "pack": "salon",
     "name": "Beauty parlour",
     "category": "Beauty and Fitness",
     "schemaType": "BeautySalon",
@@ -42,10 +49,13 @@
       "contact-enquiry",
       "services"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Confirm prices, durations and staff names with the customer before publishing."
+    ]
   },
   {
     "id": "gym",
+    "pack": "fitness",
     "name": "Gym",
     "category": "Beauty and Fitness",
     "schemaType": "ExerciseGym",
@@ -57,10 +67,14 @@
       "contact-enquiry",
       "services"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Do not collect or store health or medical records through this website.",
+      "Confirm trainer qualifications, class times and plan prices with the customer."
+    ]
   },
   {
     "id": "yoga-centre",
+    "pack": "fitness",
     "name": "Yoga centre",
     "category": "Beauty and Fitness",
     "schemaType": "SportsActivityLocation",
@@ -72,6 +86,9 @@
       "contact-enquiry",
       "services"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Do not collect or store health or medical records through this website.",
+      "Confirm trainer qualifications, class times and plan prices with the customer."
+    ]
   }
 ]

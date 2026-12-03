@@ -8,7 +8,7 @@ import { scanTree } from "@uwe/quality-engine/scan";
 import { parseSite } from "@uwe/site-kit/schema";
 import { contrastRatio, withBrandColors } from "@uwe/site-kit/theme";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { fromText, parseList, parseMenu } from "../apps/agency-dashboard/web/form";
+import { formatList, fromText, parseList, parseMenu } from "../apps/agency-dashboard/web/form";
 import { fullInput, minimalInput, tempData } from "./helpers";
 
 let data: ReturnType<typeof tempData>;
@@ -140,6 +140,9 @@ describe("imports and scans", () => {
 
   it("converts wizard text boxes", () => {
     expect(parseList("services", "Tea // चाय | Hot")[0]).toMatchObject({ name: { en: "Tea", hi: "चाय" }, summary: "Hot", image: "" });
+    const [plan] = parseList("plans", "Monthly | ₹000 | per month | | One; Two // एक; दो");
+    expect(plan.features).toEqual({ en: "One\nTwo", hi: "एक\nदो" });
+    expect(formatList("plans", [plan])).toBe("Monthly | ₹000 | per month |  | One; Two // एक; दो");
     expect(parseMenu("# Drinks\nTea | ₹20")[0].items).toHaveLength(1);
     expect(fromText({ en: "a", hi: "b" })).toBe("a // b");
   });

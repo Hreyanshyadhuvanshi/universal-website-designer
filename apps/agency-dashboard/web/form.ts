@@ -2,6 +2,7 @@
  * Conversion between the wizard's plain text boxes and project input.
  * Lists use one line per item with " | " between columns.
  * "English // हिन्दी" in any value supplies both languages.
+ * What a plan includes is typed with ";" between the points and stored one point per line.
  */
 export type Text = string | Record<string, string>;
 
@@ -24,20 +25,30 @@ const rows = (text: string) =>
     .map((l) => l.split("|").map((c) => c.trim()));
 
 export const LISTS = {
-  services: ["name", "summary", "price", "duration", "image"],
+  services: ["name", "summary", "price", "duration", "image", "category"],
   products: ["name", "summary", "price", "category", "image"],
   team: ["name", "role", "bio", "image", "qualifications", "registration", "timings"],
   faqs: ["q", "a"],
   highlights: ["title", "text"],
   testimonials: ["quote", "name", "source"],
   hours: ["days", "time"],
+  plans: ["name", "price", "period", "summary", "features"],
+  classes: ["day", "time", "name", "trainer"],
 } as const;
 export type ListKey = keyof typeof LISTS;
+
+const eachLanguage = (value: Text, change: (v: string) => string): Text => (typeof value === "string" ? change(value) : Object.fromEntries(Object.entries(value).map(([l, v]) => [l, change(v)])));
+const toLines = (value: Text) => eachLanguage(value, (v) => v.split(";").map((p) => p.trim()).filter(Boolean).join("\n"));
+const fromLines = (value: Text | undefined) => (value ? eachLanguage(value, (v) => v.split("\n").join("; ")) : value);
 
 export function parseList(key: ListKey, text: string, previous: any[] = []): any[] {
   const columns = LISTS[key];
   return rows(text).map((cells) => {
-    const entries = columns.map((c, i) => [c, c === "image" || c === "registration" ? (cells[i] ?? "") : toText(cells[i] ?? "")] as const);
+    const entries = columns.map((c, i) => {
+      const cell = cells[i] ?? "";
+      if (c === "image" || c === "registration") return [c, cell] as const;
+      return [c, c === "features" ? toLines(toText(cell)) : toText(cell)] as const;
+    });
     const item = Object.fromEntries(entries) as Record<string, unknown>;
     // Keep fields the text box cannot show (such as long descriptions).
     const old = previous.find((p) => fromText(p[columns[0]]) === fromText(item[columns[0]] as Text));
@@ -46,7 +57,7 @@ export function parseList(key: ListKey, text: string, previous: any[] = []): any
 }
 
 export function formatList(key: ListKey, items: any[] = []): string {
-  return items.map((item) => LISTS[key].map((c) => fromText(item[c])).join(" | ").replace(/( \| )+$/, "")).join("\n");
+  return items.map((item) => LISTS[key].map((c) => fromText(c === "features" ? fromLines(item[c]) : item[c])).join(" | ").replace(/( \| )+$/, "")).join("\n");
 }
 
 export function parseMenu(text: string): any[] {

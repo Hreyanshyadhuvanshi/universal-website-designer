@@ -91,7 +91,7 @@ Migrations: 0001_enquiries.sql.
 
 ### appointment-requests 1.0.0
 
-Visitors ask for a date and part of the day; staff confirm a time, decline, complete or cancel, and can open a prepared WhatsApp message. No fixed slots, automatic confirmation, reminders or medical details.
+Visitors ask for a date and part of the day; staff confirm a time, decline, complete or cancel, and can open a prepared WhatsApp message. A plan or package can be chosen where the business has them. No fixed slots, automatic confirmation, reminders, payment or medical details.
 
 Migrations: 0001_appointments.sql.
 
@@ -141,6 +141,12 @@ Migrations: 0001_content.sql.
 | GET | /admin/content/services | content.edit | none | Edit form: Services |
 | POST | /admin/content/services | content.edit | session | Save: Services |
 | POST | /admin/content/services/reset | content.edit | session | Return to the file version: Services |
+| GET | /admin/content/plans | content.edit | none | Edit form: Plans and packages |
+| POST | /admin/content/plans | content.edit | session | Save: Plans and packages |
+| POST | /admin/content/plans/reset | content.edit | session | Return to the file version: Plans and packages |
+| GET | /admin/content/classes | content.edit | none | Edit form: Class timetable |
+| POST | /admin/content/classes | content.edit | session | Save: Class timetable |
+| POST | /admin/content/classes/reset | content.edit | session | Return to the file version: Class timetable |
 | GET | /admin/content/products | content.edit | none | Edit form: Products |
 | POST | /admin/content/products | content.edit | session | Save: Products |
 | POST | /admin/content/products/reset | content.edit | session | Return to the file version: Products |

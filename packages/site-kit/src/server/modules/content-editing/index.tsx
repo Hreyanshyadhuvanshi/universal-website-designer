@@ -197,7 +197,7 @@ export const contentEditing: ServerModule = {
               <p>
                 <a href="/admin/content/history">Earlier versions</a>
               </p>
-              <p className="hint">Pictures, page layout, colours and the menu or price list cannot be changed here. Ask your developer for those.</p>
+              <p className="hint">Pictures, page layout, colours and a restaurant menu cannot be changed here. Ask your developer for those.</p>
             </>
           ),
         });

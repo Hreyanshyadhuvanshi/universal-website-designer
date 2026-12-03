@@ -11,6 +11,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
   const name = site.business.name;
   const modules = (site.server?.modules ?? []).map((id) => serverModules[id] as ServerModule);
   const has = (id: string) => modules.some((m) => m.id === id);
+  const clinic = site.pages.some((p) => p.sections.some((s) => s.type === "appointment" && s.variant === "clinic"));
   // Two modules may use the same setting; it is listed once.
   const variables = [...new Map([...CORE_ENV, ...modules.flatMap((m) => m.envVars)].map((v) => [v.name, v])).values()].filter((v) => !v.secret);
   const permissions = modules.flatMap((m) => m.permissions);
@@ -105,7 +106,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
         ? [
             "## Appointments",
             "",
-            "Open **Appointments**. A new entry is only a request. Open it, call the person if needed, choose a date and time and press **Confirm appointment**, or **Decline** it. The website sends **nothing** by itself: use **Open WhatsApp with a confirmation message**, or call. **upcoming** lists confirmed appointments from today. The system does not block two appointments at the same time; it only warns. Do not write medical information anywhere in the admin area.",
+            "Open **Appointments**. A new entry is only a request. Open it, call the person if needed, choose a date and time and press **Confirm appointment**, or **Decline** it. The website sends **nothing** by itself: use **Open WhatsApp with a confirmation message**, or call. **upcoming** lists confirmed appointments from today. The system does not block two appointments at the same time; it only warns. Do not write medical or other sensitive information anywhere in the admin area.",
             "",
           ]
         : []),
@@ -121,7 +122,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             `${CLI} export-content --to content/current.json`,
             "```",
             "",
-            "Pictures, page layout, colours and the menu or price list cannot be changed in the admin area.",
+            "Pictures, page layout, colours and a restaurant menu cannot be changed in the admin area.",
           ]
         : []),
     ),
@@ -183,7 +184,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "- [ ] PUBLIC_ORIGIN set and HTTPS working",
       "- [ ] Owner account created by the customer with their own password",
       "- [ ] Test enquiry sent and seen in the admin area",
-      ...(has("appointment-requests") ? ["- [ ] Test appointment requested and confirmed; staff know that confirmations are not sent automatically", "- [ ] Doctors' qualifications, registration numbers and timings confirmed by the customer"] : []),
+      ...(has("appointment-requests") ? ["- [ ] Test appointment requested and confirmed; staff know that confirmations are not sent automatically", clinic ? "- [ ] Doctors' qualifications, registration numbers and timings confirmed by the customer" : "- [ ] Staff names, timings, services, prices, plans and class times confirmed by the customer"] : []),
       "- [ ] Automatic restart and regular off-server backups set up; one restore tried",
       "- [ ] Privacy notice published; legal / professional compliance reviewed",
       "- [ ] Pages checked on a real phone",

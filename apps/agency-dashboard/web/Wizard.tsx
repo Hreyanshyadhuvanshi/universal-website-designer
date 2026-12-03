@@ -3,18 +3,22 @@ import { api, readUpload } from "./api";
 import { formatList, formatMenu, fromText, type ListKey, parseList, parseMenu, toText } from "./form";
 
 const LIST_FIELDS: [ListKey, string, string][] = [
-  ["services", "Services", "Name | short summary | price | duration | image file"],
+  ["services", "Services", "Name | short summary | price | duration | image file | price list heading (such as Hair)"],
   ["products", "Products or listings", "Name | summary | price | category | image file"],
-  ["team", "Team members or doctors", "Name | role | short bio | image file | qualifications | registration number | available days and times"],
+  ["team", "Team members, doctors or trainers", "Name | role | short bio | image file | qualifications | registration number | available days and times"],
   ["highlights", "Highlights (only true points)", "Title | text"],
   ["faqs", "Frequently asked questions", "Question | answer"],
   ["testimonials", "Real customer quotes", "Quote | customer name | source"],
   ["hours", "Business hours", "Monday to Saturday | 10:00 – 19:00"],
+  ["plans", "Plans or packages (only real ones)", "Name | price | price covers | short summary | included point; next point"],
+  ["classes", "Class timetable", "Day | time | class | trainer"],
 ];
+/** Boxes shown only when the profession pack of the chosen business has the matching section. */
+const PACK_ONLY: Partial<Record<ListKey, string>> = { plans: "plans", classes: "timetable" };
 const SOCIAL = ["facebook", "instagram", "youtube", "linkedin", "x"] as const;
 const MODE_LABELS: Record<string, string> = {
   static: "Static: pages only, any simple hosting",
-  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing (and appointment requests for clinics)",
+  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing (and appointment requests for clinics, salons and fitness)",
   catalogue: "Catalogue: static pages with a product list",
 };
 
@@ -28,6 +32,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
   const set = (key: string, value: unknown) => setData((d: any) => ({ ...d, [key]: value }));
   const industry = registry.industries.find((i: any) => i.id === data.industryId);
   const pack = registry.packs?.find((p: any) => p.id === industry?.pack);
+  const packUses = (type?: string) => pack?.inserts?.some((i: any) => i.sections.some((s: any) => s.type === type)) ?? false;
   const templates = [...registry.templates].sort((a: any, b: any) => rank(a.id) - rank(b.id));
   function rank(id: string) {
     const i = industry?.templates.indexOf(id) ?? -1;
@@ -191,7 +196,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
       </fieldset>
       <fieldset>
         <legend>4. Content (one item per line)</legend>
-        {LIST_FIELDS.map(([key, label, format]) => (
+        {LIST_FIELDS.filter(([key]) => !PACK_ONLY[key] || lists[key] || packUses(PACK_ONLY[key])).map(([key, label, format]) => (
           <label className="wide" key={key}>
             {label} <small>{format}</small>
             <textarea rows={3} value={lists[key] ?? ""} onChange={(e) => setLists((l) => ({ ...l, [key]: e.target.value }))} />

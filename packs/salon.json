@@ -1,0 +1,92 @@
+{
+  "id": "salon",
+  "name": "Salon pack",
+  "description": "Price list with duration and the business's own headings, packages, staff choice, appointment page and, on dynamic websites, appointment requests that staff confirm.",
+  "sectionType": "appointment",
+  "dynamicModules": [
+    "appointment-requests"
+  ],
+  "cta": {
+    "label": {
+      "en": "Request appointment",
+      "hi": "अपॉइंटमेंट लें"
+    },
+    "href": "page:appointment"
+  },
+  "page": {
+    "id": "appointment",
+    "slug": "appointment",
+    "navLabel": {
+      "en": "Appointment",
+      "hi": "अपॉइंटमेंट"
+    },
+    "title": {
+      "en": "Request an appointment",
+      "hi": "अपॉइंटमेंट का अनुरोध"
+    },
+    "sections": [
+      {
+        "id": "head",
+        "type": "pagehead",
+        "variant": "center",
+        "props": {
+          "title": {
+            "en": "Request an appointment",
+            "hi": "अपॉइंटमेंट का अनुरोध"
+          }
+        }
+      },
+      {
+        "id": "appointment",
+        "type": "appointment",
+        "variant": "standard",
+        "props": {}
+      }
+    ]
+  },
+  "inserts": [
+    {
+      "page": "home",
+      "after": "services",
+      "sections": [
+        {
+          "id": "plans",
+          "type": "plans",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "Packages",
+              "hi": "पैकेज"
+            },
+            "tone": "surface"
+          }
+        }
+      ]
+    },
+    {
+      "page": "services",
+      "after": "services",
+      "replace": true,
+      "sections": [
+        {
+          "id": "ratelist",
+          "type": "ratelist",
+          "variant": "table",
+          "props": {}
+        },
+        {
+          "id": "plans",
+          "type": "plans",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "Packages",
+              "hi": "पैकेज"
+            },
+            "tone": "default"
+          }
+        }
+      ]
+    }
+  ]
+}

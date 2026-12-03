@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { registry as sections } from "@uwe/site-kit/sections/index";
 import { checkModule, moduleContractSchema, type ServerModule } from "@uwe/site-kit/server/contract";
 import { serverModules } from "@uwe/site-kit/server/modules/index";
-import { linkSchema, pageSchema, textSchema, themeSchema } from "@uwe/site-kit/schema";
+import { linkSchema, pageSchema, sectionSchema, textSchema, themeSchema } from "@uwe/site-kit/schema";
 import { z } from "zod";
 import { ENGINE_ROOT, readJson } from "./paths";
 
@@ -59,6 +59,19 @@ export const packSchema = z.object({
   dynamicModules: z.array(z.string()).default([]),
   cta: linkSchema,
   page: templatePageSchema,
+  /** Sections the pack puts into pages the template already has (the home page when it has no such page) */
+  inserts: z
+    .array(
+      z.object({
+        page: z.string(),
+        /** Placed after the first section of this type, otherwise before the closing call to action */
+        after: z.string(),
+        /** Take that section's place instead */
+        replace: z.boolean().default(false),
+        sections: z.array(sectionSchema).min(1),
+      }),
+    )
+    .default([]),
 });
 export type Pack = z.infer<typeof packSchema>;
 
@@ -107,7 +120,7 @@ export function getPack(id: string): Pack {
   return found;
 }
 
-/** The template with the pack's page before the contact page, and its call to action in front. */
+/** The template with the pack's page before the contact page, its call to action in front and its sections in place. */
 export function withPack(template: Template, pack: Pack): Template {
   if (template.pages.some((p) => p.sections.some((s) => s.type === pack.sectionType))) return template;
   const result = structuredClone(template);
@@ -117,6 +130,16 @@ export function withPack(template: Template, pack: Pack): Template {
   result.header.cta = structuredClone(pack.cta);
   const hero = result.pages.find((p) => p.slug === "")?.sections.find((s) => s.type === "hero");
   if (hero) hero.props.primary = structuredClone(pack.cta);
+  for (const insert of pack.inserts) {
+    const page = result.pages.find((p) => p.id === insert.page) ?? result.pages.find((p) => p.slug === "");
+    if (!page) continue;
+    const added = structuredClone(insert.sections).filter((s) => !page.sections.some((x) => x.type === s.type));
+    if (!added.length) continue;
+    const anchor = page.sections.findIndex((s) => s.type === insert.after);
+    const closing = page.sections.findIndex((s) => s.type === "cta");
+    if (anchor >= 0) page.sections.splice(insert.replace ? anchor : anchor + 1, insert.replace ? 1 : 0, ...added);
+    else page.sections.splice(closing < 0 ? page.sections.length : closing, 0, ...added);
+  }
   return result;
 }
 /**

@@ -43,7 +43,7 @@ export function parseCsv(text: string): Record<string, string>[] {
  * category. A column such as name_hi supplies the Hindi text of name.
  */
 export function importList(kind: "services" | "products" | "faqs", csv: string): Record<string, unknown>[] {
-  const allowed = { services: ["name", "summary", "description", "price", "duration"], products: ["name", "summary", "price", "category"], faqs: ["q", "a"] }[kind];
+  const allowed = { services: ["name", "summary", "description", "price", "duration", "category"], products: ["name", "summary", "price", "category"], faqs: ["q", "a"] }[kind];
   const key = allowed[0] as string;
   const rows = parseCsv(csv);
   if (rows.length && !(key in (rows[0] as object))) throw new Error(`CSV for ${kind} needs a "${key}" column`);

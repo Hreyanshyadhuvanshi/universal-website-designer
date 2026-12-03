@@ -70,6 +70,8 @@ export const serviceSchema = z.object({
   description: optionalText,
   price: optionalText,
   duration: optionalText,
+  /** The business's own heading in a price list, such as "Hair" or "Skin" */
+  category: optionalText,
   image: imageKey,
 });
 export const productSchema = z.object({
@@ -99,6 +101,17 @@ export const testimonialSchema = z.object({ quote: textSchema, name: textSchema,
 export const gallerySchema = z.object({ image: z.string().min(1), caption: optionalText });
 export const highlightSchema = z.object({ title: textSchema, text: optionalText });
 
+export const planSchema = z.object({
+  name: textSchema,
+  price: optionalText,
+  /** What the price covers, such as "per month" */
+  period: optionalText,
+  summary: optionalText,
+  /** What is included, one point per line */
+  features: optionalText,
+});
+export const classSchema = z.object({ day: textSchema, time: textSchema, name: textSchema, trainer: optionalText });
+
 export const contentSchema = z.object({
   services: z.array(serviceSchema).default([]),
   products: z.array(productSchema).default([]),
@@ -108,6 +121,8 @@ export const contentSchema = z.object({
   testimonials: z.array(testimonialSchema).default([]),
   gallery: z.array(gallerySchema).default([]),
   highlights: z.array(highlightSchema).default([]),
+  plans: z.array(planSchema).default([]),
+  classes: z.array(classSchema).default([]),
 });
 export type Content = z.infer<typeof contentSchema>;
 

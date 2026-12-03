@@ -170,6 +170,54 @@ describe("clinic pack", () => {
   }, 400_000);
 });
 
+describe("salon and fitness packs", () => {
+  const make = async (industryId: string, change: object = {}) => {
+    const { id } = projects.createProject({
+      ...dynamicInput,
+      industryId,
+      templateId: "atelier-salon",
+      services: [{ name: "Sample haircut", category: "Hair", price: "₹000", duration: "30 minutes" }],
+      plans: [{ name: "Sample plan", price: "₹000", features: "Point one\nPoint two" }],
+      classes: [{ day: "Monday", time: "06:00", name: "Sample class" }],
+      ...change,
+    });
+    await projects.generate(id);
+    return { id, site: projects.getSite(id) };
+  };
+  type Site = { pages: { id: string; sections: { type: string }[] }[] };
+  const types = (site: Site, page: string) => site.pages.find((p) => p.id === page)?.sections.map((s) => s.type) ?? [];
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+
+  it("gives a salon a price list and packages, and accepts them in the appointment form", async () => {
+    const { id, site } = await make("salon");
+    expect(site.server?.modules).toContain("appointment-requests");
+    expect(types(site, "services")).toContain("ratelist");
+    expect(types(site, "services")).not.toContain("services");
+    expect(types(site, "services")).not.toContain("timetable");
+    expect(types(site, "home")).toContain("plans");
+    const list = html(id, "services");
+    expect(list).toContain("30 minutes");
+    expect(list).toContain("Sample plan");
+    const form = html(id, "appointment");
+    expect(form).toContain("Service or plan");
+    expect(form).toMatch(/<option value="Sample plan"/);
+    expect(form).not.toContain("not for emergencies");
+  });
+
+  it("gives a gym plans and a timetable, and shows nothing invented when there are none", async () => {
+    const full = await make("gym");
+    expect(types(full.site, "services")).toEqual(expect.arrayContaining(["services", "timetable", "plans"]));
+    expect(html(full.id, "services")).toContain("Sample class");
+    const empty = await make("yoga-centre", { plans: [], classes: [] });
+    const page = html(empty.id, "services");
+    expect(page).not.toContain("Class timetable");
+    expect(page).not.toContain("Membership plans");
+  });
+});
+
 describe("delivery", () => {
   const zipNames = (file: string) => {
     const zip = unzipSync(readFileSync(file));

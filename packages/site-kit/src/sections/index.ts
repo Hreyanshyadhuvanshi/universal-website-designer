@@ -13,12 +13,15 @@ import { section as hero } from "./hero";
 import { section as highlights } from "./highlights";
 import { section as menu } from "./menu";
 import { section as pagehead } from "./pagehead";
+import { section as plans } from "./plans";
 import { section as products } from "./products";
+import { section as ratelist } from "./ratelist";
 import { section as services } from "./services";
 import { section as steps } from "./steps";
 import { section as team } from "./team";
 import { section as testimonials } from "./testimonials";
+import { section as timetable } from "./timetable";
 
 export const registry: Record<string, SectionDef> = Object.fromEntries(
-  [hero, pagehead, about, services, products, menu, highlights, steps, gallery, team, testimonials, faq, cta, contact, appointment].map((s) => [s.type, s]),
+  [hero, pagehead, about, services, products, menu, highlights, steps, gallery, team, testimonials, faq, cta, contact, appointment, ratelist, plans, timetable].map((s) => [s.type, s]),
 );

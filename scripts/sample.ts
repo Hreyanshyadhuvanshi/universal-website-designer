@@ -33,7 +33,8 @@ export function sampleInput(template: Template): Record<string, unknown> {
   const bakery = BAKERY_PRODUCTS[template.id];
   const productNames = bakery?.map((p) => p.name) ?? items;
   const clinic = CLINIC_DESIGNS.includes(template.id);
-  const serviceNames = clinic ? ["General consultation", "Child health", "Dental care", "Skin care", "Physiotherapy"] : items;
+  const salon = template.id === "atelier-salon";
+  const serviceNames = clinic ? ["General consultation", "Child health", "Dental care", "Skin care", "Physiotherapy"] : salon ? ["Haircut", "Hair colour", "Facial", "Manicure"] : items;
   const points = clinic ? ["Clear explanations", "Time for questions", "Written instructions", "Follow-up reminders"] : bakery ? ["New flavour", "Order ahead", "Sample offer", ...(template.id === "bakery-cocoa" ? ["Gift boxes"] : [])] : ["Sample point one", "Sample point two", "Sample point three"];
   return {
     customerName: "Template preview",
@@ -48,7 +49,8 @@ export function sampleInput(template: Template): Record<string, unknown> {
     address: "1 Sample Street",
     city: "Demo Nagar",
     hours: [{ days: "Monday to Saturday", time: "10:00 – 19:00" }],
-    services: serviceNames.map((n) => ({ name: n, summary: text, price: "₹000" })),
+    services: serviceNames.map((n, i) => ({ name: n, summary: text, price: "₹000", ...(salon && { duration: "00 minutes", category: i < 2 ? "Hair" : "Skin and nails" }) })),
+    ...(salon && { plans: ["Sample package one", "Sample package two", "Sample package three"].map((n) => ({ name: n, price: "₹0,000", period: "sample period", features: "Sample point one\nSample point two" })) }),
     products: productNames.map((n) => ({ name: n, summary: text, price: "₹0,000", category: "Sample" })),
     menu: ["Starters", "Mains"].map((category) => ({ category, items: items.slice(0, 3).map((n) => ({ name: n, price: "₹000", description: text })) })),
     team: ["Sample Person One", "Sample Person Two", "Sample Person Three"].map((n) => ({

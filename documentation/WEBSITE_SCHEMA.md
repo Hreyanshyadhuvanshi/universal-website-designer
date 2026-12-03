@@ -6,7 +6,7 @@ Source of truth: `packages/site-kit/src/schema.ts` (validated on every load and 
 |---|---|
 | `schemaVersion`, `siteId` | Version 1; project id |
 | `business` | name, tagline, description, logo, phone, whatsapp, email, address, city, region, postalCode, country, mapUrl, hours[], social{} |
-| `content` | services[], products[], menu[], team[] (name, role, bio, image, qualifications, registration, timings), faqs[], testimonials[], gallery[], highlights[] |
+| `content` | services[], products[], menu[], team[] (name, role, bio, image, qualifications, registration, timings), faqs[], testimonials[], gallery[], highlights[], plans[] (name, price, period, summary, features one per line), classes[] (day, time, name, trainer); services also have category (price list heading) |
 | `theme` | mode, 8 hex colours, heading/body font, radius, shadow, density, buttons, heading weight and case, backdrop |
 | `header`, `footer` | layout variant; header call-to-action; footer note |
 | `locales` | default and list; non-default languages are built under `/<code>/` |

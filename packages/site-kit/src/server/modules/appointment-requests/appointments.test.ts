@@ -64,6 +64,13 @@ describe("public form", () => {
     assert.ok((await site.browser().send(`/appointment-request/sent?lang=${language}`)).body.includes(ui(language, "apptSentText")));
   });
 
+  test("accepts a plan of the business as the choice", async () => {
+    const plan = siteConfig().content.plans?.[0];
+    if (!plan) return;
+    assert.equal((await send({ ...valid, service: inDefaultLanguage(plan.name) })).status, 303);
+    assert.equal((await row()).service, inDefaultLanguage(plan.name));
+  });
+
   test("refuses wrong dates, unknown choices and missing consent", async () => {
     for (const change of [{ date: "2026-12-02" }, { date: "2027-06-01" }, { date: "2026-02-30" }, { date: "tomorrow" }, { time: "midnight" }, { consent: "" }, { service: "Something not offered" }, { person: "Nobody" }, { name: "  " }, { phone: "abc" }]) {
       assert.equal((await send({ ...valid, ...change })).status, 400, JSON.stringify(change));

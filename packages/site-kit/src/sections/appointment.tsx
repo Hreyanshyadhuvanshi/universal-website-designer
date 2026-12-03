@@ -47,6 +47,9 @@ export type AppointmentErrors = Partial<Record<keyof AppointmentValues, boolean>
 
 const MESSAGES = { name: "errName", phone: "errPhone", email: "errEmail", service: "errChoice", person: "errChoice", date: "errDate", time: "errChoice", consent: "errConsent" } as const;
 
+/** What a visitor may ask for: a service or, where the business has them, one of its plans. */
+export const askableFor = (site: SiteConfig): { name: LText }[] => [...site.content.services, ...site.content.plans];
+
 /** What a choice sends back: the name in the default language, so staff always read the same one. */
 export const choiceValue = (site: SiteConfig, name: LText) => pick(name, site.locales.default, site.locales.default);
 
@@ -60,8 +63,10 @@ export function AppointmentForm({ ctx, values, errors, dates }: { ctx: RenderCon
         {ctx.ui(MESSAGES[key])}
       </span>
     ) : null;
-  const { services, team } = ctx.site.content;
-  const choice = (key: "service" | "person", label: "apptService" | "apptPerson", list: { name: LText }[]) =>
+  const { team, plans } = ctx.site.content;
+  // The same name entered twice is offered once.
+  const askable = [...new Map(askableFor(ctx.site).map((item) => [choiceValue(ctx.site, item.name), item])).values()];
+  const choice = (key: "service" | "person", label: "apptService" | "apptServicePlan" | "apptPerson", list: { name: LText }[]) =>
     list.length ? (
       <label>
         {ctx.ui(label)}
@@ -95,7 +100,7 @@ export function AppointmentForm({ ctx, values, errors, dates }: { ctx: RenderCon
           {problem("email")}
         </label>
       </div>
-      {choice("service", "apptService", services)}
+      {choice("service", plans.length ? "apptServicePlan" : "apptService", askable)}
       {choice("person", "apptPerson", team)}
       <div className="two">
         <label>

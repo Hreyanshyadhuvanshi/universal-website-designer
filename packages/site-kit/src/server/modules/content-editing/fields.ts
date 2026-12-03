@@ -20,8 +20,8 @@ export interface EditableSection {
   /** Lists have several items; the others are one group of fields */
   list: boolean;
   fields: Field[];
-  /** Shown only when a page of this website has such a section */
-  sectionType?: string;
+  /** Shown only when a page of this website has a section of one of these types */
+  sectionType?: string | string[];
   read: (site: SiteConfig) => Item[];
   write: (site: SiteConfig, items: Item[]) => void;
   /** New items of this list need an id */
@@ -49,9 +49,9 @@ const BUSINESS_FIELDS: Field[] = [
 
 const SOCIAL_FIELDS: Field[] = ["facebook", "instagram", "youtube", "linkedin", "x"].map((key) => ({ key, label: key === "x" ? "X" : key.charAt(0).toUpperCase() + key.slice(1), kind: "url" }));
 
-type ContentKey = "services" | "products" | "team" | "faqs" | "highlights" | "testimonials";
+type ContentKey = "services" | "products" | "team" | "faqs" | "highlights" | "testimonials" | "plans" | "classes";
 
-function contentList(key: ContentKey, label: string, sectionType: string, fields: Field[], blank: Item, idPrefix?: string): EditableSection {
+function contentList(key: ContentKey, label: string, sectionType: string | string[], fields: Field[], blank: Item, idPrefix?: string): EditableSection {
   return {
     key,
     label,
@@ -99,7 +99,9 @@ export const SECTIONS: EditableSection[] = [
       site.business.social = Object.fromEntries(Object.entries(item ?? {}).filter(([, v]) => v)) as SiteConfig["business"]["social"];
     },
   },
-  contentList("services", "Services", "services", [text("name", "Name", true), text("summary", "Short summary"), long("description", "Description"), text("price", "Price"), text("duration", "Duration")], { name: "", summary: "", description: "", price: "", duration: "", image: "" }, "service"),
+  contentList("services", "Services", ["services", "ratelist"], [text("name", "Name", true), text("summary", "Short summary"), long("description", "Description"), text("price", "Price"), text("duration", "Duration"), text("category", "Price list heading")], { name: "", summary: "", description: "", price: "", duration: "", category: "", image: "" }, "service"),
+  contentList("plans", "Plans and packages", "plans", [text("name", "Name", true), text("price", "Price"), text("period", "Price covers (such as per month)"), text("summary", "Short summary"), long("features", "What is included, one point per line")], { name: "", price: "", period: "", summary: "", features: "" }),
+  contentList("classes", "Class timetable", "timetable", [text("day", "Day", true), text("time", "Time", true), text("name", "Class", true), text("trainer", "Trainer")], { day: "", time: "", name: "", trainer: "" }),
   contentList("products", "Products", "products", [text("name", "Name", true), text("summary", "Short summary"), text("price", "Price"), text("category", "Category")], { name: "", summary: "", price: "", category: "", image: "" }, "product"),
   contentList(
     "team",
@@ -115,7 +117,7 @@ export const SECTIONS: EditableSection[] = [
 
 export function sectionsFor(site: SiteConfig): EditableSection[] {
   const types = new Set(site.pages.flatMap((p) => p.sections.map((s) => s.type)));
-  return SECTIONS.filter((s) => !s.sectionType || types.has(s.sectionType));
+  return SECTIONS.filter((s) => !s.sectionType || [s.sectionType].flat().some((type) => types.has(type)));
 }
 
 export const MAX_ITEMS = 100;
