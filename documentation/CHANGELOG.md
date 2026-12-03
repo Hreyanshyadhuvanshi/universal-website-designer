@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-12-03: Hotel and Travel packs
+- Packs `stay` (hotel, resort, guest house), `tours` (travel agency) and `taxi` (taxi and car rental): a booking, trip or ride request page, and the design's list renamed to "Rooms", "Tour packages" or "Cars and services" (new pack setting `retitle`).
+- Services may say how many they are for (`capacity`) and what is included (`features`, one point per line); shown on the list and detail pages, editable in the wizard (two more columns), CSV import and admin content editing.
+- New section `travelrequest` (`stay`, `tour`, `ride`): a stored form on dynamic websites, WhatsApp and call buttons elsewhere. It always says that nothing is confirmed and nothing is paid. No identity documents are asked for.
+- New module `travel-requests`: admin list filtered by status and kind with upcoming requests, confirm with dates (and pick-up time for rides), decline, complete, cancel, reopen, owner-only deletion, other confirmed requests for the same days, prepared WhatsApp confirmation that staff send themselves.
+- Quality check, export verification, customer documents and the demo script (fictional hotel) cover the new module.
+
 ## Unreleased — 2026-12-03: Education pack
 - Pack `education` (school, college, coaching institute, tutor, training centre): batches on the home and Courses pages and an admission enquiry page. The design's "Ask about admission" button leads there. Courses are the existing services (name, summary, fee, duration).
 - New content `batches` (name, course, start, days, time, teacher), in the wizard and the admin content editing. Empty batch lists are not shown.

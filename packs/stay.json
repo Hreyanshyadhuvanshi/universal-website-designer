@@ -1,0 +1,57 @@
+{
+  "id": "stay",
+  "name": "Stay pack",
+  "description": "A booking request page with check-in and check-out dates, guests and rooms; rooms are entered as services with price, how many they are for and what is included. On dynamic websites, requests that staff confirm.",
+  "sectionType": "travelrequest",
+  "dynamicModules": [
+    "travel-requests"
+  ],
+  "cta": {
+    "label": {
+      "en": "Booking request",
+      "hi": "बुकिंग का अनुरोध"
+    },
+    "href": "page:booking"
+  },
+  "retitle": {
+    "Rooms and services": {
+      "en": "Rooms",
+      "hi": "कमरे"
+    },
+    "Services": {
+      "en": "Rooms",
+      "hi": "कमरे"
+    }
+  },
+  "page": {
+    "id": "booking",
+    "slug": "booking",
+    "navLabel": {
+      "en": "Booking",
+      "hi": "बुकिंग"
+    },
+    "title": {
+      "en": "Send a booking request",
+      "hi": "बुकिंग का अनुरोध भेजें"
+    },
+    "sections": [
+      {
+        "id": "head",
+        "type": "pagehead",
+        "variant": "center",
+        "props": {
+          "title": {
+            "en": "Send a booking request",
+            "hi": "बुकिंग का अनुरोध भेजें"
+          }
+        }
+      },
+      {
+        "id": "booking",
+        "type": "travelrequest",
+        "variant": "stay",
+        "props": {}
+      }
+    ]
+  }
+}

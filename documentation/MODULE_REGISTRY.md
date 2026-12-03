@@ -9,6 +9,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | appointment-requests | available | 3 | yes | customer-accounts | appointment_requests |
 | food-requests | available | 3 | yes | customer-accounts | food_requests |
 | admission-enquiries | available | 3 | yes | customer-accounts | admission_enquiries |
+| travel-requests | available | 3 | yes | customer-accounts | travel_requests |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
@@ -175,6 +176,35 @@ Migrations: 0001_admissions.sql.
 |---|---|---|
 | ADMISSION_LIMIT_PER_HOUR | 5 | Most admission enquiries accepted from one network address in an hour. |
 | ADMISSION_TOTAL_PER_HOUR | 200 | Most admission enquiries accepted from everyone in an hour (protects the disk). |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
+
+### travel-requests 1.0.0
+
+A visitor asks for a stay (check-in, check-out, adults, children, rooms), a trip (date, travellers) or a ride (pick-up, drop, date, time, passengers); staff confirm the dates, decline, complete or cancel, see other confirmed requests for the same days and can start a WhatsApp confirmation. No room, seat or vehicle inventory, fare calculation, identity documents or payment.
+
+Migrations: 0001_travel_requests.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| POST | /travel-request | public | origin | Receive a booking, trip or ride request |
+| GET | /travel-request/sent | public | none | Thank-you page |
+| GET | /admin/bookings | travel.read | none | List of booking requests |
+| GET | /admin/bookings/:id | travel.read | none | One request |
+| POST | /admin/bookings/:id/confirm | travel.update | session | Confirm the dates |
+| POST | /admin/bookings/:id/status | travel.update | session | Decline, complete, cancel or reopen |
+| POST | /admin/bookings/:id/delete | travel.delete | session | Delete a request |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| travel.read | owner, manager, employee | See booking, trip and ride requests |
+| travel.update | owner, manager, employee | Confirm, decline, complete or cancel booking requests |
+| travel.delete | owner | Delete booking requests permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| TRAVEL_REQUEST_LIMIT_PER_HOUR | 5 | Most booking requests accepted from one network address in an hour. |
+| TRAVEL_REQUEST_TOTAL_PER_HOUR | 200 | Most booking requests accepted from everyone in an hour (protects the disk). |
+| TRAVEL_REQUEST_MAX_DAYS_AHEAD | 365 | How many days ahead a visitor may ask for. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
 ### content-editing 1.0.0

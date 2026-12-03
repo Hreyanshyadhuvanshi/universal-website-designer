@@ -134,6 +134,15 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
       expect(sent.status === 303 && sent.location.startsWith("/admission-enquiry/sent"), `admission enquiry ${sent.status}`);
       received.push({ page: "/admin/admissions", text: student });
     }
+    if (modules.includes("travel-requests")) {
+      const day = (ahead: number) => new Date(Date.now() + ahead * 86_400_000).toISOString().slice(0, 10);
+      for (const kind of ["stay", "tour", "ride"].filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === k)))) {
+        const name = `Verification ${randomBytes(4).toString("hex")}`;
+        const sent = await get("/travel-request", { kind, name, phone: "+91 00000 00000", email: "", choice: "", date: day(3), endDate: kind === "stay" ? day(5) : "", time: kind === "ride" ? "10:00" : "", people: "2", children: "0", rooms: "1", from: "Verification place", to: "Verification place", note: "", consent: "yes", locale: "en", company_url: "" });
+        expect(sent.status === 303 && sent.location.startsWith("/travel-request/sent"), `${kind} request ${sent.status}`);
+        received.push({ page: "/admin/bookings", text: name });
+      }
+    }
     if (modules.includes("food-requests")) {
       const kinds = new Set(site.pages.flatMap((p) => p.sections.filter((s) => s.type === "foodrequest").map((s) => s.variant)));
       const date = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);

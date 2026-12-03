@@ -25,6 +25,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     ...(has("appointment-requests") ? ["- Appointment requests: visitors ask for a date and part of the day; staff confirm a time in the admin area"] : []),
     ...(has("food-requests") ? ["- Table and order requests: visitors send them through the website; staff confirm or decline in the admin area"] : []),
     ...(has("admission-enquiries") ? ["- Admission enquiries: sent through the website; staff record the status, a follow-up date and a note"] : []),
+    ...(has("travel-requests") ? ["- Booking, trip or ride requests with dates: sent through the website; staff confirm, decline, complete or cancel them"] : []),
     ...(has("content-editing") ? ["- Editing of business details, opening hours, social links and lists (such as services and questions), with earlier versions"] : []),
     "- Fonts and images stored with the website (no third-party requests)",
   ];
@@ -128,6 +129,14 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             "",
           ]
         : []),
+      ...(has("travel-requests")
+        ? [
+            "## Booking requests",
+            "",
+            "Open **Bookings**. A request is not a booking until you confirm it. Open it, check your own diary (the website does **not** count free rooms, seats or vehicles; it only lists other confirmed requests for the same days), confirm the dates or **Decline**, then call or use **Open WhatsApp with a confirmation message** and add the price and your terms. The website sends **nothing** to the visitor by itself. Delete requests you no longer need.",
+            "",
+          ]
+        : []),
       ...(has("content-editing")
         ? [
             "## Changing text",
@@ -184,8 +193,9 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "",
       ...(has("appointment-requests") ? ["- Appointments are requests confirmed by staff: no fixed time slots, doctor calendars, holiday list, automatic confirmation or reminders."] : []),
       ...(has("food-requests") ? ["- Tables and orders are requests confirmed by staff: no seat or stock count, shopping cart, delivery address, order tracking or automatic confirmation."] : []),
+      ...(has("travel-requests") ? ["- Booking requests only: no live availability, room, seat or vehicle inventory, fare or tariff calculation, channel manager, identity documents, cancellations by the visitor or reminders."] : []),
       ...(has("admission-enquiries") ? ["- Admission enquiries only: no application form, document upload, seat or fee management, student accounts or reminders."] : []),
-      has("appointment-requests") || has("food-requests") || has("admission-enquiries") ? "- No online payment." : "- No online booking, shopping cart or payments.",
+      has("appointment-requests") || has("food-requests") || has("admission-enquiries") || has("travel-requests") ? "- No online payment." : "- No online booking, shopping cart or payments.",
       "- No email or message notification when something arrives; look in the admin area regularly.",
       "- No password reset by email and no two-step sign-in; accounts are managed with commands on the server.",
       "- Pictures, page layout and design cannot be edited in the admin area. The admin area is in English only.",
@@ -209,6 +219,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(has("food-requests") ? ["- [ ] Test table or order request sent and confirmed; staff know that confirmations are not sent automatically"] : []),
       ...(site.content.menu.length ? ["- [ ] Dish names, prices and veg / non-veg / egg marks confirmed by the customer; FSSAI licence number shown where required"] : []),
       ...(has("admission-enquiries") ? ["- [ ] Test admission enquiry sent and followed up; course names, fees, batch dates, results and affiliations confirmed by the customer"] : []),
+      ...(has("travel-requests") ? ["- [ ] Test booking request sent and confirmed; room, package or car names, rates, inclusions and cancellation terms confirmed by the customer"] : []),
       "- [ ] Automatic restart and regular off-server backups set up; one restore tried",
       "- [ ] Privacy notice published; legal / professional compliance reviewed",
       "- [ ] Pages checked on a real phone",

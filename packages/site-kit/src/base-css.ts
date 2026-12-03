@@ -31,6 +31,9 @@ em.accent{font-family:var(--font-accent);font-style:italic;font-weight:500;lette
 .card{background:var(--bg);border:1px solid var(--border);border-radius:calc(var(--radius) * 1.4);padding:clamp(1.35rem,2.5vw,2rem);box-shadow:var(--shadow)}
 .card h3{margin:0;font-size:1.3rem}
 .card p{margin:0}
+.included{list-style:none;margin:0;padding:0;font-size:.95rem}
+.included li{position:relative;padding:.15rem 0 .15rem 1.4rem}
+.included li::before{content:"✓";position:absolute;left:0;color:var(--link);font-weight:700}
 .actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.7rem 1.5rem;border:2px solid transparent;border-radius:var(--radius-button);font:inherit;font-weight:700;text-decoration:none;cursor:pointer;transition:transform .15s ease,filter .15s ease}
 .btn:hover{transform:translateY(-1px);filter:brightness(1.07)}

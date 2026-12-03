@@ -72,6 +72,10 @@ export const serviceSchema = z.object({
   duration: optionalText,
   /** The business's own heading in a price list, such as "Hair" or "Skin" */
   category: optionalText,
+  /** How many a room, package or vehicle is for, in the business's own words */
+  capacity: optionalText,
+  /** What is included, one point per line */
+  features: optionalText,
   image: imageKey,
 });
 export const productSchema = z.object({
@@ -212,7 +216,7 @@ export const pageSchema = z.object({
 export type Page = z.infer<typeof pageSchema>;
 
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -272,6 +276,9 @@ export const siteSchema = z
       }
       if (site.server.modules.includes("admission-enquiries") && !site.pages.some((p) => p.sections.some((s) => s.type === "admission"))) {
         fail("admission enquiries need a page with an admission section");
+      }
+      if (site.server.modules.includes("travel-requests") && !site.pages.some((p) => p.sections.some((s) => s.type === "travelrequest"))) {
+        fail("booking and trip requests need a page with a travel request section");
       }
     }
     const pageIds = new Set(site.pages.map((p) => p.id));

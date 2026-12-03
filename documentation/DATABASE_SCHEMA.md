@@ -137,6 +137,30 @@ Personal data. No delivery address and no payment data. Kept until the owner del
 
 Personal data that may concern children. No date of birth, marks, documents or identity numbers. Kept until the owner deletes it.
 
+## travel-requests
+
+### travel_requests
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| kind | TEXT | `stay`, `tour` or `ride` |
+| name, phone | TEXT | required |
+| email | TEXT | optional |
+| choice | TEXT | room, package or car as offered on the website when sent, optional |
+| start_date | TEXT | `yyyy-mm-dd`; check-in, travel or pick-up date |
+| end_date | TEXT | check-out (stays) or optional return date |
+| start_time | TEXT | `hh:mm`, rides only |
+| people | INTEGER | adults, travellers or passengers |
+| children, rooms | INTEGER | stays only |
+| from_place, to_place | TEXT | pick-up and drop (rides); `from_place` optional for trips |
+| note | TEXT | visitor's text, up to 500 characters (trips 1000) |
+| confirmed_date, confirmed_end, confirmed_time | TEXT | set by staff; empty until confirmed |
+| locale | TEXT | language of the form |
+| status | TEXT | `new`, `confirmed`, `declined`, `completed` or `cancelled` |
+
+Personal data, including pick-up and drop places. No identity documents and no payment data. Kept until the owner deletes it.
+
 ## content-editing
 
 ### content_revisions

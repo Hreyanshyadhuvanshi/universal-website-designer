@@ -6,13 +6,13 @@ Source of truth: `packages/site-kit/src/schema.ts` (validated on every load and 
 |---|---|
 | `schemaVersion`, `siteId` | Version 1; project id |
 | `business` | name, tagline, description, logo, phone, whatsapp, email, address, city, region, postalCode, country, mapUrl, hours[], social{} |
-| `content` | services[], products[], menu[], team[] (name, role, bio, image, qualifications, registration, timings), faqs[], testimonials[], gallery[], highlights[], plans[] (name, price, period, summary, features one per line), classes[] (day, time, name, trainer), batches[] (name, course, starts, days, time, teacher); services also have category (price list heading); menu items have diet (empty, `veg`, `nonveg` or `egg`) |
+| `content` | services[], products[], menu[], team[] (name, role, bio, image, qualifications, registration, timings), faqs[], testimonials[], gallery[], highlights[], plans[] (name, price, period, summary, features one per line), classes[] (day, time, name, trainer), batches[] (name, course, starts, days, time, teacher); services also have category (price list heading), capacity (how many a room, package or car is for) and features (included points, one per line); menu items have diet (empty, `veg`, `nonveg` or `egg`) |
 | `theme` | mode, 8 hex colours, heading/body font, radius, shadow, density, buttons, heading weight and case, backdrop |
 | `header`, `footer` | layout variant; header call-to-action; footer note |
 | `locales` | default and list; non-default languages are built under `/<code>/` |
 | `seo` | siteUrl (enables canonical, hreflang, sitemap), schema.org type |
 | `forms.endpoint` | external form service (static websites); empty means no form |
-| `server.modules` | present only in dynamic websites: server modules in dependency order; must contain `customer-accounts`; page slugs `admin`, `enquiry`, `appointment-request`, `food-request`, `admission-enquiry`, `healthz` are then reserved |
+| `server.modules` | present only in dynamic websites: server modules in dependency order; must contain `customer-accounts`; page slugs `admin`, `enquiry`, `appointment-request`, `food-request`, `admission-enquiry`, `travel-request`, `healthz` are then reserved |
 | `features` | whatsappButton, serviceDetailPages |
 | `assets` | image key → file, size, responsive variants, alt, licence |
 | `pages[]` | id, slug ("" = home), title, navLabel, description, inNav, sections[{id,type,variant,props}] |

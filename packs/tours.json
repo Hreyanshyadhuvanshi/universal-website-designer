@@ -1,0 +1,57 @@
+{
+  "id": "tours",
+  "name": "Tour pack",
+  "description": "A trip request page with travel dates and number of travellers; tour packages are entered as services with price, duration and what is included. On dynamic websites, requests that staff confirm.",
+  "sectionType": "travelrequest",
+  "dynamicModules": [
+    "travel-requests"
+  ],
+  "cta": {
+    "label": {
+      "en": "Trip request",
+      "hi": "यात्रा का अनुरोध"
+    },
+    "href": "page:trip"
+  },
+  "retitle": {
+    "Rooms and services": {
+      "en": "Tour packages",
+      "hi": "टूर पैकेज"
+    },
+    "Services": {
+      "en": "Tour packages",
+      "hi": "टूर पैकेज"
+    }
+  },
+  "page": {
+    "id": "trip",
+    "slug": "trip",
+    "navLabel": {
+      "en": "Plan a trip",
+      "hi": "यात्रा"
+    },
+    "title": {
+      "en": "Send a trip request",
+      "hi": "यात्रा का अनुरोध भेजें"
+    },
+    "sections": [
+      {
+        "id": "head",
+        "type": "pagehead",
+        "variant": "center",
+        "props": {
+          "title": {
+            "en": "Send a trip request",
+            "hi": "यात्रा का अनुरोध भेजें"
+          }
+        }
+      },
+      {
+        "id": "trip",
+        "type": "travelrequest",
+        "variant": "tour",
+        "props": {}
+      }
+    ]
+  }
+}

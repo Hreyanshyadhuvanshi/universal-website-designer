@@ -131,7 +131,24 @@ describe("projects", () => {
   });
 });
 
+describe("exported kit", () => {
+  // An export copies only the sections a website uses, so the core must not depend on any one of them.
+  it("has core files that import no single section", () => {
+    for (const file of ["schema.ts", "i18n.ts", "theme.ts", "context.ts", "parts.tsx", "layout.tsx", "base-css.ts", "seo.ts", "render.tsx", "node/build.ts", "node/serve.ts"]) {
+      const source = readFileSync(join(import.meta.dirname, "..", "packages", "site-kit", "src", file), "utf8");
+      expect(source, file).not.toMatch(/from "\.{1,2}\/sections\/(?!index)/);
+    }
+  });
+});
+
 describe("imports and scans", () => {
+  it("takes how many a room is for and what is included, from the wizard box and from CSV", () => {
+    const [room] = parseList("services", "Sample room | Sample | 000 | per night | | | Up to 2 | One; Two // एक; दो");
+    expect(room).toMatchObject({ capacity: "Up to 2", features: { en: "One\nTwo", hi: "एक\nदो" } });
+    expect(parseList("services", formatList("services", [room]))).toEqual([room]);
+    expect(importList("services", "name,capacity,features,features_hi\nSample room,Up to 2,One; Two,एक; दो")).toEqual([{ name: "Sample room", capacity: "Up to 2", features: { en: "One\nTwo", hi: "एक\nदो" } }]);
+  });
+
   it("reads CSV with quotes and Hindi columns", () => {
     expect(parseCsv('name,summary\n"A, B","say ""hi"""')).toEqual([{ name: "A, B", summary: 'say "hi"' }]);
     expect(importList("services", "name,name_hi\nTea,चाय")).toEqual([{ name: { en: "Tea", hi: "चाय" } }]);

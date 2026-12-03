@@ -135,6 +135,18 @@ export const requestCss = (scope: string) =>
 @media(min-width:900px){& .cols{grid-template-columns:2fr 3fr;gap:4rem}}
 `.replaceAll("&", scope);
 
+/** What the business says is included, one point per line. */
+export function Included({ text }: { text: string }) {
+  const points = text.split("\n").map((l) => l.trim()).filter(Boolean);
+  return points.length ? (
+    <ul className="included">
+      {points.map((point) => (
+        <li key={point}>{point}</li>
+      ))}
+    </ul>
+  ) : null;
+}
+
 /** For websites that cannot receive a request themselves: WhatsApp with the text prepared, and a call. */
 export function DirectContact({ ctx, message }: { ctx: RenderContext; message: string }) {
   const wa = ctx.whatsappUrl(message);

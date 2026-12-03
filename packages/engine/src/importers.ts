@@ -40,20 +40,22 @@ export function parseCsv(text: string): Record<string, string>[] {
 
 /**
  * Turn CSV rows into wizard lists. Columns: name, summary, description, price, duration,
- * category. A column such as name_hi supplies the Hindi text of name.
+ * category, capacity, features (points separated by ";"). A column such as name_hi
+ * supplies the Hindi text of name.
  */
 export function importList(kind: "services" | "products" | "faqs", csv: string): Record<string, unknown>[] {
-  const allowed = { services: ["name", "summary", "description", "price", "duration", "category"], products: ["name", "summary", "price", "category"], faqs: ["q", "a"] }[kind];
+  const allowed = { services: ["name", "summary", "description", "price", "duration", "category", "capacity", "features"], products: ["name", "summary", "price", "category"], faqs: ["q", "a"] }[kind];
   const key = allowed[0] as string;
   const rows = parseCsv(csv);
   if (rows.length && !(key in (rows[0] as object))) throw new Error(`CSV for ${kind} needs a "${key}" column`);
+  const value = (column: string, cell: string) => (column === "features" ? cell.split(";").map((p) => p.trim()).filter(Boolean).join("\n") : cell);
   return rows
     .filter((r) => r[key])
     .map((r) =>
       Object.fromEntries(
         allowed
           .filter((c) => r[c])
-          .map((c) => [c, r[`${c}_hi`] ? { en: r[c], hi: r[`${c}_hi`] } : r[c]]),
+          .map((c) => [c, r[`${c}_hi`] ? { en: value(c, r[c] as string), hi: value(c, r[`${c}_hi`] as string) } : value(c, r[c] as string)]),
       ),
     );
 }

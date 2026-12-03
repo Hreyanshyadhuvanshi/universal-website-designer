@@ -25,7 +25,7 @@ const rows = (text: string) =>
     .map((l) => l.split("|").map((c) => c.trim()));
 
 export const LISTS = {
-  services: ["name", "summary", "price", "duration", "image", "category"],
+  services: ["name", "summary", "price", "duration", "image", "category", "capacity", "features"],
   products: ["name", "summary", "price", "category", "image"],
   team: ["name", "role", "bio", "image", "qualifications", "registration", "timings"],
   faqs: ["q", "a"],

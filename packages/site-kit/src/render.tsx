@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { baseCss } from "./base-css";
 import { createContext, pagePath, type RenderContext, type SectionDef } from "./context";
 import { Footer, Header, WhatsAppFloat } from "./layout";
+import { Included } from "./parts";
 import type { Page, Section, SiteConfig } from "./schema";
 import { absoluteUrl, businessJsonLd, escapeXml, jsonLd, robotsTxt, sitemapXml, truncate } from "./seo";
 import { themeCss } from "./theme";
@@ -170,8 +171,9 @@ export function renderSite(site: SiteConfig, options: RenderOptions): RenderResu
                   {image ? <img src={image.src} srcSet={image.srcSet} width={image.width} height={image.height} alt={image.alt} /> : null}
                   <p className="lead">{description}</p>
                   <p>
-                    <strong>{[ctx.t(service.price), ctx.t(service.duration)].filter(Boolean).join(" · ")}</strong>
+                    <strong>{[ctx.t(service.price), ctx.t(service.duration), ctx.t(service.capacity)].filter(Boolean).join(" · ")}</strong>
                   </p>
+                  <Included text={ctx.t(service.features)} />
                   <div className="actions">
                     {contact ? (
                       <a className="btn btn-solid" href={ctx.pageUrl("contact")}>

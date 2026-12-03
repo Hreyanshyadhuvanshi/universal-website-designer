@@ -1,4 +1,4 @@
-# Project status — verified 2026-12-03 (version 0.1.0 plus bakery designs, Phase 3 foundation, clinic pack, three more clinic designs, salon, fitness, food and education packs)
+# Project status — verified 2026-12-03 (version 0.1.0 plus bakery designs, Phase 3 foundation, clinic pack, three more clinic designs, salon, fitness, food, education, hotel and travel packs)
 
 **Milestones reached:**
 1. Static workflow: create project → industry → template → details → generate → preview → quality check → human approval → independent export → clean-folder verification → ZIP.
@@ -6,11 +6,19 @@
 
 3. First profession pack, **clinic**: appointment page for nine healthcare industries, doctor details, and on dynamic websites appointment requests that staff confirm.
 
-4. Further profession packs: **salon**, **fitness**, and **food** (`dining` for restaurants and cafes, `food-orders` for bakeries, sweet shops, caterers and cloud kitchens) with table and order requests, food marks and menu editing; and **education** (schools, colleges, coaching institutes, tutors, training centres) with batches and admission enquiries.
+4. Further profession packs: **salon**, **fitness**, and **food** (`dining` for restaurants and cafes, `food-orders` for bakeries, sweet shops, caterers and cloud kitchens) with table and order requests, food marks and menu editing; and **education** (schools, colleges, coaching institutes, tutors, training centres) with batches and admission enquiries; and **hotel and travel** (`stay` for hotels, resorts and guest houses, `tours` for travel agencies, `taxi` for taxi and car rental) with rooms, packages or cars and booking, trip or ride requests.
 
 ## Verified on this PC (Windows 11, Node 26.14.0)
 | What | Result |
 |---|---|
+| After the hotel and travel packs: `npm run check` (type check, lint, 50 tests) | PASS |
+| `npm run demo`: seven fictional draft exports verified, CLIENT-0008 is the hotel (smoke test includes booking requests, before and after a restart) | PASS on the second run. The first run failed for the restaurant (a core file imported a section that the export leaves out); fixed and guarded by a test |
+| Templates after the hotel and travel packs: all 19, then `stay-resort` and `business-modern` again after the fix above | 22 PASS, 0 FAIL each |
+| Hotel (`stay-resort`), fictional, dynamic, English + Hindi: quality check | 27 PASS, 0 FAIL, 0 WARNING, 4 NOT TESTED, 3 NOT APPLICABLE; draft export verified |
+| Real browser, temporary data: hotel, travel agency (`stay-resort`) and taxi (`business-modern`); visitor sends a request in Hindi, staff confirm it; same-day check-out is refused | PASS |
+| Booking pages and admin screens: desktop, phone, Hindi (screenshots viewed) | looked at; "1 passengers" wording and a leftover "Services" label fixed |
+| Travel agency and taxi websites: full quality check and export | NOT TESTED (module tests passed on generated resort, travel agency and taxi websites; static taxi checked by automated test) |
+| New "how many it is for" and "what is included" columns: wizard box text and CSV | PASS (automated test); the dashboard screen itself NOT TESTED in a browser |
 | After the education pack: `npm run check` (type check, lint, 42 tests) | PASS |
 | All 19 templates after the education pack | 22 PASS, 0 FAIL each |
 | `npm run demo`: six fictional draft exports verified, CLIENT-0007 is the coaching institute (smoke test includes an admission enquiry, before and after a restart); CLIENT-0007 checked and exported again after the team card fix | PASS |
@@ -48,7 +56,7 @@
 Measured on the demo: quality check about 11 s static, 31 s dynamic; export with verification about 9 s static, 25 s dynamic.
 
 ## Status by level
-- **Tested:** static and catalogue generation, 21 sections, 19 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `appointment-requests`, `food-requests`, `admission-enquiries`, `content-editing`; clinic, salon, fitness, food and education packs.
+- **Tested:** static and catalogue generation, 22 sections, 19 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `appointment-requests`, `food-requests`, `admission-enquiries`, `travel-requests`, `content-editing`; clinic, salon, fitness, food, education, hotel and travel packs.
 - **Built, not tested live:** Netlify/Vercel/nginx/Docker configurations, enquiry form with an external service, "mark delivered/published", dynamic deployment.
 - **Not built:** PostgreSQL, notifications, password reset, staff account screens, image editing, blog, visual editor, booking, e-commerce, AI generator, deployment centre, quotations/invoices, upgrades.
 - **Not production-ready yet:** dynamic websites need a trial deployment with HTTPS; Hindi proof-reading; real photographs; first real customer trial.
@@ -60,7 +68,8 @@ Measured on the demo: quality check about 11 s static, 31 s dynamic; export with
 - Try the salon and gym demo and say what they still need.
 - Try the restaurant demo (table and order requests, menu editing) and say what it still needs; proof-read its Hindi wording.
 - Try the coaching demo (admission enquiry, follow-up, batches) and say what it still needs; proof-read its Hindi wording.
-- Decide: designs for any trade, the next profession pack (Hotel and Travel is proposed), and whether to try a real deployment (hosting may cost money).
+- Decide: designs for any trade, the next profession pack (Property is proposed), and whether to try a real deployment (hosting may cost money).
+- Try the hotel demo (booking request, confirm, room editing) and say what the hotel, travel agency and taxi packs still need; proof-read their Hindi wording.
 - No real customer export has been approved; demo exports are DRAFTS on purpose.
 
-See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo), CLIENT-0004 (clinic demo), CLIENT-0005 (gym demo), CLIENT-0006 (restaurant demo), CLIENT-0007 (coaching demo).
+See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo), CLIENT-0004 (clinic demo), CLIENT-0005 (gym demo), CLIENT-0006 (restaurant demo), CLIENT-0007 (coaching demo), CLIENT-0008 (hotel demo).

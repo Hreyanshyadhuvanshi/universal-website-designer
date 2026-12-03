@@ -97,6 +97,26 @@
     "documentation": "A parent or adult student asks about a course or batch; staff set the status (new, contacted, visit planned, admitted, closed), keep a follow-up date and a private note, see what is due and can start a WhatsApp reply. No seat count, admission form, documents, marks, date of birth or fee payment."
   },
   {
+    "id": "travel-requests",
+    "name": "Booking and trip requests",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "components": [
+      "travelrequest"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/travel-requests/travel.test.ts"
+    ],
+    "documentation": "A visitor asks for a stay (check-in, check-out, adults, children, rooms), a trip (date, travellers) or a ride (pick-up, drop, date, time, passengers); staff confirm the dates, decline, complete or cancel, see other confirmed requests for the same days and can start a WhatsApp confirmation. No room, seat or vehicle inventory, fare calculation, identity documents or payment."
+  },
+  {
     "id": "content-editing",
     "name": "Basic content editing",
     "version": "1.0.0",

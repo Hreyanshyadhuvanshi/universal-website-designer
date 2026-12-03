@@ -61,6 +61,8 @@ export const packSchema = z.object({
   page: templatePageSchema,
   /** English labels of a template's contact-page buttons that promise what the pack's page does; the pack's button takes their place */
   replacesButtons: z.array(z.string()).default([]),
+  /** A template's titles, menu names and button labels with this English wording take the pack's wording */
+  retitle: z.record(z.string(), textSchema).default({}),
   /** Sections the pack puts into pages the template already has (the home page when it has no such page) */
   inserts: z
     .array(
@@ -131,6 +133,15 @@ export function withPack(template: Template, pack: Pack): Template {
   result.pages.splice(contact < 0 ? result.pages.length : contact, 0, { ...structuredClone(pack.page), inNav: template.header.variant === "minimal" });
   result.header.cta = structuredClone(pack.cta);
   const label = (text: Link["label"]) => (typeof text === "string" ? text : (text.en ?? ""));
+  const renamed = <T extends Link["label"]>(text: T) => structuredClone(pack.retitle[label(text)] ?? text) as T;
+  for (const page of result.pages) {
+    page.navLabel = renamed(page.navLabel);
+    page.title = renamed(page.title);
+    for (const section of page.sections) {
+      if (section.props.title) section.props.title = renamed(section.props.title);
+      for (const button of [section.props.primary, section.props.secondary]) if (button) button.label = renamed(button.label);
+    }
+  }
   for (const section of result.pages.flatMap((p) => p.sections)) {
     for (const key of ["primary", "secondary"] as const) {
       const button = section.props[key];

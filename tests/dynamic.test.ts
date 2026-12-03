@@ -304,6 +304,59 @@ describe("education pack", () => {
   }, 300_000);
 });
 
+describe("hotel and travel packs", () => {
+  const services = [{ name: "Sample offer", summary: "Sample.", price: "₹000", capacity: "Up to 3 guests", features: "Sample point one\nSample point two" }];
+  const make = async (industryId: string, templateId: string, change: object = {}) => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId, templateId, services, ...change });
+    await projects.generate(id);
+    return { id, site: projects.getSite(id) };
+  };
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+  const english = (text: unknown) => (typeof text === "string" ? text : (text as { en?: string } | undefined)?.en);
+
+  it("gives a hotel a booking request with dates and calls its list Rooms", async () => {
+    const { id, site } = await make("hotel", "stay-resort", { languages: ["en"] });
+    expect(site.server?.modules).toContain("travel-requests");
+    expect(site.header.cta?.href).toBe("page:booking");
+    expect(english(site.pages.find((p) => p.id === "services")?.navLabel)).toBe("Rooms");
+    const rooms = html(id, "services");
+    expect(rooms).toContain("Up to 3 guests");
+    expect(rooms).toContain("<li>Sample point two</li>");
+    const booking = html(id, "booking");
+    expect(booking).toContain('action="../travel-request"');
+    expect(booking).toContain('name="rooms"');
+    expect(booking).not.toContain('name="to"');
+  });
+
+  it("gives a travel agency trips and a taxi rides, and static websites WhatsApp and a call", async () => {
+    const agency = await make("travel-agency", "stay-resort", { languages: ["en"] });
+    expect(english(agency.site.pages.find((p) => p.id === "services")?.title)).toBe("Tour packages");
+    expect(html(agency.id, "trip")).toContain('name="from"');
+    const taxi = await make("taxi-service", "business-modern", { mode: "static", languages: ["en"] });
+    expect(taxi.site.server).toBeUndefined();
+    expect(english(taxi.site.pages.find((p) => p.id === "services")?.title)).toBe("Cars and services");
+    const page = html(taxi.id, "ride");
+    expect(page).not.toContain("travel-request\"");
+    expect(page).toContain("https://wa.me/");
+  });
+
+  it("leaves other designs' wording alone", async () => {
+    const { site } = await make("school", "academy-bright");
+    expect(english(site.pages.find((p) => p.id === "services")?.navLabel)).toBe("Courses");
+  });
+
+  for (const [industryId, templateId] of [["resort", "stay-resort"], ["travel-agency", "stay-resort"], ["taxi-service", "business-modern"]] as const) {
+    it(`runs the shipped server tests of a ${industryId} website`, async () => {
+      const { id } = await make(industryId, templateId);
+      const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+      expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+    }, 300_000);
+  }
+});
+
 describe("delivery", () => {
   const zipNames = (file: string) => {
     const zip = unzipSync(readFileSync(file));

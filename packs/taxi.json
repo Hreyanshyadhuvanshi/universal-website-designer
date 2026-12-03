@@ -1,0 +1,57 @@
+{
+  "id": "taxi",
+  "name": "Taxi pack",
+  "description": "A ride request page with pick-up and drop places, date, time and passengers; cars are entered as services with rate, seats and what is included. On dynamic websites, requests that staff confirm.",
+  "sectionType": "travelrequest",
+  "dynamicModules": [
+    "travel-requests"
+  ],
+  "cta": {
+    "label": {
+      "en": "Ride request",
+      "hi": "गाड़ी का अनुरोध"
+    },
+    "href": "page:ride"
+  },
+  "retitle": {
+    "Rooms and services": {
+      "en": "Cars and services",
+      "hi": "गाड़ियाँ और सेवाएँ"
+    },
+    "Services": {
+      "en": "Cars and services",
+      "hi": "गाड़ियाँ और सेवाएँ"
+    }
+  },
+  "page": {
+    "id": "ride",
+    "slug": "ride",
+    "navLabel": {
+      "en": "Ride",
+      "hi": "गाड़ी बुक करें"
+    },
+    "title": {
+      "en": "Send a ride request",
+      "hi": "गाड़ी का अनुरोध भेजें"
+    },
+    "sections": [
+      {
+        "id": "head",
+        "type": "pagehead",
+        "variant": "center",
+        "props": {
+          "title": {
+            "en": "Send a ride request",
+            "hi": "गाड़ी का अनुरोध भेजें"
+          }
+        }
+      },
+      {
+        "id": "ride",
+        "type": "travelrequest",
+        "variant": "ride",
+        "props": {}
+      }
+    ]
+  }
+}

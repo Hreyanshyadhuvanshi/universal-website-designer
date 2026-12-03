@@ -1,5 +1,5 @@
 import type { SectionDef } from "../context";
-import { Actions, Art, Head, Picture, Placeholder, sectionClass } from "../parts";
+import { Actions, Art, Head, Included, Picture, Placeholder, sectionClass } from "../parts";
 
 const css = `
 .services-cards .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
@@ -16,6 +16,7 @@ const css = `
 .services-rows .tile{display:grid;place-items:center;background:var(--surface);border:1px solid var(--border);font-family:var(--font-heading);font-size:4rem;color:var(--link)}
 .meta{display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-size:.95rem;font-weight:600}
 .meta span:empty{display:none}
+.services-cards .included li,.services-rows .included li,.services-list .included li,.services-showcase .included li{display:block;position:relative;padding:.15rem 0 .15rem 1.4rem;margin:0;background:none;border:0}
 .services-index ol,.services-showcase ol{list-style:none;margin:0;padding:0}
 .services-index ol{border-top:1px solid var(--border)}
 .services-index li{display:grid;grid-template-columns:auto 1fr auto;gap:.35rem 1.25rem;align-items:center;padding:1.5rem 0;border-bottom:1px solid var(--border)}
@@ -44,7 +45,7 @@ const css = `
 
 export const section: SectionDef = {
   type: "services",
-  version: "1.1.0",
+  version: "1.2.0",
   description: "Lists the services entered for the business.",
   variants: ["cards", "list", "rows", "index", "showcase"],
   css,
@@ -57,9 +58,11 @@ export const section: SectionDef = {
       <div className="meta">
         <span>{ctx.t(item.price)}</span>
         <span>{ctx.t(item.duration)}</span>
+        <span>{ctx.t(item.capacity)}</span>
         {detail ? <a href={href(item.id)}>{ctx.ui("details")} →</a> : null}
       </div>
     );
+    const included = (item: (typeof all)[number]) => <Included text={ctx.t(item.features)} />;
     const picture = s.props.image ?? all.find((item) => item.image)?.image ?? ctx.site.content.gallery[1]?.image ?? ctx.site.content.gallery[0]?.image;
     return (
       <section className={sectionClass("services", s)}>
@@ -99,6 +102,7 @@ export const section: SectionDef = {
                     </span>
                     <h3>{ctx.t(item.name)}</h3>
                     <p className="muted">{ctx.t(item.summary)}</p>
+                    {included(item)}
                     {meta(item)}
                   </li>
                 ))}
@@ -127,6 +131,7 @@ export const section: SectionDef = {
                 <div>
                   <h3>{ctx.t(item.name)}</h3>
                   <p className="muted">{ctx.t(item.description) || ctx.t(item.summary)}</p>
+                  {included(item)}
                   {meta(item)}
                 </div>
               </article>
@@ -138,6 +143,7 @@ export const section: SectionDef = {
                   {item.image ? <Picture ctx={ctx} image={item.image} sizes="(min-width: 900px) 33vw, 100vw" /> : <span className="num">{String(i + 1).padStart(2, "0")}</span>}
                   <h3>{ctx.t(item.name)}</h3>
                   <p className="muted">{ctx.t(item.summary)}</p>
+                  {included(item)}
                   {meta(item)}
                 </article>
               ))}
