@@ -1,24 +1,7 @@
 [
   {
-    "id": "customer-accounts",
-    "name": "Customer accounts",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 3,
-    "modes": [
-      "dynamic",
-      "custom"
-    ],
-    "dependencies": [],
-    "requiredTables": [
-      "users",
-      "sessions"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
     "id": "cms",
-    "name": "Blog and content management",
+    "name": "Blog and page management",
     "version": "0.0.0",
     "status": "planned",
     "phase": 3,
@@ -27,31 +10,12 @@
       "custom"
     ],
     "dependencies": [
-      "customer-accounts"
+      "content-editing"
     ],
     "requiredTables": [
       "pages",
       "posts",
       "media"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
-    "id": "enquiry-management",
-    "name": "Enquiry management (stored)",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 3,
-    "modes": [
-      "dynamic",
-      "custom"
-    ],
-    "dependencies": [
-      "contact-enquiry",
-      "customer-accounts"
-    ],
-    "requiredTables": [
-      "enquiries"
     ],
     "documentation": "Not implemented yet."
   },

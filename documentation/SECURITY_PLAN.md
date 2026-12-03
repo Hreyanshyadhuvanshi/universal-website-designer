@@ -1,19 +1,41 @@
 # Security plan
 
-## In place (static scope)
+## In place for every website
 - Schema validation of all input; only http(s) links; hex-only colours; React escaping; JSON-LD escaping.
 - Exported pages: Content-Security-Policy with `script-src 'none'`, no third-party requests; host config templates add security headers.
 - Uploads: image types only, 15 MB limit, re-encoded to WebP (SVG is rasterised), plain file names.
 - Project ids validated; path traversal checks in preview, download, ZIP extraction and restore.
 - Dashboard bound to 127.0.0.1 with Host, Origin and custom-header checks; previews cannot run scripts.
-- Export scans for secrets, local paths, engine references and other client ids; `npm audit` on the exported project.
+- Export scans for secrets, local paths, engine references, other client ids and database files; `npm audit` on the exported project.
 - Per-project activity log; backups.
+
+## In place for dynamic websites
+| Area | Measure |
+|---|---|
+| Routes | Every route declares access (public, signed-in or a permission) and CSRF mode; one router enforces both. A POST without protection cannot be declared. |
+| Passwords | scrypt N=2^15, r=8, p=3, random salt, 12–200 characters, at most two hashes at a time; the same message and similar work for unknown accounts |
+| Accounts | Created and reset only by a command on the server. No default account, no default password. |
+| Sessions | Random 256-bit identifier in an HttpOnly, SameSite=Strict cookie (`__Host-` and Secure on HTTPS); only its SHA-256 digest is stored; idle (60 min) and absolute (12 h) expiry; new identifier at sign-in; ended by sign-out, password change and disabling |
+| Forged requests | Origin must match on every POST; per-session token for signed-in forms; separate token for the sign-in form |
+| Guessing and spam | Database-backed limits: sign-in per address (30), per address and email (5), per email (50) in 15 minutes; enquiries per address (5/hour) and in total (200/hour); hidden trap field |
+| Authorisation | Roles owner, manager, employee; permissions declared by modules; deleting enquiries is owner only; editing content is owner and manager |
+| Input | Body limits (16 KB, content editing 512 KB), urlencoded only, length and character checks, schema validation of edited content, parameterised queries only |
+| Output | React escaping; CSP `script-src 'none'`, `form-action 'self'`, `frame-ancestors 'none'`; `no-store` on server responses; HSTS on HTTPS; errors do not reveal internals |
+| Network | Listens on 127.0.0.1 by default; refuses another address without `PUBLIC_ORIGIN`, a non-HTTPS public origin, and a database inside a served folder; Host check in local mode; request timeouts |
+| Files | Only the website's public folder is served; hidden files and traversal refused |
+
+The tests beside each module (`packages/site-kit/src/server/modules/*/*.test.ts`) run in every quality check and again inside every dynamic export.
 
 ## Not in place
 - No dashboard login: anyone using this Windows account can use it.
-- Client data is not encrypted at rest; backups stay on the same disk unless copied.
+- Client data and customer databases are not encrypted at rest; backups stay on the same disk unless copied.
 - `custom.css` is trusted agency input.
-- Authentication, roles, sessions, CSRF, rate limits, payment verification: required before any dynamic mode (Phases 3, 5, 6).
-- No independent security audit (Phase 9).
+- No two-step sign-in, password reset by email, or screen for managing accounts and reading the activity log.
+- Rate limits use the network address; many visitors behind one address share a limit. With `TRUST_PROXY=1` the server must not be reachable except through the proxy.
+- A flood of requests (denial of service) must be handled by the proxy or host.
+- No automatic deletion of old enquiries; no privacy notice template.
+- HTTPS, the proxy configuration and a public server have not been tested.
+- Payment verification: required before Phase 6.
+- No independent security audit (Phase 9). The security code is our own.
 
 Regulated industries: see `complianceNotes` in the industry files; a person must review before delivery.

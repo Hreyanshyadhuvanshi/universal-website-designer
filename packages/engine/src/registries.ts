@@ -2,6 +2,8 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { registry as sections } from "@uwe/site-kit/sections/index";
+import { checkModule, moduleContractSchema, type ServerModule } from "@uwe/site-kit/server/contract";
+import { serverModules } from "@uwe/site-kit/server/modules/index";
 import { linkSchema, pageSchema, textSchema, themeSchema } from "@uwe/site-kit/schema";
 import { z } from "zod";
 import { ENGINE_ROOT, readJson } from "./paths";
@@ -9,7 +11,7 @@ import { ENGINE_ROOT, readJson } from "./paths";
 export const MODES = ["static", "dynamic", "booking", "ecommerce", "catalogue", "custom"] as const;
 export type Mode = (typeof MODES)[number];
 /** Modes the engine can really generate today. */
-export const AVAILABLE_MODES: readonly Mode[] = ["static", "catalogue"];
+export const AVAILABLE_MODES: readonly Mode[] = ["static", "dynamic", "catalogue"];
 
 export const industrySchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -54,16 +56,13 @@ export const moduleSchema = z.object({
   modes: z.array(z.enum(MODES)),
   dependencies: z.array(z.string()).default([]),
   requiredTables: z.array(z.string()).default([]),
-  publicRoutes: z.array(z.string()).default([]),
-  adminRoutes: z.array(z.string()).default([]),
-  permissions: z.array(z.string()).default([]),
   configSchema: z.record(z.string(), z.string()).default({}),
-  envVars: z.array(z.string()).default([]),
-  apiEndpoints: z.array(z.string()).default([]),
-  migrations: z.array(z.string()).default([]),
   components: z.array(z.string()).default([]),
   tests: z.array(z.string()).default([]),
   documentation: z.string(),
+  /** Routes, permissions, environment variables and migrations of modules with a server part. */
+  ...moduleContractSchema.shape,
+  server: z.boolean().default(false),
 });
 export type ModuleDef = z.infer<typeof moduleSchema>;
 
@@ -85,7 +84,26 @@ function loadFolder<T extends { id: string }>(folder: string, schema: z.ZodType<
 
 export const loadIndustries = (): Industry[] => loadFolder("industries", industrySchema);
 export const loadTemplates = (): Template[] => loadFolder("templates", templateSchema);
-export const loadModules = (): ModuleDef[] => loadFolder("modules", moduleSchema);
+/**
+ * The technical contract of a server module is declared once, in its code inside
+ * site-kit, and copied into the registry here, so the two can never disagree.
+ */
+function withServerContract(module: ModuleDef): ModuleDef {
+  const code: ServerModule | undefined = serverModules[module.id];
+  if (!code) {
+    if (module.server || module.routes.length || module.migrations.length) throw new Error(`Module "${module.id}" declares a server part but has no code in site-kit`);
+    return module;
+  }
+  if (module.status !== "available") throw new Error(`Module "${module.id}" has server code but is not marked available`);
+  const contract = checkModule(code);
+  return { ...module, ...contract, version: code.version, requiredTables: code.tables, server: true };
+}
+
+export function loadModules(): ModuleDef[] {
+  const modules = loadFolder("modules", moduleSchema).map(withServerContract);
+  for (const id of Object.keys(serverModules)) if (!modules.some((m) => m.id === id)) throw new Error(`Server module "${id}" is missing from the modules/ registry`);
+  return modules;
+}
 
 export function getIndustry(id: string): Industry {
   const found = loadIndustries().find((i) => i.id === id);

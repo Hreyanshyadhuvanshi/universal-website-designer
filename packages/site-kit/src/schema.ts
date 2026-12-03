@@ -179,6 +179,9 @@ export const pageSchema = z.object({
 });
 export type Page = z.infer<typeof pageSchema>;
 
+/** Addresses the dynamic server answers itself. */
+const SERVER_PATHS = ["admin", "enquiry", "healthz"];
+
 export const siteSchema = z
   .object({
     schemaVersion: z.literal(SITE_SCHEMA_VERSION),
@@ -198,6 +201,8 @@ export const siteSchema = z
       .object({ whatsappButton: z.boolean().default(true), serviceDetailPages: z.boolean().default(false) })
       .default({ whatsappButton: true, serviceDetailPages: false }),
     assets: z.record(z.string(), assetSchema).default({}),
+    /** Present only for dynamic websites: the server modules this website runs. */
+    server: z.object({ modules: z.array(idSchema).min(1) }).optional(),
     pages: z.array(pageSchema).min(1),
   })
   .superRefine((site, ctx) => {
@@ -219,6 +224,15 @@ export const siteSchema = z
       if (site.locales.list.includes(p.slug)) fail(`page slug "${p.slug}" collides with a language folder`);
     }
     if (!site.pages.some((p) => p.slug === "")) fail("a home page (empty slug) is required");
+    if (site.server) {
+      unique(site.server.modules, "server module");
+      if (!site.server.modules.includes("customer-accounts")) fail("a dynamic website needs the customer-accounts module");
+      for (const p of site.pages) if (SERVER_PATHS.includes(p.slug)) fail(`page slug "${p.slug}" is used by the server`);
+      if (site.server.modules.includes("enquiry-management")) {
+        if (site.forms.endpoint) fail("choose either stored enquiries or an external form service, not both");
+        if (!site.pages.some((p) => p.sections.some((s) => s.type === "contact"))) fail("stored enquiries need a page with a contact section");
+      }
+    }
     const pageIds = new Set(site.pages.map((p) => p.id));
     const links = [site.header.cta, ...site.pages.flatMap((p) => p.sections.flatMap((s) => [s.props.primary, s.props.secondary]))];
     for (const link of links) {

@@ -1,0 +1,181 @@
+/** Documents that differ for a dynamic website (server, database, sign-in). */
+import { CORE_ENV } from "@uwe/site-kit/server/config";
+import { ROLES, roleMay, type ServerModule } from "@uwe/site-kit/server/contract";
+import { serverModules } from "@uwe/site-kit/server/modules/index";
+import type { DocContext } from "./documents";
+
+const lines = (...parts: string[]) => `${parts.join("\n")}\n`;
+const CLI = "node --import tsx src/kit/server/cli.ts";
+
+export function dynamicDocuments({ site, version, draft, pageCount, components }: DocContext): Record<string, string> {
+  const name = site.business.name;
+  const modules = (site.server?.modules ?? []).map((id) => serverModules[id] as ServerModule);
+  const has = (id: string) => modules.some((m) => m.id === id);
+  const variables = [...CORE_ENV, ...modules.flatMap((m) => m.envVars)].filter((v) => !v.secret);
+  const permissions = modules.flatMap((m) => m.permissions);
+  const roleTable = [`| What | ${ROLES.join(" | ")} |`, `|---|${ROLES.map(() => "---|").join("")}`, ...permissions.map((p) => `| ${p.description} | ${ROLES.map((r) => (roleMay(modules, r, p.id) ? "yes" : "no")).join(" | ")} |`)];
+  const features = [
+    `- ${site.pages.length} pages (${pageCount} documents), languages: ${site.locales.list.join(", ")}`,
+    "- Responsive layout for desktop, tablet and mobile; no scripts run in the visitor's browser",
+    "- Own small web server with a SQLite database; no external service or subscription",
+    "- Owner and staff sign-in at `/admin` (hashed passwords, expiring sessions, protection against forged requests and password guessing)",
+    ...(has("enquiry-management") ? ["- Enquiry form on the contact page; enquiries are stored and listed in the admin area"] : []),
+    ...(has("content-editing") ? ["- Editing of business details, opening hours, social links and lists (such as services and questions), with earlier versions"] : []),
+    "- Fonts and images stored with the website (no third-party requests)",
+  ];
+  const banner = draft ? "> **DRAFT** — this package has not received final approval and must not be treated as a delivery.\n" : "";
+  const setup = ["```", "cd website-source", "npm ci", "npm run build", "npm run migrate", `${CLI} create-user --email you@your-domain.example --name "Your name" --role owner`, "npm start", "```"];
+  const env = lines(
+    "# Settings of the website server. Copy to website-source/.env and fill in what you need.",
+    "# There are no passwords or keys in this file; accounts are created with a command.",
+    ...variables.flatMap((v) => ["", `# ${v.description}`, `${v.requiredInProduction ? "# (required when the website is public)\n" : ""}${v.name}=${v.default}`]),
+  );
+
+  return {
+    "README.md": lines(
+      `# ${name} — website package v${version}`,
+      "",
+      banner,
+      "A complete dynamic website with its own server and database. It does not depend on any software or account of the developer.",
+      "",
+      "| Folder / file | Contents |",
+      "|---|---|",
+      "| website-source/ | Source code, content, images, fonts, server and tests |",
+      "| assets/ | Original images as supplied |",
+      "| database/ | Database definition (the data itself is created on your server) |",
+      "| documentation/ | Manual, hosting needs, limitations, handover checklist |",
+      "| screenshots/ | Desktop and mobile previews |",
+      "| INSTALLATION.md | Run it on a computer |",
+      "| DEPLOYMENT.md | Put it online |",
+      "| CUSTOMER_ADMIN_GUIDE.md | Sign in, read enquiries, change content |",
+      "| BACKUP_GUIDE.md | Protect your data |",
+      "| QC_REPORT.md | What was tested, with actual results |",
+    ),
+    "INSTALLATION.md": lines(
+      "# Installation",
+      "",
+      "Requirement: Node.js 24 or newer (free, https://nodejs.org). Internet access is needed once to download the open-source dependencies.",
+      "",
+      ...setup,
+      "",
+      "Open http://127.0.0.1:4321/ for the website and http://127.0.0.1:4321/admin to sign in. The password is typed when the account is created (at least 12 characters) and is never shown or stored in readable form.",
+      "",
+      "`npm test` checks the built pages and the server (run `npm run build` first). The tests use their own temporary database.",
+      "",
+      "## Account commands",
+      "",
+      "```",
+      `${CLI} list-users`,
+      `${CLI} set-password --email you@your-domain.example`,
+      `${CLI} disable-user --email someone@your-domain.example`,
+      "```",
+    ),
+    "DEPLOYMENT.md": lines(
+      "# Deployment",
+      "",
+      "This website needs a computer that keeps a Node.js program running and keeps its disk: a VPS, a Node.js host with persistent storage, or Docker with a volume. **It does not work on static or serverless hosting.** Run only one copy of the server.",
+      "",
+      "1. Copy `website-source` to the server and run `npm ci`, `npm run build`, `npm run migrate`.",
+      "2. Create the owner account (see INSTALLATION.md).",
+      "3. Put an HTTPS reverse proxy in front (example: `deploy/nginx.conf`).",
+      "4. Create `website-source/.env` with `PUBLIC_ORIGIN=https://your-domain` and, behind your own proxy, `TRUST_PROXY=1`.",
+      "5. Run `npm start` under a service manager so that it restarts after a reboot.",
+      "",
+      "The server refuses to listen on a public network address without `PUBLIC_ORIGIN`, and refuses a public address without https. The website must be at the root of its domain, not in a sub-folder.",
+      "",
+      "Docker: `docker build -t website website-source`, then run it with `-e PUBLIC_ORIGIN=https://your-domain -v website-data:/app/data -p 127.0.0.1:4321:4321`. Create the account with `docker exec -it <container> npm run admin -- create-user --email ... --name ...`.",
+      "",
+      "The proxy and Docker files are templates: they have **not** been tested against a live server.",
+      "",
+      "Health check: `/healthz` answers `ok`. Update: back up first, replace the source, run `npm ci`, `npm run build`, `npm run migrate`, restart. Rollback: restore the previous source and the backup.",
+    ),
+    "CUSTOMER_ADMIN_GUIDE.md": lines(
+      "# Using the admin area",
+      "",
+      "Open `/admin` on your website and sign in. Sign out when you use a shared computer.",
+      "",
+      "## Roles",
+      "",
+      ...roleTable,
+      "",
+      ...(has("enquiry-management") ? ["## Enquiries", "", "Open **Enquiries** to read messages from the contact form, call back, and mark them read or closed. Deleting is permanent. The website does **not** send you an email: look in the admin area regularly.", ""] : []),
+      ...(has("content-editing")
+        ? [
+            "## Changing text",
+            "",
+            "Open **Content**, choose a part, change it and press **Save and publish**. The website changes at once. **Earlier versions** brings back a previous state. **Use the file version** returns one part to the delivered text.",
+            "",
+            "Your changes are stored in the database, on top of `website-source/content/site.json`; that file is not rewritten. A developer can write the current content to a new file with:",
+            "",
+            "```",
+            `${CLI} export-content --to content/current.json`,
+            "```",
+            "",
+            "Pictures, page layout, colours and the menu or price list cannot be changed in the admin area.",
+          ]
+        : []),
+    ),
+    "BACKUP_GUIDE.md": lines(
+      "# Backup and recovery",
+      "",
+      "- Keep this delivery ZIP in two separate places.",
+      "- Your data (accounts, enquiries, edits) is in the database file (default `website-source/data/site.db`). It contains personal data: protect backups.",
+      "- Make a consistent copy at any time, also while the server runs: `npm run backup` (writes into `website-source/backups/`). Copy it to another place, regularly.",
+      "- Do not copy the database file by hand while the server is running.",
+      "- To restore: stop the server, move the current `data` folder aside, copy the backup to `data/site.db`, start the server.",
+      "- Also keep `website-source/content`, `website-source/custom` and `website-source/public`.",
+    ),
+    "FEATURE_LIST.md": lines("# Features", "", ...features, "", "## Components included", "", ...components.map((c) => `- ${c}`), "", "## Server modules", "", ...modules.map((m) => `- ${m.id} ${m.version}`)),
+    ".env.example": env,
+    "website-source/.env.example": env,
+    "database/README.md": lines(
+      "# Database",
+      "",
+      "SQLite, one file, created by `npm run migrate`. The numbered files in `migrations/` are copies of the ones the server applies from `website-source/src/kit/server`. No data and no demonstration data are included.",
+      "",
+      "| Module | Tables |",
+      "|---|---|",
+      "| core | schema_migrations, rate_limits |",
+      ...modules.map((m) => `| ${m.id} | ${m.tables.join(", ")} |`),
+      "",
+      "Never edit a migration that has been applied; add a new numbered file.",
+    ),
+    "tests/README.md": lines("The automated tests live in `website-source/tests` and beside each server module. Run them with `npm run build` followed by `npm test` inside `website-source`."),
+    "documentation/FEATURE_SUMMARY.md": lines(`# ${name}`, "", ...features),
+    "documentation/HOSTING_REQUIREMENTS.md": lines(
+      "# Hosting requirements",
+      "",
+      "- Node.js 24 or newer on the server, one running instance.",
+      "- A persistent local disk for the database (not network storage).",
+      "- HTTPS with a reverse proxy; about 200 MB of memory is expected for a small website (not load tested).",
+      "- Not suitable: static hosting, serverless functions.",
+    ),
+    "documentation/KNOWN_LIMITATIONS.md": lines(
+      "# Known limitations",
+      "",
+      "- No online booking, shopping cart or payments.",
+      "- No email or message notification when an enquiry arrives.",
+      "- No password reset by email and no two-step sign-in; accounts are managed with commands on the server.",
+      "- Pictures, page layout, design and menu lists cannot be edited in the admin area. The admin area is in English only.",
+      "- SQLite database, one server instance. PostgreSQL is not supported yet.",
+      "- Enquiries are personal data: publish a privacy notice and delete what you no longer need. No legal pages are included.",
+      "- Tested with Node.js 26 on Windows; other versions and operating systems, the proxy file and the Dockerfile were not tested.",
+      "- The security design has automated tests but no independent security audit.",
+      ...(site.locales.list.includes("hi") ? ["- Built-in Hindi labels should be proof-read by a Hindi speaker before launch."] : []),
+    ),
+    "documentation/HANDOVER_CHECKLIST.md": lines(
+      "# Handover checklist",
+      "",
+      "- [ ] Business name, phone, email, address and hours confirmed by the customer",
+      "- [ ] All text and prices approved",
+      "- [ ] Image usage rights confirmed",
+      "- [ ] Domain and server in the customer's own account",
+      "- [ ] PUBLIC_ORIGIN set and HTTPS working",
+      "- [ ] Owner account created by the customer with their own password",
+      "- [ ] Test enquiry sent and seen in the admin area",
+      "- [ ] Automatic restart and regular off-server backups set up; one restore tried",
+      "- [ ] Privacy notice published; legal / professional compliance reviewed",
+      "- [ ] Pages checked on a real phone",
+    ),
+  };
+}

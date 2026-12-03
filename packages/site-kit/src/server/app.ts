@@ -1,0 +1,178 @@
+/**
+ * The dynamic website server. Access control, same-site checks and CSRF tokens are
+ * applied here from each route's declaration, before any module code runs.
+ */
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { SectionDef } from "../context";
+import { readSession } from "./accounts";
+import { type Config, envNumber } from "./config";
+import { checkModule, PUBLIC, type Route, roleMay, SIGNED_IN, type ServerModule } from "./contract";
+import type { Database } from "./db";
+import { type AppRequest, type AppResponse, cookieName, HttpError, parseCookies, readForm, redirect } from "./http";
+import { pendingMigrations } from "./migrate";
+import { sameToken } from "./security";
+import { openWebsite, type Website } from "./website";
+
+export interface AppContext {
+  db: Database;
+  config: Config;
+  modules: ServerModule[];
+  website: Website;
+  now: () => number;
+}
+
+export interface AppOptions {
+  siteDir: string;
+  registry: Record<string, SectionDef>;
+  modules: ServerModule[];
+  db: Database;
+  config: Config;
+  now?: () => number;
+  log?: (message: string) => void;
+}
+
+export const DEFAULT_BODY_LIMIT = 16 * 1024;
+
+const LOCAL_HOST = /^(127\.0\.0\.1|localhost|\[::1\])(:\d{1,5})?$/;
+
+const DYNAMIC_HEADERS: Record<string, string> = {
+  "Content-Security-Policy": "default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  // "same-origin" keeps the Origin header on our own forms, which the same-site check needs.
+  "Referrer-Policy": "same-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Cache-Control": "no-store",
+};
+
+interface Match {
+  route: Route;
+  id: number;
+}
+
+function matcher(route: Route): RegExp {
+  return new RegExp(`^${route.path.replace(/\./g, "\\.").replace(/:id/g, "([1-9]\\d{0,14})")}$`);
+}
+
+function validate(modules: ServerModule[]): { pattern: RegExp; route: Route }[] {
+  const seen = new Set<string>();
+  const permissions = new Set<string>();
+  const table: { pattern: RegExp; route: Route }[] = [];
+  for (const module of modules) {
+    checkModule(module);
+    for (const permission of module.permissions) {
+      if (permissions.has(permission.id)) throw new Error(`Permission "${permission.id}" is declared twice`);
+      permissions.add(permission.id);
+    }
+    for (const route of module.routes) {
+      const key = `${route.method} ${route.path}`;
+      if (seen.has(key)) throw new Error(`Route ${key} is declared twice`);
+      seen.add(key);
+      table.push({ pattern: matcher(route), route });
+    }
+  }
+  return table;
+}
+
+export async function createApp(options: AppOptions): Promise<{ server: Server; app: AppContext }> {
+  const { modules, db, config } = options;
+  const log = options.log ?? ((message: string) => console.error(message));
+  const table = validate(modules);
+  if (!modules.some((m) => m.id === "customer-accounts")) throw new Error("The customer-accounts module is required");
+  const pending = await pendingMigrations(db, modules);
+  if (pending.length) throw new Error(`The database is not up to date (${pending.map((m) => m.id).join(", ")}). Run the migrate command first.`);
+
+  const secure = config.publicOrigin.startsWith("https://");
+  const idleMs = envNumber(config, "SESSION_IDLE_MINUTES", 5, 24 * 60) * 60_000;
+  const app: AppContext = { db, config, modules, website: openWebsite(options.siteDir, options.registry), now: options.now ?? Date.now };
+  for (const module of modules) await module.maintain?.(app);
+
+  const siteHeaders: Record<string, string> = {
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "frame-ancestors 'none'",
+    ...(secure && { "Strict-Transport-Security": "max-age=31536000" }),
+  };
+
+  function clientIp(request: IncomingMessage): string {
+    if (config.trustProxy) {
+      const forwarded = String(request.headers["x-forwarded-for"] ?? "").split(",").pop()?.trim();
+      if (forwarded) return forwarded;
+    }
+    return request.socket.remoteAddress ?? "";
+  }
+
+  function send(request: IncomingMessage, response: ServerResponse, result: AppResponse): void {
+    response.writeHead(result.status, {
+      ...DYNAMIC_HEADERS,
+      ...(secure && { "Strict-Transport-Security": "max-age=31536000" }),
+      ...(!result.body && { "Content-Length": "0" }),
+      // An unread request body must not be mistaken for the next request.
+      ...(result.status === 413 && { Connection: "close" }),
+      ...result.headers,
+    });
+    response.end(request.method === "HEAD" ? undefined : result.body);
+  }
+
+  const plain = (status: number, message: string): AppResponse => ({ status, headers: { "Content-Type": "text/plain; charset=utf-8" }, body: `${message}\n` });
+
+  async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
+    const host = request.headers.host ?? "";
+    // Without a public address the server is for this computer only (blocks DNS rebinding).
+    if (!config.publicOrigin && !LOCAL_HOST.test(host)) throw new HttpError(403, "This server is set up for local use. Set PUBLIC_ORIGIN to publish it.");
+    const url = new URL(request.url ?? "/", "http://localhost");
+    const method = request.method === "HEAD" ? "GET" : request.method;
+    const path = url.pathname;
+
+    if (path === "/healthz" && method === "GET") {
+      await db.get("SELECT 1 AS ok");
+      return send(request, response, plain(200, "ok"));
+    }
+
+    const onPath = table.filter((entry) => entry.pattern.test(path));
+    const entry = onPath.find((e) => e.route.method === method);
+    if (!entry) {
+      if (onPath.length) throw new HttpError(405, "Method not allowed");
+      if (path === "/admin/") return send(request, response, redirect("/admin"));
+      if (method !== "GET") throw new HttpError(405, "Method not allowed");
+      return app.website.serve(path, request, response, siteHeaders);
+    }
+
+    const match: Match = { route: entry.route, id: Number(entry.pattern.exec(path)?.[1] ?? 0) };
+    const { route } = match;
+    const cookies = parseCookies(request.headers.cookie);
+    const session = await readSession(db, cookies[cookieName("sid", secure)] ?? "", idleMs, app.now());
+
+    if (route.access !== PUBLIC) {
+      if (!session) {
+        if (route.method === "GET") return send(request, response, redirect("/admin/login"));
+        throw new HttpError(401, "Please sign in again");
+      }
+      if (route.access !== SIGNED_IN && !roleMay(modules, session.user.role, route.access)) throw new HttpError(403, "Your account does not have permission for this");
+    }
+
+    let form = new URLSearchParams();
+    if (route.method === "POST") {
+      const expected = config.publicOrigin || `http://${host}`;
+      if (request.headers.origin !== expected) throw new HttpError(403, "This form can only be sent from the website itself");
+      form = await readForm(request, route.maxBody ?? DEFAULT_BODY_LIMIT);
+      const token = form.get("_csrf") ?? "";
+      if (route.csrf === "session" && !sameToken(token, session?.csrf ?? "")) throw new HttpError(403, "This page has expired. Go back, reload it and try again.");
+      if (route.csrf === "preauth" && !sameToken(token, cookies[cookieName("lcsrf", secure)] ?? "")) throw new HttpError(403, "This page has expired. Reload it and try again.");
+    }
+
+    const appRequest: AppRequest = { method: route.method, path, id: match.id, query: url.searchParams, form, cookies, ip: clientIp(request), secure, session };
+    send(request, response, await route.handler(appRequest, app));
+  }
+
+  const server = createServer((request, response) => {
+    handle(request, response).catch((error: unknown) => {
+      const known = error instanceof HttpError;
+      if (!known) log(`${new Date().toISOString()} ${request.method} ${request.url?.split("?")[0]}: ${(error as Error).stack ?? error}`);
+      if (response.headersSent) return void response.end();
+      send(request, response, plain(known ? error.status : 500, known ? error.message : "Something went wrong. Please try again."));
+    });
+  });
+  server.requestTimeout = 30_000;
+  server.headersTimeout = 15_000;
+  return { server, app };
+}

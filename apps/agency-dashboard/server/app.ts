@@ -181,7 +181,7 @@ function sendFile(res: ServerResponse, file: string | null, type: string, attach
   createReadStream(file).pipe(res);
 }
 
-async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
+async function route(req: IncomingMessage, res: ServerResponse, web: string): Promise<void> {
   checkRequest(req);
   const url = new URL(req.url ?? "/", "http://localhost");
   const parts = url.pathname.split("/").filter(Boolean);
@@ -199,12 +199,12 @@ async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
   if (head === "qc" && second && PROJECT_ID.test(second) && parts[2] && /^[\w.-]+\.png$/.test(parts[2])) return sendFile(res, join(projectDir(second), "qc", "screenshots", parts[2]), "image/png");
   if (head === "download" && second && PROJECT_ID.test(second) && parts[2] && /^[\w.-]+\.zip$/.test(parts[2])) return sendFile(res, safeResolve(exportsDir(), `/${second}/${parts[2]}`), "application/zip", true);
   res.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'");
-  return serveStatic(WEB, url.pathname, req, res);
+  return serveStatic(web, url.pathname, req, res);
 }
 
-export function createDashboard() {
+export function createDashboard(web = WEB) {
   return createServer((req, res) => {
-    route(req, res).catch((error: Error) => {
+    route(req, res, web).catch((error: Error) => {
       const status = error instanceof HttpError ? error.status : error instanceof projects.ConflictError ? 409 : 400;
       if (!res.headersSent) send(res, status, { error: error.message, conflict: error instanceof projects.ConflictError });
       else res.end();

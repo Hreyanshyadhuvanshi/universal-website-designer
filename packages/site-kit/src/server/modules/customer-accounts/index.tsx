@@ -1,0 +1,199 @@
+/** Sign-in, sign-out and password change for the website owner and staff. */
+import { audit, createSession, endSession, findUser, setPassword } from "../../accounts";
+import type { AppContext } from "../../app";
+import { envNumber } from "../../config";
+import { PUBLIC, roleMay, type ServerModule, SIGNED_IN } from "../../contract";
+import { type AppRequest, type AppResponse, cookieName, redirect, setCookie } from "../../http";
+import { digest, hashPassword, hit, newToken, PASSWORD_MAX, PASSWORD_MIN, resetLimit, verifyPassword } from "../../security";
+import { adminPage, Csrf, Notice } from "../../views";
+import { adminCss } from "./admin-css";
+
+const WINDOW = 15 * 60_000;
+const BAD_SIGN_IN = "Email address or password is not correct.";
+
+/** Used when no account exists, so that the answer takes the same time either way. */
+let decoy: Promise<string> | undefined;
+
+function loginPage(app: AppContext, request: AppRequest, options: { status?: number; error?: string; email?: string; retryAfter?: number } = {}): AppResponse {
+  const existing = request.cookies[cookieName("lcsrf", request.secure)];
+  const token = existing && /^[\w-]{43}$/.test(existing) ? existing : newToken();
+  return adminPage(app, { ...request, session: null }, {
+    title: "Sign in",
+    status: options.status,
+    headers: { "Set-Cookie": setCookie("lcsrf", token, request.secure), ...(options.retryAfter && { "Retry-After": String(options.retryAfter) }) },
+    main: (
+      <>
+        {options.error ? <Notice kind="error">{options.error}</Notice> : null}
+        <form method="post" action="/admin/login" className="panel narrow">
+          <Csrf token={token} />
+          <label>
+            Email address
+            <input type="email" name="email" required maxLength={254} autoComplete="username" defaultValue={options.email} />
+          </label>
+          <label>
+            Password
+            <input type="password" name="password" required maxLength={PASSWORD_MAX} autoComplete="current-password" />
+          </label>
+          <button type="submit">Sign in</button>
+        </form>
+      </>
+    ),
+  });
+}
+
+async function signIn(request: AppRequest, app: AppContext): Promise<AppResponse> {
+  const { db } = app;
+  const now = app.now();
+  const email = (request.form.get("email") ?? "").trim().toLowerCase().slice(0, 254);
+  const password = request.form.get("password") ?? "";
+  const pair = `login:${digest(`${request.ip}|${email}`)}`;
+  const limits = [
+    await hit(db, `login-ip:${digest(request.ip)}`, 30, WINDOW, now),
+    await hit(db, pair, 5, WINDOW, now),
+    await hit(db, `login-email:${digest(email)}`, 50, WINDOW, now),
+  ];
+  const blocked = limits.find((l) => !l.allowed);
+  if (blocked) return loginPage(app, request, { status: 429, email, retryAfter: blocked.retryAfter, error: `Too many attempts. Try again in ${Math.ceil(blocked.retryAfter / 60)} minutes.` });
+
+  const user = await findUser(db, email);
+  decoy ??= hashPassword(newToken());
+  const correct = await verifyPassword(password, user?.password_hash ?? (await decoy));
+  if (!user?.active || !correct) {
+    await audit(db, user?.id ?? null, "sign-in.refused", "", now);
+    return loginPage(app, request, { status: 401, email, error: BAD_SIGN_IN });
+  }
+  // A new session identifier on every sign-in; an identifier planted earlier becomes useless.
+  const previous = request.session?.tokenHash;
+  if (previous) await endSession(db, previous);
+  const lifetime = envNumber(app.config, "SESSION_MAX_HOURS", 1, 24 * 14) * 3_600_000;
+  const { token } = await createSession(db, user.id, lifetime, now);
+  await resetLimit(db, pair);
+  await audit(db, user.id, "sign-in", "", now);
+  return redirect("/admin", [setCookie("sid", token, request.secure, lifetime / 1000), setCookie("lcsrf", "", request.secure, 0)]);
+}
+
+function passwordPage(app: AppContext, request: AppRequest, message?: { kind: "ok" | "error"; text: string }, status = 200): AppResponse {
+  return adminPage(app, request, {
+    title: "Change password",
+    status,
+    main: (
+      <>
+        {message ? <Notice kind={message.kind}>{message.text}</Notice> : null}
+        <form method="post" action="/admin/password" className="panel narrow">
+          <Csrf token={request.session?.csrf ?? ""} />
+          <label>
+            Current password
+            <input type="password" name="current" required maxLength={PASSWORD_MAX} autoComplete="current-password" />
+          </label>
+          <label>
+            New password (at least {PASSWORD_MIN} characters)
+            <input type="password" name="next" required minLength={PASSWORD_MIN} maxLength={PASSWORD_MAX} autoComplete="new-password" />
+          </label>
+          <label>
+            New password again
+            <input type="password" name="repeat" required minLength={PASSWORD_MIN} maxLength={PASSWORD_MAX} autoComplete="new-password" />
+          </label>
+          <button type="submit">Change password</button>
+        </form>
+      </>
+    ),
+  });
+}
+
+async function changePassword(request: AppRequest, app: AppContext): Promise<AppResponse> {
+  const session = request.session!;
+  const now = app.now();
+  const refuse = (text: string, status = 400) => passwordPage(app, request, { kind: "error", text }, status);
+  if (!(await hit(app.db, `password:${session.user.id}`, 5, WINDOW, now)).allowed) return refuse("Too many attempts. Try again later.", 429);
+  const user = await findUser(app.db, session.user.email);
+  if (!user || !(await verifyPassword(request.form.get("current") ?? "", user.password_hash))) return refuse("The current password is not correct.");
+  const next = request.form.get("next") ?? "";
+  if (next !== request.form.get("repeat")) return refuse("The two new passwords are different.");
+  try {
+    await setPassword(app.db, user.id, next, now, session.tokenHash);
+  } catch (error) {
+    return refuse((error as Error).message);
+  }
+  // The current sign-in gets a new identifier too.
+  await endSession(app.db, session.tokenHash);
+  const lifetime = envNumber(app.config, "SESSION_MAX_HOURS", 1, 24 * 14) * 3_600_000;
+  const { token } = await createSession(app.db, user.id, lifetime, now);
+  await resetLimit(app.db, `password:${user.id}`);
+  return redirect("/admin/password?changed=1", [setCookie("sid", token, request.secure, lifetime / 1000)]);
+}
+
+export const customerAccounts: ServerModule = {
+  id: "customer-accounts",
+  version: "1.0.0",
+  tables: ["users", "sessions", "audit_log"],
+  permissions: [],
+  envVars: [
+    { name: "SESSION_IDLE_MINUTES", description: "Sign out after this many minutes without activity.", default: "60", requiredInProduction: false, secret: false },
+    { name: "SESSION_MAX_HOURS", description: "Longest duration of one sign-in.", default: "12", requiredInProduction: false, secret: false },
+    { name: "ADMIN_PASSWORD", description: "Read only by the account commands when there is no keyboard to type on. Never store it in a file.", default: "", requiredInProduction: false, secret: true },
+  ],
+  migrations: ["0001_accounts.sql"],
+  migrationsDir: new URL("./migrations/", import.meta.url),
+  async maintain(app) {
+    envNumber(app.config, "SESSION_MAX_HOURS", 1, 24 * 14);
+    await app.db.run("DELETE FROM sessions WHERE expires_at <= ?", app.now());
+    await app.db.run("DELETE FROM rate_limits WHERE window_start < ?", app.now() - 24 * 3_600_000);
+  },
+  routes: [
+    {
+      method: "GET",
+      path: "/admin/admin.css",
+      access: PUBLIC,
+      csrf: "none",
+      description: "Style sheet of the admin pages",
+      handler: () => ({ status: 200, headers: { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "no-cache" }, body: adminCss }),
+    },
+    { method: "GET", path: "/admin/login", access: PUBLIC, csrf: "none", description: "Sign-in form", handler: (request, app) => (request.session ? redirect("/admin") : loginPage(app, request)) },
+    { method: "POST", path: "/admin/login", access: PUBLIC, csrf: "preauth", description: "Sign in", handler: signIn },
+    {
+      method: "POST",
+      path: "/admin/logout",
+      access: SIGNED_IN,
+      csrf: "session",
+      description: "Sign out",
+      async handler(request, app) {
+        await endSession(app.db, request.session!.tokenHash);
+        await audit(app.db, request.session!.user.id, "sign-out", "", app.now());
+        return redirect("/admin/login", [setCookie("sid", "", request.secure, 0)]);
+      },
+    },
+    {
+      method: "GET",
+      path: "/admin",
+      access: SIGNED_IN,
+      csrf: "none",
+      description: "Admin start page",
+      handler(request, app) {
+        const links = app.modules.flatMap((m) => m.adminLinks ?? []).filter((l) => roleMay(app.modules, request.session!.user.role, l.permission));
+        return adminPage(app, request, {
+          title: "Admin",
+          main: links.length ? (
+            <ul className="tiles">
+              {links.map((l) => (
+                <li key={l.path}>
+                  <a href={l.path}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>Your account has no admin tasks yet.</p>
+          ),
+        });
+      },
+    },
+    {
+      method: "GET",
+      path: "/admin/password",
+      access: SIGNED_IN,
+      csrf: "none",
+      description: "Password form",
+      handler: (request, app) => passwordPage(app, request, request.query.has("changed") ? { kind: "ok", text: "Password changed. Other sign-ins of this account were ended." } : undefined),
+    },
+    { method: "POST", path: "/admin/password", access: SIGNED_IN, csrf: "session", description: "Change own password", handler: changePassword },
+  ],
+};

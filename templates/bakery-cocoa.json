@@ -12,6 +12,7 @@
   ],
   "supportedModes": [
     "static",
+    "dynamic",
     "catalogue"
   ],
   "optionalModules": [

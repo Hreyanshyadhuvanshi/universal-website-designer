@@ -1,0 +1,237 @@
+/** Security tests for sign-in, sessions and the server itself. Run with the project's `npm test`. */
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { listUsers, setActive } from "../../accounts";
+import { loadConfig } from "../../config";
+import { openSqlite } from "../../db";
+import { listMigrations, migrate, pendingMigrations } from "../../migrate";
+import { hashPassword, verifyPassword } from "../../security";
+import { modulesOfSite, password, siteRoot, startTestServer, type TestServer } from "../../testing/harness";
+
+let site: TestServer;
+before(async () => {
+  site = await startTestServer();
+});
+after(() => site.close());
+
+/** Each test starts with unused rate limits. */
+const clearLimits = () => site.db.run("DELETE FROM rate_limits");
+
+describe("database", () => {
+  test("migrations are applied once and a changed migration is refused", async () => {
+    const db = openSqlite(":memory:");
+    const modules = modulesOfSite();
+    const first = await migrate(db, modules);
+    assert.equal(first.length, listMigrations(modules).length);
+    assert.deepEqual(await migrate(db, modules), []);
+    await db.run("UPDATE schema_migrations SET checksum = 'different' WHERE id = ?", first[0] as string);
+    await assert.rejects(pendingMigrations(db, modules), /was changed/);
+    await db.close();
+  });
+});
+
+describe("passwords", () => {
+  test("are stored as salted hashes", async () => {
+    const secret = password();
+    const [a, b] = [await hashPassword(secret), await hashPassword(secret)];
+    assert.notEqual(a, b);
+    assert.ok(a.startsWith("scrypt$") && !a.includes(secret));
+    assert.equal(await verifyPassword(secret, a), true);
+    assert.equal(await verifyPassword(`${secret}x`, a), false);
+    assert.equal(await verifyPassword(secret, "not-a-hash"), false);
+  });
+
+  test("must be long enough", async () => {
+    await assert.rejects(hashPassword("short"), /12/);
+  });
+});
+
+describe("sign-in", () => {
+  test("admin pages need a sign-in", async () => {
+    const visitor = site.browser();
+    for (const path of ["/admin", "/admin/password"]) {
+      const reply = await visitor.send(path);
+      assert.equal(reply.status, 303, path);
+      assert.equal(reply.headers.location, "/admin/login");
+    }
+    assert.equal((await visitor.send("/admin/password", { form: { current: "x", next: "y" } })).status, 401);
+    assert.equal((await visitor.send("/admin/logout", { form: {} })).status, 401);
+  });
+
+  test("a wrong password and an unknown address give the same answer", async () => {
+    await clearLimits();
+    const owner = await site.account("owner");
+    const wrong = await site.browser().signIn(owner.email, password());
+    const unknown = await site.browser().signIn("nobody@example.test", password());
+    for (const reply of [wrong, unknown]) {
+      assert.equal(reply.status, 401);
+      assert.match(reply.body, /Email address or password is not correct/);
+      assert.ok(!String(reply.headers["set-cookie"]).includes("sid="));
+    }
+  });
+
+  test("the sign-in form is protected against forged requests", async () => {
+    await clearLimits();
+    const owner = await site.account("owner");
+    const browser = site.browser();
+    const token = await browser.field("/admin/login");
+    const form = { _csrf: token, email: owner.email, password: owner.password };
+    assert.equal((await browser.send("/admin/login", { form, origin: "https://evil.example" })).status, 403);
+    assert.equal((await browser.send("/admin/login", { form, origin: null })).status, 403);
+    assert.equal((await browser.send("/admin/login", { form: { ...form, _csrf: "" } })).status, 403);
+    assert.equal((await site.browser().send("/admin/login", { form })).status, 403, "token without its cookie");
+    assert.equal((await browser.send("/admin/login", { form })).status, 303);
+  });
+
+  test("the session cookie is protected and only its hash is stored", async () => {
+    await clearLimits();
+    const owner = await site.account("owner");
+    const browser = site.browser();
+    const reply = await browser.signIn(owner.email, owner.password);
+    const cookie = (reply.headers["set-cookie"] ?? []).find((c) => c.startsWith("sid=")) ?? "";
+    assert.match(cookie, /HttpOnly/);
+    assert.match(cookie, /SameSite=Strict/);
+    assert.match(cookie, /Path=\//);
+    const token = browser.cookies.get("sid") as string;
+    const stored = JSON.stringify(await site.db.all("SELECT * FROM sessions"));
+    assert.ok(!stored.includes(token));
+    const users = JSON.stringify(await site.db.all("SELECT * FROM users"));
+    assert.ok(!users.includes(owner.password));
+    assert.equal((await browser.send("/admin")).status, 200);
+  });
+
+  test("repeated failures are blocked, even with the right password, until the time has passed", async () => {
+    await clearLimits();
+    const owner = await site.account("owner");
+    const browser = site.browser();
+    for (let i = 0; i < 5; i++) assert.equal((await browser.signIn(owner.email, password())).status, 401);
+    const blocked = await browser.signIn(owner.email, owner.password);
+    assert.equal(blocked.status, 429);
+    assert.ok(Number(blocked.headers["retry-after"]) > 0);
+    site.clock.now += 16 * 60_000;
+    assert.equal((await browser.signIn(owner.email, owner.password)).status, 303);
+  });
+
+  test("changing requests need the token of the session", async () => {
+    await clearLimits();
+    const owner = await site.signedIn("owner");
+    const other = await site.signedIn("owner");
+    const own = await owner.field("/admin/password");
+    const foreign = await other.field("/admin/password");
+    for (const token of ["", "wrong", foreign]) assert.equal((await owner.send("/admin/logout", { form: { _csrf: token } })).status, 403);
+    assert.equal((await owner.send("/admin/logout", { form: { _csrf: own }, origin: "https://evil.example" })).status, 403);
+    assert.equal((await owner.send("/admin")).status, 200, "still signed in after refused requests");
+  });
+
+  test("signing out ends the session on the server", async () => {
+    await clearLimits();
+    const owner = await site.signedIn("owner");
+    const stolen = owner.cookies.get("sid") as string;
+    assert.equal((await owner.send("/admin/logout", { form: { _csrf: await owner.field("/admin/password") } })).status, 303);
+    const replay = site.browser();
+    replay.cookies.set("sid", stolen);
+    assert.equal((await replay.send("/admin")).status, 303);
+  });
+
+  test("sessions expire when unused and after the longest allowed time", async () => {
+    await clearLimits();
+    const idle = await site.signedIn("owner");
+    site.clock.now += 61 * 60_000;
+    assert.equal((await idle.send("/admin")).status, 303);
+
+    const busy = await site.signedIn("owner");
+    for (let hour = 0; hour < 14; hour++) {
+      site.clock.now += 55 * 60_000;
+      await busy.send("/admin");
+    }
+    assert.equal((await busy.send("/admin")).status, 303);
+  });
+
+  test("a password change ends other sessions and needs the current password", async () => {
+    await clearLimits();
+    const account = await site.account("owner");
+    const [first, second] = [site.browser(), site.browser()];
+    await first.signIn(account.email, account.password);
+    await second.signIn(account.email, account.password);
+    const next = password();
+    const token = await first.field("/admin/password");
+    const refused = await first.send("/admin/password", { form: { _csrf: token, current: password(), next, repeat: next } });
+    assert.equal(refused.status, 400);
+    const before = first.cookies.get("sid");
+    assert.equal((await first.send("/admin/password", { form: { _csrf: token, current: account.password, next, repeat: next } })).status, 303);
+    assert.notEqual(first.cookies.get("sid"), before);
+    assert.equal((await first.send("/admin")).status, 200);
+    assert.equal((await second.send("/admin")).status, 303);
+    assert.equal((await site.browser().signIn(account.email, account.password)).status, 401);
+    assert.equal((await site.browser().signIn(account.email, next)).status, 303);
+  });
+
+  test("a disabled account loses access at once", async () => {
+    await clearLimits();
+    const account = await site.account("manager");
+    const browser = site.browser();
+    await browser.signIn(account.email, account.password);
+    await setActive(site.db, account.id, false);
+    assert.equal((await browser.send("/admin")).status, 303);
+    assert.equal((await site.browser().signIn(account.email, account.password)).status, 401);
+    assert.ok((await listUsers(site.db)).every((u) => !("password_hash" in u)));
+  });
+});
+
+describe("server", () => {
+  test("sends security headers and no scripts", async () => {
+    const reply = await site.browser().send("/admin/login");
+    assert.match(String(reply.headers["content-security-policy"]), /script-src 'none'.*frame-ancestors 'none'/);
+    assert.equal(reply.headers["x-frame-options"], "DENY");
+    assert.equal(reply.headers["x-content-type-options"], "nosniff");
+    assert.equal(reply.headers["cache-control"], "no-store");
+    assert.ok(!reply.body.includes("<script"));
+    const home = await site.browser().send("/");
+    assert.equal(home.status, 200);
+    assert.equal(home.headers["x-frame-options"], "DENY");
+  });
+
+  test("never serves project files or the database", async () => {
+    for (const path of ["/content/site.json", "/data/site.db", "/.env", "/..%2f..%2fcontent/site.json", "/%2e%2e/content/site.json", "/assets/..%2f..%2fcontent%2fsite.json", "/src/kit/server/app.ts", "/package.json"]) {
+      const reply = await site.browser().send(path);
+      assert.equal(reply.status, 404, path);
+      assert.ok(!reply.body.includes("schemaVersion"), path);
+    }
+    assert.equal((await site.browser().send("/healthz")).status, 200);
+    assert.equal((await site.browser().send("/no-such-page/")).status, 404);
+  });
+
+  test("refuses other host names while no public address is set", async () => {
+    assert.equal((await site.browser().send("/admin/login", { headers: { host: "evil.example" } })).status, 403);
+  });
+
+  test("refuses unsafe settings", () => {
+    const modules = modulesOfSite();
+    const load = (env: Record<string, string>) => () => loadConfig(env, modules, siteRoot);
+    assert.throws(load({ HOST: "0.0.0.0" }), /PUBLIC_ORIGIN/);
+    assert.throws(load({ PUBLIC_ORIGIN: "http://shop.example.com" }), /https/);
+    assert.throws(load({ PUBLIC_ORIGIN: "https://shop.example.com/path" }), /only the address/);
+    assert.throws(load({ DATABASE_FILE: join("public", "site.db") }), /served to visitors/);
+    assert.ok(!existsSync(join(siteRoot, "public", "site.db")));
+  });
+
+  test("uses secure cookies and HSTS behind https", async () => {
+    const published = await startTestServer({ PUBLIC_ORIGIN: "https://shop.example.com" });
+    try {
+      const account = await published.account("owner");
+      const browser = published.browser();
+      const login = await browser.send("/admin/login");
+      assert.match(String(login.headers["strict-transport-security"]), /max-age/);
+      assert.match(String(login.headers["set-cookie"]), /__Host-lcsrf=.*Secure/);
+      const reply = await browser.signIn(account.email, account.password);
+      assert.equal(reply.status, 303);
+      assert.match(String(reply.headers["set-cookie"]), /__Host-sid=[\w-]+; Path=\/; HttpOnly; SameSite=Strict; Secure/);
+      const local = await browser.send("/admin/logout", { form: { _csrf: await browser.field("/admin/password") }, origin: `http://127.0.0.1:${published.port}` });
+      assert.equal(local.status, 403, "only the public address may send forms");
+    } finally {
+      await published.close();
+    }
+  });
+});

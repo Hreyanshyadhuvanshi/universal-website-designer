@@ -5,7 +5,7 @@
 | 0 | Environment audit, architecture, schema, contracts, repository, tests | Done |
 | 1 | Projects, dashboard, industry and component registries, generator, preview | Done (first version) |
 | 2 | Static factory: components, themes, 12 templates, export, clean-folder test | Working; see gaps below |
-| 3 | Backend, migrations, authentication, customer admin, CMS, enquiries, blog | Started, paused for design work (uncommitted) |
+| 3 | Backend, migrations, authentication, customer admin, CMS, enquiries, blog | Foundation done: database, migrations, sign-in, enquiries, basic content editing, verified export. Open: PostgreSQL, blog and page editing, media upload, account screens, notifications |
 | 4 | Visual editor (evaluate Puck first), autosave, undo/redo | Not started |
 | 5 | Appointment booking | Not started |
 | 6 | E-commerce, payments, invoices, quotations | Not started |
@@ -14,7 +14,16 @@
 | 9 | Production readiness: security audit, performance, accessibility, recovery | Not started |
 | 10 | Expansion: more templates and industries, vertical modules, CRM, upgrades, agency business | Not started |
 
-## Next in Phase 2 (before Phase 3)
+## Next in the agreed order
+Foundation (done) → profession packs → booking → online store. Designs can be added whenever the owner asks.
+
+## Still open in Phase 3
+1. A trial deployment of a dynamic demo on a real host with HTTPS (needs the owner's approval; may cost money).
+2. Email notification of enquiries (needs a mail service chosen by the owner), password reset, account screens.
+3. Image upload and menu/price list editing; blog and extra pages (`cms`).
+4. PostgreSQL adapter (needs the owner's approval to install a server for testing).
+
+## Still open in Phase 2
 1. Owner reviews the template previews (including the three new bakery designs) and the demo site; fix design feedback.
 2. Remaining reference sites with fictional data (lawyer, saree store, restaurant, real estate, coaching, manufacturer, photographer) — static scope only.
 3. Lighthouse (needs owner approval for the extra download), 1200×630 social images, cookie/privacy page placeholders.

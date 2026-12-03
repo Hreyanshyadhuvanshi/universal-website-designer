@@ -1,7 +1,8 @@
 /**
  * End-to-end demonstration with a clearly fictional business:
- * create → generate → quality check → draft export → independent verification.
- * The export stays a draft because only a person may approve a website.
+ * create → generate → quality check → draft export → independent verification,
+ * once as a static website and once as a dynamic one.
+ * Both exports stay drafts because only a person may approve a website.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -94,21 +95,33 @@ export function writeDemoInput(dir = demoDir): string {
 }
 
 const file = writeDemoInput();
-const existing = listProjects().find((p) => p.customerName === "Demo customer (fictional)" && !p.archived);
 const { readJson } = await import("@uwe/engine/paths");
-const record = existing ?? createProject(readJson(file), { importFrom: demoDir });
-console.log(`Project: ${record.id}${existing ? " (reused)" : " (created)"}`);
+const input = readJson(file) as Record<string, unknown>;
 
-const generated = await generate(record.id, { overwrite: true });
-console.log(`Generated in ${generated.timings.generationMs} ms`);
+async function deliver(customerName: string, data: Record<string, unknown>): Promise<boolean> {
+  const existing = listProjects().find((p) => p.customerName === customerName && !p.archived);
+  const record = existing ?? createProject({ ...data, customerName }, { importFrom: demoDir });
+  console.log(`Project: ${record.id}${existing ? " (reused)" : " (created)"} — ${customerName}`);
 
-const qc = await runQc(record.id);
-console.log(`Quality check in ${(qc.durationMs / 1000).toFixed(1)} s`);
-for (const c of qc.checks) console.log(`  ${c.result.padEnd(14)} ${c.name}${c.result === "PASS" ? "" : ` — ${c.detail}`}`);
+  const generated = await generate(record.id, { overwrite: true });
+  console.log(`Generated in ${generated.timings.generationMs} ms`);
 
-const exported = await exportProject(record.id, { draft: true });
-console.log(`Draft export in ${(exported.durationMs / 1000).toFixed(1)} s`);
-for (const c of exported.checks) console.log(`  ${c.result.padEnd(14)} ${c.name} — ${c.detail}`);
-console.log(`Package: ${exported.zip}`);
-console.log(`Automated delivery readiness: ${qc.deliveryReady && exported.verified ? "YES (still needs human approval)" : "NO"}`);
-if (!qc.deliveryReady || !exported.verified) process.exitCode = 2;
+  const qc = await runQc(record.id);
+  console.log(`Quality check in ${(qc.durationMs / 1000).toFixed(1)} s`);
+  for (const c of qc.checks) console.log(`  ${c.result.padEnd(14)} ${c.name}${c.result === "PASS" ? "" : ` — ${c.detail}`}`);
+
+  const exported = await exportProject(record.id, { draft: true });
+  console.log(`Draft export in ${(exported.durationMs / 1000).toFixed(1)} s`);
+  for (const c of exported.checks) console.log(`  ${c.result.padEnd(14)} ${c.name} — ${c.detail}`);
+  console.log(`Package: ${exported.zip}`);
+  const ready = qc.deliveryReady && exported.verified;
+  console.log(`Automated delivery readiness: ${ready ? "YES (still needs human approval)" : "NO"}
+`);
+  return ready;
+}
+
+console.log("Static website");
+const staticReady = await deliver("Demo customer (fictional)", input);
+console.log("Dynamic website (own server, database, sign-in, enquiries, content editing)");
+const dynamicReady = await deliver("Demo customer (fictional, dynamic)", { ...input, mode: "dynamic" });
+if (!staticReady || !dynamicReady) process.exitCode = 2;

@@ -1,5 +1,104 @@
-# Database schema
+# Database schema (dynamic websites)
 
-No database exists yet: static websites need none and agency records are files per client.
+Static and catalogue websites have no database, and agency records stay as files per client. A dynamic website has **one database of its own**: SQLite, one file (default `data/site.db` inside the delivered `website-source`). The engine never holds a customer's database.
 
-Planned for Phase 3 onwards: each module declares `requiredTables` (see MODULE_REGISTRY.md) and ships its own migration files; one database and credentials per customer; PostgreSQL in production; demo data separate from real data. Column-level design will be written here before Phase 3 code.
+The SQL files are the source of truth: `packages/site-kit/src/server/migrations/` (core) and `packages/site-kit/src/server/modules/<module>/migrations/`. Copies are placed in the delivery package under `database/migrations/`.
+
+Conventions: times are integers (milliseconds since 1970, UTC); foreign keys are enforced; journal mode WAL; only parameterised queries.
+
+## Migration rules
+
+- Applied once each, core first, then the modules in the order of `site.server.modules` (dependencies first), each file in one transaction.
+- The checksum (line endings normalised) is stored. Editing an applied file stops the server with an error: add a new numbered file instead.
+- `npm run migrate` applies them. The server does not start while migrations are pending.
+- There are no down-migrations. To roll back, restore a backup together with the earlier source.
+
+## core
+
+### schema_migrations
+| Column | Type | Notes |
+|---|---|---|
+| id | TEXT, primary key | `<module>/<file>` |
+| checksum | TEXT | SHA-256 of the SQL |
+| applied_at | INTEGER | |
+
+### rate_limits
+| Column | Type | Notes |
+|---|---|---|
+| bucket | TEXT, primary key | purpose plus a SHA-256 digest of the address or email; no plain visitor address |
+| window_start | INTEGER | start of the current window |
+| hits | INTEGER | attempts in the window |
+
+Rows older than 24 hours are removed when the server starts.
+
+## customer-accounts
+
+### users
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| email | TEXT, unique, case-insensitive | sign-in name |
+| name | TEXT | |
+| role | TEXT | `owner`, `manager` or `employee` |
+| password_hash | TEXT | `scrypt$N$r$p$salt$key`; never the password |
+| active | INTEGER 0/1 | disabling also ends the sessions |
+| created_at, updated_at | INTEGER | |
+
+### sessions
+| Column | Type | Notes |
+|---|---|---|
+| token_hash | TEXT, primary key | SHA-256 of the cookie value; the value itself is not stored |
+| user_id | INTEGER → users, cascade | indexed |
+| csrf_token | TEXT | compared with the hidden form field |
+| created_at, last_seen_at, expires_at | INTEGER | idle and absolute expiry |
+
+### audit_log
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| at | INTEGER | indexed |
+| user_id | INTEGER → users, set null | empty for unknown accounts |
+| action | TEXT | for example `sign-in`, `sign-in.refused`, `enquiry.deleted`, `content.saved` |
+| detail | TEXT | record number or section name; no message text or passwords |
+
+Not shown in the admin area yet and never trimmed.
+
+## enquiry-management
+
+### enquiries
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| name, phone | TEXT | required |
+| email | TEXT | optional, default empty |
+| message | TEXT | up to 2000 characters |
+| locale | TEXT | language of the form |
+| status | TEXT | `new`, `read` or `closed`; indexed with id |
+
+Personal data. Kept until the owner deletes it; there is no automatic retention period.
+
+## content-editing
+
+### content_revisions
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | newest row is the live version |
+| created_at | INTEGER | |
+| user_id | INTEGER → users, set null | |
+| note | TEXT | what changed |
+| overrides | TEXT (JSON) | per edited section: fingerprint of the file's version and the replacement items |
+
+`content/site.json` is never rewritten. The live site is the file plus the newest row. The last 200 rows are kept.
+
+## Not in the database
+
+Images, fonts, page structure, theme and menu lists stay in the project files.
+
+## PostgreSQL
+
+Not built. The server talks to the small asynchronous `Database` interface in `server/db.ts`; a PostgreSQL adapter and PostgreSQL versions of these migrations are needed, plus a server to test them (needs the owner's approval).
+
+## Adding tables
+
+A new module lists its tables and migration files in its `ServerModule` declaration; `tests/dynamic.test.ts` checks that every listed table is created by those files.

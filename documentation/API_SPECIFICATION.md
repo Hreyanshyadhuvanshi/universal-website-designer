@@ -17,4 +17,17 @@ Actions: `generate {overwrite?}`, `preview`, `qc`, `approve {by,note?}`, `export
 
 Files: `/preview/:id/…`, `/template-previews/:id.jpg`, `/qc/:id/:file.png`, `/download/:id/:file.zip`.
 
-Public APIs of customer websites: none (static). A booking API will be specified in Phase 5.
+Static customer websites have no API.
+
+## Dynamic customer websites
+
+HTML forms only (`application/x-www-form-urlencoded`), no JSON API, no scripts. Every POST needs a matching `Origin`. The full route table with access rules is generated into `MODULE_REGISTRY.md` from the module code.
+
+| Request | Result |
+|---|---|
+| `GET /healthz` | `ok` |
+| `POST /enquiry` (`name`, `phone`, `email?`, `message`, `locale`) | 303 to `/enquiry/sent`; 422 with the form and messages; 429 when limited |
+| `GET /admin…` without a session | 303 to `/admin/login` |
+| `POST /admin…` without a session / permission / token | 401 / 403 / 403 |
+
+A booking API will be specified in Phase 5.

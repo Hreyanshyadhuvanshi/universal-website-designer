@@ -11,6 +11,9 @@ import type { ProjectInput } from "./input";
 import { slugify } from "./paths";
 import { assertModulesAvailable, AVAILABLE_MODES, getIndustry, getTemplate, resolveModules, type Template } from "./registries";
 
+/** Server modules of a dynamic website when none was chosen explicitly. */
+const DYNAMIC_DEFAULTS = ["enquiry-management", "content-editing"];
+
 export interface GenerateResult {
   site: SiteConfig;
   notes: string[];
@@ -60,8 +63,21 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   if (!template.supportedIndustries.includes("*") && !template.supportedIndustries.includes(industry.id)) {
     notes.push(`Template "${template.name}" was not designed for ${industry.name}; check the wording and layout carefully.`);
   }
-  const modules = resolveModules(input.modules);
+  const requested = [...input.modules];
+  if (input.mode === "dynamic") {
+    if (input.formEndpoint) throw new Error("A dynamic website receives enquiries itself. Remove the external form address, or use static mode.");
+    if (!resolveModules(requested).some((m) => m.server)) {
+      requested.push(...DYNAMIC_DEFAULTS);
+      notes.push("Dynamic website: owner sign-in, stored enquiries and basic content editing were added.");
+    }
+  }
+  const modules = resolveModules(requested);
   assertModulesAvailable(modules);
+  const serverIds = modules.filter((m) => m.server).map((m) => m.id);
+  if (serverIds.length && input.mode !== "dynamic") throw new Error(`These modules need a dynamic website: ${serverIds.join(", ")}`);
+  const unsupported = modules.filter((m) => !m.modes.includes(input.mode));
+  if (unsupported.length) notes.push(`Modules not designed for ${input.mode} websites: ${unsupported.map((m) => m.id).join(", ")}`);
+  if (!template.supportedModes.includes(input.mode)) notes.push(`Template "${template.name}" was not checked for ${input.mode} websites.`);
 
   const publicDir = join(options.siteDir, "public");
   const assets: Record<string, Asset> = {};
@@ -141,6 +157,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
     seo: { siteUrl: input.siteUrl, schemaType: industry.schemaType },
     forms: { endpoint: input.formEndpoint },
     features: { whatsappButton: true, serviceDetailPages: template.features.serviceDetailPages && services.length > 0 },
+    ...(serverIds.length && { server: { modules: serverIds } }),
     assets,
     pages,
   });

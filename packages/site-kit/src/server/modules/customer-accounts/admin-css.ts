@@ -1,0 +1,54 @@
+/** Plain, readable admin styles. Kept apart from the website's design on purpose. */
+export const adminCss = `
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,"Nirmala UI",sans-serif;background:#f4f5f7;color:#16181d}
+a{color:#14479c}
+.skip{position:absolute;left:-999rem}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem}
+:focus-visible{outline:3px solid #1d63d8;outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;padding:.8rem 1.25rem;background:#fff;border-bottom:1px solid #d8dbe2}
+.top ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;margin:0;padding:0}
+.top a[aria-current]{font-weight:700}
+.who{margin-left:auto;display:flex;gap:.75rem;align-items:center;font-size:.9rem;color:#4a505c}
+main{width:min(100% - 2rem,60rem);margin:1.5rem auto 4rem}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 1rem}
+h2{font-size:1.15rem;margin:1.75rem 0 .75rem}
+.panel,fieldset{background:#fff;border:1px solid #d8dbe2;border-radius:8px;padding:1.1rem;margin:0 0 1rem}
+.narrow{max-width:26rem}
+form.panel,fieldset{display:grid;gap:.8rem}
+fieldset{min-width:0}
+legend{font-weight:700;padding:0 .35rem}
+label{display:grid;gap:.3rem;font-weight:600;font-size:.95rem}
+label.check{display:flex;gap:.5rem;align-items:center;font-weight:400}
+input,textarea,select{font:inherit;width:100%;padding:.55rem .7rem;border:1px solid #6d7482;border-radius:6px;background:#fff;color:inherit}
+input[type=checkbox]{width:auto}
+textarea{resize:vertical}
+.pair{display:grid;gap:.8rem}
+@media(min-width:44rem){.pair{grid-template-columns:1fr 1fr}}
+button{font:inherit;font-weight:700;justify-self:start;padding:.6rem 1.2rem;border:1px solid #14479c;border-radius:6px;background:#14479c;color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:#14479c}
+button.danger{background:#a11d27;border-color:#a11d27}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.notice{padding:.75rem 1rem;border-radius:6px;border:1px solid}
+.notice-ok{background:#e7f6ea;border-color:#2c7a3f;color:#14421f}
+.notice-error{background:#fdeaea;border-color:#a11d27;color:#6d1119}
+.notice-warn{background:#fff4d6;border-color:#8a6400;color:#4d3800}
+.scroll{overflow-x:auto;background:#fff;border:1px solid #d8dbe2;border-radius:8px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid #e4e6eb;vertical-align:top}
+tr.new td{font-weight:700}
+.badge{display:inline-block;font-size:.8rem;font-weight:700;padding:.05rem .55rem;border-radius:99px;background:#e6e8ee;color:#2d323c}
+.badge-new{background:#dbe8ff;color:#0f3678}
+.tiles{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));list-style:none;margin:0;padding:0}
+.tiles a{display:block;background:#fff;border:1px solid #d8dbe2;border-radius:8px;padding:1.25rem;font-weight:700;text-decoration:none}
+dl{display:grid;gap:.9rem;margin:0}
+dt{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#4a505c}
+dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.hint{color:#4a505c;font-size:.92rem}
+form+form.panel,form.actions+form.panel{margin-top:1.5rem}
+@media(max-width:40rem){
+.inbox thead{position:absolute;left:-999rem}
+.inbox table,.inbox tbody,.inbox tr,.inbox td{display:block}
+.inbox tr{padding:.6rem 0;border-bottom:1px solid #e4e6eb}
+.inbox td{padding:.1rem .8rem;border:0;overflow-wrap:anywhere}
+}
+`;

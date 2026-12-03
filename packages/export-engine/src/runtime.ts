@@ -1,16 +1,23 @@
 /** Builds the independent `website-source` project of a delivery package. */
 import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { ENGINE_ROOT, readJson, sha256, writeFileAtomic } from "@uwe/engine/paths";
+import { ENGINE_ROOT, listFiles, readJson, sha256, writeFileAtomic } from "@uwe/engine/paths";
 import { registry } from "@uwe/site-kit/sections/index";
+import { serverModules } from "@uwe/site-kit/server/modules/index";
 import type { SiteConfig } from "@uwe/site-kit/schema";
 
 const KIT = join(ENGINE_ROOT, "packages", "site-kit", "src");
 const CORE_FILES = ["schema.ts", "i18n.ts", "theme.ts", "context.ts", "parts.tsx", "layout.tsx", "base-css.ts", "seo.ts", "render.tsx", "node/build.ts", "node/serve.ts"];
+/** Copied only into dynamic websites; each selected module folder is added to these. */
+const SERVER_FILES = ["contract.ts", "db.ts", "migrate.ts", "config.ts", "security.ts", "http.ts", "accounts.ts", "website.ts", "views.tsx", "app.ts", "cli.ts", "testing/harness.ts", "migrations/0001_core.sql"];
 const RUNTIME = ["react", "react-dom", "zod"];
 const TOOLING = ["tsx", "typescript", "@types/node", "@types/react", "@types/react-dom"];
 
-export function runtimePackageJson(name: string, version: string) {
+export function moduleTestFiles(modules: string[]): string[] {
+  return modules.flatMap((id) => listFiles(join(KIT, "server", "modules", id)).filter((f) => f.endsWith(".test.ts")).map((f) => `src/kit/server/modules/${id}/${f}`));
+}
+
+export function runtimePackageJson(name: string, version: string, modules: string[] = []) {
   const root = readJson<{ dependencies: Record<string, string>; devDependencies: Record<string, string> }>(join(ENGINE_ROOT, "package.json"));
   const all = { ...root.dependencies, ...root.devDependencies };
   const pin = (names: string[]) =>
@@ -20,19 +27,25 @@ export function runtimePackageJson(name: string, version: string) {
         return [n, all[n]];
       }),
     );
+  const dynamic = modules.length > 0;
+  const staticScripts = { build: "tsx scripts/build.ts", preview: "tsx scripts/preview.ts", start: "npm run build && npm run preview", typecheck: "tsc --noEmit", test: "node --test tests/site.test.mjs" };
+  const serverScripts = {
+    build: "tsx scripts/build.ts",
+    migrate: "tsx src/kit/server/cli.ts migrate",
+    start: "tsx src/kit/server/cli.ts serve",
+    admin: "tsx src/kit/server/cli.ts",
+    backup: "tsx src/kit/server/cli.ts backup",
+    typecheck: "tsc --noEmit",
+    test: `node --import tsx --test tests/site.test.mjs ${moduleTestFiles(modules).join(" ")}`,
+  };
   return {
     name,
     version,
     private: true,
     type: "module",
-    engines: { node: ">=22.12" },
-    scripts: {
-      build: "tsx scripts/build.ts",
-      preview: "tsx scripts/preview.ts",
-      start: "npm run build && npm run preview",
-      typecheck: "tsc --noEmit",
-      test: "node --test tests/site.test.mjs",
-    },
+    // The built-in SQLite of Node.js is used by dynamic websites.
+    engines: { node: dynamic ? ">=24" : ">=22.12" },
+    scripts: dynamic ? serverScripts : staticScripts,
     // The static build tools are needed to produce the website, so they are regular dependencies.
     dependencies: { ...pin(RUNTIME), ...pin(["tsx"]) },
     devDependencies: pin(TOOLING.filter((n) => n !== "tsx")),
@@ -46,12 +59,13 @@ export function lockfilePath(): string {
   return join(ENGINE_ROOT, "packages", "export-engine", "lockfiles", `static-${key}.json`);
 }
 
-export function writeLockfile(target: string, name: string, version: string): void {
+export function writeLockfile(target: string, name: string, version: string, modules: string[] = []): void {
   const lock = readJson<any>(lockfilePath());
   lock.name = name;
   lock.version = version;
   lock.packages[""].name = name;
   lock.packages[""].version = version;
+  lock.packages[""].engines = runtimePackageJson(name, version, modules).engines;
   writeFileAtomic(target, `${JSON.stringify(lock, null, 2)}\n`);
 }
 
@@ -166,6 +180,45 @@ const TSCONFIG = {
   include: ["src/**/*", "scripts/**/*"],
 };
 
+const SERVER_NGINX = `# Reverse proxy in front of the website server (add your HTTPS certificate here).
+# Start the server with PUBLIC_ORIGIN=https://your-domain and TRUST_PROXY=1.
+server {
+  listen 80;
+  server_name _;
+  client_max_body_size 1m;
+  location / {
+    proxy_pass http://127.0.0.1:4321;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  }
+}
+`;
+
+const SERVER_DOCKERFILE = `FROM node:24-alpine
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build && mkdir -p data && chown node:node data
+USER node
+# PUBLIC_ORIGIN must be given at run time; keep /app/data on a persistent volume.
+ENV HOST=0.0.0.0 PORT=4321
+EXPOSE 4321
+CMD ["sh", "-c", "npm run migrate && npm start"]
+`;
+
+const camel = (id: string) => id.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+
+export function moduleIndex(modules: string[]): string {
+  return [
+    'import type { ServerModule } from "../contract";',
+    ...modules.map((id) => `import { ${camel(id)} } from "./${id}";`),
+    "",
+    `export const serverModules: Record<string, ServerModule> = Object.fromEntries([${modules.map(camel).join(", ")}].map((m) => [m.id, m]));`,
+    "",
+  ].join("\n");
+}
+
 export function usedSectionTypes(site: SiteConfig): string[] {
   return [...new Set(site.pages.flatMap((p) => p.sections.map((s) => s.type)))].sort();
 }
@@ -188,24 +241,35 @@ export function writeWebsiteSource(options: { site: SiteConfig; siteDir: string;
     cpSync(from, to);
   };
   const types = usedSectionTypes(site);
+  const modules = site.server?.modules ?? [];
+  for (const id of modules) if (!serverModules[id]) throw new Error(`Unknown server module "${id}"`);
   for (const type of types) if (!registry[type]) throw new Error(`Unknown section type "${type}"`);
   for (const file of CORE_FILES) copy(join(KIT, file), join(target, "src", "kit", file));
   for (const type of types) copy(join(KIT, "sections", `${type}.tsx`), join(target, "src", "kit", "sections", `${type}.tsx`));
   put("src/kit/sections/index.ts", sectionIndex(types));
 
-  put("package.json", `${JSON.stringify(runtimePackageJson(options.packageName, options.version), null, 2)}\n`);
-  writeLockfile(join(target, "package-lock.json"), options.packageName, options.version);
+  put("package.json", `${JSON.stringify(runtimePackageJson(options.packageName, options.version, modules), null, 2)}\n`);
+  writeLockfile(join(target, "package-lock.json"), options.packageName, options.version, modules);
   put("tsconfig.json", `${JSON.stringify(TSCONFIG, null, 2)}\n`);
-  put(".gitignore", "node_modules/\ndist/\n.env\n");
-  put(".dockerignore", "node_modules\ndist\n");
+  put(".gitignore", `node_modules/\ndist/\n.env\n${modules.length ? "data/\nbackups/\n" : ""}`);
+  put(".dockerignore", `node_modules\ndist\n${modules.length ? "data\nbackups\n.env\n" : ""}`);
   put(".nvmrc", "24\n");
   put("scripts/build.ts", BUILD_SCRIPT);
-  put("scripts/preview.ts", PREVIEW_SCRIPT);
   put("tests/site.test.mjs", TEST_FILE);
-  put("netlify.toml", NETLIFY);
-  put("vercel.json", `${JSON.stringify(VERCEL, null, 2)}\n`);
-  put("deploy/nginx.conf", NGINX);
-  put("Dockerfile", DOCKERFILE);
+  if (modules.length) {
+    // Only the selected modules travel with the website.
+    for (const file of SERVER_FILES) copy(join(KIT, "server", file), join(target, "src", "kit", "server", file));
+    for (const id of modules) for (const file of listFiles(join(KIT, "server", "modules", id))) copy(join(KIT, "server", "modules", id, file), join(target, "src", "kit", "server", "modules", id, file));
+    put("src/kit/server/modules/index.ts", moduleIndex(modules));
+    put("deploy/nginx.conf", SERVER_NGINX);
+    put("Dockerfile", SERVER_DOCKERFILE);
+  } else {
+    put("scripts/preview.ts", PREVIEW_SCRIPT);
+    put("netlify.toml", NETLIFY);
+    put("vercel.json", `${JSON.stringify(VERCEL, null, 2)}\n`);
+    put("deploy/nginx.conf", NGINX);
+    put("Dockerfile", DOCKERFILE);
+  }
 
   put("content/site.json", `${JSON.stringify(site, null, 2)}\n`);
   const css = join(siteDir, "custom", "custom.css");

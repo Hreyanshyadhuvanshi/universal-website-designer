@@ -3,12 +3,13 @@ import { rmSync } from "node:fs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { projectDir, writeFileAtomic, writeJson } from "@uwe/engine/paths";
-import { buildPreview, getProject, getSite, logEvent, previewDir, saveRecord, siteFingerprint } from "@uwe/engine/project";
+import { buildPreview, getProject, getSite, logEvent, previewDir, saveRecord, siteDir, siteFingerprint } from "@uwe/engine/project";
 import { getIndustry } from "@uwe/engine/registries";
 import { isUntranslated } from "@uwe/site-kit/i18n";
 import type { SiteConfig } from "@uwe/site-kit/schema";
 import { contrastRatio } from "@uwe/site-kit/theme";
 import { browserChecks } from "./browser";
+import { dynamicChecks } from "./dynamic";
 import { brokenLinks, pageFacts } from "./html";
 import { type Check, reportMarkdown, summarise } from "./report";
 import { describe, scanTree } from "./scan";
@@ -81,6 +82,12 @@ export async function runQc(id: string) {
     checks.push(...browser.checks);
     screenshots = browser.screenshots;
     measured = { ...measured, ...browser.metrics };
+
+    if (site.server) {
+      const server = await dynamicChecks(site, siteDir(id), join(qcDir, "screenshots"));
+      checks.push(...server.checks);
+      screenshots = [...screenshots, ...server.screenshots];
+    }
   } catch (error) {
     checks.push({ area: "Technical", name: "Quality run completed", result: "FAIL", critical: true, detail: (error as Error).message });
   }
@@ -88,10 +95,11 @@ export async function runQc(id: string) {
   checks.push(
     site.forms.endpoint
       ? { area: "Functional", name: "Enquiry form delivery", result: "NOT TESTED", critical: false, detail: "Submit a real test enquiry through the customer's form service before launch" }
-      : { area: "Functional", name: "Enquiry form delivery", result: "NOT APPLICABLE", critical: false, detail: "no form service configured" },
+      : { area: "Functional", name: "External form service", result: "NOT APPLICABLE", critical: false, detail: "no form service configured" },
   );
-  for (const name of ["Admin login and permissions", "Database migrations", "Booking, cart, checkout and payments"]) {
-    checks.push({ area: "Functional", name, result: "NOT APPLICABLE", critical: false, detail: "static website" });
+  const absent = site.server ? ["Booking, cart, checkout and payments"] : ["Admin login and permissions", "Database migrations", "Booking, cart, checkout and payments"];
+  for (const name of absent) {
+    checks.push({ area: "Functional", name, result: "NOT APPLICABLE", critical: false, detail: site.server ? "not part of this website" : "static website" });
   }
   const notes = getIndustry(record.industryId).complianceNotes;
   if (notes.length) checks.push({ area: "Content", name: "Legal and professional compliance review", result: "NOT TESTED", critical: false, detail: notes.join(" ") });

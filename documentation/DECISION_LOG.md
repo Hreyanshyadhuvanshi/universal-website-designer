@@ -10,3 +10,47 @@
 | 2026-12-03 | playwright-core with installed Chrome/Edge | no browser download |
 | 2026-12-03 | Fonts from @fontsource (OFL), copied into each site | no CDN, offline, licensed |
 | 2026-12-03 | Planned modules and modes are refused, not faked | honesty rule |
+| 2026-12-03 | Dynamic mode: small `node:http` server inside `site-kit` that serves the static build plus a few dynamic routes; not Next.js | see evaluation below |
+| 2026-12-03 | Database: built-in `node:sqlite` now; PostgreSQL stays the production target for larger sites and is **not built yet** | no new dependency or system software; one business, one server, one file |
+| 2026-12-03 | Plain SQL migration files per module with our own small runner (checksummed); no ORM | readable by any developer who receives the export |
+| 2026-12-03 | Own minimal sign-in: scrypt (N=2^15, r=8, p=3), opaque server-side sessions, CSRF tokens, database rate limits | needed surface is small; no external identity service |
+| 2026-12-03 | Dynamic exports require Node.js 24 or newer | `node:sqlite` without flags |
+| 2026-12-03 | Admin content edits are stored in the database on top of `content/site.json`; the file is never rewritten | an update of the delivered source cannot silently overwrite the customer's edits, and the other way round; every save can be restored |
+| 2026-12-03 | Public pages of dynamic websites are rendered in memory from the effective content | edits are live at once without writing into the source or build folders |
+| 2026-12-03 | Server modules declare routes, permissions, variables and migrations once, in code; the module registry reads them from there | registry and behaviour cannot drift apart |
+| 2026-12-03 | Admin pages work without JavaScript and have their own plain style | same strict script policy as the public site; designs can change without breaking the admin area |
+
+## Evaluation: dynamic stack (2026-12-03, Phase 3)
+
+Licences and sizes were read from the public npm registry on 2026-12-03 (unpacked size of the package itself, without its dependencies).
+
+### Web framework
+| Option | Licence | Size | For | Against |
+|---|---|---|---|---|
+| Next.js 16.5.0 | MIT | 198 MB + platform compiler binaries | large ecosystem, many hosts | large download, ships visitor JavaScript, second rendering model beside `site-kit`, frequent breaking upgrades in delivered sites |
+| **Small Node server reusing `site-kit` (chosen)** | own code on Node.js (MIT) | 0 | same React sections and CSS as static sites, no visitor JavaScript, identical dependency set and lockfile as static exports | we maintain routing, sessions and CSRF ourselves; needs a long-running Node process (not serverless hosts) |
+
+### Database access
+| Option | Licence | Note |
+|---|---|---|
+| Prisma 7.x | Apache-2.0 | client alone 74 MB, own schema language and generate step |
+| Drizzle ORM 0.45 + drizzle-kit | Apache-2.0 / MIT | about 20 MB; still pre-1.0 |
+| Kysely 0.29 | MIT | query builder without dependencies; migrations still ours |
+| better-sqlite3 13 | MIT | native module, extra build risk on hosts |
+| **`node:sqlite` + SQL migrations (chosen)** | Node.js MIT, SQLite public domain | nothing to install; parameterised queries only |
+
+PostgreSQL: `pg` 8.23.1 (MIT) is the intended driver. It needs a PostgreSQL server to test, which is new system software and needs the owner's approval, so no PostgreSQL code is shipped. The runtime talks to an asynchronous `Database` interface (`packages/site-kit/src/server/db.ts`) so that an adapter and `migrations` for PostgreSQL can be added without changing module code much. SQLite limits: one server instance, local disk (not network storage), backups must be copied off the server.
+
+### Authentication
+| Option | Licence | Note |
+|---|---|---|
+| Auth.js / next-auth 4.24 | ISC | designed around Next.js and external providers |
+| better-auth 1.7 | MIT | full-featured, 17 direct dependencies, own schema and upgrades |
+| **Own minimal sessions (chosen)** | | password sign-in for a few staff accounts only |
+
+Password hashing: scrypt from `node:crypto` (OWASP-listed parameters). Argon2id exists in newer Node.js releases only (24.7+) and was not needed. Not included: email password reset, two-factor sign-in (listed in KNOWN_ISSUES).
+
+Own security code has not had an independent audit; that remains Phase 9.
+
+### Portability
+A dynamic export runs on any VPS, Node host or Docker with a persistent disk. It does not run on static or serverless hosting. No account, service or package of the agency is needed.

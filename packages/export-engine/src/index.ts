@@ -8,6 +8,7 @@ import type { QcReport } from "@uwe/quality-engine";
 import { type Check, reportMarkdown, summarise } from "@uwe/quality-engine/report";
 import { describe, scanTree } from "@uwe/quality-engine/scan";
 import { zipSync } from "fflate";
+import { serverModules } from "@uwe/site-kit/server/modules/index";
 import { packageDocuments } from "./documents";
 import { lockfilePath, runtimePackageJson, writeWebsiteSource } from "./runtime";
 import { npmCli, run, verifyPackage } from "./verify";
@@ -34,7 +35,7 @@ function zipFolder(folder: string, rootName: string, zipFile: string): void {
   writeFileAtomic(zipFile, zipSync(entries, { level: 6 }));
 }
 
-function licenseNotices(source: string): string {
+function licenseNotices(source: string, dynamic: boolean): string {
   const rows = Object.keys({ ...runtimePackageJson("website", "1.0.0").dependencies, ...runtimePackageJson("website", "1.0.0").devDependencies }).map((name) => {
     const meta = readJson<{ version: string; license: string }>(join(ENGINE_ROOT, "node_modules", name, "package.json"));
     return `| ${name} | ${meta.version} | ${meta.license} |`;
@@ -50,6 +51,7 @@ function licenseNotices(source: string): string {
     ...rows,
     "",
     "Packages installed by `npm ci` carry their own license files in `node_modules`.",
+    ...(dynamic ? ["", "The database is SQLite (public domain) as built into Node.js (MIT license); nothing extra is installed for it."] : []),
     "",
     "## Fonts (SIL Open Font License; full texts in website-source/public/fonts)",
     "",
@@ -90,6 +92,7 @@ export async function exportProject(id: string, options: { draft?: boolean } = {
   mkdirSync(folder, { recursive: true });
 
   const source = join(folder, "website-source");
+  const modules = site.server?.modules ?? [];
   const { components } = writeWebsiteSource({ site, siteDir: siteDir(id), target: source, packageName: slugify(record.businessName, "website"), version: `${version}.0` });
 
   const input = getInput(id);
@@ -104,7 +107,14 @@ export async function exportProject(id: string, options: { draft?: boolean } = {
 
   const pageCount = site.pages.length * site.locales.list.length + (site.features.serviceDetailPages ? site.content.services.length * site.locales.list.length : 0);
   for (const [file, text] of Object.entries(packageDocuments({ site, version, draft, pageCount, components }))) writeFileAtomic(join(folder, file), text);
-  writeFileAtomic(join(folder, "LICENSE_NOTICES.md"), licenseNotices(source));
+  writeFileAtomic(join(folder, "LICENSE_NOTICES.md"), licenseNotices(source, modules.length > 0));
+  // A readable copy of the database definition; the server applies the files inside website-source.
+  for (const id of modules.length ? ["core", ...modules] : []) {
+    const base = join(source, "src", "kit", "server", ...(id === "core" ? [] : ["modules", id]), "migrations");
+    for (const file of id === "core" ? ["0001_core.sql"] : (serverModules[id]?.migrations ?? [])) {
+      writeFileAtomic(join(folder, "database", "migrations", id, file), readFileSync(join(base, file)));
+    }
+  }
   mkdirSync(join(folder, "screenshots"), { recursive: true });
   for (const [from, to] of [["desktop-home.png", "desktop.png"], ["mobile-home.png", "mobile.png"]] as const) {
     const shot = join(projectDir(id), "qc", "screenshots", from);
@@ -125,9 +135,11 @@ export async function exportProject(id: string, options: { draft?: boolean } = {
   scanCheck("No secrets in the package", scan.secrets, `${scan.scanned} text files scanned`);
   scanCheck("No absolute local paths in the package", scan.localPaths, "none found");
   scanCheck("No engine, agency or other-client references", scan.forbidden, "none found");
+  const data = listFiles(folder).filter((f) => /\.(db|db-wal|db-shm|sqlite)$/i.test(f)).map((file) => ({ file, what: "database file" }));
+  scanCheck("No database or visitor data in the package", data, "no database files");
 
   zipFolder(folder, name, zipFile);
-  checks.push(...(await verifyPackage(zipFile, name, site.business.name.replace(/&/g, "&amp;"))));
+  checks.push(...(await verifyPackage(zipFile, name, site.business.name.replace(/&/g, "&amp;"), { dynamic: modules.length > 0 })));
 
   const all = [...qc.checks, ...checks];
   const result = summarise(all);

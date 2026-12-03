@@ -1,6 +1,7 @@
 /** Customer-facing documents placed in the delivery package. No agency-internal data here. */
 import type { SiteConfig } from "@uwe/site-kit/schema";
 import { pick } from "@uwe/site-kit/i18n";
+import { dynamicDocuments } from "./documents-dynamic";
 
 export interface DocContext {
   site: SiteConfig;
@@ -12,7 +13,12 @@ export interface DocContext {
 
 const lines = (...parts: string[]) => `${parts.join("\n")}\n`;
 
-export function packageDocuments({ site, version, draft, pageCount, components }: DocContext): Record<string, string> {
+export function packageDocuments(context: DocContext): Record<string, string> {
+  const documents = staticDocuments(context);
+  return context.site.server ? { ...documents, ...dynamicDocuments(context) } : documents;
+}
+
+function staticDocuments({ site, version, draft, pageCount, components }: DocContext): Record<string, string> {
   const name = site.business.name;
   const t = (v: Parameters<typeof pick>[0]) => pick(v, site.locales.default, site.locales.default);
   const pages = site.pages.map((p) => `- ${t(p.title)} (/${p.slug}${p.slug ? "/" : ""})`);

@@ -3,7 +3,7 @@ import { readFileSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 import { listFiles } from "@uwe/engine/paths";
 
-const TEXT = new Set([".ts", ".tsx", ".js", ".mjs", ".json", ".html", ".css", ".md", ".txt", ".xml", ".toml", ".conf", ".yml", ".yaml", ".env", ".example", ".svg", ""]);
+const TEXT = new Set([".sql", ".ts", ".tsx", ".js", ".mjs", ".json", ".html", ".css", ".md", ".txt", ".xml", ".toml", ".conf", ".yml", ".yaml", ".env", ".example", ".svg", ""]);
 
 const SECRET_PATTERNS: [string, RegExp][] = [
   ["private key", /-----BEGIN (RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----/],

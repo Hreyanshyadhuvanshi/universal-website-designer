@@ -4,14 +4,15 @@ import { parseArgs } from "node:util";
 import { exportProject } from "@uwe/export-engine";
 import { runQc } from "@uwe/quality-engine";
 import { startStaticServer } from "@uwe/site-kit/node/serve";
+import { startDynamicPreview } from "./dynamic-preview";
 import { readJson } from "./paths";
-import { approve, backupProject, buildPreview, createProject, generate, listBackups, listProjects, metrics, previewDir, restoreBackup, setArchived } from "./project";
+import { approve, backupProject, buildPreview, createProject, generate, getSite, listBackups, listProjects, metrics, previewDir, restoreBackup, setArchived } from "./project";
 import { componentCatalogue, loadIndustries, loadModules, loadTemplates } from "./registries";
 
 const HELP = `Usage: npm run uwe -- <command>
   new --file <details.json>        create a customer project
   generate <id> [--overwrite]      generate the website
-  preview <id> [--port 4321]       build and serve locally
+  preview <id> [--port 4321]       build and serve locally (dynamic: server with a temporary database)
   qc <id>                          run quality control
   approve <id> --by "<name>"       record human approval of the checked version
   export <id> [--draft]            create and verify the delivery ZIP
@@ -40,7 +41,16 @@ async function main(): Promise<void> {
       break;
     }
     case "preview": {
-      buildPreview(need(id, "project id"), "/");
+      if (getSite(need(id, "project id")).server) {
+        const preview = await startDynamicPreview(id, Number(values.port ?? 4321));
+        console.log(`Preview of ${id}: ${preview.url}  (Ctrl+C to stop)`);
+        console.log(`Admin area: ${preview.url}admin`);
+        console.log(`Temporary sign-in, valid only for this preview: ${preview.email} / ${preview.password}`);
+        console.log("Enquiries and changes made here are deleted when the preview stops.");
+        process.once("SIGINT", () => void preview.close().then(() => process.exit(0)));
+        break;
+      }
+      buildPreview(id, "/");
       const { url } = await startStaticServer(previewDir(id), Number(values.port ?? 4321));
       console.log(`Preview of ${id}: ${url}  (Ctrl+C to stop)`);
       break;

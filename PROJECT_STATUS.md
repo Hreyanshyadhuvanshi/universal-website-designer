@@ -1,31 +1,36 @@
-# Project status — verified 2026-12-03 (version 0.1.0 plus bakery designs)
+# Project status — verified 2026-12-03 (version 0.1.0 plus bakery designs and Phase 3 foundation)
 
-**Milestone reached:** end-to-end workflow works: create project → industry → template → details → generate → preview → quality check → human approval → independent export → clean-folder verification → ZIP.
+**Milestones reached:**
+1. Static workflow: create project → industry → template → details → generate → preview → quality check → human approval → independent export → clean-folder verification → ZIP.
+2. Phase 3 foundation: the same workflow for **dynamic websites** with database and migrations, secure owner sign-in, public enquiry form, admin list of enquiries and basic content editing.
 
-## Verified on this PC (Windows 11, Node 26.14.0, npm 11.21.3)
+## Verified on this PC (Windows 11, Node 26.14.0)
 | What | Result |
 |---|---|
-| Type check, lint | lint pass; type check passes for committed code, **fails** in the working folder because of the unfinished Phase 3 files (see KNOWN_ISSUES 0) |
-| Tests | 19 of 19 pass (includes approved delivery export in a temporary data folder) |
-| 16 templates, full QC each | 22 PASS, 0 WARNING, 0 FAIL each |
-| Bakery Pop design, draft export | verified in a clean folder: install, type check, build, tests, smoke test, audit all pass |
-| Bakery designs with long names, ordinary photo, no photo, changed brand colour | QC passed; screenshots looked at |
-| Fictional demo (CLIENT-0001, English + Hindi) | QC delivery-ready; draft export verified: clean `npm ci`, type check, build, tests, server smoke test, audit (0 vulnerabilities) |
-| Engine `npm audit` | 0 vulnerabilities |
-| Dashboard in a real browser | create → generate → QC → preview (desktop, mobile) → overview worked; no console errors |
+| `npm run check` (type check, lint, all tests) | PASS |
+| `npm run demo`: fictional static website (CLIENT-0001) | quality check delivery-ready; draft export verified in a clean folder |
+| `npm run demo`: fictional dynamic website (CLIENT-0003, English + Hindi) | quality check delivery-ready; draft export verified: `npm ci`, type check, build, migrate, tests, server smoke test (enquiry, sign-in, admin, edit, restart, backup), audit (0 vulnerabilities) |
+| Approved delivery export, static and dynamic | PASS in automated tests with temporary data only |
+| Dynamic export with only some modules | PASS |
+| 16 templates, full static QC each | 22 PASS, 0 WARNING, 0 FAIL each |
+| Admin pages, enquiry form (desktop and mobile, screenshots viewed), Hindi contact form | looked at; two spacing/mobile faults found and fixed |
+| Dashboard website type selector (separate temporary build and data) | saves `dynamic`; no page errors |
+| Dynamic quality check for each of the other 15 templates | NOT TESTED (static QC only) |
+| Public server with HTTPS, nginx, Docker, Node 24, Linux/macOS, load, security audit | NOT TESTED |
+| Lighthouse | NOT TESTED |
 
-Measured machine times: generation 0.6–1.2 s, quality check 6–9 s, export with verification 9–13 s. Human content entry and review time not measured.
+Measured on the demo: quality check about 11 s static, 31 s dynamic; export with verification about 9 s static, 25 s dynamic.
 
 ## Status by level
-- **Tested:** static and catalogue website generation, 14 sections, 16 templates, 71 industries, English/Hindi, export and verification, ZIP, backups, edit protection, dashboard core, CLI.
-- **Built, not tested live:** Netlify/Vercel/nginx/Docker configurations, enquiry form with an external service, "mark delivered/published".
-- **Started, paused:** Phase 3 dynamic backend (uncommitted, not working yet).
-- **Not built:** customer admin, visual editor, booking, e-commerce, AI generator, deployment centre, quotations/invoices, upgrades, Lighthouse.
-- **Not production-ready yet:** needs Hindi proof-reading, a check with real photographs and a first real customer trial.
+- **Tested:** static and catalogue generation, 14 sections, 16 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `content-editing`.
+- **Built, not tested live:** Netlify/Vercel/nginx/Docker configurations, enquiry form with an external service, "mark delivered/published", dynamic deployment.
+- **Not built:** PostgreSQL, notifications, password reset, staff account screens, image/menu editing, blog, visual editor, booking, e-commerce, AI generator, deployment centre, quotations/invoices, upgrades.
+- **Not production-ready yet:** dynamic websites need a trial deployment with HTTPS; Hindi proof-reading; real photographs; first real customer trial.
 
 ## Waiting on the owner
-- Bakery designs: accepted by the owner on 2026-12-03. Still open: feedback on the other 12 templates and the demo site.
-- Decide when to resume Phase 3.
-- No real customer export has been approved; the demo export is a DRAFT on purpose.
+- Restart the dashboard (the one started earlier runs the old program).
+- Try the dynamic demo and say what the admin area still needs.
+- Decide: next profession pack, and whether to try a real deployment (hosting may cost money).
+- No real customer export has been approved; demo exports are DRAFTS on purpose.
 
-See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (demo), CLIENT-0002 (archived dashboard test).
+See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo).

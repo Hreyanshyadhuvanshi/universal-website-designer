@@ -1,0 +1,55 @@
+[
+  {
+    "id": "customer-accounts",
+    "name": "Owner and staff sign-in",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [],
+    "tests": [
+      "packages/site-kit/src/server/modules/customer-accounts/accounts.test.ts"
+    ],
+    "documentation": "Accounts with roles (owner, manager, employee), password sign-in, sessions, password change, activity log. Accounts are created with a command; there is no public registration."
+  },
+  {
+    "id": "enquiry-management",
+    "name": "Enquiry management (stored)",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "contact-enquiry",
+      "customer-accounts"
+    ],
+    "components": [
+      "contact"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/enquiry-management/enquiries.test.ts"
+    ],
+    "documentation": "Contact form received by the website itself, rate limited; admin list, status and deletion. No email notification."
+  },
+  {
+    "id": "content-editing",
+    "name": "Basic content editing",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/content-editing/content.test.ts"
+    ],
+    "documentation": "Owner edits business details, hours, social links, services, products, team, questions, highlights and quotes. Versions can be restored. Pictures, page layout, design and menu lists are not editable."
+  }
+]

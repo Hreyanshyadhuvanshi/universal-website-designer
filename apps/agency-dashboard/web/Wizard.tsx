@@ -12,6 +12,11 @@ const LIST_FIELDS: [ListKey, string, string][] = [
   ["hours", "Business hours", "Monday to Saturday | 10:00 – 19:00"],
 ];
 const SOCIAL = ["facebook", "instagram", "youtube", "linkedin", "x"] as const;
+const MODE_LABELS: Record<string, string> = {
+  static: "Static: pages only, any simple hosting",
+  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing",
+  catalogue: "Catalogue: static pages with a product list",
+};
 
 export function Wizard({ registry, initial, projectId, onSaved }: { registry: any; initial?: any; projectId?: string; onSaved: (detail: any) => void }) {
   const [data, setData] = useState<any>(initial ?? { industryId: "general-business", templateId: "business-modern", languages: ["en"], mode: "static" });
@@ -209,6 +214,21 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
       </fieldset>
       <fieldset>
         <legend>6. Publishing and notes</legend>
+        <label>
+          Website type
+          <select value={data.mode ?? "static"} onChange={(e) => set("mode", e.target.value)}>
+            {registry.availableModes.map((m: string) => (
+              <option value={m} key={m}>
+                {MODE_LABELS[m] ?? m}
+              </option>
+            ))}
+          </select>
+        </label>
+        {data.mode === "dynamic" ? (
+          <p className="warn wide">
+            A dynamic website needs Node.js 24 hosting with a persistent disk. It receives enquiries itself, so leave the form service address empty. To try its admin area, run <code>npm run uwe -- preview {projectId ?? "<project id>"}</code>.
+          </p>
+        ) : null}
         {field("siteUrl", "Website address (https://…)", { type: "url" })}
         {field("formEndpoint", "Enquiry form service address (optional)", { type: "url" })}
         {field("domain", "Domain details")}

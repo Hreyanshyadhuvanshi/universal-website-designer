@@ -12,36 +12,80 @@ const css = `
 .contact label{display:grid;gap:.35rem;font-weight:600;font-size:.95rem}
 .contact input,.contact textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--muted);border-radius:var(--radius);padding:.75rem .9rem;width:100%}
 .contact .actions{margin-top:0}
+.contact [aria-invalid]{border:2px solid var(--link)}
+.contact .field-error{font-weight:700;color:var(--text)}
+.contact .field-error::before{content:"⚠ "}
 .contact-cards dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
 .contact-cards dl>div{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem}
 .contact-cards .side{max-width:36rem}
 @media(min-width:900px){.contact-split .cols{grid-template-columns:1fr 1fr;gap:4.5rem}}
 `;
 
+export interface EnquiryValues {
+  name: string;
+  phone: string;
+  email: string;
+  message: string;
+}
+export type EnquiryErrors = Partial<Record<keyof EnquiryValues, boolean>>;
+
+const storesEnquiries = (ctx: RenderContext) => !!ctx.site.server?.modules.includes("enquiry-management");
+
+/**
+ * The enquiry form. A dynamic website receives it itself and adds an optional email
+ * field; otherwise it posts to the external form service named in the configuration.
+ */
+export function EnquiryForm({ ctx, values, errors }: { ctx: RenderContext; values?: EnquiryValues; errors?: EnquiryErrors }) {
+  const own = storesEnquiries(ctx);
+  const invalid = (key: keyof EnquiryValues) => (errors?.[key] ? true : undefined);
+  const problem = (key: keyof EnquiryValues, message: "errName" | "errPhone" | "errEmail" | "errMessage") =>
+    errors?.[key] ? (
+      <span className="field-error" role="alert">
+        {ctx.ui(message)}
+      </span>
+    ) : null;
+  return (
+    <form action={own ? ctx.pathUrl("enquiry") : ctx.site.forms.endpoint} method="post">
+      <label>
+        {ctx.ui("yourName")}
+        <input name="name" required maxLength={100} autoComplete="name" defaultValue={values?.name} aria-invalid={invalid("name")} />
+        {problem("name", "errName")}
+      </label>
+      <label>
+        {ctx.ui("yourPhone")}
+        <input name="phone" type="tel" required maxLength={20} autoComplete="tel" defaultValue={values?.phone} aria-invalid={invalid("phone")} />
+        {problem("phone", "errPhone")}
+      </label>
+      {own ? (
+        <>
+          <label>
+            {ctx.ui("yourEmail")}
+            <input name="email" type="email" maxLength={254} autoComplete="email" defaultValue={values?.email} aria-invalid={invalid("email")} />
+            {problem("email", "errEmail")}
+          </label>
+          <input type="hidden" name="locale" value={ctx.locale} />
+          {/* A trap for automatic form fillers: hidden from people and from screen readers. */}
+          <div className="sr-only" aria-hidden="true">
+            <input name="company_url" tabIndex={-1} autoComplete="off" />
+          </div>
+        </>
+      ) : null}
+      <label>
+        {ctx.ui("message")}
+        <textarea name="message" rows={4} required maxLength={2000} defaultValue={values?.message} aria-invalid={invalid("message")} />
+        {problem("message", "errMessage")}
+      </label>
+      <button className="btn btn-solid" type="submit">
+        {ctx.ui("send")}
+      </button>
+    </form>
+  );
+}
+
 function Side({ ctx }: { ctx: RenderContext }) {
   const { site } = ctx;
   const wa = ctx.whatsappUrl();
-  if (site.forms.endpoint) {
-    return (
-      <form action={site.forms.endpoint} method="post">
-        <label>
-          {ctx.ui("yourName")}
-          <input name="name" required maxLength={100} autoComplete="name" />
-        </label>
-        <label>
-          {ctx.ui("yourPhone")}
-          <input name="phone" type="tel" required maxLength={20} autoComplete="tel" />
-        </label>
-        <label>
-          {ctx.ui("message")}
-          <textarea name="message" rows={4} required maxLength={2000} />
-        </label>
-        <button className="btn btn-solid" type="submit">
-          {ctx.ui("send")}
-        </button>
-      </form>
-    );
-  }
+  if (site.forms.endpoint || storesEnquiries(ctx)) return <EnquiryForm ctx={ctx} />;
   return (
     <div className="actions">
       {wa ? (

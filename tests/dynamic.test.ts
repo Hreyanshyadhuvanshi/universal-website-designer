@@ -1,0 +1,169 @@
+/**
+ * Dynamic websites: module contract, generation rules, the module security tests, and
+ * independent delivery. Needs Chrome or Edge and the npm cache or registry.
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { startDynamicPreview } from "@uwe/engine/dynamic-preview";
+import { exportProject } from "@uwe/export-engine";
+import * as projects from "@uwe/engine/project";
+import { loadModules } from "@uwe/engine/registries";
+import { runQc } from "@uwe/quality-engine";
+import { runModuleTests } from "@uwe/quality-engine/dynamic";
+import { moduleContractSchema, routeSpecSchema } from "@uwe/site-kit/server/contract";
+import { listMigrations } from "@uwe/site-kit/server/migrate";
+import { serverModules } from "@uwe/site-kit/server/modules/index";
+import { parseSite } from "@uwe/site-kit/schema";
+import { unzipSync } from "fflate";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { fullInput, tempData } from "./helpers";
+
+let data: ReturnType<typeof tempData>;
+beforeAll(() => {
+  data = tempData();
+});
+afterAll(() => data.cleanup());
+
+const dynamicInput = {
+  ...fullInput,
+  mode: "dynamic",
+  languages: ["en", "hi"],
+  tagline: { en: "Fictional test business", hi: "काल्पनिक परीक्षण व्यवसाय" },
+  faqs: [{ q: "Is this a real business?", a: "No, it exists only in tests." }],
+};
+
+describe("module contract", () => {
+  it("takes routes, permissions, variables and migrations from the module code", () => {
+    const modules = loadModules();
+    for (const [id, code] of Object.entries(serverModules)) {
+      const listed = modules.find((m) => m.id === id)!;
+      expect(listed.server).toBe(true);
+      expect(listed.routes.map((r) => r.path)).toEqual(code.routes.map((r) => r.path));
+      expect(listed.migrations).toEqual(code.migrations);
+      expect(listed.requiredTables).toEqual(code.tables);
+      expect(() => moduleContractSchema.parse(code)).not.toThrow();
+      const sql = listMigrations([code]).map((m) => m.sql).join("\n");
+      for (const table of code.tables) expect(sql, `${id}: ${table}`).toContain(`CREATE TABLE ${table}`);
+    }
+  });
+
+  it("refuses routes without protection", () => {
+    const route = { path: "/admin/x", description: "x" };
+    expect(() => routeSpecSchema.parse({ ...route, method: "POST", access: "public", csrf: "none" })).toThrow(/CSRF/);
+    expect(() => routeSpecSchema.parse({ ...route, method: "POST", access: "signed-in", csrf: "origin" })).toThrow(/session token/);
+    expect(() => routeSpecSchema.parse({ ...route, method: "GET", access: "public", csrf: "origin" })).toThrow(/may not change/);
+  });
+
+  it("protects every admin route", () => {
+    for (const route of Object.values(serverModules).flatMap((m) => m.routes)) {
+      if (!route.path.startsWith("/admin") || ["/admin/login", "/admin/admin.css"].includes(route.path)) continue;
+      expect(route.access, `${route.method} ${route.path}`).not.toBe("public");
+    }
+  });
+});
+
+describe("generation", () => {
+  it("adds the server modules only to dynamic websites", async () => {
+    const dynamic = projects.createProject(dynamicInput);
+    const record = await projects.generate(dynamic.id);
+    expect(projects.getSite(dynamic.id).server?.modules).toEqual(["customer-accounts", "enquiry-management", "content-editing"]);
+    expect(record.modules).toContain("contact-enquiry");
+
+    const plain = projects.createProject(fullInput);
+    await projects.generate(plain.id);
+    expect(readFileSync(projects.siteFile(plain.id), "utf8")).not.toContain('"server"');
+  });
+
+  it("refuses combinations that cannot work", async () => {
+    const make = async (change: object) => {
+      const { id } = projects.createProject({ ...dynamicInput, ...change });
+      return projects.generate(id);
+    };
+    await expect(make({ formEndpoint: "https://forms.example.com/x" })).rejects.toThrow(/receives enquiries itself/);
+    await expect(make({ mode: "static", modules: ["enquiry-management"] })).rejects.toThrow(/dynamic/);
+    await expect(make({ pages: ["about"] })).rejects.toThrow(/contact section/);
+    await expect(make({ modules: ["cms"] })).rejects.toThrow(/not built yet/);
+    const { id } = projects.createProject(dynamicInput);
+    await projects.generate(id);
+    const site = projects.getSite(id);
+    expect(() => parseSite({ ...site, pages: site.pages.map((p) => (p.id === "about" ? { ...p, slug: "admin" } : p)) })).toThrow(/used by the server/);
+    expect(() => parseSite({ ...site, server: { modules: ["enquiry-management"] } })).toThrow(/customer-accounts/);
+  });
+
+  it("offers a local trial with a temporary database and account", async () => {
+    const { id } = projects.createProject(dynamicInput);
+    await projects.generate(id);
+    const preview = await startDynamicPreview(id, 0);
+    try {
+      expect((await fetch(preview.url)).status).toBe(200);
+      const admin = await fetch(`${preview.url}admin`, { redirect: "manual" });
+      expect(admin.headers.get("location")).toBe("/admin/login");
+      expect(preview.password.length).toBeGreaterThanOrEqual(12);
+      expect(existsSync(join(projects.siteDir(id), "data"))).toBe(false);
+    } finally {
+      await preview.close();
+    }
+  });
+
+  it("passes the security tests of every module", async () => {
+    const { id } = projects.createProject(dynamicInput);
+    await projects.generate(id);
+    const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server!.modules);
+    expect(result.failed, result.output.slice(-3000)).toBe(0);
+    expect(result.passed).toBeGreaterThanOrEqual(35);
+  }, 240_000);
+});
+
+describe("delivery", () => {
+  const zipNames = (file: string) => {
+    const zip = unzipSync(readFileSync(file));
+    const names = Object.keys(zip);
+    return { zip, names, root: names[0]!.split("/")[0]! };
+  };
+
+  it("exports a dynamic website that installs, migrates, builds, starts and passes its tests alone", async () => {
+    const { id } = projects.createProject(dynamicInput);
+    await projects.generate(id);
+    const report = await runQc(id);
+    expect(report.blockers).toEqual([]);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    projects.approve(id, "Automated test");
+    const result = await exportProject(id);
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    expect(result.verified).toBe(true);
+
+    const { zip, names, root } = zipNames(result.zip);
+    const source = `${root}/website-source`;
+    for (const file of ["src/kit/server/cli.ts", "src/kit/server/modules/enquiry-management/migrations/0001_enquiries.sql", "package-lock.json", ".env.example"]) expect(names).toContain(`${source}/${file}`);
+    expect(names).toContain(`${root}/database/migrations/content-editing/0001_content.sql`);
+    expect(names.some((n) => /\.db$|netlify\.toml$|scripts\/preview\.ts$/.test(n))).toBe(false);
+    const pkg = JSON.parse(Buffer.from(zip[`${source}/package.json`]!).toString("utf8"));
+    expect(Object.keys(pkg.dependencies).sort()).toEqual(["react", "react-dom", "tsx", "zod"]);
+    expect(pkg.engines.node).toBe(">=24");
+  }, 400_000);
+
+  it("ships only the selected modules, and that smaller website also works alone", async () => {
+    const { id } = projects.createProject({ ...dynamicInput, languages: ["en"], modules: ["enquiry-management"] });
+    await projects.generate(id);
+    expect(projects.getSite(id).server?.modules).toEqual(["customer-accounts", "enquiry-management"]);
+    await runQc(id);
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    const { names } = zipNames(result.zip);
+    expect(names.some((n) => n.includes("content-editing"))).toBe(false);
+    expect(existsSync(join(result.folder, "database", "migrations", "enquiry-management"))).toBe(true);
+  }, 400_000);
+
+  it("keeps static exports free of any server code", async () => {
+    const { id } = projects.createProject(fullInput);
+    await projects.generate(id);
+    await runQc(id);
+    const result = await exportProject(id, { draft: true });
+    expect(result.verified).toBe(true);
+    const { zip, names, root } = zipNames(result.zip);
+    expect(names.some((n) => n.includes("/server/") || n.endsWith(".sql"))).toBe(false);
+    const pkg = JSON.parse(Buffer.from(zip[`${root}/website-source/package.json`]!).toString("utf8"));
+    expect(pkg.engines.node).toBe(">=22.12");
+    expect(pkg.scripts.preview).toBeDefined();
+  }, 300_000);
+});

@@ -11,7 +11,8 @@ Source of truth: `packages/site-kit/src/schema.ts` (validated on every load and 
 | `header`, `footer` | layout variant; header call-to-action; footer note |
 | `locales` | default and list; non-default languages are built under `/<code>/` |
 | `seo` | siteUrl (enables canonical, hreflang, sitemap), schema.org type |
-| `forms.endpoint` | external form service; empty means no form |
+| `forms.endpoint` | external form service (static websites); empty means no form |
+| `server.modules` | present only in dynamic websites: server modules in dependency order; must contain `customer-accounts`; page slugs `admin`, `enquiry`, `healthz` are then reserved |
 | `features` | whatsappButton, serviceDetailPages |
 | `assets` | image key → file, size, responsive variants, alt, licence |
 | `pages[]` | id, slug ("" = home), title, navLabel, description, inNav, sections[{id,type,variant,props}] |

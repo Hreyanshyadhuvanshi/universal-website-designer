@@ -1,0 +1,175 @@
+/**
+ * Quality checks of a dynamic website: the module security tests, then a visitor and an
+ * owner using the real server in a real browser. Everything runs on a temporary database.
+ */
+import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
+import { ENGINE_ROOT, listFiles } from "@uwe/engine/paths";
+import { createUser } from "@uwe/site-kit/server/accounts";
+import { createApp } from "@uwe/site-kit/server/app";
+import { loadConfig } from "@uwe/site-kit/server/config";
+import type { ServerModule } from "@uwe/site-kit/server/contract";
+import { openSqlite } from "@uwe/site-kit/server/db";
+import { migrate } from "@uwe/site-kit/server/migrate";
+import { serverModules } from "@uwe/site-kit/server/modules/index";
+import { registry } from "@uwe/site-kit/sections/index";
+import type { SiteConfig } from "@uwe/site-kit/schema";
+import { launchBrowser, VIEWPORTS } from "./browser";
+import type { Check } from "./report";
+
+const KIT = join(ENGINE_ROOT, "packages", "site-kit", "src");
+
+export function runModuleTests(siteDir: string, modules: string[]): Promise<{ passed: number; failed: number; output: string }> {
+  const files = modules.flatMap((id) =>
+    listFiles(join(KIT, "server", "modules", id))
+      .filter((f) => f.endsWith(".test.ts"))
+      .map((f) => relative(ENGINE_ROOT, join(KIT, "server", "modules", id, f))),
+  );
+  return new Promise((done) => {
+    const env: NodeJS.ProcessEnv = { ...process.env, SITE_ROOT: siteDir };
+    delete env.NODE_TEST_CONTEXT;
+    const child = spawn(process.execPath, ["--import", "tsx", "--test", "--test-reporter=tap", ...files], { cwd: ENGINE_ROOT, env, windowsHide: true });
+    let output = "";
+    child.stdout.on("data", (d) => (output += d));
+    child.stderr.on("data", (d) => (output += d));
+    const timer = setTimeout(() => child.kill(), 240_000);
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      const count = (name: string) => Number(new RegExp(`^# ${name} (\\d+)`, "m").exec(output)?.[1] ?? 0);
+      const failed = count("fail") + count("cancelled");
+      done({ passed: count("pass"), failed: code === 0 ? failed : Math.max(failed, 1), output });
+    });
+  });
+}
+
+export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir: string): Promise<{ checks: Check[]; screenshots: string[] }> {
+  const checks: Check[] = [];
+  const screenshots: string[] = [];
+  const ids = site.server?.modules ?? [];
+  const add = (area: Check["area"], name: string, ok: boolean, detail: string, critical = true) => checks.push({ area, name, result: ok ? "PASS" : "FAIL", critical, detail });
+
+  const tests = await runModuleTests(siteDir, ids);
+  const firstFailures = tests.output
+    .split("\n")
+    .filter((l) => /^\s*not ok /.test(l))
+    .slice(0, 4)
+    .map((l) => l.trim().replace(/^not ok \d+ - /, ""));
+  add("Security", "Server tests: migrations, sign-in, permissions, forms, limits", tests.failed === 0 && tests.passed > 0, `${tests.passed} passed, ${tests.failed} failed${firstFailures.length ? `: ${firstFailures.join("; ")}` : ""}`);
+
+  const modules = ids.map((id) => serverModules[id] as ServerModule);
+  const work = mkdtempSync(join(tmpdir(), "uwe-qc-server-"));
+  const browser = await launchBrowser();
+  const db = openSqlite(join(work, "qc.db"));
+  let close = async () => {};
+  const problems: string[] = [];
+  const accessibility: string[] = [];
+  const overflow: string[] = [];
+  const done: string[] = [];
+  try {
+    if (!browser) {
+      checks.push({ area: "Functional", name: "Visitor and owner in a real browser", result: "NOT TESTED", critical: true, detail: "Neither Google Chrome nor Microsoft Edge could be started" });
+      return { checks, screenshots };
+    }
+    await migrate(db, modules);
+    const email = "qc-owner@example.test";
+    const secret = randomBytes(18).toString("base64url");
+    await createUser(db, { email, name: "Quality Check", role: "owner", password: secret });
+    const config = loadConfig({ DATABASE_FILE: join(work, "qc.db"), PORT: "0" }, modules, siteDir);
+    const { server } = await createApp({ siteDir, registry, modules, db, config, log: (m) => problems.push(m.slice(0, 200)) });
+    await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
+    close = async () => {
+      server.closeAllConnections();
+      await new Promise((closed) => server.close(closed));
+    };
+    const url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+    const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+    mkdirSync(shotsDir, { recursive: true });
+
+    const contact = site.pages.find((p) => p.sections.some((s) => s.type === "contact"));
+    const message = "Fictional enquiry sent by the quality check.";
+    for (const [device, viewport] of [["desktop", VIEWPORTS.desktop], ["mobile", VIEWPORTS.mobile]] as const) {
+      const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
+      const page = await context.newPage();
+      page.on("pageerror", (e) => problems.push(`${device}: ${e.message}`));
+      const inspect = async (name: string, screenshot = true) => {
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        if (wide > 1) overflow.push(`${device} ${name} is ${wide}px too wide`);
+        // The server forbids scripts, so the accessibility tool is injected by the test browser only.
+        await page.evaluate(axe);
+        const found = (await page.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa']}).then(r=>r.violations.map(v=>({id:v.id,impact:v.impact,target:String(v.nodes[0].target)})))")) as { id: string; impact: string; target: string }[];
+        accessibility.push(...found.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${device} ${name}: ${v.id} (${v.target})`));
+        if (!screenshot) return;
+        const file = `${device}-server-${name}.png`;
+        await page.screenshot({ path: join(shotsDir, file), fullPage: true });
+        screenshots.push(file);
+      };
+      const submit = (selector: string) => Promise.all([page.waitForLoadState("load"), page.locator(selector).click()]);
+
+      if (ids.includes("enquiry-management") && contact) {
+        await page.goto(`${url}/${contact.slug ? `${contact.slug}/` : ""}`);
+        await page.fill('.contact form [name="name"]', "Quality Check");
+        await page.fill('.contact form [name="phone"]', "+91 00000 00000");
+        await page.fill('.contact form [name="message"]', "   ");
+        await submit('.contact form button[type="submit"]');
+        await page.waitForSelector(".field-error");
+        await inspect("enquiry-error");
+        await page.fill('.contact form [name="message"]', message);
+        await submit('.contact form button[type="submit"]');
+        await page.waitForURL(/\/enquiry\/sent/);
+        await inspect("enquiry-sent");
+      }
+
+      await page.goto(`${url}/admin`);
+      await inspect("sign-in");
+      await page.fill('[name="email"]', email);
+      await page.fill('[name="password"]', secret);
+      await submit('main button[type="submit"]');
+      await page.waitForURL(`${url}/admin`);
+      await inspect("admin");
+      if (ids.includes("enquiry-management")) {
+        await page.goto(`${url}/admin/enquiries`);
+        await page.getByRole("link", { name: "Quality Check" }).first().click();
+        await page.waitForURL(/\/admin\/enquiries\/\d+/);
+        if (!(await page.locator("main").textContent())?.includes(message)) throw new Error("the enquiry is not shown to the owner");
+        await inspect("enquiry");
+        await page.goto(`${url}/admin/enquiries`);
+        await inspect("enquiries");
+        done.push(`${device}: enquiry sent and read`);
+      }
+      if (ids.includes("content-editing")) {
+        await page.goto(`${url}/admin/content`);
+        await inspect("content");
+        await page.goto(`${url}/admin/content/business`);
+        const city = `Checked ${device}`;
+        await page.fill('[name="i0.city"]', city);
+        await submit('main form[action="/admin/content/business"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        await inspect("content-business", device === "mobile");
+        const shown = await context.newPage();
+        await shown.goto(`${url}/${contact?.slug ? `${contact.slug}/` : ""}`);
+        if (!(await shown.locator("body").textContent())?.includes(city)) throw new Error("a saved change is not visible on the website");
+        await shown.close();
+        done.push(`${device}: content changed`);
+      }
+      await context.close();
+    }
+    add("Functional", "Visitor and owner in a real browser", problems.length === 0, problems.length ? problems.slice(0, 4).join("; ") : done.join("; "));
+  } catch (error) {
+    add("Functional", "Visitor and owner in a real browser", false, `${(error as Error).message.split("\n")[0]} (passed before: ${done.join("; ") || "nothing"})`);
+  } finally {
+    await browser?.close();
+    await close();
+    await db.close();
+    rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  }
+  add("Accessibility", "axe-core on admin and form pages: no serious or critical violations", accessibility.length === 0, accessibility.length ? accessibility.slice(0, 6).join("; ") : "WCAG 2.1 A/AA rules, desktop and mobile");
+  add("Visual", "Admin and form pages fit desktop and mobile", overflow.length === 0, overflow.length ? overflow.slice(0, 6).join("; ") : "no horizontal overflow");
+  checks.push({ area: "Security", name: "Public server with HTTPS, proxy and real domain", result: "NOT TESTED", critical: false, detail: "test after deployment" });
+  checks.push({ area: "Security", name: "Independent security audit", result: "NOT TESTED", critical: false, detail: "planned for Phase 9" });
+  checks.push({ area: "Functional", name: "Email notification of new enquiries", result: "NOT APPLICABLE", critical: false, detail: "not built; enquiries are read in the admin area" });
+  return { checks, screenshots };
+}

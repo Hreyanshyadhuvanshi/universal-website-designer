@@ -6,6 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { ENGINE_ROOT } from "@uwe/engine/paths";
 import type { Check } from "@uwe/quality-engine/report";
 import { unzipSync } from "fflate";
+import { serverSmoke } from "./server-smoke";
 
 export function npmCli(): string {
   const nodeDir = dirname(process.execPath);
@@ -85,7 +86,7 @@ function smokeServer(source: string, expected: string): Promise<{ ok: boolean; d
   });
 }
 
-export async function verifyPackage(zipFile: string, folderName: string, expectedText: string): Promise<Check[]> {
+export async function verifyPackage(zipFile: string, folderName: string, expectedText: string, options: { dynamic?: boolean } = {}): Promise<Check[]> {
   const work = mkdtempSync(join(tmpdir(), "uwe-verify-"));
   const checks: Check[] = [];
   const add = (name: string, ok: boolean, detail: string, critical = true) => checks.push({ area: "Export", name, result: ok ? "PASS" : "FAIL", critical, detail });
@@ -97,7 +98,8 @@ export async function verifyPackage(zipFile: string, folderName: string, expecte
       ["Clean install (npm ci)", [npm, "ci", "--no-audit", "--no-fund", "--prefer-offline"]],
       ["Type check in clean folder", [npm, "run", "typecheck"]],
       ["Production build in clean folder", [npm, "run", "build"]],
-      ["Tests in clean folder", [npm, "test"]],
+      ...(options.dynamic ? [["Database migrations in clean folder", [npm, "run", "migrate"]] as [string, string[]]] : []),
+      [options.dynamic ? "Tests in clean folder (pages, sign-in, authorisation, forms)" : "Tests in clean folder", [npm, "test"]],
     ];
     let failed = false;
     for (const [name, args] of steps) {
@@ -109,10 +111,11 @@ export async function verifyPackage(zipFile: string, folderName: string, expecte
       failed = result.code !== 0;
       add(name, !failed, failed ? result.output.slice(-600) : `passed in ${(result.ms / 1000).toFixed(1)} s`);
     }
-    if (failed) checks.push({ area: "Export", name: "Preview server smoke test", result: "NOT TESTED", critical: true, detail: "an earlier step failed" });
+    const smokeName = options.dynamic ? "Server smoke test (enquiry, sign-in, admin, edit, restart, backup)" : "Preview server smoke test";
+    if (failed) checks.push({ area: "Export", name: smokeName, result: "NOT TESTED", critical: true, detail: "an earlier step failed" });
     else {
-      const smoke = await smokeServer(source, expectedText);
-      add("Preview server smoke test", smoke.ok, smoke.detail);
+      const smoke = options.dynamic ? await serverSmoke(source, expectedText, cleanEnv()) : await smokeServer(source, expectedText);
+      add(smokeName, smoke.ok, smoke.detail);
     }
     const audit = await run([npm, "audit", "--json"], source, 90_000);
     try {
