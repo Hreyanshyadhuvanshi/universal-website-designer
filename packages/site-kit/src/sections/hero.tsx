@@ -1,6 +1,24 @@
 import type { SectionDef } from "../context";
 import { Actions, Art, Picture, Placeholder, sectionClass } from "../parts";
 
+/** Colours the closing words of a longer headline. */
+function accented(title: string) {
+  const words = title.trim().split(/\s+/);
+  if (words.length < 4) return title;
+  return (
+    <>
+      {words.slice(0, -2).join(" ")} <em>{words.slice(-2).join(" ")}</em>
+    </>
+  );
+}
+
+/** Poster headlines are sized by their longest word so that it never overflows. */
+function posterSize(title: string): string {
+  const longest = Math.max(...title.split(/\s+/).map((w) => Array.from(w).length));
+  if (longest > 11 || title.length > 34) return "len-l";
+  return longest > 7 || title.length > 18 ? "len-m" : "len-s";
+}
+
 const css = `
 .hero{position:relative;overflow:hidden}
 .hero h1{font-size:clamp(2.35rem,5.6vw,4.4rem);line-height:1.08;margin:0 0 1.25rem;text-wrap:balance}
@@ -36,7 +54,42 @@ const css = `
 .hero-panel .hero-box .btn-ghost{color:var(--on-primary);border-color:currentColor}
 .hero-panel .hero-media{margin-top:1.25rem}
 .hero-panel .hero-media img,.hero-panel .hero-media .art{height:100%;width:100%;aspect-ratio:auto;min-height:16rem;max-height:none;border-radius:calc(var(--radius) * 2)}
+.hero-feature .wrap{display:grid;gap:3rem;align-items:center}
+.hero-feature .eyebrow{display:inline-block;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:.4rem 1rem;margin-bottom:1.25rem}
+.hero-feature h1{font-size:clamp(2.4rem,5vw,4rem)}
+.hero-feature h1 em{font-style:normal;color:var(--link)}
+.hero-feature .hero-media img,.hero-feature .hero-media .art{aspect-ratio:5/4;width:100%;max-height:34rem;box-shadow:var(--shadow)}
+.hero-card{position:absolute;left:-.5rem;bottom:-1.25rem;display:grid;max-width:17rem;margin:0;padding:.8rem 1.15rem;line-height:1.4;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.hero-card span{color:var(--link);font-weight:700}
+.hero-overlap{padding-top:clamp(1rem,2.5vw,2rem)}
+.hero-overlap .wrap{display:grid}
+.hero-overlap .hero-media img,.hero-overlap .hero-media .art{width:100%;height:100%;aspect-ratio:4/3;max-height:none;border-radius:var(--radius)}
+.hero-overlap .hero-note{position:relative;z-index:1;margin:-3rem .75rem 0;padding:clamp(1.5rem,3.5vw,3rem);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.hero-overlap h1{font-size:clamp(2.2rem,4.4vw,3.7rem)}
+.hero-poster{text-align:center;padding-block:clamp(2.25rem,5vw,3.5rem) clamp(2.5rem,6vw,4.5rem)}
+.hero-poster h1{margin:0;color:var(--link);line-height:.98;font-size:clamp(4rem,22vw,12rem)}
+.hero-poster h1.len-m{font-size:clamp(3rem,15vw,9.5rem)}
+.hero-poster h1.len-l{font-size:clamp(2.4rem,10vw,7rem)}
+:lang(hi) .hero-poster h1{line-height:1.18}
+.poster-stage{position:relative}
+.poster-product{position:relative;z-index:1;width:min(74%,30rem);margin:-5% auto 0}
+.poster-product img,.poster-product .art{width:100%}
+.poster-product.is-photo{margin-top:1.75rem}
+.poster-product.is-photo img,.poster-product.is-photo .art{aspect-ratio:1;object-fit:cover;border-radius:50%;border:.6rem solid var(--surface);box-shadow:var(--shadow)}
+.poster-product.is-cutout img{filter:drop-shadow(0 28px 22px rgb(60 22 6 / .35))}
+.sticker{position:absolute;z-index:2;max-width:12rem;padding:.55rem 1.2rem;border-radius:999px;font-weight:700;line-height:1.25;font-size:clamp(.8rem,1.6vw,1.05rem);box-shadow:var(--shadow)}
+.sticker-1{left:2%;bottom:46%;background:var(--accent);color:var(--on-accent);transform:rotate(-10deg)}
+.sticker-2{right:2%;bottom:14%;background:var(--text);color:var(--bg);transform:rotate(9deg)}
+.poster-foot{max-width:38rem;margin:2rem auto 0}
+.poster-foot .actions{justify-content:center}
+.poster-foot .lead{margin:0}
 @media(min-width:900px){
+.hero-feature .wrap{grid-template-columns:.95fr 1.05fr;gap:4rem}
+.hero-overlap .wrap{grid-template-columns:repeat(12,1fr);align-items:end}
+.hero-overlap .hero-media{grid-column:1/9;grid-row:1;height:39rem;margin-bottom:3.5rem}
+.hero-overlap .hero-note{grid-column:7/13;grid-row:1;margin:0}
+.sticker-1{left:12%}
+.sticker-2{right:12%}
 .hero-split .wrap{grid-template-columns:1.15fr .85fr}
 .hero-editorial .hero-bottom{grid-template-columns:1.4fr 1fr;align-items:end}
 .hero-editorial .hero-bottom .actions{justify-content:flex-end}
@@ -47,9 +100,9 @@ const css = `
 
 export const section: SectionDef = {
   type: "hero",
-  version: "1.0.0",
+  version: "1.1.0",
   description: "Opening banner with the page heading (h1) and call-to-action buttons.",
-  variants: ["split", "centered", "cover", "editorial", "panel"],
+  variants: ["split", "centered", "cover", "editorial", "panel", "feature", "overlap", "poster"],
   css,
   render(ctx, s) {
     const { site } = ctx;
@@ -87,6 +140,69 @@ export const section: SectionDef = {
               <Actions ctx={ctx} section={s} />
             </div>
             <div className="hero-media">{media}</div>
+          </div>
+        </section>
+      );
+    }
+    if (s.variant === "poster") {
+      const name = ctx.t(s.props.title) || site.business.name;
+      const kicker = ctx.t(s.props.eyebrow) || ctx.t(site.business.tagline) || site.business.city;
+      const cutout = ctx.asset(s.props.image)?.cutout ?? false;
+      return (
+        <section className={sectionClass("hero", s)}>
+          <div className="wrap">
+            {kicker ? <p className="eyebrow">{kicker}</p> : null}
+            <div className="poster-stage">
+              <h1 className={posterSize(name)}>{name}</h1>
+              <div className={`poster-product ${cutout ? "is-cutout" : "is-photo"}`}>{media}</div>
+              {site.content.highlights.slice(0, 2).map((h, i) => (
+                <span className={`sticker sticker-${i + 1}`} key={ctx.t(h.title)}>
+                  {ctx.t(h.title)}
+                </span>
+              ))}
+            </div>
+            <div className="poster-foot">
+              {lead}
+              <Actions ctx={ctx} section={s} />
+            </div>
+          </div>
+        </section>
+      );
+    }
+    if (s.variant === "overlap") {
+      return (
+        <section className={sectionClass("hero", s)}>
+          <div className="wrap">
+            <div className="hero-media">{media}</div>
+            <div className="hero-note">
+              {heading}
+              {lead}
+              <Actions ctx={ctx} section={s} />
+            </div>
+          </div>
+        </section>
+      );
+    }
+    if (s.variant === "feature") {
+      const first = site.content.products[0];
+      return (
+        <section className={sectionClass("hero", s)}>
+          <div className="wrap">
+            <div className="hero-copy">
+              <p className="eyebrow">{eyebrow}</p>
+              <h1>{accented(title)}</h1>
+              {lead}
+              <Actions ctx={ctx} section={s} />
+            </div>
+            <div className="hero-media">
+              {media}
+              {first ? (
+                <p className="hero-card">
+                  <strong>{ctx.t(first.name)}</strong>
+                  <span>{ctx.t(first.price)}</span>
+                </p>
+              ) : null}
+            </div>
           </div>
         </section>
       );

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-12-03: bakery designs
+- Three bakery templates: `bakery-celebration`, `bakery-hearth`, `bakery-pop`, offered first for the Bakery industry. Layout ideas taken from Dribbble references chosen by the owner; code, text and drawings are original.
+- New layouts: hero `feature`, `overlap`, `poster`; products `cards`, `arch`, `pop`; steps `cards`; highlights `process`; gallery `feature`; header and footer `solid`.
+- Uploaded pictures with a transparent background are detected (`assets.*.cutout`); the poster layout floats them, ordinary photos are shown in a circle.
+- Fixed: solid buttons were invisible on `tone: primary` sections.
+- Hand-written SVG bakery drawings for previews (`scripts/bakery-art.ts`).
+
 ## 0.1.0 — 2026-12-03
 - Website schema, 14 section components, themes, server renderer, SEO, English/Hindi.
 - Project manager, wizard input, CSV/JSON import, image pipeline, local fonts, edit protection, history, backups, approval.

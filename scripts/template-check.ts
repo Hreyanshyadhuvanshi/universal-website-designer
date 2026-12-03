@@ -22,8 +22,11 @@ let failures = 0;
 try {
   for (const template of loadTemplates().filter((t) => !only || t.id === only)) {
     const record = createProject(sampleInput(template));
-    for (const [name, svg] of sampleArt(template)) writeFileSync(join(originalsDir(record.id), name), svg);
-    updateInput(record.id, { ...getInput(record.id), heroImage: "hero.svg", aboutImage: "about.svg", gallery: [1, 2, 3].map((n) => ({ image: `work-${n}.svg`, caption: `Sample artwork ${n}` })) });
+    const art = sampleArt(template);
+    for (const [name, svg] of art) writeFileSync(join(originalsDir(record.id), name), svg);
+    const input = getInput(record.id);
+    const products = input.products.map((p, i) => (art.some(([name]) => name === `product-${i + 1}.svg`) ? { ...p, image: `product-${i + 1}.svg` } : p));
+    updateInput(record.id, { ...input, products, heroImage: "hero.svg", aboutImage: "about.svg", gallery: [1, 2, 3].map((n) => ({ image: `work-${n}.svg`, caption: `Sample artwork ${n}` })) });
     await generate(record.id);
     const report = await runQc(record.id);
     const problems = report.checks.filter((c) => c.result === "FAIL" || (c.result === "WARNING" && c.area !== "Content"));

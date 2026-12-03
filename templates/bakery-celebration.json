@@ -1,0 +1,476 @@
+{
+  "id": "bakery-celebration",
+  "name": "Celebration",
+  "version": "1.0.0",
+  "description": "Calm cream theme with the headline beside a large photograph and clear steps for ordering a cake.",
+  "style": "hospitality",
+  "supportedIndustries": [
+    "bakery",
+    "sweet-shop",
+    "catering"
+  ],
+  "supportedModes": [
+    "static",
+    "catalogue"
+  ],
+  "optionalModules": [
+    "product-catalogue",
+    "portfolio"
+  ],
+  "theme": {
+    "mode": "light",
+    "colors": {
+      "bg": "#fbf7ef",
+      "surface": "#f3eadb",
+      "text": "#2c211c",
+      "muted": "#6b5a50",
+      "primary": "#a04c2a",
+      "onPrimary": "#ffffff",
+      "accent": "#d9a45b",
+      "border": "#e6d8c1"
+    },
+    "fonts": {
+      "heading": "lora",
+      "body": "inter"
+    },
+    "radius": 16,
+    "shadow": "soft",
+    "density": "comfortable",
+    "buttons": "pill",
+    "headingWeight": 700,
+    "headingCase": "none",
+    "backdrop": "plain"
+  },
+  "header": {
+    "variant": "classic",
+    "cta": {
+      "label": {
+        "en": "Order now",
+        "hi": "ऑर्डर करें"
+      },
+      "href": "page:contact"
+    }
+  },
+  "footer": {
+    "variant": "columns",
+    "note": ""
+  },
+  "features": {
+    "serviceDetailPages": false
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": "",
+      "navLabel": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "title": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "variant": "feature",
+          "props": {
+            "primary": {
+              "label": {
+                "en": "Request a cake",
+                "hi": "केक के लिए पूछें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "See our bakes",
+                "hi": "हमारे आइटम देखें"
+              },
+              "href": "page:products"
+            }
+          }
+        },
+        {
+          "id": "bakes",
+          "type": "products",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "Our bakes",
+              "hi": "हमारे बेकरी आइटम"
+            },
+            "limit": 3,
+            "primary": {
+              "label": {
+                "en": "See all",
+                "hi": "सभी देखें"
+              },
+              "href": "page:products"
+            }
+          }
+        },
+        {
+          "id": "steps",
+          "type": "steps",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "How to order",
+              "hi": "ऑर्डर कैसे करें"
+            },
+            "tone": "surface",
+            "items": [
+              {
+                "title": {
+                  "en": "Share your idea",
+                  "hi": "अपना विचार बताएँ"
+                },
+                "text": {
+                  "en": "Tell us the occasion, size and flavour you have in mind.",
+                  "hi": "मौका, आकार और स्वाद जो आप सोच रहे हैं, बताइए।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Confirm the details",
+                  "hi": "विवरण तय करें"
+                },
+                "text": {
+                  "en": "Agree on the design, date and price before work begins.",
+                  "hi": "काम शुरू होने से पहले डिज़ाइन, तारीख़ और दाम तय करें।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Receive your order",
+                  "hi": "अपना ऑर्डर पाएँ"
+                },
+                "text": {
+                  "en": "Agree on how and when you will receive it.",
+                  "hi": "ऑर्डर कब और कैसे मिलेगा, यह तय करें।"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "variant": "mosaic",
+          "props": {
+            "title": {
+              "en": "Gallery",
+              "hi": "गैलरी"
+            },
+            "limit": 6
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "split",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "primary": {
+              "label": {
+                "en": "More about us",
+                "hi": "हमारे बारे में और"
+              },
+              "href": "page:about"
+            }
+          }
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "What people say",
+              "hi": "लोग क्या कहते हैं"
+            }
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "card",
+          "props": {
+            "title": {
+              "en": "Planning a celebration?",
+              "hi": "कोई खास मौका आ रहा है?"
+            },
+            "text": {
+              "en": "Send us your idea and we will talk it through with you.",
+              "hi": "अपना विचार भेजिए, हम आपसे उस पर बात करेंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Order now",
+                "hi": "ऑर्डर करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "slug": "bakes",
+      "navLabel": {
+        "en": "Our bakes",
+        "hi": "हमारे बेकरी आइटम"
+      },
+      "title": {
+        "en": "Our bakes",
+        "hi": "हमारे बेकरी आइटम"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Our bakes",
+              "hi": "हमारे बेकरी आइटम"
+            }
+          }
+        },
+        {
+          "id": "list",
+          "type": "products",
+          "variant": "cards",
+          "props": {}
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "variant": "accordion",
+          "props": {
+            "title": {
+              "en": "Common questions",
+              "hi": "आम सवाल"
+            }
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "card",
+          "props": {
+            "title": {
+              "en": "Planning a celebration?",
+              "hi": "कोई खास मौका आ रहा है?"
+            },
+            "text": {
+              "en": "Send us your idea and we will talk it through with you.",
+              "hi": "अपना विचार भेजिए, हम आपसे उस पर बात करेंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Order now",
+                "hi": "ऑर्डर करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ],
+      "requires": "products"
+    },
+    {
+      "id": "gallery",
+      "slug": "gallery",
+      "navLabel": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "title": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Gallery",
+              "hi": "गैलरी"
+            }
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "variant": "mosaic",
+          "props": {}
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "card",
+          "props": {
+            "title": {
+              "en": "Planning a celebration?",
+              "hi": "कोई खास मौका आ रहा है?"
+            },
+            "text": {
+              "en": "Send us your idea and we will talk it through with you.",
+              "hi": "अपना विचार भेजिए, हम आपसे उस पर बात करेंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Order now",
+                "hi": "ऑर्डर करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ],
+      "requires": "gallery"
+    },
+    {
+      "id": "about",
+      "slug": "about",
+      "navLabel": {
+        "en": "About",
+        "hi": "परिचय"
+      },
+      "title": {
+        "en": "About us",
+        "hi": "हमारे बारे में"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "title": {
+              "en": "About us",
+              "hi": "हमारे बारे में"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "split",
+          "props": {}
+        },
+        {
+          "id": "highlights",
+          "type": "highlights",
+          "variant": "grid",
+          "props": {}
+        },
+        {
+          "id": "team",
+          "type": "team",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "Our team",
+              "hi": "हमारी टीम"
+            }
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "card",
+          "props": {
+            "title": {
+              "en": "Planning a celebration?",
+              "hi": "कोई खास मौका आ रहा है?"
+            },
+            "text": {
+              "en": "Send us your idea and we will talk it through with you.",
+              "hi": "अपना विचार भेजिए, हम आपसे उस पर बात करेंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Order now",
+                "hi": "ऑर्डर करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "slug": "contact",
+      "navLabel": {
+        "en": "Contact",
+        "hi": "संपर्क"
+      },
+      "title": {
+        "en": "Contact us",
+        "hi": "संपर्क करें"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Contact us",
+              "hi": "संपर्क करें"
+            }
+          }
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "variant": "cards",
+          "props": {}
+        }
+      ]
+    }
+  ]
+}

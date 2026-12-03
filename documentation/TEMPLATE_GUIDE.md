@@ -9,6 +9,10 @@ Rules:
 - Give every text in English and Hindi.
 - After a change run `npx tsx scripts/template-check.ts <id>` and look at `templates/previews/<id>.jpg`; automated checks do not judge appearance.
 
+Using an external design as a reference (for example a Dribbble shot chosen by the owner): take only general ideas such as mood, layout and section order. Never copy its photographs, drawings, names, text or code, and browse at human pace (the site's terms forbid scraping).
+
+Layouts added for bakeries: hero `poster` (giant business name, cut-out picture, first two highlights as stickers), `feature` (headline beside photo, first product as a small card), `overlap` (large photo with a headline card).
+
 Import / export: copy the JSON file. Creating a template from a customer project is not built yet.
 
 Adding a section component: create `packages/site-kit/src/sections/<type>.tsx` exporting `section` (see any existing file), add it to `sections/index.ts`. It may import only from site-kit, react and zod.

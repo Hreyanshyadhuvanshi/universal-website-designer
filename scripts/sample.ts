@@ -1,7 +1,11 @@
 /** Clearly fictional sample content used for template previews and tests. */
 import { loadIndustries, type Template } from "@uwe/engine/registries";
+import { BAKERY_PRODUCTS, bakeryArt } from "./bakery-art";
 
 const NAMES: Record<string, [string, string]> = {
+  "bakery-celebration": ["Sample Cake Studio", "Cakes made for your special days"],
+  "bakery-hearth": ["Sample Hearth Bakery", "Warm bread for every table"],
+  "bakery-pop": ["Sample Crumbs", "Sweet things, boldly baked"],
   "clinic-calm": ["Sample Care Clinic", "Calm, clear care close to home"],
   "counsel-classic": ["Sample & Associates", "Considered advice, plainly explained"],
   "atelier-salon": ["Sample Atelier", "Unhurried care for hair and skin"],
@@ -21,6 +25,9 @@ export function sampleInput(template: Template): Record<string, unknown> {
   const industry = template.supportedIndustries.find((i) => i !== "*") ?? loadIndustries().find((i) => i.id === "general-business")?.id;
   const items = ["First sample item", "Second sample item", "Third sample item", "Fourth sample item"];
   const text = "Short fictional description used to preview this layout.";
+  const bakery = BAKERY_PRODUCTS[template.id];
+  const productNames = bakery?.map((p) => p.name) ?? items;
+  const points = bakery ? ["New flavour", "Order ahead", "Sample offer"] : ["Sample point one", "Sample point two", "Sample point three"];
   return {
     customerName: "Template preview",
     businessName: name,
@@ -35,16 +42,18 @@ export function sampleInput(template: Template): Record<string, unknown> {
     city: "Demo Nagar",
     hours: [{ days: "Monday to Saturday", time: "10:00 – 19:00" }],
     services: items.map((n) => ({ name: n, summary: text, price: "₹000" })),
-    products: items.map((n) => ({ name: n, summary: text, price: "₹0,000", category: "Sample" })),
+    products: productNames.map((n) => ({ name: n, summary: text, price: "₹0,000", category: "Sample" })),
     menu: ["Starters", "Mains"].map((category) => ({ category, items: items.slice(0, 3).map((n) => ({ name: n, price: "₹000", description: text })) })),
     team: ["Sample Person One", "Sample Person Two", "Sample Person Three"].map((n) => ({ name: n, role: "Sample role", bio: text })),
     faqs: [{ q: "Is this a real business?", a: "No. It is fictional preview content." }, { q: "Can the text be changed?", a: "Yes, every text comes from the project details." }],
-    highlights: ["Sample point one", "Sample point two", "Sample point three"].map((title) => ({ title, text })),
+    highlights: points.map((title) => ({ title, text })),
     siteUrl: "https://www.example.com",
   };
 }
 
 export function sampleArt(template: Template): [string, string][] {
+  const drawings = bakeryArt(template.id);
+  if (drawings.length) return drawings;
   const { primary, accent, surface } = template.theme.colors;
   const art = (w: number, h: number, seed: number) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${surface}"/><stop offset="1" stop-color="${primary}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><circle cx="${(w * ((seed * 37) % 100)) / 100}" cy="${h * 0.34}" r="${h * 0.27}" fill="${accent}" opacity=".75"/><path d="M0 ${h * 0.72} Q ${w * 0.35} ${h * (0.5 + (seed % 3) / 12)} ${w * 0.65} ${h * 0.72} T ${w} ${h * 0.66} V ${h} H 0 Z" fill="${primary}" opacity=".85"/></svg>`;

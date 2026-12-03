@@ -12,14 +12,18 @@ const css = `
 .steps-timeline li{padding:0 0 2rem 1.75rem}
 .steps-timeline li::before{display:block;font-size:1.1rem}
 .steps-timeline li::after{content:"";position:absolute;left:-7px;top:.45rem;width:12px;height:12px;border-radius:50%;background:var(--primary)}
+.steps-cards .head{margin-inline:auto;text-align:center}
+.steps-cards ol{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.steps-cards li{padding:1.6rem;background:var(--bg);border:1px solid var(--border);border-radius:calc(var(--radius) * 1.4);box-shadow:var(--shadow)}
+.steps-cards li::before{display:grid;place-items:center;width:3rem;height:3rem;margin-bottom:.9rem;border-radius:50%;background:var(--surface);font-size:1.1rem}
 @media(min-width:800px){.steps-numbered ol{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:2.5rem}}
 `;
 
 export const section: SectionDef = {
   type: "steps",
-  version: "1.0.0",
+  version: "1.1.0",
   description: "How to get started, as numbered steps.",
-  variants: ["numbered", "timeline"],
+  variants: ["numbered", "timeline", "cards"],
   css,
   hasContent: (_site, s) => (s.props.items?.length ?? 0) > 0,
   render(ctx, s) {

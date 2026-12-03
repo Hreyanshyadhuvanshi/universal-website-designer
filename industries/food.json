@@ -37,6 +37,9 @@
     "category": "Food",
     "schemaType": "Bakery",
     "templates": [
+      "bakery-celebration",
+      "bakery-hearth",
+      "bakery-pop",
       "table-restaurant"
     ],
     "modules": [

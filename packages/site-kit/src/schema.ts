@@ -37,6 +37,8 @@ export const assetSchema = z.object({
   variants: z.array(z.object({ src: z.string().regex(/^assets\/[a-z0-9._-]+$/), width: z.number().int().positive() })).default([]),
   alt: optionalText,
   license: z.string().default("customer-supplied"),
+  /** True when the picture has a transparent background (a cut-out). */
+  cutout: z.boolean().default(false),
 });
 export type Asset = z.infer<typeof assetSchema>;
 
@@ -184,8 +186,8 @@ export const siteSchema = z
     business: businessSchema,
     content: contentSchema,
     theme: themeSchema,
-    header: z.object({ variant: z.enum(["classic", "centered", "bar", "minimal"]), cta: linkSchema.optional() }),
-    footer: z.object({ variant: z.enum(["columns", "centered", "compact"]), note: optionalText }),
+    header: z.object({ variant: z.enum(["classic", "centered", "bar", "minimal", "solid"]), cta: linkSchema.optional() }),
+    footer: z.object({ variant: z.enum(["columns", "centered", "compact", "solid"]), note: optionalText }),
     locales: z.object({ default: localeSchema, list: z.array(localeSchema).min(1) }),
     seo: z.object({
       siteUrl: webUrlSchema.default(""),

@@ -13,13 +13,31 @@ const css = `
 .products-showcase .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
 .products-showcase .item{background:var(--surface);border-radius:calc(var(--radius) * 1.4);padding:1rem;box-shadow:var(--shadow)}
 .products-showcase .item img,.products-showcase .swatch{aspect-ratio:4/3}
+.products-cards .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+.products-cards .item{overflow:hidden;padding-bottom:1.25rem;background:var(--bg);border:1px solid var(--border);border-radius:calc(var(--radius) * 1.4);box-shadow:var(--shadow)}
+.products-cards .item>:not(img,.swatch){margin-inline:1.25rem}
+.products-cards .item img,.products-cards .swatch{aspect-ratio:4/3;border-radius:0}
+.products-cards .item .enquire{margin-top:auto;padding:.6rem 1rem;text-align:center;text-decoration:none;border:2px solid var(--primary);border-radius:var(--radius-button)}
+.products-cards .item p:last-of-type{margin-bottom:.75rem}
+.products-arch .head{margin-inline:auto;text-align:center}
+.products-arch .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+.products-arch .item{align-items:center;text-align:center;padding:.75rem .75rem 1.5rem;background:var(--surface);border-radius:50% 50% var(--radius) var(--radius) / 28% 28% var(--radius) var(--radius)}
+.products-arch.tone-surface .item{background:var(--bg)}
+.products-arch .item img,.products-arch .swatch{aspect-ratio:3/4;border-radius:50% 50% var(--radius) var(--radius) / 38% 38% var(--radius) var(--radius)}
+.products-arch .actions{justify-content:center}
+.products-pop .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.products-pop .item{padding:.9rem .9rem 1.35rem;background:var(--surface);border:3px solid var(--text);border-radius:calc(var(--radius) * 1.3);box-shadow:6px 6px 0 var(--text)}
+.products-pop .item img,.products-pop .swatch{aspect-ratio:1}
+.products-pop .item h3{font-size:1.65rem}
+.products-pop .price{align-self:flex-start;margin-block:.25rem;padding:.15rem .9rem;border-radius:999px;background:var(--accent);color:var(--on-accent)}
+@media(min-width:900px){.products-pop .item:nth-child(odd){transform:rotate(-1.2deg)}.products-pop .item:nth-child(even){transform:rotate(1.2deg)}}
 `;
 
 export const section: SectionDef = {
   type: "products",
-  version: "1.0.0",
+  version: "1.1.0",
   description: "Product or listing catalogue with an enquiry link per item (no online checkout).",
-  variants: ["grid", "showcase"],
+  variants: ["grid", "showcase", "cards", "arch", "pop"],
   css,
   render(ctx, s) {
     const all = ctx.site.content.products;

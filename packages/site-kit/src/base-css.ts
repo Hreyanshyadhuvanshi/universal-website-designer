@@ -15,6 +15,8 @@ main>div:has(>.section:not([class*=tone-]):not(.cta-band):not(.pagehead):not(.he
 .tone-surface{background:var(--surface)}
 .tone-primary{background:var(--primary);color:var(--on-primary)}
 .tone-primary .muted,.tone-primary .lead,.tone-primary .eyebrow,.tone-primary a:not(.btn),.tone-primary .steps li::before{color:var(--on-primary)}
+.tone-primary .btn-solid{background:var(--on-primary);border-color:var(--on-primary);color:var(--primary)}
+.tone-primary .btn-ghost{color:var(--on-primary);border-color:currentColor}
 .muted,.lead{color:var(--muted)}
 .lead{font-size:1.12rem}
 .eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--link);margin:0 0 .8rem}
@@ -89,5 +91,15 @@ main>div:has(>.section:not([class*=tone-]):not(.cta-band):not(.pagehead):not(.he
 @media(min-width:800px){.footer-columns .cols{grid-template-columns:1.4fr 1fr 1.2fr}}
 .wa-float{position:fixed;right:1rem;bottom:1rem;z-index:30;background:#0b6e4f;color:#fff;font-weight:700;text-decoration:none;border-radius:999px;padding:.85rem 1.35rem;box-shadow:0 10px 30px -8px rgb(0 0 0 / .45)}
 body:has(.wa-float) .site-footer{padding-bottom:6rem}
+.header-solid{background:var(--primary);border:0}
+.header-solid::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;pointer-events:none;background:radial-gradient(circle at 12px 0,var(--primary) 9.5px,transparent 10.5px) repeat-x;background-size:24px 10px}
+.header-solid .brand,.header-solid .nav-wide a,.header-solid .header-tools>.langs a,.header-solid .nav-mobile summary{color:var(--on-primary)}
+.header-solid .brand{font-size:1.75rem}
+.header-solid .nav-wide a[aria-current],.header-solid .nav-wide a:hover{border-bottom-color:currentColor}
+.header-solid .header-tools>.btn-solid{background:var(--on-primary);border-color:var(--on-primary);color:var(--primary)}
+.header-solid .nav-mobile summary{border-color:currentColor}
+.site-footer.footer-solid{background:var(--text);color:var(--bg);border:0}
+.footer-solid a,.footer-solid .brand,.footer-solid nav a,.footer-solid .legal{color:var(--bg)}
+.footer-solid .legal{border-top-color:color-mix(in srgb,var(--bg) 35%,transparent)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 `;

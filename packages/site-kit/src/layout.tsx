@@ -121,7 +121,7 @@ export function Footer({ ctx, year }: { ctx: RenderContext; year: number }) {
     );
   }
   return (
-    <footer className="site-footer footer-columns">
+    <footer className={footer.variant === "solid" ? "site-footer footer-columns footer-solid" : "site-footer footer-columns"}>
       <div className="wrap">
         <div className="cols">
           <div>

@@ -10,15 +10,23 @@ const css = `
 .gallery-mosaic .grid{display:block;columns:1;column-gap:1.25rem}
 .gallery-mosaic figure{break-inside:avoid;margin-bottom:1.25rem}
 .gallery-mosaic img{height:auto}
+.gallery-feature .grid{grid-template-columns:repeat(2,1fr)}
+.gallery-feature figure:first-child{grid-column:1/-1}
+.gallery-feature img{aspect-ratio:4/3;object-fit:cover}
+@media(min-width:800px){
+.gallery-feature .grid{grid-template-columns:repeat(3,1fr)}
+.gallery-feature figure:first-child{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column}
+.gallery-feature figure:first-child img{flex:1;height:0;min-height:22rem;aspect-ratio:auto}
+}
 @media(min-width:640px){.gallery-mosaic .grid{columns:2}}
 @media(min-width:1000px){.gallery-mosaic .grid{columns:3}}
 `;
 
 export const section: SectionDef = {
   type: "gallery",
-  version: "1.0.0",
+  version: "1.1.0",
   description: "Photo gallery or portfolio from customer-supplied images.",
-  variants: ["grid", "mosaic"],
+  variants: ["grid", "mosaic", "feature"],
   css,
   hasContent: (site) => site.content.gallery.length > 0,
   render(ctx, s) {

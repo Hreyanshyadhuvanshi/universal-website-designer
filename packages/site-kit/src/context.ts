@@ -8,6 +8,7 @@ export interface ResolvedImage {
   width: number;
   height: number;
   alt: string;
+  cutout: boolean;
 }
 
 export interface RenderContext {
@@ -75,7 +76,7 @@ export function createContext(site: SiteConfig, locale: string, page: Page | nul
     const a: Asset | undefined = key ? site.assets[key] : undefined;
     if (!a) return null;
     const srcSet = a.variants.length ? a.variants.map((v) => `${file(v.src)} ${v.width}w`).join(", ") : undefined;
-    return { src: file(a.src), srcSet, width: a.width, height: a.height, alt: pick(a.alt, locale, fallback) };
+    return { src: file(a.src), srcSet, width: a.width, height: a.height, alt: pick(a.alt, locale, fallback), cutout: a.cutout };
   };
   const link: RenderContext["link"] = (l) => {
     if (!l) return null;

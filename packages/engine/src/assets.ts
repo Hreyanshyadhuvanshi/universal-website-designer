@@ -25,6 +25,7 @@ export async function processImage(originalsDir: string, fileName: string, publi
   const hash = sha256(bytes).slice(0, 10);
   const key = `img-${hash}`;
   const base = `${slugify(fileName.replace(/\.[^.]+$/, ""), "image")}-${hash}`;
+  const cutout = meta.hasAlpha ? !(await sharp(bytes).stats()).isOpaque : false;
   const sourceWidth = meta.autoOrient?.width ?? meta.width ?? maxWidth;
   const largest = Math.min(sourceWidth, maxWidth);
   const widths = [...WIDTHS.filter((w) => w < largest), largest];
@@ -39,5 +40,5 @@ export async function processImage(originalsDir: string, fileName: string, publi
     height = out.info.height;
   }
   const top = variants.at(-1) as Asset["variants"][number];
-  return { key, asset: { src: top.src, width: top.width, height, variants: variants.length > 1 ? variants : [], alt, license: "customer-supplied" } };
+  return { key, asset: { src: top.src, width: top.width, height, variants: variants.length > 1 ? variants : [], alt, license: "customer-supplied", cutout } };
 }

@@ -93,6 +93,7 @@ export function themeCss(theme: Theme): string {
     "--on-primary": c.onPrimary,
     "--link": linkOnBg,
     "--accent": c.accent,
+    "--on-accent": bestTextOn(c.accent),
     "--border": c.border,
     "--font-heading": fontStack(theme.fonts.heading),
     "--font-body": fontStack(theme.fonts.body),
