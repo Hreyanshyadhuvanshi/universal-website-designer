@@ -113,6 +113,8 @@ export const planSchema = z.object({
   features: optionalText,
 });
 export const classSchema = z.object({ day: textSchema, time: textSchema, name: textSchema, trainer: optionalText });
+/** A batch that can be joined. Every value is the institute's own wording; nothing is calculated from it. */
+export const batchSchema = z.object({ name: textSchema, course: optionalText, starts: optionalText, days: optionalText, time: optionalText, teacher: optionalText });
 
 export const contentSchema = z.object({
   services: z.array(serviceSchema).default([]),
@@ -125,6 +127,7 @@ export const contentSchema = z.object({
   highlights: z.array(highlightSchema).default([]),
   plans: z.array(planSchema).default([]),
   classes: z.array(classSchema).default([]),
+  batches: z.array(batchSchema).default([]),
 });
 export type Content = z.infer<typeof contentSchema>;
 
@@ -209,7 +212,7 @@ export const pageSchema = z.object({
 export type Page = z.infer<typeof pageSchema>;
 
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -266,6 +269,9 @@ export const siteSchema = z
       }
       if (site.server.modules.includes("food-requests") && !site.pages.some((p) => p.sections.some((s) => s.type === "foodrequest"))) {
         fail("table and order requests need a page with a table or order request section");
+      }
+      if (site.server.modules.includes("admission-enquiries") && !site.pages.some((p) => p.sections.some((s) => s.type === "admission"))) {
+        fail("admission enquiries need a page with an admission section");
       }
     }
     const pageIds = new Set(site.pages.map((p) => p.id));

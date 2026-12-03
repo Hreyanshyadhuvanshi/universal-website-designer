@@ -24,6 +24,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     ...(has("enquiry-management") ? ["- Enquiry form on the contact page; enquiries are stored and listed in the admin area"] : []),
     ...(has("appointment-requests") ? ["- Appointment requests: visitors ask for a date and part of the day; staff confirm a time in the admin area"] : []),
     ...(has("food-requests") ? ["- Table and order requests: visitors send them through the website; staff confirm or decline in the admin area"] : []),
+    ...(has("admission-enquiries") ? ["- Admission enquiries: sent through the website; staff record the status, a follow-up date and a note"] : []),
     ...(has("content-editing") ? ["- Editing of business details, opening hours, social links and lists (such as services and questions), with earlier versions"] : []),
     "- Fonts and images stored with the website (no third-party requests)",
   ];
@@ -119,6 +120,14 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             "",
           ]
         : []),
+      ...(has("admission-enquiries")
+        ? [
+            "## Admission enquiries",
+            "",
+            "Open **Admissions**. An enquiry reserves no seat. Open it, call back, press the status that fits (**Contacted**, **Visit planned**, **Admitted**, **Closed**) and save a follow-up date and a short note. **Follow-up due** lists open enquiries whose date has arrived; look there every day, because the website sends **nothing** by itself. Enquiries may concern children: write only what you need in notes, and delete enquiries you no longer need.",
+            "",
+          ]
+        : []),
       ...(has("content-editing")
         ? [
             "## Changing text",
@@ -175,7 +184,8 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "",
       ...(has("appointment-requests") ? ["- Appointments are requests confirmed by staff: no fixed time slots, doctor calendars, holiday list, automatic confirmation or reminders."] : []),
       ...(has("food-requests") ? ["- Tables and orders are requests confirmed by staff: no seat or stock count, shopping cart, delivery address, order tracking or automatic confirmation."] : []),
-      has("appointment-requests") || has("food-requests") ? "- No online payment." : "- No online booking, shopping cart or payments.",
+      ...(has("admission-enquiries") ? ["- Admission enquiries only: no application form, document upload, seat or fee management, student accounts or reminders."] : []),
+      has("appointment-requests") || has("food-requests") || has("admission-enquiries") ? "- No online payment." : "- No online booking, shopping cart or payments.",
       "- No email or message notification when something arrives; look in the admin area regularly.",
       "- No password reset by email and no two-step sign-in; accounts are managed with commands on the server.",
       "- Pictures, page layout and design cannot be edited in the admin area. The admin area is in English only.",
@@ -198,6 +208,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(has("appointment-requests") ? ["- [ ] Test appointment requested and confirmed; staff know that confirmations are not sent automatically", clinic ? "- [ ] Doctors' qualifications, registration numbers and timings confirmed by the customer" : "- [ ] Staff names, timings, services, prices, plans and class times confirmed by the customer"] : []),
       ...(has("food-requests") ? ["- [ ] Test table or order request sent and confirmed; staff know that confirmations are not sent automatically"] : []),
       ...(site.content.menu.length ? ["- [ ] Dish names, prices and veg / non-veg / egg marks confirmed by the customer; FSSAI licence number shown where required"] : []),
+      ...(has("admission-enquiries") ? ["- [ ] Test admission enquiry sent and followed up; course names, fees, batch dates, results and affiliations confirmed by the customer"] : []),
       "- [ ] Automatic restart and regular off-server backups set up; one restore tried",
       "- [ ] Privacy notice published; legal / professional compliance reviewed",
       "- [ ] Pages checked on a real phone",

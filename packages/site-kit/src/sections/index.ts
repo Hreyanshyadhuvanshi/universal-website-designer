@@ -4,7 +4,9 @@
  */
 import type { SectionDef } from "../context";
 import { section as about } from "./about";
+import { section as admission } from "./admission";
 import { section as appointment } from "./appointment";
+import { section as batches } from "./batches";
 import { section as contact } from "./contact";
 import { section as cta } from "./cta";
 import { section as faq } from "./faq";
@@ -24,5 +26,5 @@ import { section as testimonials } from "./testimonials";
 import { section as timetable } from "./timetable";
 
 export const registry: Record<string, SectionDef> = Object.fromEntries(
-  [hero, pagehead, about, services, products, menu, highlights, steps, gallery, team, testimonials, faq, cta, contact, appointment, ratelist, plans, timetable, foodrequest].map((s) => [s.type, s]),
+  [hero, pagehead, about, services, products, menu, highlights, steps, gallery, team, testimonials, faq, cta, contact, appointment, ratelist, plans, timetable, foodrequest, batches, admission].map((s) => [s.type, s]),
 );

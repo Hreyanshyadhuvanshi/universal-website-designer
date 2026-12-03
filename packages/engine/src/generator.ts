@@ -156,6 +156,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
       highlights: input.highlights,
       plans: input.plans,
       classes: input.classes,
+      batches: input.batches,
     },
     theme,
     header: { variant: template.header.variant, ...(cta && { cta }) },

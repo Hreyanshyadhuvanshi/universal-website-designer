@@ -128,6 +128,12 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
       expect(sent.status === 303 && sent.location.startsWith("/appointment-request/sent"), `appointment request ${sent.status}`);
       received.push({ page: "/admin/appointments", text: name });
     }
+    if (modules.includes("admission-enquiries")) {
+      const student = `Verification ${randomBytes(4).toString("hex")}`;
+      const sent = await get("/admission-enquiry", { student, guardian: "", phone: "+91 00000 00000", email: "", course: "", batch: "", level: "", message: "", consent: "yes", locale: "en", company_url: "" });
+      expect(sent.status === 303 && sent.location.startsWith("/admission-enquiry/sent"), `admission enquiry ${sent.status}`);
+      received.push({ page: "/admin/admissions", text: student });
+    }
     if (modules.includes("food-requests")) {
       const kinds = new Set(site.pages.flatMap((p) => p.sections.filter((s) => s.type === "foodrequest").map((s) => s.variant)));
       const date = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);

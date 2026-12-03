@@ -53,7 +53,7 @@ const BUSINESS_FIELDS: Field[] = [
 
 const SOCIAL_FIELDS: Field[] = ["facebook", "instagram", "youtube", "linkedin", "x"].map((key) => ({ key, label: key === "x" ? "X" : key.charAt(0).toUpperCase() + key.slice(1), kind: "url" }));
 
-type ContentKey = "services" | "products" | "team" | "faqs" | "highlights" | "testimonials" | "plans" | "classes";
+type ContentKey = "services" | "products" | "team" | "faqs" | "highlights" | "testimonials" | "plans" | "classes" | "batches";
 
 function contentList(key: ContentKey, label: string, sectionType: string | string[], fields: Field[], blank: Item, idPrefix?: string): EditableSection {
   return {
@@ -152,6 +152,7 @@ export const SECTIONS: EditableSection[] = [
   contentList("services", "Services", ["services", "ratelist"], [text("name", "Name", true), text("summary", "Short summary"), long("description", "Description"), text("price", "Price"), text("duration", "Duration"), text("category", "Price list heading")], { name: "", summary: "", description: "", price: "", duration: "", category: "", image: "" }, "service"),
   contentList("plans", "Plans and packages", "plans", [text("name", "Name", true), text("price", "Price"), text("period", "Price covers (such as per month)"), text("summary", "Short summary"), long("features", "What is included, one point per line")], { name: "", price: "", period: "", summary: "", features: "" }),
   contentList("classes", "Class timetable", "timetable", [text("day", "Day", true), text("time", "Time", true), text("name", "Class", true), text("trainer", "Trainer")], { day: "", time: "", name: "", trainer: "" }),
+  contentList("batches", "Batches", "batches", [text("name", "Batch name", true), text("course", "Course"), text("starts", "Starts (such as 5 January)"), text("days", "Days"), text("time", "Time"), text("teacher", "Teacher")], { name: "", course: "", starts: "", days: "", time: "", teacher: "" }),
   MENU,
   contentList("products", "Products", "products", [text("name", "Name", true), text("summary", "Short summary"), text("price", "Price"), text("category", "Category")], { name: "", summary: "", price: "", category: "", image: "" }, "product"),
   contentList(

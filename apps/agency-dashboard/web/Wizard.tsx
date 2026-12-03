@@ -12,13 +12,14 @@ const LIST_FIELDS: [ListKey, string, string][] = [
   ["hours", "Business hours", "Monday to Saturday | 10:00 – 19:00"],
   ["plans", "Plans or packages (only real ones)", "Name | price | price covers | short summary | included point; next point"],
   ["classes", "Class timetable", "Day | time | class | trainer"],
+  ["batches", "Batches (courses are entered as Services)", "Batch | course | starts | days | time | teacher"],
 ];
 /** Boxes shown only when the profession pack of the chosen business has the matching section. */
-const PACK_ONLY: Partial<Record<ListKey, string>> = { plans: "plans", classes: "timetable" };
+const PACK_ONLY: Partial<Record<ListKey, string>> = { plans: "plans", classes: "timetable", batches: "batches" };
 const SOCIAL = ["facebook", "instagram", "youtube", "linkedin", "x"] as const;
 const MODE_LABELS: Record<string, string> = {
   static: "Static: pages only, any simple hosting",
-  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing (plus appointment requests for clinics, salons and fitness, or table and order requests for food businesses)",
+  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing (plus appointment requests for clinics, salons and fitness, table and order requests for food businesses, or admission enquiries for education)",
   catalogue: "Catalogue: static pages with a product list",
 };
 

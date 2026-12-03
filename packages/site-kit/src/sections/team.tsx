@@ -9,6 +9,7 @@ const css = `
 .team .quals{font-weight:600}
 .team .fact{font-size:.92rem;overflow-wrap:anywhere}
 .team .avatar{display:grid;place-items:center;background:var(--primary);color:var(--on-primary);font-family:var(--font-heading)}
+.team-cards .person{max-width:26rem}
 .team-cards img,.team-cards .avatar{width:100%;aspect-ratio:4/5;border-radius:var(--radius);margin-bottom:1rem;font-size:4rem}
 .team-portrait .head{margin-inline:auto;text-align:center}
 .team-portrait .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));max-width:66rem;margin-inline:auto}
@@ -30,7 +31,7 @@ const css = `
 
 export const section: SectionDef = {
   type: "team",
-  version: "1.2.0",
+  version: "1.2.1",
   description: "Team, doctor or staff profiles supplied by the customer.",
   variants: ["cards", "rows", "portrait"],
   css,

@@ -118,6 +118,25 @@ Personal data, no medical information. Kept until the owner deletes it.
 
 Personal data. No delivery address and no payment data. Kept until the owner deletes it.
 
+## admission-enquiries
+
+### admission_enquiries
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| student, phone | TEXT | required |
+| guardian, email | TEXT | optional, default empty |
+| course, batch | TEXT | optional; as offered on the website when sent |
+| level | TEXT | present class or qualification, optional |
+| message | TEXT | visitor's question, up to 500 characters |
+| follow_up | TEXT | `yyyy-mm-dd` set by staff, or empty |
+| note | TEXT | staff only, up to 1000 characters, never shown to visitors |
+| locale | TEXT | language of the form |
+| status | TEXT | `new`, `contacted`, `visit`, `admitted` or `closed` |
+
+Personal data that may concern children. No date of birth, marks, documents or identity numbers. Kept until the owner deletes it.
+
 ## content-editing
 
 ### content_revisions

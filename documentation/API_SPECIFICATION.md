@@ -29,6 +29,7 @@ HTML forms only (`application/x-www-form-urlencoded`), no JSON API, no scripts. 
 | `POST /enquiry` (`name`, `phone`, `email?`, `message`, `locale`) | 303 to `/enquiry/sent`; 400 with the form and messages; 429 when limited |
 | `POST /appointment-request` (`name`, `phone`, `email?`, `service?`, `person?`, `date`, `time`, `consent`, `locale`) | 303 to `/appointment-request/sent`; 400 with the form and messages; 429 when limited |
 | `POST /food-request` (`kind` = `table` or `order`, `name`, `phone`, `email?`, `date`, `time` (required for a table), `guests` (table, 1–50), `details` (required for an order), `quantity?`, `handover?`, `consent`, `locale`) | 303 to `/food-request/sent`; 400 for wrong input or a kind the website does not offer; 429 when limited |
+| `POST /admission-enquiry` (`student`, `guardian?`, `phone`, `email?`, `course?`, `batch?`, `level?`, `message?`, `consent`, `locale`) | 303 to `/admission-enquiry/sent`; 400 for wrong input or a course or batch the website does not offer; 429 when limited |
 | `GET /admin…` without a session | 303 to `/admin/login` |
 | `POST /admin…` without a session / permission / token | 401 / 403 / 403 |
 

@@ -3,6 +3,7 @@ import {
   emailSchema,
   faqSchema,
   FONT_IDS,
+  batchSchema,
   classSchema,
   highlightSchema,
   menuGroupSchema,
@@ -56,6 +57,7 @@ export const inputSchema = z
     highlights: z.array(highlightSchema).default([]),
     plans: z.array(planSchema).default([]),
     classes: z.array(classSchema).default([]),
+    batches: z.array(batchSchema).default([]),
     gallery: z.array(z.object({ image: fileNameSchema.refine(Boolean, "gallery image is required"), caption: text, alt: text })).default([]),
     /** Template page ids to include; empty means all pages of the template. */
     pages: z.array(z.string()).default([]),

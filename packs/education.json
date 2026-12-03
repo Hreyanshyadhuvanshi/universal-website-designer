@@ -1,0 +1,23 @@
+{
+  "id": "education",
+  "name": "Education pack",
+  "description": "Batches, an admission enquiry page and, on dynamic websites, admission enquiries with status, follow-up date and staff notes.",
+  "sectionType": "admission",
+  "dynamicModules": ["admission-enquiries"],
+  "cta": { "label": { "en": "Admission enquiry", "hi": "प्रवेश पूछताछ" }, "href": "page:admission" },
+  "replacesButtons": ["Ask about admission"],
+  "page": {
+    "id": "admission",
+    "slug": "admission",
+    "navLabel": { "en": "Admission", "hi": "प्रवेश" },
+    "title": { "en": "Admission enquiry", "hi": "प्रवेश पूछताछ" },
+    "sections": [
+      { "id": "head", "type": "pagehead", "variant": "center", "props": { "title": { "en": "Admission enquiry", "hi": "प्रवेश पूछताछ" } } },
+      { "id": "admission", "type": "admission", "variant": "standard", "props": {} }
+    ]
+  },
+  "inserts": [
+    { "page": "home", "after": "services", "sections": [{ "id": "batches", "type": "batches", "variant": "cards", "props": { "title": { "en": "Batches", "hi": "बैच" } } }] },
+    { "page": "services", "after": "services", "sections": [{ "id": "batches", "type": "batches", "variant": "cards", "props": { "title": { "en": "Batches", "hi": "बैच" } } }] }
+  ]
+}

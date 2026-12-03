@@ -76,6 +76,27 @@
     "documentation": "Visitors ask for a table (date, time, guests) or send an order request (date needed, description, quantity, pickup or delivery); staff confirm, decline, complete or cancel, see what else is confirmed that day and can open a prepared WhatsApp message. No seat or stock count, automatic confirmation, payment or delivery address."
   },
   {
+    "id": "admission-enquiries",
+    "name": "Admission enquiries",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "components": [
+      "admission",
+      "batches"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/admission-enquiries/admissions.test.ts"
+    ],
+    "documentation": "A parent or adult student asks about a course or batch; staff set the status (new, contacted, visit planned, admitted, closed), keep a follow-up date and a private note, see what is due and can start a WhatsApp reply. No seat count, admission form, documents, marks, date of birth or fee payment."
+  },
+  {
     "id": "content-editing",
     "name": "Basic content editing",
     "version": "1.0.0",
@@ -90,6 +111,6 @@
     "tests": [
       "packages/site-kit/src/server/modules/content-editing/content.test.ts"
     ],
-    "documentation": "Owner edits business details, hours, social links, services, menu, products, team, plans, class timetable, questions, highlights and quotes. Versions can be restored. Pictures, page layout and design are not editable."
+    "documentation": "Owner edits business details, hours, social links, services, menu, products, team, plans, class timetable, batches, questions, highlights and quotes. Versions can be restored. Pictures, page layout and design are not editable."
   }
 ]

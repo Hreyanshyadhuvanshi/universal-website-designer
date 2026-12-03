@@ -1,6 +1,7 @@
 [
   {
     "id": "school",
+    "pack": "education",
     "name": "School",
     "category": "Education",
     "schemaType": "School",
@@ -13,11 +14,14 @@
       "services"
     ],
     "complianceNotes": [
-      "Verify every result, affiliation and accreditation claim."
+      "Verify every result, affiliation and accreditation claim.",
+      "Confirm course names, fees and batch dates with the customer.",
+      "Enquiries may concern children: publish a privacy notice and collect nothing more than is needed."
     ]
   },
   {
     "id": "college",
+    "pack": "education",
     "name": "College",
     "category": "Education",
     "schemaType": "CollegeOrUniversity",
@@ -30,11 +34,14 @@
       "services"
     ],
     "complianceNotes": [
-      "Verify every result, affiliation and accreditation claim."
+      "Verify every result, affiliation and accreditation claim.",
+      "Confirm course names, fees and batch dates with the customer.",
+      "Enquiries may concern children: publish a privacy notice and collect nothing more than is needed."
     ]
   },
   {
     "id": "coaching-institute",
+    "pack": "education",
     "name": "Coaching institute",
     "category": "Education",
     "schemaType": "EducationalOrganization",
@@ -47,11 +54,14 @@
       "services"
     ],
     "complianceNotes": [
-      "Verify every result, affiliation and accreditation claim."
+      "Verify every result, affiliation and accreditation claim.",
+      "Confirm course names, fees and batch dates with the customer.",
+      "Enquiries may concern children: publish a privacy notice and collect nothing more than is needed."
     ]
   },
   {
     "id": "tutor",
+    "pack": "education",
     "name": "Tutor",
     "category": "Education",
     "schemaType": "EducationalOrganization",
@@ -64,11 +74,14 @@
       "services"
     ],
     "complianceNotes": [
-      "Verify every result, affiliation and accreditation claim."
+      "Verify every result, affiliation and accreditation claim.",
+      "Confirm course names, fees and batch dates with the customer.",
+      "Enquiries may concern children: publish a privacy notice and collect nothing more than is needed."
     ]
   },
   {
     "id": "training-centre",
+    "pack": "education",
     "name": "Training centre",
     "category": "Education",
     "schemaType": "EducationalOrganization",
@@ -81,7 +94,9 @@
       "services"
     ],
     "complianceNotes": [
-      "Verify every result, affiliation and accreditation claim."
+      "Verify every result, affiliation and accreditation claim.",
+      "Confirm course names, fees and batch dates with the customer.",
+      "Enquiries may concern children: publish a privacy notice and collect nothing more than is needed."
     ]
   }
 ]

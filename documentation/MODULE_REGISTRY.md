@@ -8,6 +8,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | enquiry-management | available | 3 | yes | contact-enquiry, customer-accounts | enquiries |
 | appointment-requests | available | 3 | yes | customer-accounts | appointment_requests |
 | food-requests | available | 3 | yes | customer-accounts | food_requests |
+| admission-enquiries | available | 3 | yes | customer-accounts | admission_enquiries |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
@@ -148,9 +149,37 @@ Migrations: 0001_food_requests.sql.
 | FOOD_REQUEST_MAX_DAYS_AHEAD | 90 | How many days ahead a visitor may ask for. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
+### admission-enquiries 1.0.0
+
+A parent or adult student asks about a course or batch; staff set the status (new, contacted, visit planned, admitted, closed), keep a follow-up date and a private note, see what is due and can start a WhatsApp reply. No seat count, admission form, documents, marks, date of birth or fee payment.
+
+Migrations: 0001_admissions.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| POST | /admission-enquiry | public | origin | Receive an admission enquiry |
+| GET | /admission-enquiry/sent | public | none | Thank-you page |
+| GET | /admin/admissions | admissions.read | none | List of admission enquiries |
+| GET | /admin/admissions/:id | admissions.read | none | One enquiry |
+| POST | /admin/admissions/:id/status | admissions.update | session | Change the status |
+| POST | /admin/admissions/:id/followup | admissions.update | session | Save the follow-up date and note |
+| POST | /admin/admissions/:id/delete | admissions.delete | session | Delete an enquiry |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| admissions.read | owner, manager, employee | See admission enquiries |
+| admissions.update | owner, manager, employee | Change the status, follow-up date and note of admission enquiries |
+| admissions.delete | owner | Delete admission enquiries permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| ADMISSION_LIMIT_PER_HOUR | 5 | Most admission enquiries accepted from one network address in an hour. |
+| ADMISSION_TOTAL_PER_HOUR | 200 | Most admission enquiries accepted from everyone in an hour (protects the disk). |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
+
 ### content-editing 1.0.0
 
-Owner edits business details, hours, social links, services, menu, products, team, plans, class timetable, questions, highlights and quotes. Versions can be restored. Pictures, page layout and design are not editable.
+Owner edits business details, hours, social links, services, menu, products, team, plans, class timetable, batches, questions, highlights and quotes. Versions can be restored. Pictures, page layout and design are not editable.
 
 Migrations: 0001_content.sql.
 
@@ -177,6 +206,9 @@ Migrations: 0001_content.sql.
 | GET | /admin/content/classes | content.edit | none | Edit form: Class timetable |
 | POST | /admin/content/classes | content.edit | session | Save: Class timetable |
 | POST | /admin/content/classes/reset | content.edit | session | Return to the file version: Class timetable |
+| GET | /admin/content/batches | content.edit | none | Edit form: Batches |
+| POST | /admin/content/batches | content.edit | session | Save: Batches |
+| POST | /admin/content/batches/reset | content.edit | session | Return to the file version: Batches |
 | GET | /admin/content/menu | content.edit | none | Edit form: Menu |
 | POST | /admin/content/menu | content.edit | session | Save: Menu |
 | POST | /admin/content/menu/reset | content.edit | session | Return to the file version: Menu |

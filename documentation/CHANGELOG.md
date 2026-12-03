@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-03: Education pack
+- Pack `education` (school, college, coaching institute, tutor, training centre): batches on the home and Courses pages and an admission enquiry page. The design's "Ask about admission" button leads there. Courses are the existing services (name, summary, fee, duration).
+- New content `batches` (name, course, start, days, time, teacher), in the wizard and the admin content editing. Empty batch lists are not shown.
+- New sections `batches` (`cards`) and `admission`: a stored form on dynamic websites, WhatsApp and call buttons elsewhere. It always says that no seat is reserved and nothing is paid. No date of birth, marks, documents or identity numbers are asked for.
+- New module `admission-enquiries`: admin list by status and "follow-up due", status (new, contacted, visit planned, admitted, closed), follow-up date and private staff note that two windows cannot overwrite silently, prepared WhatsApp reply that staff send themselves, owner-only deletion.
+- Quality check, export verification, customer documents and the demo script (fictional coaching institute) cover the new module.
+- Fixed: with only one or two people, the team cards stretched across the page.
+
 ## Unreleased — 2026-12-03: Food packs
 - Pack `dining` (restaurant, cafe): a table request page that also takes party or large orders.
 - Pack `food-orders` (bakery, sweet shop, catering, cloud kitchen): an order request page. The design's "Order now" and "Request a cake" buttons lead there (`replacesButtons`).

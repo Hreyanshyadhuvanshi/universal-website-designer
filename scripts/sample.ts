@@ -51,6 +51,7 @@ export function sampleInput(template: Template): Record<string, unknown> {
     hours: [{ days: "Monday to Saturday", time: "10:00 – 19:00" }],
     services: serviceNames.map((n, i) => ({ name: n, summary: text, price: "₹000", ...(salon && { duration: "00 minutes", category: i < 2 ? "Hair" : "Skin and nails" }) })),
     ...(salon && { plans: ["Sample package one", "Sample package two", "Sample package three"].map((n) => ({ name: n, price: "₹0,000", period: "sample period", features: "Sample point one\nSample point two" })) }),
+    ...(template.id === "academy-bright" && { batches: ["Sample morning batch", "Sample evening batch", "Sample weekend batch"].map((n) => ({ name: n, course: "First sample item", starts: "Sample date", days: "Sample days", time: "00:00 – 00:00" })) }),
     products: productNames.map((n) => ({ name: n, summary: text, price: "₹0,000", category: "Sample" })),
     // Marks only on the food designs; every dish and mark here is a fictional sample.
     menu: ["Starters", "Mains"].map((category) => ({ category, items: items.slice(0, 3).map((n, i) => ({ name: n, price: "₹000", description: text, diet: ["veg", "nonveg", "egg"][i] })) })),

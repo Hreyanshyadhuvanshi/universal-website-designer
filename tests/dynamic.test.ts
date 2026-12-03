@@ -263,6 +263,47 @@ describe("food packs", () => {
   }, 300_000);
 });
 
+describe("education pack", () => {
+  const batches = [{ name: "Sample morning batch", course: "Sample course", starts: "Sample date", days: "Monday to Friday", time: "07:00 – 08:30" }];
+  const make = async (industryId: string, templateId: string, change: object = {}) => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId, templateId, batches, ...change });
+    await projects.generate(id);
+    return { id, site: projects.getSite(id) };
+  };
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+
+  it("gives a coaching institute batches and an admission enquiry that its buttons lead to", async () => {
+    const { id, site } = await make("coaching-institute", "academy-bright", { languages: ["en"] });
+    expect(site.server?.modules).toContain("admission-enquiries");
+    expect(site.header.cta?.href).toBe("page:admission");
+    const buttons = site.pages.flatMap((p) => p.sections.flatMap((s) => [s.props.primary, s.props.secondary])).map((b) => JSON.stringify(b));
+    expect(buttons.some((b) => b?.includes("Ask about admission"))).toBe(false);
+    expect(html(id, "")).toContain("Sample morning batch");
+    expect(html(id, "services")).toContain("Sample morning batch");
+    const page = html(id, "admission");
+    expect(page).toContain('action="../admission-enquiry"');
+    expect(page).toContain('<option value="Sample morning batch · Sample course · Sample date">');
+  });
+
+  it("gives a static website WhatsApp and a call instead, and no empty batch block", async () => {
+    const { id, site } = await make("tutor", "business-modern", { mode: "static", languages: ["en"], batches: [] });
+    expect(site.server).toBeUndefined();
+    const page = html(id, "admission");
+    expect(page).not.toContain("admission-enquiry");
+    expect(page).toContain("https://wa.me/");
+    expect(html(id, "")).not.toContain("section batches");
+  });
+
+  it("runs the shipped server tests of an education website", async () => {
+    const { id } = await make("school", "academy-bright");
+    const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+    expect(result.failed, result.output.slice(-3000)).toBe(0);
+  }, 300_000);
+});
+
 describe("delivery", () => {
   const zipNames = (file: string) => {
     const zip = unzipSync(readFileSync(file));

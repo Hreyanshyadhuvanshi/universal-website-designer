@@ -1,4 +1,4 @@
-# Project status — verified 2026-12-03 (version 0.1.0 plus bakery designs, Phase 3 foundation, clinic pack, three more clinic designs, salon, fitness and food packs)
+# Project status — verified 2026-12-03 (version 0.1.0 plus bakery designs, Phase 3 foundation, clinic pack, three more clinic designs, salon, fitness, food and education packs)
 
 **Milestones reached:**
 1. Static workflow: create project → industry → template → details → generate → preview → quality check → human approval → independent export → clean-folder verification → ZIP.
@@ -6,11 +6,18 @@
 
 3. First profession pack, **clinic**: appointment page for nine healthcare industries, doctor details, and on dynamic websites appointment requests that staff confirm.
 
-4. Further profession packs: **salon**, **fitness**, and **food** (`dining` for restaurants and cafes, `food-orders` for bakeries, sweet shops, caterers and cloud kitchens) with table and order requests, food marks and menu editing.
+4. Further profession packs: **salon**, **fitness**, and **food** (`dining` for restaurants and cafes, `food-orders` for bakeries, sweet shops, caterers and cloud kitchens) with table and order requests, food marks and menu editing; and **education** (schools, colleges, coaching institutes, tutors, training centres) with batches and admission enquiries.
 
 ## Verified on this PC (Windows 11, Node 26.14.0)
 | What | Result |
 |---|---|
+| After the education pack: `npm run check` (type check, lint, 42 tests) | PASS |
+| All 19 templates after the education pack | 22 PASS, 0 FAIL each |
+| `npm run demo`: six fictional draft exports verified, CLIENT-0007 is the coaching institute (smoke test includes an admission enquiry, before and after a restart); CLIENT-0007 checked and exported again after the team card fix | PASS |
+| Coaching institute (`academy-bright`), fictional, dynamic, English + Hindi: quality check | 27 PASS, 0 FAIL, 0 WARNING, 4 NOT TESTED |
+| Real browser, temporary database: parent sends an admission enquiry in Hindi, staff save a follow-up date and note, it appears under follow-up due | PASS |
+| Batches, admission page and admin screens: desktop, phone, Hindi (screenshots viewed) | looked at; a single teacher's card stretched across the page, fixed |
+| Admission enquiry and batches on `business-modern` (static) | checked by automated test of the built pages only; NOT looked at |
 | After the food packs: `npm run check` (type check, lint, 39 tests) | PASS |
 | All 19 templates after the food packs | 22 PASS, 0 FAIL each |
 | `npm run demo`: five fictional draft exports verified, CLIENT-0006 is the restaurant (smoke test includes table and order requests, before and after a restart) | PASS |
@@ -40,7 +47,7 @@
 Measured on the demo: quality check about 11 s static, 31 s dynamic; export with verification about 9 s static, 25 s dynamic.
 
 ## Status by level
-- **Tested:** static and catalogue generation, 19 sections, 19 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `appointment-requests`, `food-requests`, `content-editing`; clinic, salon, fitness and food packs.
+- **Tested:** static and catalogue generation, 21 sections, 19 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `appointment-requests`, `food-requests`, `admission-enquiries`, `content-editing`; clinic, salon, fitness, food and education packs.
 - **Built, not tested live:** Netlify/Vercel/nginx/Docker configurations, enquiry form with an external service, "mark delivered/published", dynamic deployment.
 - **Not built:** PostgreSQL, notifications, password reset, staff account screens, image editing, blog, visual editor, booking, e-commerce, AI generator, deployment centre, quotations/invoices, upgrades.
 - **Not production-ready yet:** dynamic websites need a trial deployment with HTTPS; Hindi proof-reading; real photographs; first real customer trial.
@@ -51,7 +58,8 @@ Measured on the demo: quality check about 11 s static, 31 s dynamic; export with
 - Proof-read the Hindi clinic wording.
 - Try the salon and gym demo and say what they still need.
 - Try the restaurant demo (table and order requests, menu editing) and say what it still needs; proof-read its Hindi wording.
-- Decide: designs for any trade, the next profession pack (Education was proposed), and whether to try a real deployment (hosting may cost money).
+- Try the coaching demo (admission enquiry, follow-up, batches) and say what it still needs; proof-read its Hindi wording.
+- Decide: designs for any trade, the next profession pack (Hotel and Travel is proposed), and whether to try a real deployment (hosting may cost money).
 - No real customer export has been approved; demo exports are DRAFTS on purpose.
 
-See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo), CLIENT-0004 (clinic demo), CLIENT-0005 (gym demo), CLIENT-0006 (restaurant demo).
+See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo), CLIENT-0004 (clinic demo), CLIENT-0005 (gym demo), CLIENT-0006 (restaurant demo), CLIENT-0007 (coaching demo).

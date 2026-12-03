@@ -142,6 +142,22 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await inspect("appointment-sent");
       }
 
+      const admission = site.pages.find((p) => p.sections.some((s) => s.type === "admission"));
+      if (ids.includes("admission-enquiries") && admission) {
+        const form = ".admission form";
+        await page.goto(`${url}/${admission.slug ? `${admission.slug}/` : ""}`);
+        await page.fill(`${form} [name="student"]`, "   ");
+        await page.fill(`${form} [name="phone"]`, "+91 00000 00000");
+        await page.check(`${form} [name="consent"]`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForSelector(".field-error");
+        await inspect("admission-error");
+        await page.fill(`${form} [name="student"]`, "Quality Check student");
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForURL(/\/admission-enquiry\/sent/);
+        await inspect("admission-sent");
+      }
+
       for (const kind of kinds) {
         const asking = site.pages.find((p) => p.sections.some((s) => s.type === "foodrequest" && s.variant === kind));
         const form = `.foodrequest-${kind} form`;
@@ -205,6 +221,20 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.goto(`${url}/admin/requests`);
         await inspect(`requests-${kind}`);
         done.push(`${device}: ${kind} requested and confirmed`);
+      }
+      if (ids.includes("admission-enquiries") && admission) {
+        await page.goto(`${url}/admin/admissions?view=new`);
+        await page.getByRole("link", { name: "Quality Check student" }).first().click();
+        await page.waitForURL(/\/admin\/admissions\/\d+/);
+        await page.fill('main [name="note"]', "Fictional note by the quality check.");
+        await submit('main form[action$="/followup"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        await submit('main button[name="status"][value="contacted"]');
+        await page.waitForURL(/saved=1/);
+        await inspect("admission");
+        await page.goto(`${url}/admin/admissions`);
+        await inspect("admissions");
+        done.push(`${device}: admission enquiry sent and followed up`);
       }
       if (ids.includes("content-editing")) {
         await page.goto(`${url}/admin/content`);
