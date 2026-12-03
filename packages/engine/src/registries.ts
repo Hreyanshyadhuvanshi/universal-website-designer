@@ -21,6 +21,8 @@ export const industrySchema = z.object({
   templates: z.array(z.string()).min(1),
   modules: z.array(z.string()).default([]),
   complianceNotes: z.array(z.string()).default([]),
+  /** Profession pack that adds its own page and server modules to any template */
+  pack: z.string().optional(),
 });
 export type Industry = z.infer<typeof industrySchema>;
 
@@ -46,6 +48,19 @@ export const templateSchema = z.object({
   pages: z.array(templatePageSchema).min(1),
 });
 export type Template = z.infer<typeof templateSchema>;
+
+export const packSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string(),
+  description: z.string(),
+  /** A template that already has this section keeps its own pages and buttons */
+  sectionType: z.string(),
+  /** Added to dynamic websites that have the section, unless server modules were chosen by hand */
+  dynamicModules: z.array(z.string()).default([]),
+  cta: linkSchema,
+  page: templatePageSchema,
+});
+export type Pack = z.infer<typeof packSchema>;
 
 export const moduleSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -84,6 +99,26 @@ function loadFolder<T extends { id: string }>(folder: string, schema: z.ZodType<
 
 export const loadIndustries = (): Industry[] => loadFolder("industries", industrySchema);
 export const loadTemplates = (): Template[] => loadFolder("templates", templateSchema);
+export const loadPacks = (): Pack[] => loadFolder("packs", packSchema);
+
+export function getPack(id: string): Pack {
+  const found = loadPacks().find((p) => p.id === id);
+  if (!found) throw new Error(`Unknown profession pack "${id}"`);
+  return found;
+}
+
+/** The template with the pack's page before the contact page, and its call to action in front. */
+export function withPack(template: Template, pack: Pack): Template {
+  if (template.pages.some((p) => p.sections.some((s) => s.type === pack.sectionType))) return template;
+  const result = structuredClone(template);
+  const contact = result.pages.findIndex((p) => p.id === "contact");
+  // The header button leads there; a menu entry as well would crowd the bar. Minimal headers have no button.
+  result.pages.splice(contact < 0 ? result.pages.length : contact, 0, { ...structuredClone(pack.page), inNav: template.header.variant === "minimal" });
+  result.header.cta = structuredClone(pack.cta);
+  const hero = result.pages.find((p) => p.slug === "")?.sections.find((s) => s.type === "hero");
+  if (hero) hero.props.primary = structuredClone(pack.cta);
+  return result;
+}
 /**
  * The technical contract of a server module is declared once, in its code inside
  * site-kit, and copied into the registry here, so the two can never disagree.

@@ -1,8 +1,8 @@
 /**
  * End-to-end demonstration with a clearly fictional business:
  * create → generate → quality check → draft export → independent verification,
- * once as a static website and once as a dynamic one.
- * Both exports stay drafts because only a person may approve a website.
+ * once as a static website, once as a dynamic one and once as a clinic.
+ * All exports stay drafts because only a person may approve a website.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -124,4 +124,31 @@ console.log("Static website");
 const staticReady = await deliver("Demo customer (fictional)", input);
 console.log("Dynamic website (own server, database, sign-in, enquiries, content editing)");
 const dynamicReady = await deliver("Demo customer (fictional, dynamic)", { ...input, mode: "dynamic" });
-if (!staticReady || !dynamicReady) process.exitCode = 2;
+console.log("Clinic website (clinic pack: appointment requests, doctor details)");
+const clinicReady = await deliver("Demo customer (fictional, clinic)", {
+  ...input,
+  mode: "dynamic",
+  businessName: "Sample Sehat Clinic",
+  industryId: "clinic",
+  templateId: "clinic-calm",
+  tagline: L("A fictional clinic for demonstration", "प्रदर्शन के लिए एक काल्पनिक क्लिनिक"),
+  description: L(
+    "Sample Sehat Clinic is a fictional clinic used to demonstrate this website engine. Its doctors, qualifications and numbers are made-up samples.",
+    "सैंपल सेहत क्लिनिक इस वेबसाइट इंजन को दिखाने के लिए बनाया गया एक काल्पनिक क्लिनिक है। इसके डॉक्टर, योग्यता और नंबर सिर्फ़ नमूने हैं।",
+  ),
+  servicesCsv: undefined,
+  services: [
+    { name: L("General consultation", "सामान्य परामर्श"), summary: L("Sample service.", "नमूना सेवा।") },
+    { name: L("Follow-up visit", "दोबारा जाँच"), summary: L("Sample service.", "नमूना सेवा।") },
+  ],
+  team: ["One", "Two"].map((n, i) => ({
+    name: L(`Sample Doctor ${n}`, `नमूना डॉक्टर ${i + 1}`),
+    role: L("Sample role", "नमूना पद"),
+    qualifications: L("Sample qualification (fictional)", "नमूना योग्यता (काल्पनिक)"),
+    registration: `SAMPLE-000${i + 1}`,
+    timings: L("Monday to Saturday, 10:00 – 13:00", "सोमवार से शनिवार, 10:00 – 13:00"),
+  })),
+  highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
+  faqs: [{ q: L("Is this a real clinic?", "क्या यह असली क्लिनिक है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
+});
+if (!staticReady || !dynamicReady || !clinicReady) process.exitCode = 2;

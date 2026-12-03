@@ -17,8 +17,8 @@
 | Accounts | Created and reset only by a command on the server. No default account, no default password. |
 | Sessions | Random 256-bit identifier in an HttpOnly, SameSite=Strict cookie (`__Host-` and Secure on HTTPS); only its SHA-256 digest is stored; idle (60 min) and absolute (12 h) expiry; new identifier at sign-in; ended by sign-out, password change and disabling |
 | Forged requests | Origin must match on every POST; per-session token for signed-in forms; separate token for the sign-in form |
-| Guessing and spam | Database-backed limits: sign-in per address (30), per address and email (5), per email (50) in 15 minutes; enquiries per address (5/hour) and in total (200/hour); hidden trap field |
-| Authorisation | Roles owner, manager, employee; permissions declared by modules; deleting enquiries is owner only; editing content is owner and manager |
+| Guessing and spam | Database-backed limits: sign-in per address (30), per address and email (5), per email (50) in 15 minutes; enquiries and appointment requests each per address (5/hour) and in total (200/hour); hidden trap field |
+| Authorisation | Roles owner, manager, employee; permissions declared by modules; deleting enquiries and appointment requests is owner only; editing content is owner and manager |
 | Input | Body limits (16 KB, content editing 512 KB), urlencoded only, length and character checks, schema validation of edited content, parameterised queries only |
 | Output | React escaping; CSP `script-src 'none'`, `form-action 'self'`, `frame-ancestors 'none'`; `no-store` on server responses; HSTS on HTTPS; errors do not reveal internals |
 | Network | Listens on 127.0.0.1 by default; refuses another address without `PUBLIC_ORIGIN`, a non-HTTPS public origin, and a database inside a served folder; Host check in local mode; request timeouts |
@@ -33,7 +33,8 @@ The tests beside each module (`packages/site-kit/src/server/modules/*/*.test.ts`
 - No two-step sign-in, password reset by email, or screen for managing accounts and reading the activity log.
 - Rate limits use the network address; many visitors behind one address share a limit. With `TRUST_PROXY=1` the server must not be reachable except through the proxy.
 - A flood of requests (denial of service) must be handled by the proxy or host.
-- No automatic deletion of old enquiries; no privacy notice template.
+- No automatic deletion of old enquiries or appointment requests; no privacy notice template.
+- The appointment form asks for no medical details and has no free text; staff are told not to record any.
 - HTTPS, the proxy configuration and a public server have not been tested.
 - Payment verification: required before Phase 6.
 - No independent security audit (Phase 9). The security code is our own.

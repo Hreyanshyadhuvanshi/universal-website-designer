@@ -115,3 +115,25 @@ export function visitorPage(app: AppContext, locale: string, title: string, buil
   );
   return htmlResponse(status, markup, headers);
 }
+
+/** Shown to a visitor who sends a public form too often. */
+export function busyPage(app: AppContext, locale: string, retryAfter: number): AppResponse {
+  return visitorPage(
+    app,
+    locale,
+    app.website.current().business.name,
+    (ctx) => (
+      <section className="section">
+        <div className="wrap">
+          <h1>{ctx.ui("tooManyTitle")}</h1>
+          <p className="lead">{ctx.ui("tooManyText")}</p>
+          <a className="btn btn-solid" href={ctx.pageUrl("home")}>
+            {ctx.ui("backHome")}
+          </a>
+        </div>
+      </section>
+    ),
+    429,
+    { "Retry-After": String(retryAfter) },
+  );
+}

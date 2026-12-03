@@ -26,8 +26,9 @@ HTML forms only (`application/x-www-form-urlencoded`), no JSON API, no scripts. 
 | Request | Result |
 |---|---|
 | `GET /healthz` | `ok` |
-| `POST /enquiry` (`name`, `phone`, `email?`, `message`, `locale`) | 303 to `/enquiry/sent`; 422 with the form and messages; 429 when limited |
+| `POST /enquiry` (`name`, `phone`, `email?`, `message`, `locale`) | 303 to `/enquiry/sent`; 400 with the form and messages; 429 when limited |
+| `POST /appointment-request` (`name`, `phone`, `email?`, `service?`, `person?`, `date`, `time`, `consent`, `locale`) | 303 to `/appointment-request/sent`; 400 with the form and messages; 429 when limited |
 | `GET /admin…` without a session | 303 to `/admin/login` |
 | `POST /admin…` without a session / permission / token | 401 / 403 / 403 |
 
-A booking API will be specified in Phase 5.
+A booking API (time slots) will be specified in Phase 5.

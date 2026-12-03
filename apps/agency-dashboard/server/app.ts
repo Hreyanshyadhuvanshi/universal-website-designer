@@ -7,7 +7,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { basename, join } from "node:path";
 import { ENGINE_ROOT, exportsDir, listFiles, PROJECT_ID, projectDir, readJson } from "@uwe/engine/paths";
 import * as projects from "@uwe/engine/project";
-import { AVAILABLE_MODES, componentCatalogue, loadIndustries, loadModules, loadTemplates, templateComponents } from "@uwe/engine/registries";
+import { AVAILABLE_MODES, componentCatalogue, loadIndustries, loadPacks, loadModules, loadTemplates, templateComponents } from "@uwe/engine/registries";
 import { exportProject } from "@uwe/export-engine";
 import { runQc } from "@uwe/quality-engine";
 import { safeResolve, serveStatic } from "@uwe/site-kit/node/serve";
@@ -134,6 +134,7 @@ async function api(req: IncomingMessage, res: ServerResponse, parts: string[]): 
   if (method === "GET" && resource === "registry") {
     return send(res, 200, {
       industries: loadIndustries(),
+      packs: loadPacks(),
       templates: loadTemplates().map((t) => ({ ...t, components: templateComponents(t), preview: existsSync(join(ENGINE_ROOT, "templates", "previews", `${t.id}.jpg`)) ? `/template-previews/${t.id}.jpg` : null })),
       modules: loadModules(),
       components: componentCatalogue(),

@@ -1,10 +1,10 @@
-# Session handoff — 2026-12-03 (Phase 3 foundation)
+# Session handoff — 2026-12-03 (clinic pack)
 
 ## Where things stand
-Phases 0–1 done, Phase 2 working, **Phase 3 foundation built, verified and committed**: dynamic websites with SQLite, sign-in, enquiries and basic content editing as three server modules. Details: `PROJECT_STATUS.md`. The owner's own dashboard on port 4300 was left running; it must be restarted to load this version (`apps/agency-dashboard/dist` is rebuilt by `npm run dashboard`).
+Phases 0–1 done, Phase 2 working, Phase 3 foundation done, and the first profession pack (**clinic**) built, verified and committed: `packs/clinic.json`, section `appointment`, module `appointment-requests`, doctor fields on team entries. Details: `PROJECT_STATUS.md`. The owner's own dashboard on port 4300 was left running; it must be restarted to load this version.
 
-## Try the dynamic demo
-`npm run uwe -- preview CLIENT-0003` prints a local address and a temporary sign-in.
+## Try the clinic demo
+`npm run uwe -- preview CLIENT-0004` prints a local address and a temporary sign-in.
 
 ## Environment notes
 - Node is at `C:\Program Files\nodejs`. Use `npm.cmd` in PowerShell.
@@ -15,11 +15,13 @@ Phases 0–1 done, Phase 2 working, **Phase 3 foundation built, verified and com
 Shortlist Dribbble references for one industry → owner picks → build original layouts → previews → owner feedback. Reference only; never copy pictures, names, text or code. Bakery picks: Anthony Animates (Celebration), Jebin Akter JOVELLE (Hearth), Joy Saha (Pop), Laiba Farooq shot 27767667 (Cocoa).
 
 ## Next exact task
-1. With the owner: restart the dashboard and try `npm run uwe -- preview CLIENT-0003`; collect feedback on the admin area.
-2. First profession pack on the same backend (the owner names the profession).
+1. With the owner: restart the dashboard, try the clinic demo, collect feedback (form fields, confirmation steps, Hindi wording).
+2. On request: more clinic designs (Dribbble shortlist method) or the next profession pack (the owner names it).
 3. Before any real dynamic customer: trial deployment with HTTPS (owner's approval needed).
 
 ## Traps
+- A pack page is hidden from the menu (the header button leads there), except with the `minimal` header.
+- Public server routes must not equal a page slug: the appointment page is `/appointment/`, the form posts to `/appointment-request`.
 - Automated QC does not judge looks; always view screenshots.
 - `packages/site-kit` is copied into exports: no engine imports there. New core files must be added to `CORE_FILES`, new server core files to `SERVER_FILES`, in `packages/export-engine/src/runtime.ts`. Module folders are copied whole.
 - Never edit an applied migration; add a new file.

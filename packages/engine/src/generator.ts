@@ -9,7 +9,7 @@ import { processImage } from "./assets";
 import { installFonts } from "./fonts";
 import type { ProjectInput } from "./input";
 import { slugify } from "./paths";
-import { assertModulesAvailable, AVAILABLE_MODES, getIndustry, getTemplate, resolveModules, type Template } from "./registries";
+import { assertModulesAvailable, AVAILABLE_MODES, getIndustry, getPack, getTemplate, resolveModules, type Template, withPack } from "./registries";
 
 /** Server modules of a dynamic website when none was chosen explicitly. */
 const DYNAMIC_DEFAULTS = ["enquiry-management", "content-editing"];
@@ -63,12 +63,18 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   if (!template.supportedIndustries.includes("*") && !template.supportedIndustries.includes(industry.id)) {
     notes.push(`Template "${template.name}" was not designed for ${industry.name}; check the wording and layout carefully.`);
   }
+  const pack = industry.pack ? getPack(industry.pack) : null;
+  // A hand-made page selection that leaves the pack's page out leaves the whole pack out.
+  const design = pack && (!input.pages.length || input.pages.includes(pack.page.id)) ? withPack(template, pack) : template;
+  const pages = selectPages(design, input, notes);
+  const packInUse = pack && pages.some((p) => p.sections.some((s) => s.type === pack.sectionType)) ? pack : null;
   const requested = [...input.modules];
   if (input.mode === "dynamic") {
     if (input.formEndpoint) throw new Error("A dynamic website receives enquiries itself. Remove the external form address, or use static mode.");
     if (!resolveModules(requested).some((m) => m.server)) {
-      requested.push(...DYNAMIC_DEFAULTS);
+      requested.push(...DYNAMIC_DEFAULTS, ...(packInUse?.dynamicModules ?? []));
       notes.push("Dynamic website: owner sign-in, stored enquiries and basic content editing were added.");
+      if (packInUse?.dynamicModules.length) notes.push(`${packInUse.name}: added ${packInUse.dynamicModules.join(", ")}.`);
     }
   }
   const modules = resolveModules(requested);
@@ -103,7 +109,6 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   for (const g of input.gallery) gallery.push({ image: await addImage(g.image, g.alt || g.caption), caption: g.caption });
   const uniqueGallery = gallery.filter((g, i) => gallery.findIndex((x) => x.image === g.image) === i);
 
-  const pages = selectPages(template, input, notes);
   const ids = new Set(pages.map((p) => p.id));
   for (const page of pages) {
     for (const section of page.sections) {
@@ -118,7 +123,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
 
   let theme = withBrandColors(template.theme, input.brand);
   theme = { ...theme, fonts: { heading: input.fonts.heading ?? theme.fonts.heading, body: input.fonts.body ?? theme.fonts.body } };
-  const cta = repairLink(template.header.cta, ids);
+  const cta = repairLink(design.header.cta, ids);
 
   const site = parseSite({
     schemaVersion: SITE_SCHEMA_VERSION,

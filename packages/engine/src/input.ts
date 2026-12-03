@@ -48,7 +48,7 @@ export const inputSchema = z
     services: z.array(z.object({ name: textSchema, summary: text, description: text, price: text, duration: text, image })).default([]),
     products: z.array(z.object({ name: textSchema, summary: text, price: text, category: text, image })).default([]),
     menu: z.array(menuGroupSchema).default([]),
-    team: z.array(z.object({ name: textSchema, role: text, bio: text, image })).default([]),
+    team: z.array(z.object({ name: textSchema, role: text, bio: text, image, qualifications: text, registration: z.string().default(""), timings: text })).default([]),
     faqs: z.array(faqSchema).default([]),
     testimonials: z.array(testimonialSchema).default([]),
     highlights: z.array(highlightSchema).default([]),

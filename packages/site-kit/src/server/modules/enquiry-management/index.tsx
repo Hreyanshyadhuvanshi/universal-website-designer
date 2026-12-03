@@ -7,8 +7,8 @@ import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
 import { PUBLIC, roleMay, type ServerModule } from "../../contract";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
-import { digest, hit } from "../../security";
-import { adminPage, Csrf, Notice, visitorPage } from "../../views";
+import { digest, hit, noControls } from "../../security";
+import { adminPage, busyPage, Csrf, Notice, visitorPage } from "../../views";
 
 const HOUR = 3_600_000;
 const PAGE_SIZE = 25;
@@ -27,9 +27,6 @@ interface Enquiry {
   status: Status;
 }
 
-/** Line breaks and tabs are fine; other control characters are not text a person typed. */
-const noControls = (value: string) => Array.from(value, (c) => c.charCodeAt(0)).every((c) => c === 9 || c === 10 || (c >= 32 && c !== 127));
-
 const enquirySchema = z.object({
   name: z.string().trim().min(1).max(100).refine(noControls).refine((v) => !/[\r\n]/.test(v)),
   phone: z.string().trim().min(1).pipe(phoneSchema),
@@ -42,27 +39,6 @@ function enquiriesAllowed(app: AppContext) {
     perVisitor: envNumber(app.config, "ENQUIRY_LIMIT_PER_HOUR", 1, 1000),
     total: envNumber(app.config, "ENQUIRY_TOTAL_PER_HOUR", 1, 100_000),
   };
-}
-
-function busyPage(app: AppContext, locale: string, retryAfter: number): AppResponse {
-  return visitorPage(
-    app,
-    locale,
-    app.website.current().business.name,
-    (ctx) => (
-      <section className="section">
-        <div className="wrap">
-          <h1>{ctx.ui("tooManyTitle")}</h1>
-          <p className="lead">{ctx.ui("tooManyText")}</p>
-          <a className="btn btn-solid" href={ctx.pageUrl("home")}>
-            {ctx.ui("backHome")}
-          </a>
-        </div>
-      </section>
-    ),
-    429,
-    { "Retry-After": String(retryAfter) },
-  );
 }
 
 function formPage(app: AppContext, locale: string, values: EnquiryValues, errors: EnquiryErrors): AppResponse {

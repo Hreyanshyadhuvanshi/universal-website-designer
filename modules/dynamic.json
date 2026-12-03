@@ -36,6 +36,26 @@
     "documentation": "Contact form received by the website itself, rate limited; admin list, status and deletion. No email notification."
   },
   {
+    "id": "appointment-requests",
+    "name": "Appointment requests",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "components": [
+      "appointment"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/appointment-requests/appointments.test.ts"
+    ],
+    "documentation": "Visitors ask for a date and part of the day; staff confirm a time, decline, complete or cancel, and can open a prepared WhatsApp message. No fixed slots, automatic confirmation, reminders or medical details."
+  },
+  {
     "id": "content-editing",
     "name": "Basic content editing",
     "version": "1.0.0",

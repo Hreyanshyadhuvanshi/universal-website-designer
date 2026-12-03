@@ -45,7 +45,12 @@ export function sampleInput(template: Template): Record<string, unknown> {
     services: items.map((n) => ({ name: n, summary: text, price: "₹000" })),
     products: productNames.map((n) => ({ name: n, summary: text, price: "₹0,000", category: "Sample" })),
     menu: ["Starters", "Mains"].map((category) => ({ category, items: items.slice(0, 3).map((n) => ({ name: n, price: "₹000", description: text })) })),
-    team: ["Sample Person One", "Sample Person Two", "Sample Person Three"].map((n) => ({ name: n, role: "Sample role", bio: text })),
+    team: ["Sample Person One", "Sample Person Two", "Sample Person Three"].map((n) => ({
+      name: n,
+      role: "Sample role",
+      bio: text,
+      ...(template.id === "clinic-calm" && { qualifications: "Sample qualification (fictional)", registration: "SAMPLE-0000", timings: "Sample days, 00:00 – 00:00" }),
+    })),
     faqs: [{ q: "Is this a real business?", a: "No. It is fictional preview content." }, { q: "Can the text be changed?", a: "Yes, every text comes from the project details." }],
     highlights: points.map((title) => ({ title, text })),
     siteUrl: "https://www.example.com",

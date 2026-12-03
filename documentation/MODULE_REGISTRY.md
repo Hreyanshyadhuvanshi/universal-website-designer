@@ -6,6 +6,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 |---|---|---|---|---|---|
 | customer-accounts | available | 3 | yes |  | users, sessions, audit_log |
 | enquiry-management | available | 3 | yes | contact-enquiry, customer-accounts | enquiries |
+| appointment-requests | available | 3 | yes | customer-accounts | appointment_requests |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
@@ -86,6 +87,35 @@ Migrations: 0001_enquiries.sql.
 |---|---|---|
 | ENQUIRY_LIMIT_PER_HOUR | 5 | Most enquiries accepted from one network address in an hour. |
 | ENQUIRY_TOTAL_PER_HOUR | 200 | Most enquiries accepted from everyone in an hour (protects the disk). |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
+
+### appointment-requests 1.0.0
+
+Visitors ask for a date and part of the day; staff confirm a time, decline, complete or cancel, and can open a prepared WhatsApp message. No fixed slots, automatic confirmation, reminders or medical details.
+
+Migrations: 0001_appointments.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| POST | /appointment-request | public | origin | Receive an appointment request |
+| GET | /appointment-request/sent | public | none | Thank-you page |
+| GET | /admin/appointments | appointments.read | none | List of appointment requests |
+| GET | /admin/appointments/:id | appointments.read | none | One request |
+| POST | /admin/appointments/:id/confirm | appointments.update | session | Confirm a date and time |
+| POST | /admin/appointments/:id/status | appointments.update | session | Decline, complete, cancel or reopen |
+| POST | /admin/appointments/:id/delete | appointments.delete | session | Delete a request |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| appointments.read | owner, manager, employee | See appointment requests |
+| appointments.update | owner, manager, employee | Confirm, decline, complete or cancel appointments |
+| appointments.delete | owner | Delete appointment requests permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| APPOINTMENT_LIMIT_PER_HOUR | 5 | Most appointment requests accepted from one network address in an hour. |
+| APPOINTMENT_TOTAL_PER_HOUR | 200 | Most appointment requests accepted from everyone in an hour (protects the disk). |
+| APPOINTMENT_MAX_DAYS_AHEAD | 60 | How many days ahead a visitor may ask for. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
 ### content-editing 1.0.0

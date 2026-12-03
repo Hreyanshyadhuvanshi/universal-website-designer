@@ -84,7 +84,16 @@ export const menuGroupSchema = z.object({
   category: textSchema,
   items: z.array(z.object({ name: textSchema, price: optionalText, description: optionalText })).min(1),
 });
-export const teamSchema = z.object({ name: textSchema, role: optionalText, bio: optionalText, image: imageKey });
+export const teamSchema = z.object({
+  name: textSchema,
+  role: optionalText,
+  bio: optionalText,
+  image: imageKey,
+  /** Facts supplied by the customer, mainly for doctors and other professionals. Empty ones are not shown. */
+  qualifications: optionalText,
+  registration: z.string().default(""),
+  timings: optionalText,
+});
 export const faqSchema = z.object({ q: textSchema, a: textSchema });
 export const testimonialSchema = z.object({ quote: textSchema, name: textSchema, source: optionalText });
 export const gallerySchema = z.object({ image: z.string().min(1), caption: optionalText });
@@ -180,7 +189,7 @@ export const pageSchema = z.object({
 export type Page = z.infer<typeof pageSchema>;
 
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -231,6 +240,9 @@ export const siteSchema = z
       if (site.server.modules.includes("enquiry-management")) {
         if (site.forms.endpoint) fail("choose either stored enquiries or an external form service, not both");
         if (!site.pages.some((p) => p.sections.some((s) => s.type === "contact"))) fail("stored enquiries need a page with a contact section");
+      }
+      if (site.server.modules.includes("appointment-requests") && !site.pages.some((p) => p.sections.some((s) => s.type === "appointment"))) {
+        fail("appointment requests need a page with an appointment section");
       }
     }
     const pageIds = new Set(site.pages.map((p) => p.id));

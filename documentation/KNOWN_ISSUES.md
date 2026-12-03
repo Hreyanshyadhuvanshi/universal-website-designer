@@ -1,6 +1,8 @@
 # Known issues and limitations (2026-12-03), highest priority first
 
 1. Dynamic websites are a foundation only: enquiries, sign-in and basic text editing. No booking, cart or payments.
+1h. Appointments are requests only: no time slots, doctor calendars, holiday list, automatic confirmation, reminders or payment. Staff confirm each one and tell the visitor themselves. Two appointments at one moment are warned about, not blocked. Old requests are not deleted automatically.
+1i. Clinic pack: the new Hindi wording (form, emergency note, thank-you page) needs a Hindi proof-read. Only the fictional demo and the `clinic-calm` and `business-modern` designs were checked with it; there is no second clinic design yet. Medical advertising rules and the doctors' registration details must be checked by a person.
 1a. **Not tested:** a public server with HTTPS, reverse proxy and real domain; the nginx example and Dockerfile; Node.js 24 (tested with 26.14.0); Linux and macOS; load and denial-of-service behaviour; independent security audit.
 1b. Not built: PostgreSQL, email or message notification of enquiries, password reset by email, two-step sign-in, screens for managing staff accounts or reading the activity log, automatic deletion of old enquiries, privacy notice page.
 1c. The admin area cannot change images, page layout, design, menu or price lists, gallery or page texts that are written inside sections. It is in English only. Staff accounts are created with commands on the server.

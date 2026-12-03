@@ -1,10 +1,10 @@
 /**
  * Checks a dynamic website the way its owner would use it, from outside: migrate,
- * create an account, start the real server, send an enquiry, sign in, edit, restart.
+ * create an account, start the real server, send what visitors can send, sign in, edit, restart.
  */
 import { type ChildProcess, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { join } from "node:path";
 
@@ -110,16 +110,34 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
     expect((await get("/no-such-page/")).status === 404, "unknown page must be 404");
     expect((await get("/content/site.json")).status === 404, "project files must not be served");
     expect((await get("/admin")).location === "/admin/login", "admin must ask for sign-in");
-    const message = `Verification enquiry ${randomBytes(6).toString("hex")}`;
-    const sent = await get("/enquiry", { name: "Verification", phone: "+91 00000 00000", email: "", message, locale: "en", company_url: "" });
-    const stored = !sent.location || sent.location.startsWith("/enquiry/sent");
-    expect(sent.status === 303 && stored, `enquiry ${sent.status}`);
+    const modules = (JSON.parse(readFileSync(join(source, "content", "site.json"), "utf8")) as { server: { modules: string[] } }).server.modules;
+    // What a visitor sends must reach the matching admin list, before and after a restart.
+    const received: { page: string; text: string }[] = [];
+    if (modules.includes("enquiry-management")) {
+      const message = `Verification enquiry ${randomBytes(6).toString("hex")}`;
+      const sent = await get("/enquiry", { name: "Verification", phone: "+91 00000 00000", email: "", message, locale: "en", company_url: "" });
+      const stored = !sent.location || sent.location.startsWith("/enquiry/sent");
+      expect(sent.status === 303 && stored, `enquiry ${sent.status}`);
+      received.push({ page: "/admin/enquiries", text: message });
+    }
+    if (modules.includes("appointment-requests")) {
+      const name = `Verification ${randomBytes(4).toString("hex")}`;
+      const date = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+      const sent = await get("/appointment-request", { name, phone: "+91 00000 00000", email: "", service: "", person: "", date, time: "any", consent: "yes", locale: "en", company_url: "" });
+      expect(sent.status === 303 && sent.location.startsWith("/appointment-request/sent"), `appointment request ${sent.status}`);
+      received.push({ page: "/admin/appointments", text: name });
+    }
     const login = await get("/admin/login");
     const signedIn = await get("/admin/login", { _csrf: csrfOf(login.body), email, password: secret });
     expect(signedIn.status === 303 && signedIn.location === "/admin", `sign-in ${signedIn.status}`);
-    const list = await get("/admin/enquiries");
-    expect(list.status === 200 && list.body.includes(message), "the enquiry must appear in the admin list");
-    done.push("pages, enquiry, sign-in, admin list");
+    const arrived = async (when: string) => {
+      for (const { page, text } of received) {
+        const list = await get(page);
+        expect(list.status === 200 && list.body.includes(text), `${page} must show what the visitor sent${when}`);
+      }
+    };
+    await arrived("");
+    done.push(`pages, sign-in${received.map((r) => `, ${r.page.slice(7)}`).join("")}`);
 
     const city = `Verified ${randomBytes(4).toString("hex")}`;
     const editor = await get("/admin/content/business");
@@ -137,7 +155,7 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
     get = client(started.port);
     const again = await get("/admin/login");
     await get("/admin/login", { _csrf: csrfOf(again.body), email, password: secret });
-    expect((await get("/admin/enquiries")).body.includes(message), "the enquiry must survive a restart");
+    await arrived(" after a restart");
     if (editor.status === 200) expect((await get("/")).body.includes(city), "the edit must survive a restart");
     done.push("restart keeps data");
 

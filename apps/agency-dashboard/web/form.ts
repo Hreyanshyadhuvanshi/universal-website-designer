@@ -26,7 +26,7 @@ const rows = (text: string) =>
 export const LISTS = {
   services: ["name", "summary", "price", "duration", "image"],
   products: ["name", "summary", "price", "category", "image"],
-  team: ["name", "role", "bio", "image"],
+  team: ["name", "role", "bio", "image", "qualifications", "registration", "timings"],
   faqs: ["q", "a"],
   highlights: ["title", "text"],
   testimonials: ["quote", "name", "source"],
@@ -37,7 +37,7 @@ export type ListKey = keyof typeof LISTS;
 export function parseList(key: ListKey, text: string, previous: any[] = []): any[] {
   const columns = LISTS[key];
   return rows(text).map((cells) => {
-    const entries = columns.map((c, i) => [c, c === "image" ? (cells[i] ?? "") : toText(cells[i] ?? "")] as const);
+    const entries = columns.map((c, i) => [c, c === "image" || c === "registration" ? (cells[i] ?? "") : toText(cells[i] ?? "")] as const);
     const item = Object.fromEntries(entries) as Record<string, unknown>;
     // Keep fields the text box cannot show (such as long descriptions).
     const old = previous.find((p) => fromText(p[columns[0]]) === fromText(item[columns[0]] as Text));

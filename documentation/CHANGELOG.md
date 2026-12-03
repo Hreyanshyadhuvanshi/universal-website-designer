@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-03: clinic pack (first profession pack)
+- Profession packs (`packs/`): an industry can name a pack that adds its page, header button and server modules to any template. Used by doctor, dentist, clinic, hospital, diagnostic lab, physiotherapist, veterinary, nutritionist and wellness centre.
+- New section `appointment` (layouts `clinic`, `standard`): a stored request form on dynamic websites, WhatsApp and call buttons elsewhere. The `clinic` layout says the form is not for emergencies.
+- New module `appointment-requests`: preferred date and part of the day, optional service and person, consent box, no free text; admin list with upcoming view, confirm with date and time, decline, complete, cancel, reopen, owner-only deletion, warning for two appointments at one moment, prepared WhatsApp confirmation that staff send themselves.
+- Team entries have optional qualifications, registration number and available times (website, wizard, admin content editing).
+- Quality check, export verification and customer documents cover appointments. Demo script adds a fictional clinic.
+- Fixed: a setting used by two modules is listed once in `.env.example`.
+
 ## Unreleased — 2026-12-03: Phase 3 foundation (dynamic websites)
 - Website type `dynamic`: a small own Node server (`packages/site-kit/src/server`) with a SQLite database and checksummed SQL migrations. Static and catalogue websites are unchanged.
 - Module contract in code: tables, migrations, routes with access and CSRF rules, permissions, environment variables, admin links.

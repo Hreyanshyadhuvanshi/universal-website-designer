@@ -78,6 +78,24 @@ Not shown in the admin area yet and never trimmed.
 
 Personal data. Kept until the owner deletes it; there is no automatic retention period.
 
+## appointment-requests
+
+### appointment_requests
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| name, phone | TEXT | required |
+| email | TEXT | optional, default empty |
+| service, person | TEXT | optional; name as offered on the website when sent |
+| preferred_date | TEXT | `yyyy-mm-dd`, the business's calendar day |
+| preferred_time | TEXT | `any`, `morning`, `afternoon` or `evening` |
+| confirmed_date, confirmed_time | TEXT | set by staff; empty until confirmed |
+| locale | TEXT | language of the form |
+| status | TEXT | `new`, `confirmed`, `declined`, `completed` or `cancelled` |
+
+Personal data, no medical information. Kept until the owner deletes it.
+
 ## content-editing
 
 ### content_revisions

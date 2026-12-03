@@ -1,6 +1,7 @@
 [
   {
     "id": "doctor",
+    "pack": "clinic",
     "name": "Doctor",
     "category": "Medical and Healthcare",
     "schemaType": "Physician",
@@ -19,6 +20,7 @@
   },
   {
     "id": "dentist",
+    "pack": "clinic",
     "name": "Dentist",
     "category": "Medical and Healthcare",
     "schemaType": "Dentist",
@@ -37,6 +39,7 @@
   },
   {
     "id": "clinic",
+    "pack": "clinic",
     "name": "Clinic",
     "category": "Medical and Healthcare",
     "schemaType": "MedicalClinic",
@@ -55,6 +58,7 @@
   },
   {
     "id": "hospital",
+    "pack": "clinic",
     "name": "Hospital",
     "category": "Medical and Healthcare",
     "schemaType": "Hospital",
@@ -73,6 +77,7 @@
   },
   {
     "id": "diagnostic-lab",
+    "pack": "clinic",
     "name": "Diagnostic laboratory",
     "category": "Medical and Healthcare",
     "schemaType": "DiagnosticLab",
@@ -91,6 +96,7 @@
   },
   {
     "id": "physiotherapist",
+    "pack": "clinic",
     "name": "Physiotherapist",
     "category": "Medical and Healthcare",
     "schemaType": "Physiotherapy",
@@ -109,6 +115,7 @@
   },
   {
     "id": "veterinary",
+    "pack": "clinic",
     "name": "Veterinary clinic",
     "category": "Medical and Healthcare",
     "schemaType": "VeterinaryCare",
@@ -145,6 +152,7 @@
   },
   {
     "id": "nutritionist",
+    "pack": "clinic",
     "name": "Nutritionist",
     "category": "Medical and Healthcare",
     "schemaType": "LocalBusiness",
@@ -163,6 +171,7 @@
   },
   {
     "id": "wellness-centre",
+    "pack": "clinic",
     "name": "Wellness centre",
     "category": "Medical and Healthcare",
     "schemaType": "HealthAndBeautyBusiness",

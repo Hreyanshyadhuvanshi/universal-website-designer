@@ -1,8 +1,10 @@
-# Project status — verified 2026-12-03 (version 0.1.0 plus bakery designs and Phase 3 foundation)
+# Project status — verified 2026-12-03 (version 0.1.0 plus bakery designs, Phase 3 foundation and clinic pack)
 
 **Milestones reached:**
 1. Static workflow: create project → industry → template → details → generate → preview → quality check → human approval → independent export → clean-folder verification → ZIP.
 2. Phase 3 foundation: the same workflow for **dynamic websites** with database and migrations, secure owner sign-in, public enquiry form, admin list of enquiries and basic content editing.
+
+3. First profession pack, **clinic**: appointment page for nine healthcare industries, doctor details, and on dynamic websites appointment requests that staff confirm.
 
 ## Verified on this PC (Windows 11, Node 26.14.0)
 | What | Result |
@@ -10,6 +12,8 @@
 | `npm run check` (type check, lint, all tests) | PASS |
 | `npm run demo`: fictional static website (CLIENT-0001) | quality check delivery-ready; draft export verified in a clean folder |
 | `npm run demo`: fictional dynamic website (CLIENT-0003, English + Hindi) | quality check delivery-ready; draft export verified: `npm ci`, type check, build, migrate, tests, server smoke test (enquiry, sign-in, admin, edit, restart, backup), audit (0 vulnerabilities) |
+| `npm run demo`: fictional clinic (CLIENT-0004, dynamic, English + Hindi) | quality check delivery-ready; draft export verified, smoke test includes an appointment request |
+| Clinic pages and appointment admin, desktop and mobile (screenshots and browser) | looked at; form alignment and a crowded menu fixed |
 | Approved delivery export, static and dynamic | PASS in automated tests with temporary data only |
 | Dynamic export with only some modules | PASS |
 | 16 templates, full static QC each | 22 PASS, 0 WARNING, 0 FAIL each |
@@ -22,15 +26,16 @@
 Measured on the demo: quality check about 11 s static, 31 s dynamic; export with verification about 9 s static, 25 s dynamic.
 
 ## Status by level
-- **Tested:** static and catalogue generation, 14 sections, 16 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `content-editing`.
+- **Tested:** static and catalogue generation, 14 sections, 16 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `appointment-requests`, `content-editing`; clinic pack.
 - **Built, not tested live:** Netlify/Vercel/nginx/Docker configurations, enquiry form with an external service, "mark delivered/published", dynamic deployment.
 - **Not built:** PostgreSQL, notifications, password reset, staff account screens, image/menu editing, blog, visual editor, booking, e-commerce, AI generator, deployment centre, quotations/invoices, upgrades.
 - **Not production-ready yet:** dynamic websites need a trial deployment with HTTPS; Hindi proof-reading; real photographs; first real customer trial.
 
 ## Waiting on the owner
 - Restart the dashboard (the one started earlier runs the old program).
-- Try the dynamic demo and say what the admin area still needs.
-- Decide: next profession pack, and whether to try a real deployment (hosting may cost money).
+- Try the clinic demo and say what the form and admin area still need.
+- Proof-read the Hindi clinic wording.
+- Decide: clinic designs to add, the next profession pack, and whether to try a real deployment (hosting may cost money).
 - No real customer export has been approved; demo exports are DRAFTS on purpose.
 
-See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo).
+See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo), CLIENT-0004 (clinic demo).

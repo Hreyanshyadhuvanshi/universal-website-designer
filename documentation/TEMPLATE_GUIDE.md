@@ -13,6 +13,8 @@ Using an external design as a reference (for example a Dribbble shot chosen by t
 
 Layouts added for bakeries: hero `poster` (giant business name, cut-out picture, first two highlights as stickers), `feature` (headline beside photo, first product as a small card), `overlap` (large photo with a headline card), `spotlight` (dark opening with contact details, centred product and a dripping edge).
 
+Profession packs: one JSON file in `packs/` (page, header button, section type, server modules). An industry names it with `"pack"`. A template that already has the pack's section keeps its own pages and buttons.
+
 Import / export: copy the JSON file. Creating a template from a customer project is not built yet.
 
 Adding a section component: create `packages/site-kit/src/sections/<type>.tsx` exporting `section` (see any existing file), add it to `sections/index.ts`. It may import only from site-kit, react and zod.

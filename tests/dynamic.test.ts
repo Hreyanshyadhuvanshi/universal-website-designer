@@ -114,6 +114,62 @@ describe("generation", () => {
   }, 240_000);
 });
 
+const clinicInput = {
+  ...dynamicInput,
+  industryId: "clinic",
+  templateId: "clinic-calm",
+  team: [{ name: "Sample Doctor (fictional)", role: "Sample role", qualifications: "Sample qualification", registration: "SAMPLE-0000", timings: "Sample timings" }],
+};
+
+describe("clinic pack", () => {
+  const make = async (change: object = {}) => {
+    const { id } = projects.createProject({ ...clinicInput, ...change });
+    await projects.generate(id);
+    return { id, site: projects.getSite(id) };
+  };
+  const pageIds = (site: { pages: { id: string }[] }) => site.pages.map((p) => p.id);
+
+  it("adds the appointment page, button and module to a dynamic clinic website", async () => {
+    const { site } = await make();
+    expect(site.server?.modules).toContain("appointment-requests");
+    expect(pageIds(site).indexOf("appointment")).toBe(pageIds(site).indexOf("contact") - 1);
+    expect(site.header.cta?.href).toBe("page:appointment");
+    expect(site.content.team[0]?.registration).toBe("SAMPLE-0000");
+  });
+
+  it("works with a general design, and only offers WhatsApp and call on a static website", async () => {
+    const { id, site } = await make({ mode: "static", templateId: "business-modern" });
+    expect(site.server).toBeUndefined();
+    expect(pageIds(site)).toContain("appointment");
+    projects.buildPreview(id, "/");
+    const page = readFileSync(join(projects.previewDir(id), "appointment", "index.html"), "utf8");
+    expect(page).toContain("https://wa.me/");
+    expect(page).not.toContain("<form");
+    expect(page).toContain("not for emergencies");
+  });
+
+  it("stays out when not wanted or not a clinic", async () => {
+    const chosen = await make({ pages: ["contact"] });
+    expect(pageIds(chosen.site)).not.toContain("appointment");
+    expect(chosen.site.server?.modules).not.toContain("appointment-requests");
+    expect(chosen.site.header.cta?.href).toBe("page:contact");
+    expect(pageIds((await make({ industryId: "pharmacy" })).site)).not.toContain("appointment");
+    expect(() => parseSite({ ...chosen.site, server: { modules: ["customer-accounts", "appointment-requests"] } })).toThrow(/appointment section/);
+  });
+
+  it("passes quality control and delivers a clinic website that works alone", async () => {
+    const { id } = await make();
+    const report = await runQc(id);
+    expect(report.blockers).toEqual([]);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    expect(result.verified).toBe(true);
+    const names = Object.keys(unzipSync(readFileSync(result.zip)));
+    expect(names.some((n) => n.endsWith("appointment-requests/migrations/0001_appointments.sql"))).toBe(true);
+  }, 400_000);
+});
+
 describe("delivery", () => {
   const zipNames = (file: string) => {
     const zip = unzipSync(readFileSync(file));

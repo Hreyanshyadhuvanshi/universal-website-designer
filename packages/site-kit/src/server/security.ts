@@ -2,6 +2,9 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import type { Database } from "./db";
 
+/** Line breaks and tabs are fine; other control characters are not text a person typed. */
+export const noControls = (value: string) => Array.from(value, (c) => c.charCodeAt(0)).every((c) => c === 9 || c === 10 || (c >= 32 && c !== 127));
+
 /** One of the scrypt parameter sets recommended by OWASP (32 MiB per attempt). */
 const SCRYPT = { N: 2 ** 15, r: 8, p: 3 };
 const KEY_BYTES = 64;

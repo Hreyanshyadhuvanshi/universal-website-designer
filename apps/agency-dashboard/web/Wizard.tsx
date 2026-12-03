@@ -5,7 +5,7 @@ import { formatList, formatMenu, fromText, type ListKey, parseList, parseMenu, t
 const LIST_FIELDS: [ListKey, string, string][] = [
   ["services", "Services", "Name | short summary | price | duration | image file"],
   ["products", "Products or listings", "Name | summary | price | category | image file"],
-  ["team", "Team members", "Name | role | short bio | image file"],
+  ["team", "Team members or doctors", "Name | role | short bio | image file | qualifications | registration number | available days and times"],
   ["highlights", "Highlights (only true points)", "Title | text"],
   ["faqs", "Frequently asked questions", "Question | answer"],
   ["testimonials", "Real customer quotes", "Quote | customer name | source"],
@@ -14,7 +14,7 @@ const LIST_FIELDS: [ListKey, string, string][] = [
 const SOCIAL = ["facebook", "instagram", "youtube", "linkedin", "x"] as const;
 const MODE_LABELS: Record<string, string> = {
   static: "Static: pages only, any simple hosting",
-  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing",
+  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing (and appointment requests for clinics)",
   catalogue: "Catalogue: static pages with a product list",
 };
 
@@ -27,6 +27,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
 
   const set = (key: string, value: unknown) => setData((d: any) => ({ ...d, [key]: value }));
   const industry = registry.industries.find((i: any) => i.id === data.industryId);
+  const pack = registry.packs?.find((p: any) => p.id === industry?.pack);
   const templates = [...registry.templates].sort((a: any, b: any) => rank(a.id) - rank(b.id));
   function rank(id: string) {
     const i = industry?.templates.indexOf(id) ?? -1;
@@ -123,6 +124,11 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
         {data.industryId === "custom" ? field("customIndustryName", "Custom category name") : null}
         {textField("tagline", "Tagline")}
         {textField("description", "Business description", true)}
+        {pack ? (
+          <p className="hint wide">
+            <strong>{pack.name}:</strong> {pack.description}
+          </p>
+        ) : null}
         {industry?.complianceNotes.length ? <p className="warn wide">{industry.complianceNotes.join(" ")}</p> : null}
       </fieldset>
       <fieldset>

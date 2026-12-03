@@ -11,7 +11,8 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
   const name = site.business.name;
   const modules = (site.server?.modules ?? []).map((id) => serverModules[id] as ServerModule);
   const has = (id: string) => modules.some((m) => m.id === id);
-  const variables = [...CORE_ENV, ...modules.flatMap((m) => m.envVars)].filter((v) => !v.secret);
+  // Two modules may use the same setting; it is listed once.
+  const variables = [...new Map([...CORE_ENV, ...modules.flatMap((m) => m.envVars)].map((v) => [v.name, v])).values()].filter((v) => !v.secret);
   const permissions = modules.flatMap((m) => m.permissions);
   const roleTable = [`| What | ${ROLES.join(" | ")} |`, `|---|${ROLES.map(() => "---|").join("")}`, ...permissions.map((p) => `| ${p.description} | ${ROLES.map((r) => (roleMay(modules, r, p.id) ? "yes" : "no")).join(" | ")} |`)];
   const features = [
@@ -20,6 +21,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     "- Own small web server with a SQLite database; no external service or subscription",
     "- Owner and staff sign-in at `/admin` (hashed passwords, expiring sessions, protection against forged requests and password guessing)",
     ...(has("enquiry-management") ? ["- Enquiry form on the contact page; enquiries are stored and listed in the admin area"] : []),
+    ...(has("appointment-requests") ? ["- Appointment requests: visitors ask for a date and part of the day; staff confirm a time in the admin area"] : []),
     ...(has("content-editing") ? ["- Editing of business details, opening hours, social links and lists (such as services and questions), with earlier versions"] : []),
     "- Fonts and images stored with the website (no third-party requests)",
   ];
@@ -47,7 +49,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "| screenshots/ | Desktop and mobile previews |",
       "| INSTALLATION.md | Run it on a computer |",
       "| DEPLOYMENT.md | Put it online |",
-      "| CUSTOMER_ADMIN_GUIDE.md | Sign in, read enquiries, change content |",
+      "| CUSTOMER_ADMIN_GUIDE.md | Sign in and use the admin area |",
       "| BACKUP_GUIDE.md | Protect your data |",
       "| QC_REPORT.md | What was tested, with actual results |",
     ),
@@ -99,6 +101,14 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...roleTable,
       "",
       ...(has("enquiry-management") ? ["## Enquiries", "", "Open **Enquiries** to read messages from the contact form, call back, and mark them read or closed. Deleting is permanent. The website does **not** send you an email: look in the admin area regularly.", ""] : []),
+      ...(has("appointment-requests")
+        ? [
+            "## Appointments",
+            "",
+            "Open **Appointments**. A new entry is only a request. Open it, call the person if needed, choose a date and time and press **Confirm appointment**, or **Decline** it. The website sends **nothing** by itself: use **Open WhatsApp with a confirmation message**, or call. **upcoming** lists confirmed appointments from today. The system does not block two appointments at the same time; it only warns. Do not write medical information anywhere in the admin area.",
+            "",
+          ]
+        : []),
       ...(has("content-editing")
         ? [
             "## Changing text",
@@ -153,12 +163,12 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     "documentation/KNOWN_LIMITATIONS.md": lines(
       "# Known limitations",
       "",
-      "- No online booking, shopping cart or payments.",
-      "- No email or message notification when an enquiry arrives.",
+      has("appointment-requests") ? "- Appointments are requests confirmed by staff: no fixed time slots, doctor calendars, holiday list, automatic confirmation or reminders. No shopping cart or payments." : "- No online booking, shopping cart or payments.",
+      "- No email or message notification when something arrives; look in the admin area regularly.",
       "- No password reset by email and no two-step sign-in; accounts are managed with commands on the server.",
       "- Pictures, page layout, design and menu lists cannot be edited in the admin area. The admin area is in English only.",
       "- SQLite database, one server instance. PostgreSQL is not supported yet.",
-      "- Enquiries are personal data: publish a privacy notice and delete what you no longer need. No legal pages are included.",
+      "- What visitors send is personal data: publish a privacy notice and delete what you no longer need. Nothing is deleted automatically. No legal pages are included.",
       "- Tested with Node.js 26 on Windows; other versions and operating systems, the proxy file and the Dockerfile were not tested.",
       "- The security design has automated tests but no independent security audit.",
       ...(site.locales.list.includes("hi") ? ["- Built-in Hindi labels should be proof-read by a Hindi speaker before launch."] : []),
@@ -173,6 +183,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "- [ ] PUBLIC_ORIGIN set and HTTPS working",
       "- [ ] Owner account created by the customer with their own password",
       "- [ ] Test enquiry sent and seen in the admin area",
+      ...(has("appointment-requests") ? ["- [ ] Test appointment requested and confirmed; staff know that confirmations are not sent automatically", "- [ ] Doctors' qualifications, registration numbers and timings confirmed by the customer"] : []),
       "- [ ] Automatic restart and regular off-server backups set up; one restore tried",
       "- [ ] Privacy notice published; legal / professional compliance reviewed",
       "- [ ] Pages checked on a real phone",

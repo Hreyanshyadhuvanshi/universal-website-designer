@@ -123,6 +123,23 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await inspect("enquiry-sent");
       }
 
+      const booking = site.pages.find((p) => p.sections.some((s) => s.type === "appointment"));
+      if (ids.includes("appointment-requests") && booking) {
+        const tomorrow = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+        await page.goto(`${url}/${booking.slug ? `${booking.slug}/` : ""}`);
+        await page.fill('.appointment form [name="name"]', "Quality Check");
+        await page.fill('.appointment form [name="phone"]', "+91 00000 00000");
+        await page.fill('.appointment form [name="date"]', "2000-01-01");
+        await page.check('.appointment form [name="consent"]');
+        await submit('.appointment form button[type="submit"]');
+        await page.waitForSelector(".field-error");
+        await inspect("appointment-error");
+        await page.fill('.appointment form [name="date"]', tomorrow);
+        await submit('.appointment form button[type="submit"]');
+        await page.waitForURL(/\/appointment-request\/sent/);
+        await inspect("appointment-sent");
+      }
+
       await page.goto(`${url}/admin`);
       await inspect("sign-in");
       await page.fill('[name="email"]', email);
@@ -139,6 +156,19 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.goto(`${url}/admin/enquiries`);
         await inspect("enquiries");
         done.push(`${device}: enquiry sent and read`);
+      }
+      if (ids.includes("appointment-requests") && booking) {
+        await page.goto(`${url}/admin/appointments?view=new`);
+        await page.getByRole("link", { name: "Quality Check" }).first().click();
+        await page.waitForURL(/\/admin\/appointments\/\d+/);
+        await page.fill('main [name="time"]', "11:00");
+        await submit('main form[action$="/confirm"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        if (!(await page.locator("main").textContent())?.includes("Confirmed for")) throw new Error("the confirmation is not shown");
+        await inspect("appointment");
+        await page.goto(`${url}/admin/appointments`);
+        await inspect("appointments");
+        done.push(`${device}: appointment requested and confirmed`);
       }
       if (ids.includes("content-editing")) {
         await page.goto(`${url}/admin/content`);
