@@ -17,6 +17,7 @@
 | Coaching institute (`academy-bright`), fictional, dynamic, English + Hindi: quality check | 27 PASS, 0 FAIL, 0 WARNING, 4 NOT TESTED |
 | Real browser, temporary database: parent sends an admission enquiry in Hindi, staff save a follow-up date and note, it appears under follow-up due | PASS |
 | Batches, admission page and admin screens: desktop, phone, Hindi (screenshots viewed) | looked at; a single teacher's card stretched across the page, fixed |
+| Dashboard "Batches" box (temporary build and data): shown for a coaching institute, not for a general business; typed lines are saved, English and Hindi | PASS |
 | Admission enquiry and batches on `business-modern` (static) | checked by automated test of the built pages only; NOT looked at |
 | After the food packs: `npm run check` (type check, lint, 39 tests) | PASS |
 | All 19 templates after the food packs | 22 PASS, 0 FAIL each |
