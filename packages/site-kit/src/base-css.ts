@@ -17,6 +17,7 @@ main>div:has(>.section:not([class*=tone-]):not(.cta-band):not(.pagehead):not(.he
 .tone-primary .muted,.tone-primary .lead,.tone-primary .eyebrow,.tone-primary a:not(.btn),.tone-primary .steps li::before{color:var(--on-primary)}
 .tone-primary .btn-solid{background:var(--on-primary);border-color:var(--on-primary);color:var(--primary)}
 .tone-primary .btn-ghost{color:var(--on-primary);border-color:currentColor}
+.word-box{display:inline-block;padding:0 .3em;background:var(--accent);color:var(--on-accent);border:2px solid var(--text);border-radius:.3em;transform:rotate(-2.5deg)}
 .muted,.lead{color:var(--muted)}
 .lead{font-size:1.12rem}
 .eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--link);margin:0 0 .8rem}

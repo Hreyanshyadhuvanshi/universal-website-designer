@@ -6,6 +6,7 @@ const NAMES: Record<string, [string, string]> = {
   "bakery-celebration": ["Sample Cake Studio", "Cakes made for your special days"],
   "bakery-hearth": ["Sample Hearth Bakery", "Warm bread for every table"],
   "bakery-pop": ["Sample Crumbs", "Sweet things, boldly baked"],
+  "bakery-cocoa": ["Sample Cocoa Oven", "Freshly baked goodness every day"],
   "clinic-calm": ["Sample Care Clinic", "Calm, clear care close to home"],
   "counsel-classic": ["Sample & Associates", "Considered advice, plainly explained"],
   "atelier-salon": ["Sample Atelier", "Unhurried care for hair and skin"],
@@ -27,7 +28,7 @@ export function sampleInput(template: Template): Record<string, unknown> {
   const text = "Short fictional description used to preview this layout.";
   const bakery = BAKERY_PRODUCTS[template.id];
   const productNames = bakery?.map((p) => p.name) ?? items;
-  const points = bakery ? ["New flavour", "Order ahead", "Sample offer"] : ["Sample point one", "Sample point two", "Sample point three"];
+  const points = bakery ? ["New flavour", "Order ahead", "Sample offer", ...(template.id === "bakery-cocoa" ? ["Gift boxes"] : [])] : ["Sample point one", "Sample point two", "Sample point three"];
   return {
     customerName: "Template preview",
     businessName: name,

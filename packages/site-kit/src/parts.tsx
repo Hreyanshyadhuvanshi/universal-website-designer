@@ -76,6 +76,20 @@ export function Art({ ctx }: { ctx: RenderContext }) {
   );
 }
 
+/** A heading with one word set in a tilted box. `word` counts from the start, or from the end when negative. */
+export function Boxed({ text, word }: { text: string; word: number }) {
+  const words = text.trim().split(/\s+/);
+  const at = word < 0 ? words.length + word : word;
+  if (words.length < 2 || at < 0 || at >= words.length) return text;
+  const before = words.slice(0, at).join(" ");
+  const after = words.slice(at + 1).join(" ");
+  return (
+    <>
+      {before} <span className="word-box">{words[at]}</span> {after}
+    </>
+  );
+}
+
 export function sectionClass(base: string, section: Section, extra = ""): string {
   const tone = section.props.tone && section.props.tone !== "default" ? ` tone-${section.props.tone}` : "";
   return `section ${base} ${base}-${section.variant}${tone}${extra ? ` ${extra}` : ""}`;

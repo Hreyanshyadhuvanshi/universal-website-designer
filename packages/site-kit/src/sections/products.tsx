@@ -1,5 +1,5 @@
 import type { SectionDef } from "../context";
-import { Actions, Head, Picture, Placeholder, sectionClass } from "../parts";
+import { Actions, Boxed, Head, Picture, Placeholder, sectionClass } from "../parts";
 
 const css = `
 .products .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))}
@@ -30,14 +30,26 @@ const css = `
 .products-pop .item img,.products-pop .swatch{aspect-ratio:1}
 .products-pop .item h3{font-size:1.65rem}
 .products-pop .price{align-self:flex-start;margin-block:.25rem;padding:.15rem .9rem;border-radius:999px;background:var(--accent);color:var(--on-accent)}
+.products-tiles .tiles-head{display:grid;gap:1rem 3rem;align-items:end;margin-bottom:clamp(2rem,4vw,3rem)}
+.products-tiles .tiles-head h2{max-width:14ch;margin:0}
+.products-tiles .tiles-head p{margin:0}
+.products-tiles .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,14.5rem),1fr))}
+.products-tiles .item{align-items:center;text-align:center;padding:1rem 1rem 1.4rem;border-radius:calc(var(--radius) * 1.4);background:var(--surface);color:var(--text)}
+.products-tiles .item:nth-child(4n+2){background:color-mix(in srgb,var(--accent) 45%,var(--bg))}
+.products-tiles .item:nth-child(4n+3){background:color-mix(in srgb,var(--surface) 70%,#ff8f80)}
+.products-tiles .item:nth-child(4n+4){background:color-mix(in srgb,var(--bg) 55%,#a9d8e8)}
+.products-tiles .item img,.products-tiles .swatch{aspect-ratio:1;border-radius:var(--radius)}
+.products-tiles .item.is-cutout img{object-fit:contain;filter:drop-shadow(0 16px 14px rgb(45 21 14 / .28))}
+.products-tiles .item .muted,.products-tiles .item .eyebrow,.products-tiles .item a{color:var(--text)}
+@media(min-width:860px){.products-tiles .tiles-head{grid-template-columns:1fr 1fr}}
 @media(min-width:900px){.products-pop .item:nth-child(odd){transform:rotate(-1.2deg)}.products-pop .item:nth-child(even){transform:rotate(1.2deg)}}
 `;
 
 export const section: SectionDef = {
   type: "products",
-  version: "1.1.0",
+  version: "1.2.0",
   description: "Product or listing catalogue with an enquiry link per item (no online checkout).",
-  variants: ["grid", "showcase", "cards", "arch", "pop"],
+  variants: ["grid", "showcase", "cards", "arch", "pop", "tiles"],
   css,
   render(ctx, s) {
     const all = ctx.site.content.products;
@@ -45,7 +57,16 @@ export const section: SectionDef = {
     return (
       <section className={sectionClass("products", s)}>
         <div className="wrap">
-          <Head ctx={ctx} section={s} />
+          {s.variant === "tiles" && s.props.title ? (
+            <header className="tiles-head">
+              <h2>
+                <Boxed text={ctx.t(s.props.title)} word={0} />
+              </h2>
+              {s.props.text ? <p className="lead">{ctx.t(s.props.text)}</p> : null}
+            </header>
+          ) : (
+            <Head ctx={ctx} section={s} />
+          )}
           {items.length === 0 ? (
             <p>
               <Placeholder ctx={ctx} k="addProducts" />
@@ -56,7 +77,7 @@ export const section: SectionDef = {
                 const name = ctx.t(item.name);
                 const wa = ctx.whatsappUrl(`${ctx.ui("waItem")} ${name}`);
                 return (
-                  <article className="item" key={item.id}>
+                  <article className={ctx.asset(item.image)?.cutout ? "item is-cutout" : "item"} key={item.id}>
                     {item.image ? (
                       <Picture ctx={ctx} image={item.image} sizes="(min-width: 900px) 25vw, 100vw" />
                     ) : (

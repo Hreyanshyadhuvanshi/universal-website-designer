@@ -10,14 +10,18 @@ const css = `
 .cta-band .lead{color:var(--on-primary)}
 .cta-band .btn-solid{background:var(--on-primary);color:var(--primary);border-color:var(--on-primary)}
 .cta-band .btn-ghost{color:var(--on-primary);border-color:currentColor}
+.cta-panel .box{padding:clamp(2.25rem,6vw,4.5rem) clamp(1.5rem,5vw,4rem);background:var(--primary);color:var(--on-primary);border-radius:calc(var(--radius) * 2)}
+.cta-panel .lead{color:var(--on-primary)}
+.cta-panel .btn-solid{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.cta-panel .btn-ghost{color:var(--on-primary);border-color:currentColor}
 .cta-card .box{background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--radius) * 2);padding:clamp(2rem,6vw,4.5rem);box-shadow:var(--shadow)}
 `;
 
 export const section: SectionDef = {
   type: "cta",
-  version: "1.0.0",
+  version: "1.1.0",
   description: "Call-to-action band.",
-  variants: ["band", "card"],
+  variants: ["band", "card", "panel"],
   css,
   render(ctx, s) {
     return (

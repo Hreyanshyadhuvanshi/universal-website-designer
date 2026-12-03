@@ -12,6 +12,17 @@ function accented(title: string) {
   );
 }
 
+/** Colours the second word of a headline. */
+function spotted(title: string) {
+  const words = title.trim().split(/\s+/);
+  if (words.length < 3) return title;
+  return (
+    <>
+      {words[0]} <em>{words[1]}</em> {words.slice(2).join(" ")}
+    </>
+  );
+}
+
 /** Poster headlines are sized by their longest word so that it never overflows. */
 function posterSize(title: string): string {
   const longest = Math.max(...title.split(/\s+/).map((w) => Array.from(w).length));
@@ -83,6 +94,30 @@ const css = `
 .poster-foot{max-width:38rem;margin:2rem auto 0}
 .poster-foot .actions{justify-content:center}
 .poster-foot .lead{margin:0}
+.hero-spotlight{background:var(--primary);color:var(--on-primary);text-align:center;padding-block:clamp(2.5rem,5vw,4rem) 0}
+.hero-spotlight h1{max-width:17ch;margin:0 auto;font-size:clamp(2.5rem,6vw,4.75rem)}
+.hero-spotlight h1 em{font-style:normal;color:var(--accent-on-primary)}
+.hero-spotlight .eyebrow,.hero-spotlight .lead{color:var(--on-primary)}
+.hero-spotlight::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:44px;background:radial-gradient(70px 40px at 50% 100%,var(--bg) 97%,transparent 100%) 0 100%/118px 44px repeat-x,radial-gradient(46px 22px at 50% 100%,var(--bg) 97%,transparent 100%) 63px 100%/173px 44px repeat-x,linear-gradient(var(--bg),var(--bg)) 0 100%/100% 9px no-repeat}
+.spot-stage{display:grid;gap:1.75rem;align-items:center;padding-bottom:4.5rem}
+.spot-product{width:min(100%,28rem);margin:1rem auto 0}
+.spot-product img,.spot-product .art{width:100%}
+.spot-product.is-photo img,.spot-product.is-photo .art{aspect-ratio:1;object-fit:cover;border-radius:50%;border:.5rem solid var(--accent)}
+.spot-product.is-cutout img{filter:drop-shadow(0 30px 24px rgb(0 0 0 / .45))}
+.spot-side{display:grid;gap:1.25rem;justify-items:center}
+.spot-side p{margin:0}
+.spot-side a:not(.btn){color:var(--on-primary)}
+.spot-label{display:block;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-on-primary)}
+.spot-side .actions{justify-content:center;margin:0}
+.hero-spotlight .btn-solid{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.hero-spotlight .btn-ghost{color:var(--on-primary);border-color:currentColor}
+@media(min-width:960px){
+.spot-stage{grid-template-columns:1fr minmax(0,27rem) 1fr;gap:2rem}
+.spot-product{order:0;margin:0}
+.spot-side{justify-items:start;text-align:left}
+.spot-side .actions{justify-content:flex-start}
+}
+@media(max-width:959px){.spot-product{order:-2}.spot-side:last-child{order:-1}}
 @media(min-width:900px){
 .hero-feature .wrap{grid-template-columns:.95fr 1.05fr;gap:4rem}
 .hero-overlap .wrap{grid-template-columns:repeat(12,1fr);align-items:end}
@@ -100,9 +135,9 @@ const css = `
 
 export const section: SectionDef = {
   type: "hero",
-  version: "1.1.0",
+  version: "1.2.0",
   description: "Opening banner with the page heading (h1) and call-to-action buttons.",
-  variants: ["split", "centered", "cover", "editorial", "panel", "feature", "overlap", "poster"],
+  variants: ["split", "centered", "cover", "editorial", "panel", "feature", "overlap", "poster", "spotlight"],
   css,
   render(ctx, s) {
     const { site } = ctx;
@@ -164,6 +199,40 @@ export const section: SectionDef = {
             <div className="poster-foot">
               {lead}
               <Actions ctx={ctx} section={s} />
+            </div>
+          </div>
+        </section>
+      );
+    }
+    if (s.variant === "spotlight") {
+      const { business } = site;
+      const cutout = ctx.asset(s.props.image)?.cutout ?? false;
+      const address = ctx.t(business.address) || business.city;
+      return (
+        <section className={sectionClass("hero", s)}>
+          <div className="wrap">
+            <p className="eyebrow">{eyebrow}</p>
+            <h1>{spotted(title)}</h1>
+            <div className="spot-stage">
+              <div className="spot-side">
+                {business.phone ? (
+                  <p>
+                    <span className="spot-label">{ctx.ui("phone")}</span>
+                    <a href={ctx.telUrl()}>{business.phone}</a>
+                  </p>
+                ) : null}
+                {address ? (
+                  <p>
+                    <span className="spot-label">{ctx.ui("address")}</span>
+                    {address}
+                  </p>
+                ) : null}
+              </div>
+              <div className={`spot-product ${cutout ? "is-cutout" : "is-photo"}`}>{media}</div>
+              <div className="spot-side">
+                {lead}
+                <Actions ctx={ctx} section={s} />
+              </div>
             </div>
           </div>
         </section>

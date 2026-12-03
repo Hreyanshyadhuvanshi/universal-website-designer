@@ -95,7 +95,28 @@ function puff(): string {
 <path d="M-124 -136 C -118 -198 -58 -222 2 -222 S 126 -196 122 -136 C 96 -114 66 -134 36 -118 C 6 -102 -26 -134 -58 -118 C -84 -108 -108 -116 -124 -136 Z" fill="url(#crust)"/><path d="M-78 -184 Q -10 -222 70 -188" fill="none" stroke="#ffe6ad" stroke-width="10" stroke-linecap="round" opacity=".7"/>${[[-62, -158], [-28, -190], [14, -166], [52, -190], [78, -150], [-90, -140], [30, -142]].map(([x = 0, y = 0]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff8ea" opacity=".85"/>`).join("")}${strawberry(146, 58, 1.6)}${strawberry(-158, 52, 1.35)}`;
 }
 
-const ITEMS = { croissant, loaf, roll, cookie, cake, cupcake, puff };
+function doughnut(): string {
+  const sprinkles = Array.from({ length: 22 }, (_, i) => {
+    const a = (i / 22) * Math.PI * 2;
+    const r = 92 + ((i * 37) % 34);
+    return `<rect x="${n(Math.cos(a) * r - 11)}" y="${n(Math.sin(a) * r - 4)}" width="22" height="8" rx="4" fill="${["#fff3e4", "#f6c445", "#ff8f80", "#8fd0e4"][i % 4]}" transform="rotate(${(i * 53) % 180} ${n(Math.cos(a) * r)} ${n(Math.sin(a) * r)})"/>`;
+  }).join("");
+  const ring = (r: number, hole: number) => `M${-r} 0 a${r} ${r} 0 1 0 ${r * 2} 0 a${r} ${r} 0 1 0 ${-r * 2} 0 Z M${-hole} 0 a${hole} ${hole} 0 1 1 ${hole * 2} 0 a${hole} ${hole} 0 1 1 ${-hole * 2} 0 Z`;
+  return `<path d="${ring(156, 44)}" fill="url(#dough)" fill-rule="evenodd"/><path d="${ring(134, 60)}" fill="#6b3319" fill-rule="evenodd"/><path d="M-96 -66 Q -40 -128 44 -112" fill="none" stroke="#b9744a" stroke-width="13" stroke-linecap="round" opacity=".8"/>${sprinkles}`;
+}
+
+/** A tall stack of filled chocolate cookies, seen slightly from above. */
+function stack(): string {
+  const layer = (y: number, w: number, shift: number) => {
+    const chips = Array.from({ length: 7 }, (_, i) => `<ellipse cx="${n(-w * 0.72 + ((i * 71 + y * 3 + 900) % (w * 1.44)))}" cy="${y - 20 + ((i * 29) % 52)}" rx="${13 + (i % 3) * 4}" ry="${9 + (i % 2) * 4}" fill="#2a1006"/>`).join("");
+    return `<g transform="translate(${shift} 0)"><path d="M${-w} ${y - 12} C ${-w - 8} ${y + 44} ${-w * 0.6} ${y + 62} 0 ${y + 62} S ${w + 8} ${y + 44} ${w} ${y - 12} Z" fill="#6a351a"/><ellipse cy="${y - 14}" rx="${w}" ry="46" fill="#93502a"/><path d="M${-w * 0.7} ${y - 38} Q 0 ${y - 64} ${w * 0.7} ${y - 36}" fill="none" stroke="#b97344" stroke-width="10" stroke-linecap="round" opacity=".7"/>${chips}</g>`;
+  };
+  const filling = (y: number, w: number, shift: number) =>
+    `<g transform="translate(${shift} 0)"><path d="M${-w} ${y} q ${w * 0.18} 44 ${w * 0.36} 12 q ${w * 0.1} 62 ${w * 0.3} 14 q ${w * 0.3} 30 ${w * 0.62} 6 q ${w * 0.14} 54 ${w * 0.34} 2 q ${w * 0.2} 8 ${w * 0.38} -34 q ${-w} ${-46} ${-w * 2} 0 z" fill="#f3d9a8"/></g>`;
+  return `${layer(190, 196, 6)}${filling(128, 168, 4)}${layer(70, 188, -14)}${filling(10, 160, -10)}${layer(-50, 192, 12)}${filling(-112, 158, 10)}${layer(-170, 176, -6)}`;
+}
+
+const ITEMS = { croissant, loaf, roll, cookie, cake, cupcake, puff, doughnut, stack };
 type Item = keyof typeof ITEMS;
 
 interface Backdrop {
@@ -123,7 +144,7 @@ function scene(w: number, h: number, back: Backdrop | null, pieces: Piece[]): st
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${DEFS}${ground}${drawn}</svg>`;
 }
 
-const single = (item: Item, back: Backdrop, w = 1000, h = 1000, scale = 1.75) => scene(w, h, back, [{ item, x: w / 2, y: h / 2, s: scale * (item === "cake" ? 0.78 : 1) }]);
+const single = (item: Item, back: Backdrop | null, w = 1000, h = 1000, scale = 1.75) => scene(w, h, back, [{ item, x: w / 2, y: h / 2, s: scale * (item === "cake" ? 0.78 : 1) * (back ? 1 : 0.95) }]);
 
 export const BAKERY_PRODUCTS: Record<string, { name: string; item: Item }[]> = {
   "bakery-celebration": [
@@ -138,6 +159,12 @@ export const BAKERY_PRODUCTS: Record<string, { name: string; item: Item }[]> = {
     { name: "Sample Cinnamon Roll", item: "roll" },
     { name: "Sample Choco Cookie", item: "cookie" },
   ],
+  "bakery-cocoa": [
+    { name: "Sample Cupcakes", item: "cupcake" },
+    { name: "Sample Peanut Cookies", item: "cookie" },
+    { name: "Sample Doughnuts", item: "doughnut" },
+    { name: "Sample Pastries", item: "croissant" },
+  ],
   "bakery-pop": [
     { name: "Sample Cream Cupcake", item: "cupcake" },
     { name: "Sample Cinnamon Roll", item: "roll" },
@@ -146,7 +173,7 @@ export const BAKERY_PRODUCTS: Record<string, { name: string; item: Item }[]> = {
   ],
 };
 
-const LOOKS: Record<string, { product: Backdrop; wide: Backdrop; hero: string }> = {
+const LOOKS: Record<string, { product: Backdrop | null; wide: Backdrop; hero: string }> = {
   "bakery-celebration": {
     product: { top: "#f6ead8", bottom: "#e7d2b4" },
     wide: { top: "#efe0ca", bottom: "#dcc2a0", table: "#b98f6a" },
@@ -166,6 +193,11 @@ const LOOKS: Record<string, { product: Backdrop; wide: Backdrop; hero: string }>
       { item: "cookie", x: 150, y: 960, s: 0.78, turn: 20 },
       { item: "cookie", x: 1330, y: 360, s: 0.7, turn: -20 },
     ]),
+  },
+  "bakery-cocoa": {
+    product: null,
+    wide: { top: "#5a2f1f", bottom: "#2d150e", table: "#8a5334" },
+    hero: scene(1000, 1000, null, [{ item: "stack", x: 500, y: 520, s: 1.9 }]),
   },
   "bakery-pop": {
     product: { top: "#ffb27a", bottom: "#ee6a2c" },

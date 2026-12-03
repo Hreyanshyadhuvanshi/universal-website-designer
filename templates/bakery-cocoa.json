@@ -1,0 +1,448 @@
+{
+  "id": "bakery-cocoa",
+  "name": "Cocoa",
+  "version": "1.0.0",
+  "description": "Dark chocolate opening with a large product picture and a dripping edge, colourful product tiles and a story section.",
+  "style": "hospitality",
+  "supportedIndustries": [
+    "bakery",
+    "cafe",
+    "sweet-shop",
+    "cloud-kitchen"
+  ],
+  "supportedModes": [
+    "static",
+    "catalogue"
+  ],
+  "optionalModules": [
+    "product-catalogue",
+    "portfolio"
+  ],
+  "theme": {
+    "mode": "light",
+    "colors": {
+      "bg": "#fff5ea",
+      "surface": "#ffdcc3",
+      "text": "#2d150e",
+      "muted": "#6b4a3c",
+      "primary": "#3b1c12",
+      "onPrimary": "#fff3e4",
+      "accent": "#f6c445",
+      "border": "#f0d1b9"
+    },
+    "fonts": {
+      "heading": "manrope",
+      "body": "dm-sans"
+    },
+    "radius": 16,
+    "shadow": "soft",
+    "density": "comfortable",
+    "buttons": "rounded",
+    "headingWeight": 800,
+    "headingCase": "none",
+    "backdrop": "plain"
+  },
+  "header": {
+    "variant": "solid",
+    "cta": {
+      "label": {
+        "en": "Order now",
+        "hi": "ऑर्डर करें"
+      },
+      "href": "page:contact"
+    }
+  },
+  "footer": {
+    "variant": "solid",
+    "note": ""
+  },
+  "features": {
+    "serviceDetailPages": false
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": "",
+      "navLabel": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "title": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "variant": "spotlight",
+          "props": {
+            "primary": {
+              "label": {
+                "en": "Order now",
+                "hi": "ऑर्डर करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "See our bakes",
+                "hi": "हमारे आइटम देखें"
+              },
+              "href": "page:products"
+            }
+          }
+        },
+        {
+          "id": "bakes",
+          "type": "products",
+          "variant": "tiles",
+          "props": {
+            "title": {
+              "en": "Explore our bakes",
+              "hi": "देखिए हमारे आइटम"
+            },
+            "text": {
+              "en": "Choose a favourite and send us a message.",
+              "hi": "अपनी पसंद चुनिए और हमें संदेश भेजिए।"
+            },
+            "limit": 4,
+            "primary": {
+              "label": {
+                "en": "See all",
+                "hi": "सभी देखें"
+              },
+              "href": "page:products"
+            }
+          }
+        },
+        {
+          "id": "story",
+          "type": "about",
+          "variant": "story",
+          "props": {
+            "title": {
+              "en": "Our story",
+              "hi": "हमारी कहानी"
+            },
+            "primary": {
+              "label": {
+                "en": "More about us",
+                "hi": "हमारे बारे में और"
+              },
+              "href": "page:about"
+            }
+          }
+        },
+        {
+          "id": "choices",
+          "type": "highlights",
+          "variant": "orbit",
+          "props": {
+            "title": {
+              "en": "For every moment",
+              "hi": "हर मौके के लिए"
+            }
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "variant": "grid",
+          "props": {
+            "title": {
+              "en": "Gallery",
+              "hi": "गैलरी"
+            },
+            "limit": 6
+          }
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "What people say",
+              "hi": "लोग क्या कहते हैं"
+            }
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "panel",
+          "props": {
+            "title": {
+              "en": "Something sweet in mind?",
+              "hi": "कुछ मीठा सोचा है?"
+            },
+            "text": {
+              "en": "Tell us what you would like and we will get back to you.",
+              "hi": "आपको क्या चाहिए बताइए, हम आपसे संपर्क करेंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Order now",
+                "hi": "ऑर्डर करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "slug": "bakes",
+      "navLabel": {
+        "en": "Our bakes",
+        "hi": "हमारे बेकरी आइटम"
+      },
+      "title": {
+        "en": "Our bakes",
+        "hi": "हमारे बेकरी आइटम"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Our bakes",
+              "hi": "हमारे बेकरी आइटम"
+            }
+          }
+        },
+        {
+          "id": "list",
+          "type": "products",
+          "variant": "tiles",
+          "props": {}
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "variant": "accordion",
+          "props": {
+            "title": {
+              "en": "Common questions",
+              "hi": "आम सवाल"
+            }
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "panel",
+          "props": {
+            "title": {
+              "en": "Something sweet in mind?",
+              "hi": "कुछ मीठा सोचा है?"
+            },
+            "text": {
+              "en": "Tell us what you would like and we will get back to you.",
+              "hi": "आपको क्या चाहिए बताइए, हम आपसे संपर्क करेंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Order now",
+                "hi": "ऑर्डर करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ],
+      "requires": "products"
+    },
+    {
+      "id": "gallery",
+      "slug": "gallery",
+      "navLabel": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "title": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Gallery",
+              "hi": "गैलरी"
+            }
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "variant": "grid",
+          "props": {}
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "panel",
+          "props": {
+            "title": {
+              "en": "Something sweet in mind?",
+              "hi": "कुछ मीठा सोचा है?"
+            },
+            "text": {
+              "en": "Tell us what you would like and we will get back to you.",
+              "hi": "आपको क्या चाहिए बताइए, हम आपसे संपर्क करेंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Order now",
+                "hi": "ऑर्डर करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ],
+      "requires": "gallery"
+    },
+    {
+      "id": "about",
+      "slug": "about",
+      "navLabel": {
+        "en": "About",
+        "hi": "परिचय"
+      },
+      "title": {
+        "en": "About us",
+        "hi": "हमारे बारे में"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "band",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "title": {
+              "en": "About us",
+              "hi": "हमारे बारे में"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "split",
+          "props": {}
+        },
+        {
+          "id": "highlights",
+          "type": "highlights",
+          "variant": "grid",
+          "props": {}
+        },
+        {
+          "id": "team",
+          "type": "team",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "Our team",
+              "hi": "हमारी टीम"
+            }
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "panel",
+          "props": {
+            "title": {
+              "en": "Something sweet in mind?",
+              "hi": "कुछ मीठा सोचा है?"
+            },
+            "text": {
+              "en": "Tell us what you would like and we will get back to you.",
+              "hi": "आपको क्या चाहिए बताइए, हम आपसे संपर्क करेंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Order now",
+                "hi": "ऑर्डर करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "slug": "contact",
+      "navLabel": {
+        "en": "Contact",
+        "hi": "संपर्क"
+      },
+      "title": {
+        "en": "Contact us",
+        "hi": "संपर्क करें"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Contact us",
+              "hi": "संपर्क करें"
+            }
+          }
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "variant": "cards",
+          "props": {}
+        }
+      ]
+    }
+  ]
+}

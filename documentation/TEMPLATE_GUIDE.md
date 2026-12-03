@@ -11,7 +11,7 @@ Rules:
 
 Using an external design as a reference (for example a Dribbble shot chosen by the owner): take only general ideas such as mood, layout and section order. Never copy its photographs, drawings, names, text or code, and browse at human pace (the site's terms forbid scraping).
 
-Layouts added for bakeries: hero `poster` (giant business name, cut-out picture, first two highlights as stickers), `feature` (headline beside photo, first product as a small card), `overlap` (large photo with a headline card).
+Layouts added for bakeries: hero `poster` (giant business name, cut-out picture, first two highlights as stickers), `feature` (headline beside photo, first product as a small card), `overlap` (large photo with a headline card), `spotlight` (dark opening with contact details, centred product and a dripping edge).
 
 Import / export: copy the JSON file. Creating a template from a customer project is not built yet.
 
