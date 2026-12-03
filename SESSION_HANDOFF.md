@@ -1,7 +1,7 @@
 # Session handoff — 2026-12-03 (bakery designs)
 
 ## Where things stand
-Phases 0–1 done, Phase 2 working. Four bakery designs (`bakery-celebration`, `bakery-hearth`, `bakery-pop`, `bakery-cocoa`) added and committed; the owner has not reviewed them yet. Details: `PROJECT_STATUS.md`. No server or job is left running.
+Phases 0–1 done, Phase 2 working. Four bakery designs (`bakery-celebration`, `bakery-hearth`, `bakery-pop`, `bakery-cocoa`) added and committed; **the owner accepted them** (2026-12-03). Details: `PROJECT_STATUS.md`. No server or job is left running.
 
 Phase 3 was started in a separate session and **stopped on the owner's request**. Its unfinished work is still uncommitted: `packages/site-kit/src/server/` and rows in `documentation/DECISION_LOG.md`. Do not delete it. It makes `npm run typecheck` fail (missing `./http`, `./app`).
 
@@ -14,9 +14,9 @@ Phase 3 was started in a separate session and **stopped on the owner's request**
 Shortlist Dribbble references for one industry → owner picks → build original layouts → previews → owner feedback. Reference only; never copy pictures, names, text or code. Bakery shortlist picks: Anthony Animates (Celebration), Jebin Akter JOVELLE (Hearth), Joy Saha (Pop), and Laiba Farooq shot 27767667 added by the owner (Cocoa).
 
 ## Next exact task
-1. Apply the owner's feedback on the four bakery designs (`packages/site-kit/src/sections`, `templates/bakery-*.json`, `scripts/bakery-art.ts`), then `npx tsx scripts/template-check.ts <id>` and look at the previews. If the owner supplies or approves photographs, preview with them.
-2. Offered, not yet requested: design gallery with large previews in the dashboard wizard; the same method for the next industry.
-3. Then resume Phase 3 from the uncommitted files (stack decision is in `documentation/DECISION_LOG.md`).
+1. Resume Phase 3 from the uncommitted files once the owner says so (stack decision is in `documentation/DECISION_LOG.md`).
+2. When real bakery photographs are available, preview the bakery designs with them.
+3. Offered, not yet requested: larger design previews in the dashboard wizard; the same design method for the next industry.
 
 ## Traps
 - Automated QC does not judge looks; always view screenshots.

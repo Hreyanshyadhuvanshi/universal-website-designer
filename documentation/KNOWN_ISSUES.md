@@ -3,7 +3,7 @@
 0. **Phase 3 is paused half-way and uncommitted:** `packages/site-kit/src/server/` and new rows in `documentation/DECISION_LOG.md`. `contract.ts` imports `./http` and `./app`, which do not exist yet, so `npm run typecheck` and `npm run check` fail until Phase 3 is finished or the folder is set aside. Lint and tests pass.
 1. Only static and catalogue modes. No backend, database, admin panel, booking, cart or payments.
 2. No visual editor; changes through the wizard or JSON.
-3. Template previews were reviewed by Claude only; the owner has not approved the designs. Inner pages were not all reviewed by eye.
+3. The owner accepted the four bakery designs on 2026-12-03. The other 12 templates have only been reviewed by Claude. Inner pages were not all reviewed by eye.
 3a. Bakery designs were previewed with drawings, not photographs; check them again with real bakery photos. The `poster` layout looks best with a cut-out (transparent background) product picture. There is no cart: ordering goes through the contact page or WhatsApp.
 4. Hindi interface labels and template headings were written by AI and need a Hindi proof-read.
 5. Lighthouse not run. Host configurations and Dockerfile untested.

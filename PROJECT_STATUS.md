@@ -21,10 +21,11 @@ Measured machine times: generation 0.6–1.2 s, quality check 6–9 s, export wi
 - **Built, not tested live:** Netlify/Vercel/nginx/Docker configurations, enquiry form with an external service, "mark delivered/published".
 - **Started, paused:** Phase 3 dynamic backend (uncommitted, not working yet).
 - **Not built:** customer admin, visual editor, booking, e-commerce, AI generator, deployment centre, quotations/invoices, upgrades, Lighthouse.
-- **Not production-ready yet:** needs the owner's design review, Hindi proof-reading and a first real customer trial.
+- **Not production-ready yet:** needs Hindi proof-reading, a check with real photographs and a first real customer trial.
 
 ## Waiting on the owner
-- Look at the four bakery designs (`templates/previews/bakery-*.jpg`, `logs/bakery-designs.jpg`) and the other previews; give design feedback.
+- Bakery designs: accepted by the owner on 2026-12-03. Still open: feedback on the other 12 templates and the demo site.
+- Decide when to resume Phase 3.
 - No real customer export has been approved; the demo export is a DRAFT on purpose.
 
 See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (demo), CLIENT-0002 (archived dashboard test).
