@@ -1,0 +1,32 @@
+[
+  {
+    "id": "manufacturer",
+    "name": "Manufacturer",
+    "category": "Manufacturing and Wholesale",
+    "schemaType": "Organization",
+    "templates": [
+      "industry-forge",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "product-catalogue"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "distributor",
+    "name": "Distributor or wholesaler",
+    "category": "Manufacturing and Wholesale",
+    "schemaType": "WholesaleStore",
+    "templates": [
+      "industry-forge",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "product-catalogue"
+    ],
+    "complianceNotes": []
+  }
+]

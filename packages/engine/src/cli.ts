@@ -1,0 +1,108 @@
+/** Command line interface: npm run uwe -- <command> */
+import { dirname, resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { exportProject } from "@uwe/export-engine";
+import { runQc } from "@uwe/quality-engine";
+import { startStaticServer } from "@uwe/site-kit/node/serve";
+import { readJson } from "./paths";
+import { approve, backupProject, buildPreview, createProject, generate, listBackups, listProjects, metrics, previewDir, restoreBackup, setArchived } from "./project";
+import { componentCatalogue, loadIndustries, loadModules, loadTemplates } from "./registries";
+
+const HELP = `Usage: npm run uwe -- <command>
+  new --file <details.json>        create a customer project
+  generate <id> [--overwrite]      generate the website
+  preview <id> [--port 4321]       build and serve locally
+  qc <id>                          run quality control
+  approve <id> --by "<name>"       record human approval of the checked version
+  export <id> [--draft]            create and verify the delivery ZIP
+  backup <id> | backups <id> | restore <id> --file <name>
+  archive <id> | unarchive <id>
+  list | metrics | industries | templates | modules | components`;
+
+async function main(): Promise<void> {
+  const { positionals, values } = parseArgs({ allowPositionals: true, options: { file: { type: "string" }, by: { type: "string" }, port: { type: "string" }, draft: { type: "boolean" }, overwrite: { type: "boolean" } } });
+  const [command, id = ""] = positionals;
+  const need = (value: string | undefined, what: string) => {
+    if (!value) throw new Error(`Missing ${what}.\n${HELP}`);
+    return value;
+  };
+  switch (command) {
+    case "new": {
+      const file = resolve(need(values.file, "--file"));
+      const record = createProject(readJson(file), { importFrom: dirname(file) });
+      console.log(`Created ${record.id} (${record.businessName})`);
+      break;
+    }
+    case "generate": {
+      const record = await generate(need(id, "project id"), { overwrite: values.overwrite });
+      console.log(`Generated ${record.id} in ${record.timings.generationMs} ms`);
+      for (const note of record.generated?.notes ?? []) console.log(`  note: ${note}`);
+      break;
+    }
+    case "preview": {
+      buildPreview(need(id, "project id"), "/");
+      const { url } = await startStaticServer(previewDir(id), Number(values.port ?? 4321));
+      console.log(`Preview of ${id}: ${url}  (Ctrl+C to stop)`);
+      break;
+    }
+    case "qc": {
+      const report = await runQc(need(id, "project id"));
+      for (const c of report.checks) console.log(`${c.result.padEnd(14)} ${c.name}${c.result === "PASS" ? "" : ` — ${c.detail}`}`);
+      console.log(`Delivery ready (automated): ${report.deliveryReady ? "YES" : "NO"}`);
+      if (!report.deliveryReady) process.exitCode = 2;
+      break;
+    }
+    case "approve": {
+      approve(need(id, "project id"), need(values.by, "--by"));
+      console.log("Approval recorded");
+      break;
+    }
+    case "export": {
+      const result = await exportProject(need(id, "project id"), { draft: values.draft });
+      for (const c of result.checks) console.log(`${c.result.padEnd(14)} ${c.name} — ${c.detail}`);
+      console.log(`${result.verified ? "Verified" : "FAILED"}: ${result.zip} (${(result.durationMs / 1000).toFixed(1)} s)`);
+      if (!result.verified) process.exitCode = 2;
+      break;
+    }
+    case "backup":
+      console.log(backupProject(need(id, "project id")));
+      break;
+    case "backups":
+      console.log(listBackups(need(id, "project id")).join("\n") || "no backups");
+      break;
+    case "restore":
+      restoreBackup(need(id, "project id"), need(values.file, "--file"));
+      console.log("Restored");
+      break;
+    case "archive":
+    case "unarchive":
+      setArchived(need(id, "project id"), command === "archive");
+      console.log("Done");
+      break;
+    case "list":
+      for (const p of listProjects()) console.log(`${p.id}  ${p.status.padEnd(10)} ${p.businessName}${p.archived ? " (archived)" : ""}`);
+      break;
+    case "metrics":
+      console.log(metrics());
+      break;
+    case "industries":
+      for (const i of loadIndustries()) console.log(`${i.id.padEnd(24)} ${i.category}`);
+      break;
+    case "templates":
+      for (const t of loadTemplates()) console.log(`${t.id.padEnd(20)} ${t.name} — ${t.description}`);
+      break;
+    case "modules":
+      for (const m of loadModules()) console.log(`${m.id.padEnd(22)} ${m.status.padEnd(10)} phase ${m.phase}`);
+      break;
+    case "components":
+      for (const c of componentCatalogue()) console.log(`${c.type.padEnd(14)} ${c.variants.join(", ")}`);
+      break;
+    default:
+      console.log(HELP);
+  }
+}
+
+main().catch((error: Error) => {
+  console.error(error.message);
+  process.exit(1);
+});

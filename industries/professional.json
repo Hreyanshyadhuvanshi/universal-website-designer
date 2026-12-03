@@ -1,0 +1,160 @@
+[
+  {
+    "id": "lawyer",
+    "name": "Lawyer",
+    "category": "Professional Services",
+    "schemaType": "LegalService",
+    "templates": [
+      "counsel-classic",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Advocate advertising is restricted in India (Bar Council of India rules); have the customer approve all wording."
+    ]
+  },
+  {
+    "id": "chartered-accountant",
+    "name": "Chartered accountant",
+    "category": "Professional Services",
+    "schemaType": "AccountingService",
+    "templates": [
+      "counsel-classic",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Check professional body and regulator rules for advertising financial or insurance services."
+    ]
+  },
+  {
+    "id": "financial-consultant",
+    "name": "Financial consultant",
+    "category": "Professional Services",
+    "schemaType": "FinancialService",
+    "templates": [
+      "counsel-classic",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Check professional body and regulator rules for advertising financial or insurance services."
+    ]
+  },
+  {
+    "id": "insurance-agent",
+    "name": "Insurance agent",
+    "category": "Professional Services",
+    "schemaType": "InsuranceAgency",
+    "templates": [
+      "counsel-classic",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Check professional body and regulator rules for advertising financial or insurance services."
+    ]
+  },
+  {
+    "id": "architect",
+    "name": "Architect",
+    "category": "Professional Services",
+    "schemaType": "ProfessionalService",
+    "templates": [
+      "counsel-classic",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "engineer",
+    "name": "Engineer",
+    "category": "Professional Services",
+    "schemaType": "ProfessionalService",
+    "templates": [
+      "counsel-classic",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "interior-designer",
+    "name": "Interior designer",
+    "category": "Professional Services",
+    "schemaType": "ProfessionalService",
+    "templates": [
+      "counsel-classic",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "business-consultant",
+    "name": "Business consultant",
+    "category": "Professional Services",
+    "schemaType": "ProfessionalService",
+    "templates": [
+      "counsel-classic",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "freelancer",
+    "name": "Freelancer",
+    "category": "Professional Services",
+    "schemaType": "ProfessionalService",
+    "templates": [
+      "counsel-classic",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "marketing-agency",
+    "name": "Marketing agency",
+    "category": "Professional Services",
+    "schemaType": "ProfessionalService",
+    "templates": [
+      "counsel-classic",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  }
+]

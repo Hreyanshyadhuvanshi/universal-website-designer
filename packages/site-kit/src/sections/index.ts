@@ -1,0 +1,23 @@
+/**
+ * Component registry. The export engine regenerates this file so that a delivered
+ * website contains only the sections it actually uses.
+ */
+import type { SectionDef } from "../context";
+import { section as about } from "./about";
+import { section as contact } from "./contact";
+import { section as cta } from "./cta";
+import { section as faq } from "./faq";
+import { section as gallery } from "./gallery";
+import { section as hero } from "./hero";
+import { section as highlights } from "./highlights";
+import { section as menu } from "./menu";
+import { section as pagehead } from "./pagehead";
+import { section as products } from "./products";
+import { section as services } from "./services";
+import { section as steps } from "./steps";
+import { section as team } from "./team";
+import { section as testimonials } from "./testimonials";
+
+export const registry: Record<string, SectionDef> = Object.fromEntries(
+  [hero, pagehead, about, services, products, menu, highlights, steps, gallery, team, testimonials, faq, cta, contact].map((s) => [s.type, s]),
+);

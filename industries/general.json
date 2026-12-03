@@ -1,0 +1,94 @@
+[
+  {
+    "id": "general-business",
+    "name": "General business",
+    "category": "Organisations and General",
+    "schemaType": "LocalBusiness",
+    "templates": [
+      "business-modern",
+      "counsel-classic"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "startup",
+    "name": "Startup",
+    "category": "Organisations and General",
+    "schemaType": "Organization",
+    "templates": [
+      "business-modern",
+      "counsel-classic"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "corporate",
+    "name": "Corporate company",
+    "category": "Organisations and General",
+    "schemaType": "Corporation",
+    "templates": [
+      "business-modern",
+      "counsel-classic"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "ngo",
+    "name": "NGO",
+    "category": "Organisations and General",
+    "schemaType": "NGO",
+    "templates": [
+      "business-modern",
+      "counsel-classic"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Verify registration and donation-related disclosure requirements."
+    ]
+  },
+  {
+    "id": "religious-organisation",
+    "name": "Religious organisation",
+    "category": "Organisations and General",
+    "schemaType": "Organization",
+    "templates": [
+      "business-modern",
+      "counsel-classic"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "custom",
+    "name": "Custom (any other business)",
+    "category": "Organisations and General",
+    "schemaType": "LocalBusiness",
+    "templates": [
+      "business-modern",
+      "counsel-classic"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  }
+]

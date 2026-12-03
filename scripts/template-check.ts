@@ -1,0 +1,46 @@
+/**
+ * Generates every template with fictional sample content in a temporary data folder,
+ * runs the full quality check on each and stores a preview image per template.
+ */
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { launchBrowser } from "../packages/quality-engine/src/browser";
+import { ENGINE_ROOT } from "@uwe/engine/paths";
+import { createProject, generate, originalsDir, previewDir, updateInput, getInput } from "@uwe/engine/project";
+import { loadTemplates } from "@uwe/engine/registries";
+import { runQc } from "@uwe/quality-engine";
+import { startStaticServer } from "@uwe/site-kit/node/serve";
+import { sampleArt, sampleInput } from "./sample";
+
+const work = mkdtempSync(join(tmpdir(), "uwe-templates-"));
+process.env.UWE_DATA_DIR = work;
+const previews = join(ENGINE_ROOT, "templates", "previews");
+mkdirSync(previews, { recursive: true });
+const only = process.argv[2];
+let failures = 0;
+try {
+  for (const template of loadTemplates().filter((t) => !only || t.id === only)) {
+    const record = createProject(sampleInput(template));
+    for (const [name, svg] of sampleArt(template)) writeFileSync(join(originalsDir(record.id), name), svg);
+    updateInput(record.id, { ...getInput(record.id), heroImage: "hero.svg", aboutImage: "about.svg", gallery: [1, 2, 3].map((n) => ({ image: `work-${n}.svg`, caption: `Sample artwork ${n}` })) });
+    await generate(record.id);
+    const report = await runQc(record.id);
+    const problems = report.checks.filter((c) => c.result === "FAIL" || (c.result === "WARNING" && c.area !== "Content"));
+    if (!report.deliveryReady) failures++;
+    console.log(`${template.id.padEnd(18)} ${report.deliveryReady ? "ok  " : "FAIL"} ${report.counts.PASS} pass, ${report.counts.WARNING} warning, ${report.counts.FAIL} fail`);
+    for (const p of problems) console.log(`    ${p.result} ${p.name}: ${p.detail}`);
+    const browser = await launchBrowser();
+    const { server, url } = await startStaticServer(previewDir(record.id));
+    if (browser) {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+      await page.goto(url, { waitUntil: "networkidle" });
+      await page.screenshot({ path: join(previews, `${template.id}.jpg`), type: "jpeg", quality: 72 });
+      await browser.close();
+    }
+    server.close();
+  }
+} finally {
+  rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+}
+process.exitCode = failures ? 2 : 0;

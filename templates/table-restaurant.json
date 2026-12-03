@@ -1,0 +1,437 @@
+{
+  "id": "table-restaurant",
+  "name": "Table",
+  "version": "1.0.0",
+  "description": "Warm dark theme with a full-width opening and a two-column menu for food businesses.",
+  "style": "hospitality",
+  "supportedIndustries": [
+    "restaurant",
+    "cafe",
+    "bakery",
+    "sweet-shop",
+    "catering",
+    "cloud-kitchen"
+  ],
+  "supportedModes": [
+    "static",
+    "catalogue"
+  ],
+  "optionalModules": [
+    "restaurant-menu",
+    "portfolio"
+  ],
+  "theme": {
+    "mode": "dark",
+    "colors": {
+      "bg": "#17120f",
+      "surface": "#221a15",
+      "text": "#f7eee3",
+      "muted": "#c3b2a2",
+      "primary": "#e4a44c",
+      "onPrimary": "#1d1205",
+      "accent": "#8d3b2a",
+      "border": "#3a2d24"
+    },
+    "fonts": {
+      "heading": "fraunces",
+      "body": "dm-sans"
+    },
+    "radius": 8,
+    "shadow": "strong",
+    "density": "comfortable",
+    "buttons": "rounded",
+    "headingWeight": 600,
+    "headingCase": "none",
+    "backdrop": "plain"
+  },
+  "header": {
+    "variant": "classic",
+    "cta": {
+      "label": {
+        "en": "Contact us",
+        "hi": "संपर्क करें"
+      },
+      "href": "page:contact"
+    }
+  },
+  "footer": {
+    "variant": "centered",
+    "note": ""
+  },
+  "features": {
+    "serviceDetailPages": false
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": "",
+      "navLabel": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "title": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "variant": "cover",
+          "props": {
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "Menu",
+                "hi": "मेन्यू"
+              },
+              "href": "page:menu"
+            }
+          }
+        },
+        {
+          "id": "offer",
+          "type": "menu",
+          "variant": "columns",
+          "props": {
+            "title": {
+              "en": "Menu",
+              "hi": "मेन्यू"
+            },
+            "limit": 4,
+            "primary": {
+              "label": {
+                "en": "See all",
+                "hi": "सभी देखें"
+              },
+              "href": "page:menu"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "split",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "primary": {
+              "label": {
+                "en": "More about us",
+                "hi": "हमारे बारे में और"
+              },
+              "href": "page:about"
+            },
+            "tone": "default"
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "variant": "grid",
+          "props": {
+            "title": {
+              "en": "Gallery",
+              "hi": "गैलरी"
+            },
+            "limit": 6
+          }
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "What people say",
+              "hi": "लोग क्या कहते हैं"
+            }
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "slug": "about",
+      "navLabel": {
+        "en": "About",
+        "hi": "परिचय"
+      },
+      "title": {
+        "en": "About us",
+        "hi": "हमारे बारे में"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "title": {
+              "en": "About us",
+              "hi": "हमारे बारे में"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "split",
+          "props": {}
+        },
+        {
+          "id": "highlights",
+          "type": "highlights",
+          "variant": "grid",
+          "props": {}
+        },
+        {
+          "id": "team",
+          "type": "team",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "Our team",
+              "hi": "हमारी टीम"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu",
+      "slug": "menu",
+      "navLabel": {
+        "en": "Menu",
+        "hi": "मेन्यू"
+      },
+      "title": {
+        "en": "Menu",
+        "hi": "मेन्यू"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Menu",
+              "hi": "मेन्यू"
+            }
+          }
+        },
+        {
+          "id": "offer",
+          "type": "menu",
+          "variant": "columns",
+          "props": {}
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "variant": "accordion",
+          "props": {
+            "title": {
+              "en": "Common questions",
+              "hi": "आम सवाल"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "slug": "gallery",
+      "navLabel": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "title": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Gallery",
+              "hi": "गैलरी"
+            }
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "variant": "grid",
+          "props": {}
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ],
+      "requires": "gallery"
+    },
+    {
+      "id": "contact",
+      "slug": "contact",
+      "navLabel": {
+        "en": "Contact",
+        "hi": "संपर्क"
+      },
+      "title": {
+        "en": "Contact us",
+        "hi": "संपर्क करें"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Contact us",
+              "hi": "संपर्क करें"
+            }
+          }
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "variant": "split",
+          "props": {}
+        }
+      ]
+    }
+  ]
+}

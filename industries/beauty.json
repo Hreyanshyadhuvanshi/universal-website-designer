@@ -1,0 +1,77 @@
+[
+  {
+    "id": "salon",
+    "name": "Salon",
+    "category": "Beauty and Fitness",
+    "schemaType": "HairSalon",
+    "templates": [
+      "atelier-salon",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "spa",
+    "name": "Spa",
+    "category": "Beauty and Fitness",
+    "schemaType": "DaySpa",
+    "templates": [
+      "atelier-salon",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "beauty-parlour",
+    "name": "Beauty parlour",
+    "category": "Beauty and Fitness",
+    "schemaType": "BeautySalon",
+    "templates": [
+      "atelier-salon",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "gym",
+    "name": "Gym",
+    "category": "Beauty and Fitness",
+    "schemaType": "ExerciseGym",
+    "templates": [
+      "atelier-salon",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "yoga-centre",
+    "name": "Yoga centre",
+    "category": "Beauty and Fitness",
+    "schemaType": "SportsActivityLocation",
+    "templates": [
+      "atelier-salon",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  }
+]

@@ -1,0 +1,77 @@
+[
+  {
+    "id": "hotel",
+    "name": "Hotel",
+    "category": "Hospitality and Travel",
+    "schemaType": "Hotel",
+    "templates": [
+      "stay-resort",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "resort",
+    "name": "Resort",
+    "category": "Hospitality and Travel",
+    "schemaType": "Resort",
+    "templates": [
+      "stay-resort",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "guest-house",
+    "name": "Guest house",
+    "category": "Hospitality and Travel",
+    "schemaType": "LodgingBusiness",
+    "templates": [
+      "stay-resort",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "travel-agency",
+    "name": "Travel agency",
+    "category": "Hospitality and Travel",
+    "schemaType": "TravelAgency",
+    "templates": [
+      "stay-resort",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "taxi-service",
+    "name": "Taxi and car rental",
+    "category": "Hospitality and Travel",
+    "schemaType": "TaxiService",
+    "templates": [
+      "stay-resort",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  }
+]

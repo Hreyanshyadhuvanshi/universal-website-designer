@@ -1,0 +1,155 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { importList, parseCsv } from "@uwe/engine/importers";
+import { parseInput } from "@uwe/engine/input";
+import * as projects from "@uwe/engine/project";
+import { assertModulesAvailable, componentCatalogue, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
+import { scanTree } from "@uwe/quality-engine/scan";
+import { parseSite } from "@uwe/site-kit/schema";
+import { contrastRatio, withBrandColors } from "@uwe/site-kit/theme";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { fromText, parseList, parseMenu } from "../apps/agency-dashboard/web/form";
+import { fullInput, minimalInput, tempData } from "./helpers";
+
+let data: ReturnType<typeof tempData>;
+beforeAll(() => {
+  data = tempData();
+});
+afterAll(() => data.cleanup());
+
+const read = (id: string, file: string) => readFileSync(join(projects.previewDir(id), file), "utf8");
+
+describe("registries", () => {
+  it("has at least 12 templates and 50 industries with valid references", () => {
+    const templates = loadTemplates();
+    const industries = loadIndustries();
+    const modules = new Set(loadModules().map((m) => m.id));
+    const components = new Map(componentCatalogue().map((c) => [c.type, c.variants]));
+    expect(templates.length).toBeGreaterThanOrEqual(12);
+    expect(industries.length).toBeGreaterThanOrEqual(50);
+    for (const i of industries) {
+      for (const t of i.templates) expect(templates.map((x) => x.id)).toContain(t);
+      for (const m of i.modules) expect(modules).toContain(m);
+    }
+    for (const t of templates) for (const s of t.pages.flatMap((p) => p.sections)) expect(components.get(s.type), `${t.id} ${s.type}`).toContain(s.variant);
+  });
+
+  it("resolves module dependencies and refuses unbuilt or circular ones", () => {
+    const ids = resolveModules(["appointment-booking"]).map((m) => m.id);
+    expect(ids.indexOf("staff-management")).toBeLessThan(ids.indexOf("appointment-booking"));
+    expect(() => assertModulesAvailable(resolveModules(["appointment-booking"]))).toThrow(/not built yet/);
+    expect(() => resolveModules(["nope"])).toThrow(/Unknown module/);
+    const loop = (id: string, dep: string) => ({ id, dependencies: [dep] }) as ModuleDef;
+    expect(() => resolveModules(["a"], [loop("a", "b"), loop("b", "a")])).toThrow(/Circular/);
+  });
+});
+
+describe("generation", () => {
+  it("never invents missing business facts", async () => {
+    const { id } = projects.createProject(minimalInput);
+    await projects.generate(id);
+    const site = projects.getSite(id);
+    expect(site.business.phone).toBe("");
+    expect(site.business.email).toBe("");
+    expect(site.content.testimonials).toEqual([]);
+    projects.buildPreview(id);
+    const home = read(id, "index.html");
+    expect(home).toContain("data-placeholder");
+    expect(home).not.toContain("What people say");
+    expect(site.pages.some((p) => p.id === "gallery")).toBe(false);
+  });
+
+  it("escapes customer text and refuses script links", async () => {
+    const { id } = projects.createProject({ ...fullInput, businessName: '<script>alert("x")</script>' });
+    await projects.generate(id);
+    projects.buildPreview(id);
+    expect(read(id, "index.html")).not.toContain('<script>alert("x")');
+    const site = projects.getSite(id);
+    expect(() => parseSite({ ...site, business: { ...site.business, mapUrl: "javascript:alert(1)" } })).toThrow(/http/);
+    expect(() => parseSite({ ...site, pages: site.pages.filter((p) => p.slug !== "") })).toThrow(/home page/);
+  });
+
+  it("creates a Hindi version with language links", async () => {
+    const { id } = projects.createProject({ ...fullInput, languages: ["en", "hi"], tagline: { en: "Hello", hi: "नमस्ते" } });
+    await projects.generate(id);
+    projects.buildPreview(id);
+    expect(read(id, "hi/index.html")).toContain('<html lang="hi">');
+    expect(read(id, "hi/index.html")).toContain("नमस्ते");
+    expect(read(id, "index.html")).toContain('hrefLang="hi"');
+  });
+
+  it("refuses website modes that do not exist yet", async () => {
+    const { id } = projects.createProject({ ...fullInput, mode: "ecommerce" });
+    await expect(projects.generate(id)).rejects.toThrow(/not built yet/);
+  });
+
+  it("keeps brand colours readable", () => {
+    const theme = withBrandColors(loadTemplates()[0]!.theme, { primary: "#8a8a8a" });
+    expect(contrastRatio(theme.colors.primary, theme.colors.onPrimary)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("projects", () => {
+  it("keeps image references inside the project folder", () => {
+    expect(() => parseInput({ ...minimalInput, logo: "../CLIENT-0001/originals/x.png" })).toThrow(/plain file name/);
+    const { id } = projects.createProject(minimalInput);
+    const saved = projects.addUpload(id, "../../evil.png", new Uint8Array([1]));
+    expect(saved).toBe("evil.png");
+    expect(() => projects.addUpload(id, "run.exe", new Uint8Array([1]))).toThrow(/image/);
+    expect(() => projects.getProject("../..")).toThrow(/Invalid project id/);
+  });
+
+  it("does not silently overwrite manual edits or custom CSS", async () => {
+    const { id } = projects.createProject(fullInput);
+    await projects.generate(id);
+    const css = join(projects.siteDir(id), "custom", "custom.css");
+    writeFileSync(css, ".mine{color:red}");
+    const site = projects.getSite(id);
+    site.business.tagline = "Edited by hand";
+    projects.saveSite(id, site);
+    await expect(projects.generate(id)).rejects.toThrow(projects.ConflictError);
+    await projects.generate(id, { overwrite: true });
+    expect(readFileSync(css, "utf8")).toBe(".mine{color:red}");
+    const edited = projects.listVersions(id).find((v) => v.includes("before-generate")) as string;
+    projects.restoreVersion(id, edited);
+    expect(projects.getSite(id).business.tagline).toBe("Edited by hand");
+  });
+
+  it("requires a quality check before approval", async () => {
+    const { id } = projects.createProject(fullInput);
+    await projects.generate(id);
+    expect(() => projects.approve(id, "Tester")).toThrow(/quality check/);
+  });
+
+  it("backs up and restores", () => {
+    const { id } = projects.createProject(fullInput);
+    projects.backupProject(id);
+    const backup = projects.listBackups(id)[0] as string;
+    projects.updateInput(id, { ...fullInput, businessName: "Changed" });
+    projects.restoreBackup(id, backup);
+    expect(projects.getProject(id).businessName).toBe("Test Traders");
+  });
+});
+
+describe("imports and scans", () => {
+  it("reads CSV with quotes and Hindi columns", () => {
+    expect(parseCsv('name,summary\n"A, B","say ""hi"""')).toEqual([{ name: "A, B", summary: 'say "hi"' }]);
+    expect(importList("services", "name,name_hi\nTea,चाय")).toEqual([{ name: { en: "Tea", hi: "चाय" } }]);
+    expect(() => importList("services", "title\nTea")).toThrow(/name/);
+  });
+
+  it("converts wizard text boxes", () => {
+    expect(parseList("services", "Tea // चाय | Hot")[0]).toMatchObject({ name: { en: "Tea", hi: "चाय" }, summary: "Hot", image: "" });
+    expect(parseMenu("# Drinks\nTea | ₹20")[0].items).toHaveLength(1);
+    expect(fromText({ en: "a", hi: "b" })).toBe("a // b");
+  });
+
+  it("detects secrets and local paths", () => {
+    const dir = join(data.dir, "scan");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "a.ts"), `const k = "AKIA${"ABCDEFGHIJKLMNOP"}"; const p = "C:\\\\Users\\\\me";`);
+    const result = scanTree(dir);
+    expect(result.secrets).toHaveLength(1);
+    expect(result.localPaths).toHaveLength(1);
+  });
+});

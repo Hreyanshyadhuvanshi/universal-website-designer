@@ -1,0 +1,20 @@
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"files": {
+		"includes": [
+			"packages/**/*.{ts,tsx}",
+			"apps/*/{server,web}/**/*.{ts,tsx}",
+			"tests/**/*.ts",
+			"scripts/**/*.ts"
+		]
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended",
+			"suspicious": { "noExplicitAny": "off" },
+			"style": { "noNonNullAssertion": "off" }
+		}
+	},
+	"formatter": { "enabled": false }
+}

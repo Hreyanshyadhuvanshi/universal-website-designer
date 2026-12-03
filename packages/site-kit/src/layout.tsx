@@ -1,0 +1,162 @@
+/** Header, footer and the floating WhatsApp button. */
+import { addressLine, digitsForWhatsApp, pagePath, type RenderContext } from "./context";
+import { LOCALE_NAMES } from "./i18n";
+import { Button, Placeholder } from "./parts";
+
+function Brand({ ctx }: { ctx: RenderContext }) {
+  const { business } = ctx.site;
+  const logo = ctx.asset(business.logo);
+  return (
+    <a className="brand" href={ctx.pathUrl(pagePath(ctx.site, ctx.locale, ""))}>
+      {logo ? <img src={logo.src} width={logo.width} height={logo.height} alt={business.name} /> : <span>{business.name}</span>}
+    </a>
+  );
+}
+
+function NavLinks({ ctx }: { ctx: RenderContext }) {
+  return (
+    <ul>
+      {ctx.site.pages
+        .filter((p) => p.inNav)
+        .map((p) => (
+          <li key={p.id}>
+            <a href={ctx.pageUrl(p.id)} aria-current={ctx.page?.id === p.id ? "page" : undefined}>
+              {ctx.t(p.navLabel)}
+            </a>
+          </li>
+        ))}
+    </ul>
+  );
+}
+
+function Languages({ ctx }: { ctx: RenderContext }) {
+  if (ctx.site.locales.list.length < 2) return null;
+  return (
+    <div className="langs">
+      {ctx.site.locales.list.map((loc) => (
+        <a key={loc} lang={loc} hrefLang={loc} aria-current={loc === ctx.locale ? "true" : undefined} href={ctx.pathUrl(pagePath(ctx.site, loc, ctx.page?.slug ?? ""))}>
+          {LOCALE_NAMES[loc] ?? loc}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+export function Header({ ctx }: { ctx: RenderContext }) {
+  const { header, business } = ctx.site;
+  const cta = header.variant === "minimal" ? undefined : header.cta;
+  return (
+    <header className={`site-header header-${header.variant}`}>
+      {header.variant === "bar" ? (
+        <div className="topbar">
+          <div className="wrap">
+            <span>{business.phone ? <a href={ctx.telUrl()}>{business.phone}</a> : <Placeholder ctx={ctx} k="addPhone" />}</span>
+            <span>{business.email ? <a href={`mailto:${business.email}`}>{business.email}</a> : null}</span>
+          </div>
+        </div>
+      ) : null}
+      <div className="wrap header-row">
+        <Brand ctx={ctx} />
+        <nav className="nav-wide" aria-label={ctx.ui("pages")}>
+          <NavLinks ctx={ctx} />
+        </nav>
+        <div className="header-tools">
+          <Languages ctx={ctx} />
+          <Button ctx={ctx} link={cta} />
+          <details className="nav-mobile">
+            <summary>{ctx.ui("menu")}</summary>
+            <nav aria-label={ctx.ui("menu")}>
+              <NavLinks ctx={ctx} />
+              <Button ctx={ctx} link={cta} />
+              <Languages ctx={ctx} />
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function Footer({ ctx, year }: { ctx: RenderContext; year: number }) {
+  const { footer, business } = ctx.site;
+  const social = Object.entries(business.social).filter(([, url]) => url);
+  const socialList = social.length ? (
+    <ul className="social">
+      {social.map(([name, url]) => (
+        <li key={name}>
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            {name === "x" ? "X" : name.charAt(0).toUpperCase() + name.slice(1)}
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : null;
+  const legal = (
+    <p className="legal">
+      © {year} {business.name}. {ctx.ui("rights")} {ctx.t(footer.note)}
+    </p>
+  );
+  if (footer.variant === "compact") {
+    return (
+      <footer className="site-footer footer-compact">
+        <div className="wrap">
+          {legal}
+          {socialList}
+        </div>
+      </footer>
+    );
+  }
+  if (footer.variant === "centered") {
+    return (
+      <footer className="site-footer footer-centered">
+        <div className="wrap">
+          <Brand ctx={ctx} />
+          <nav aria-label={ctx.ui("footerNav")}>
+            <NavLinks ctx={ctx} />
+          </nav>
+          {socialList}
+          {legal}
+        </div>
+      </footer>
+    );
+  }
+  return (
+    <footer className="site-footer footer-columns">
+      <div className="wrap">
+        <div className="cols">
+          <div>
+            <Brand ctx={ctx} />
+            <p>{ctx.t(business.tagline)}</p>
+          </div>
+          <nav aria-label={ctx.ui("footerNav")}>
+            <h2>{ctx.ui("pages")}</h2>
+            <NavLinks ctx={ctx} />
+          </nav>
+          <div>
+            <h2>{ctx.ui("contact")}</h2>
+            <p>{business.phone ? <a href={ctx.telUrl()}>{business.phone}</a> : <Placeholder ctx={ctx} k="addPhone" />}</p>
+            {business.email ? (
+              <p>
+                <a href={`mailto:${business.email}`}>{business.email}</a>
+              </p>
+            ) : null}
+            <p>{addressLine(ctx.t(business.address), business.city)}</p>
+            {socialList}
+          </div>
+        </div>
+        {legal}
+      </div>
+    </footer>
+  );
+}
+
+export function WhatsAppFloat({ ctx }: { ctx: RenderContext }) {
+  if (!ctx.site.features.whatsappButton || !digitsForWhatsApp(ctx.site.business.whatsapp)) return null;
+  return (
+    <aside aria-label={ctx.ui("whatsapp")}>
+      <a className="wa-float" href={ctx.whatsappUrl()} target="_blank" rel="noopener noreferrer">
+        {ctx.ui("whatsapp")}
+      </a>
+    </aside>
+  );
+}

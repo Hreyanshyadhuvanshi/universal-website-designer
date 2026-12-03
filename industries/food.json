@@ -1,0 +1,98 @@
+[
+  {
+    "id": "restaurant",
+    "name": "Restaurant",
+    "category": "Food",
+    "schemaType": "Restaurant",
+    "templates": [
+      "table-restaurant"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "restaurant-menu"
+    ],
+    "complianceNotes": [
+      "Show the FSSAI licence number where required."
+    ]
+  },
+  {
+    "id": "cafe",
+    "name": "Cafe",
+    "category": "Food",
+    "schemaType": "CafeOrCoffeeShop",
+    "templates": [
+      "table-restaurant"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "restaurant-menu"
+    ],
+    "complianceNotes": [
+      "Show the FSSAI licence number where required."
+    ]
+  },
+  {
+    "id": "bakery",
+    "name": "Bakery",
+    "category": "Food",
+    "schemaType": "Bakery",
+    "templates": [
+      "table-restaurant"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "restaurant-menu"
+    ],
+    "complianceNotes": [
+      "Show the FSSAI licence number where required."
+    ]
+  },
+  {
+    "id": "sweet-shop",
+    "name": "Sweet shop",
+    "category": "Food",
+    "schemaType": "FoodEstablishment",
+    "templates": [
+      "table-restaurant"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "restaurant-menu"
+    ],
+    "complianceNotes": [
+      "Show the FSSAI licence number where required."
+    ]
+  },
+  {
+    "id": "catering",
+    "name": "Catering business",
+    "category": "Food",
+    "schemaType": "FoodEstablishment",
+    "templates": [
+      "table-restaurant"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "restaurant-menu"
+    ],
+    "complianceNotes": [
+      "Show the FSSAI licence number where required."
+    ]
+  },
+  {
+    "id": "cloud-kitchen",
+    "name": "Cloud kitchen",
+    "category": "Food",
+    "schemaType": "FoodEstablishment",
+    "templates": [
+      "table-restaurant"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "restaurant-menu"
+    ],
+    "complianceNotes": [
+      "Show the FSSAI licence number where required."
+    ]
+  }
+]

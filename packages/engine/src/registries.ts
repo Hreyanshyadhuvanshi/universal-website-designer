@@ -1,0 +1,134 @@
+/** Industry, template and module registries. Adding a JSON file extends the engine. */
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { registry as sections } from "@uwe/site-kit/sections/index";
+import { linkSchema, pageSchema, textSchema, themeSchema } from "@uwe/site-kit/schema";
+import { z } from "zod";
+import { ENGINE_ROOT, readJson } from "./paths";
+
+export const MODES = ["static", "dynamic", "booking", "ecommerce", "catalogue", "custom"] as const;
+export type Mode = (typeof MODES)[number];
+/** Modes the engine can really generate today. */
+export const AVAILABLE_MODES: readonly Mode[] = ["static", "catalogue"];
+
+export const industrySchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string(),
+  category: z.string(),
+  schemaType: z.string().regex(/^[A-Za-z]+$/),
+  templates: z.array(z.string()).min(1),
+  modules: z.array(z.string()).default([]),
+  complianceNotes: z.array(z.string()).default([]),
+});
+export type Industry = z.infer<typeof industrySchema>;
+
+const templatePageSchema = pageSchema.extend({
+  /** Drop the whole page when this content list is empty. */
+  requires: z.enum(["services", "products", "menu", "team", "gallery", "faqs", "testimonials", "highlights"]).optional(),
+});
+export type TemplatePage = z.infer<typeof templatePageSchema>;
+
+export const templateSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string(),
+  version: z.string(),
+  description: z.string(),
+  style: z.string(),
+  supportedIndustries: z.array(z.string()),
+  supportedModes: z.array(z.enum(MODES)),
+  optionalModules: z.array(z.string()).default([]),
+  theme: themeSchema,
+  header: z.object({ variant: z.enum(["classic", "centered", "bar", "minimal"]), cta: linkSchema.optional() }),
+  footer: z.object({ variant: z.enum(["columns", "centered", "compact"]), note: textSchema.default("") }),
+  features: z.object({ serviceDetailPages: z.boolean().default(false) }).default({ serviceDetailPages: false }),
+  pages: z.array(templatePageSchema).min(1),
+});
+export type Template = z.infer<typeof templateSchema>;
+
+export const moduleSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string(),
+  version: z.string(),
+  status: z.enum(["available", "planned"]),
+  phase: z.number().int(),
+  modes: z.array(z.enum(MODES)),
+  dependencies: z.array(z.string()).default([]),
+  requiredTables: z.array(z.string()).default([]),
+  publicRoutes: z.array(z.string()).default([]),
+  adminRoutes: z.array(z.string()).default([]),
+  permissions: z.array(z.string()).default([]),
+  configSchema: z.record(z.string(), z.string()).default({}),
+  envVars: z.array(z.string()).default([]),
+  apiEndpoints: z.array(z.string()).default([]),
+  migrations: z.array(z.string()).default([]),
+  components: z.array(z.string()).default([]),
+  tests: z.array(z.string()).default([]),
+  documentation: z.string(),
+});
+export type ModuleDef = z.infer<typeof moduleSchema>;
+
+function loadFolder<T extends { id: string }>(folder: string, schema: z.ZodType<T>): T[] {
+  const dir = join(ENGINE_ROOT, folder);
+  if (!existsSync(dir)) return [];
+  const items: T[] = [];
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
+    const raw = readJson(join(dir, file));
+    for (const entry of Array.isArray(raw) ? raw : [raw]) {
+      const parsed = schema.safeParse(entry);
+      if (!parsed.success) throw new Error(`Invalid entry in ${folder}/${file}: ${z.prettifyError(parsed.error)}`);
+      if (items.some((i) => i.id === parsed.data.id)) throw new Error(`Duplicate id "${parsed.data.id}" in ${folder}`);
+      items.push(parsed.data);
+    }
+  }
+  return items;
+}
+
+export const loadIndustries = (): Industry[] => loadFolder("industries", industrySchema);
+export const loadTemplates = (): Template[] => loadFolder("templates", templateSchema);
+export const loadModules = (): ModuleDef[] => loadFolder("modules", moduleSchema);
+
+export function getIndustry(id: string): Industry {
+  const found = loadIndustries().find((i) => i.id === id);
+  if (!found) throw new Error(`Unknown industry "${id}"`);
+  return found;
+}
+
+export function getTemplate(id: string): Template {
+  const found = loadTemplates().find((t) => t.id === id);
+  if (!found) throw new Error(`Unknown template "${id}"`);
+  return found;
+}
+
+export function templateComponents(template: Template): string[] {
+  const used = new Set(template.pages.flatMap((p) => p.sections.map((s) => `${s.type}/${s.variant}`)));
+  return [...used].sort();
+}
+
+export const componentCatalogue = () =>
+  Object.values(sections).map((s) => ({ type: s.type, version: s.version, variants: s.variants, description: s.description }));
+
+/** Add dependencies, detect cycles and refuse modules that are not built yet. */
+export function resolveModules(requested: string[], all: ModuleDef[] = loadModules()): ModuleDef[] {
+  const byId = new Map(all.map((m) => [m.id, m]));
+  const ordered: ModuleDef[] = [];
+  const visiting = new Set<string>();
+  const visit = (id: string, chain: string[]) => {
+    if (ordered.some((m) => m.id === id)) return;
+    const mod = byId.get(id);
+    if (!mod) throw new Error(`Unknown module "${id}"${chain.length ? ` (required by ${chain.at(-1)})` : ""}`);
+    if (visiting.has(id)) throw new Error(`Circular module dependency: ${[...chain, id].join(" → ")}`);
+    visiting.add(id);
+    for (const dep of mod.dependencies) visit(dep, [...chain, id]);
+    visiting.delete(id);
+    ordered.push(mod);
+  };
+  for (const id of requested) visit(id, []);
+  return ordered;
+}
+
+export function assertModulesAvailable(modules: ModuleDef[]): void {
+  const planned = modules.filter((m) => m.status !== "available");
+  if (planned.length) {
+    throw new Error(`These modules are not built yet: ${planned.map((m) => `${m.name} (Phase ${m.phase})`).join(", ")}. Remove them to generate a website now.`);
+  }
+}

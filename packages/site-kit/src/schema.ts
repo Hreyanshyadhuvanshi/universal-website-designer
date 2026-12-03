@@ -1,0 +1,243 @@
+/**
+ * Website configuration schema (the contract between the engine, the visual editor
+ * and every exported website). This file is copied into exported projects, so it may
+ * only import from third-party packages listed in the export package.json.
+ */
+import { z } from "zod";
+
+export const SITE_SCHEMA_VERSION = 1;
+
+/** Plain text, or a per-locale map such as { en: "Services", hi: "सेवाएँ" }. */
+export const textSchema = z.union([z.string(), z.record(z.string(), z.string())]);
+export type LText = z.infer<typeof textSchema>;
+
+const optionalText = textSchema.default("");
+export const localeSchema = z.string().regex(/^[a-z]{2}$/, "locale must be a two letter code");
+export const idSchema = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "use lowercase letters, digits and hyphens");
+
+/** Only http(s) URLs or empty. Blocks javascript:, data: and similar schemes. */
+export const webUrlSchema = z
+  .string()
+  .refine((v) => v === "" || /^https?:\/\/[^\s"'<>]+$/i.test(v), "must start with http:// or https://");
+
+export const emailSchema = z
+  .string()
+  .refine((v) => v === "" || /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(v), "invalid email address");
+
+export const phoneSchema = z
+  .string()
+  .refine((v) => v === "" || /^\+?[0-9 ()-]{6,20}$/.test(v), "invalid phone number");
+
+const colorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, "colour must look like #1a2b3c");
+
+export const assetSchema = z.object({
+  src: z.string().regex(/^assets\/[a-z0-9._-]+$/, "asset path must be inside assets/"),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  variants: z.array(z.object({ src: z.string().regex(/^assets\/[a-z0-9._-]+$/), width: z.number().int().positive() })).default([]),
+  alt: optionalText,
+  license: z.string().default("customer-supplied"),
+});
+export type Asset = z.infer<typeof assetSchema>;
+
+const imageKey = z.string().default("");
+
+export const businessSchema = z.object({
+  name: z.string().trim().min(1, "business name is required"),
+  tagline: optionalText,
+  description: optionalText,
+  logo: imageKey,
+  phone: phoneSchema.default(""),
+  whatsapp: phoneSchema.default(""),
+  email: emailSchema.default(""),
+  address: optionalText,
+  city: z.string().default(""),
+  region: z.string().default(""),
+  postalCode: z.string().default(""),
+  country: z.string().default("IN"),
+  mapUrl: webUrlSchema.default(""),
+  hours: z.array(z.object({ days: textSchema, time: textSchema })).default([]),
+  social: z.partialRecord(z.enum(["facebook", "instagram", "youtube", "linkedin", "x"]), webUrlSchema).default({}),
+});
+export type Business = z.infer<typeof businessSchema>;
+
+export const serviceSchema = z.object({
+  id: idSchema,
+  name: textSchema,
+  summary: optionalText,
+  description: optionalText,
+  price: optionalText,
+  duration: optionalText,
+  image: imageKey,
+});
+export const productSchema = z.object({
+  id: idSchema,
+  name: textSchema,
+  summary: optionalText,
+  price: optionalText,
+  category: optionalText,
+  image: imageKey,
+});
+export const menuGroupSchema = z.object({
+  category: textSchema,
+  items: z.array(z.object({ name: textSchema, price: optionalText, description: optionalText })).min(1),
+});
+export const teamSchema = z.object({ name: textSchema, role: optionalText, bio: optionalText, image: imageKey });
+export const faqSchema = z.object({ q: textSchema, a: textSchema });
+export const testimonialSchema = z.object({ quote: textSchema, name: textSchema, source: optionalText });
+export const gallerySchema = z.object({ image: z.string().min(1), caption: optionalText });
+export const highlightSchema = z.object({ title: textSchema, text: optionalText });
+
+export const contentSchema = z.object({
+  services: z.array(serviceSchema).default([]),
+  products: z.array(productSchema).default([]),
+  menu: z.array(menuGroupSchema).default([]),
+  team: z.array(teamSchema).default([]),
+  faqs: z.array(faqSchema).default([]),
+  testimonials: z.array(testimonialSchema).default([]),
+  gallery: z.array(gallerySchema).default([]),
+  highlights: z.array(highlightSchema).default([]),
+});
+export type Content = z.infer<typeof contentSchema>;
+
+export const FONT_IDS = [
+  "inter",
+  "manrope",
+  "dm-sans",
+  "playfair-display",
+  "fraunces",
+  "lora",
+  "space-grotesk",
+  "oswald",
+] as const;
+export type FontId = (typeof FONT_IDS)[number];
+
+export const themeSchema = z.object({
+  mode: z.enum(["light", "dark"]).default("light"),
+  colors: z.object({
+    bg: colorSchema,
+    surface: colorSchema,
+    text: colorSchema,
+    muted: colorSchema,
+    primary: colorSchema,
+    onPrimary: colorSchema,
+    accent: colorSchema,
+    border: colorSchema,
+  }),
+  fonts: z.object({ heading: z.enum(FONT_IDS), body: z.enum(FONT_IDS) }),
+  radius: z.number().min(0).max(32).default(10),
+  shadow: z.enum(["none", "soft", "strong"]).default("soft"),
+  density: z.enum(["compact", "comfortable", "airy"]).default("comfortable"),
+  buttons: z.enum(["rounded", "pill", "square"]).default("rounded"),
+  headingWeight: z.number().int().min(300).max(900).default(700),
+  headingCase: z.enum(["none", "uppercase"]).default("none"),
+  backdrop: z.enum(["plain", "dots", "grid", "glow"]).default("plain"),
+});
+export type Theme = z.infer<typeof themeSchema>;
+
+export const linkSchema = z.object({
+  label: textSchema,
+  /** "page:<id>", "call", "whatsapp", "email" or an http(s) URL */
+  href: z.string().regex(/^(page:[a-z0-9-]+|call|whatsapp|email|https?:\/\/[^\s"'<>]+)$/, "unsupported link"),
+});
+export type Link = z.infer<typeof linkSchema>;
+
+export const sectionPropsSchema = z
+  .object({
+    eyebrow: textSchema,
+    title: textSchema,
+    text: textSchema,
+    image: z.string(),
+    primary: linkSchema,
+    secondary: linkSchema,
+    items: z.array(z.object({ title: textSchema, text: textSchema.optional() })),
+    limit: z.number().int().positive(),
+    tone: z.enum(["default", "surface", "primary"]),
+  })
+  .partial()
+  .strict();
+export type SectionProps = z.infer<typeof sectionPropsSchema>;
+
+export const sectionSchema = z.object({
+  id: idSchema,
+  type: idSchema,
+  variant: idSchema,
+  props: sectionPropsSchema.default({}),
+});
+export type Section = z.infer<typeof sectionSchema>;
+
+export const pageSchema = z.object({
+  id: idSchema,
+  slug: z.string().regex(/^$|^[a-z0-9]+(-[a-z0-9]+)*$/, "slug may contain lowercase letters, digits and hyphens"),
+  title: textSchema,
+  navLabel: textSchema,
+  description: optionalText,
+  inNav: z.boolean().default(true),
+  sections: z.array(sectionSchema).min(1),
+});
+export type Page = z.infer<typeof pageSchema>;
+
+export const siteSchema = z
+  .object({
+    schemaVersion: z.literal(SITE_SCHEMA_VERSION),
+    siteId: z.string().min(1),
+    business: businessSchema,
+    content: contentSchema,
+    theme: themeSchema,
+    header: z.object({ variant: z.enum(["classic", "centered", "bar", "minimal"]), cta: linkSchema.optional() }),
+    footer: z.object({ variant: z.enum(["columns", "centered", "compact"]), note: optionalText }),
+    locales: z.object({ default: localeSchema, list: z.array(localeSchema).min(1) }),
+    seo: z.object({
+      siteUrl: webUrlSchema.default(""),
+      schemaType: z.string().regex(/^[A-Za-z]+$/).default("LocalBusiness"),
+    }),
+    forms: z.object({ endpoint: webUrlSchema.default("") }).default({ endpoint: "" }),
+    features: z
+      .object({ whatsappButton: z.boolean().default(true), serviceDetailPages: z.boolean().default(false) })
+      .default({ whatsappButton: true, serviceDetailPages: false }),
+    assets: z.record(z.string(), assetSchema).default({}),
+    pages: z.array(pageSchema).min(1),
+  })
+  .superRefine((site, ctx) => {
+    const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+    if (!site.locales.list.includes(site.locales.default)) fail("default locale must be in the locale list");
+    const unique = (values: string[], what: string) => {
+      const seen = new Set<string>();
+      for (const v of values) {
+        if (seen.has(v)) fail(`duplicate ${what}: "${v}"`);
+        seen.add(v);
+      }
+    };
+    unique(site.pages.map((p) => p.id), "page id");
+    unique(site.pages.map((p) => p.slug), "page slug");
+    unique(site.content.services.map((s) => s.id), "service id");
+    unique(site.content.products.map((s) => s.id), "product id");
+    for (const p of site.pages) {
+      unique(p.sections.map((s) => s.id), `section id on page ${p.id}`);
+      if (site.locales.list.includes(p.slug)) fail(`page slug "${p.slug}" collides with a language folder`);
+    }
+    if (!site.pages.some((p) => p.slug === "")) fail("a home page (empty slug) is required");
+    const pageIds = new Set(site.pages.map((p) => p.id));
+    const links = [site.header.cta, ...site.pages.flatMap((p) => p.sections.flatMap((s) => [s.props.primary, s.props.secondary]))];
+    for (const link of links) {
+      if (link?.href.startsWith("page:") && !pageIds.has(link.href.slice(5))) fail(`link points to a missing page: ${link.href}`);
+    }
+    const images = [
+      site.business.logo,
+      ...site.content.services.map((s) => s.image),
+      ...site.content.products.map((s) => s.image),
+      ...site.content.team.map((s) => s.image),
+      ...site.content.gallery.map((s) => s.image),
+      ...site.pages.flatMap((p) => p.sections.map((s) => s.props.image ?? "")),
+    ];
+    for (const key of images) if (key && !site.assets[key]) fail(`image "${key}" is not listed in assets`);
+  });
+
+export type SiteConfig = z.infer<typeof siteSchema>;
+
+export function parseSite(input: unknown): SiteConfig {
+  const result = siteSchema.safeParse(input);
+  if (result.success) return result.data;
+  const lines = result.error.issues.map((i) => `  - ${i.path.join(".") || "(site)"}: ${i.message}`);
+  throw new Error(`Invalid website configuration:\n${lines.join("\n")}`);
+}

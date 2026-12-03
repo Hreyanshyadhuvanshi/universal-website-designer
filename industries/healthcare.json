@@ -1,0 +1,182 @@
+[
+  {
+    "id": "doctor",
+    "name": "Doctor",
+    "category": "Medical and Healthcare",
+    "schemaType": "Physician",
+    "templates": [
+      "clinic-calm",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Confirm professional registration details and medical advertising rules before publishing.",
+      "Do not collect or store medical records through this website."
+    ]
+  },
+  {
+    "id": "dentist",
+    "name": "Dentist",
+    "category": "Medical and Healthcare",
+    "schemaType": "Dentist",
+    "templates": [
+      "clinic-calm",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Confirm professional registration details and medical advertising rules before publishing.",
+      "Do not collect or store medical records through this website."
+    ]
+  },
+  {
+    "id": "clinic",
+    "name": "Clinic",
+    "category": "Medical and Healthcare",
+    "schemaType": "MedicalClinic",
+    "templates": [
+      "clinic-calm",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Confirm professional registration details and medical advertising rules before publishing.",
+      "Do not collect or store medical records through this website."
+    ]
+  },
+  {
+    "id": "hospital",
+    "name": "Hospital",
+    "category": "Medical and Healthcare",
+    "schemaType": "Hospital",
+    "templates": [
+      "clinic-calm",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Confirm professional registration details and medical advertising rules before publishing.",
+      "Do not collect or store medical records through this website."
+    ]
+  },
+  {
+    "id": "diagnostic-lab",
+    "name": "Diagnostic laboratory",
+    "category": "Medical and Healthcare",
+    "schemaType": "DiagnosticLab",
+    "templates": [
+      "clinic-calm",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Confirm professional registration details and medical advertising rules before publishing.",
+      "Do not collect or store medical records through this website."
+    ]
+  },
+  {
+    "id": "physiotherapist",
+    "name": "Physiotherapist",
+    "category": "Medical and Healthcare",
+    "schemaType": "Physiotherapy",
+    "templates": [
+      "clinic-calm",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Confirm professional registration details and medical advertising rules before publishing.",
+      "Do not collect or store medical records through this website."
+    ]
+  },
+  {
+    "id": "veterinary",
+    "name": "Veterinary clinic",
+    "category": "Medical and Healthcare",
+    "schemaType": "VeterinaryCare",
+    "templates": [
+      "clinic-calm",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Confirm professional registration details and medical advertising rules before publishing.",
+      "Do not collect or store medical records through this website."
+    ]
+  },
+  {
+    "id": "pharmacy",
+    "name": "Pharmacy",
+    "category": "Medical and Healthcare",
+    "schemaType": "Pharmacy",
+    "templates": [
+      "clinic-calm",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Confirm professional registration details and medical advertising rules before publishing.",
+      "Do not collect or store medical records through this website."
+    ]
+  },
+  {
+    "id": "nutritionist",
+    "name": "Nutritionist",
+    "category": "Medical and Healthcare",
+    "schemaType": "LocalBusiness",
+    "templates": [
+      "clinic-calm",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Confirm professional registration details and medical advertising rules before publishing.",
+      "Do not collect or store medical records through this website."
+    ]
+  },
+  {
+    "id": "wellness-centre",
+    "name": "Wellness centre",
+    "category": "Medical and Healthcare",
+    "schemaType": "HealthAndBeautyBusiness",
+    "templates": [
+      "clinic-calm",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Confirm professional registration details and medical advertising rules before publishing.",
+      "Do not collect or store medical records through this website."
+    ]
+  }
+]

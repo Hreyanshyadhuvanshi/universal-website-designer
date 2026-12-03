@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "agency-dashboard",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+      "runtimeArgs": ["--import", "tsx", "apps/agency-dashboard/server/main.ts"],
+      "port": 4300
+    }
+  ]
+}

@@ -1,0 +1,473 @@
+[
+  {
+    "id": "customer-accounts",
+    "name": "Customer accounts",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 3,
+    "modes": [
+      "dynamic",
+      "custom"
+    ],
+    "dependencies": [],
+    "requiredTables": [
+      "users",
+      "sessions"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "cms",
+    "name": "Blog and content management",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 3,
+    "modes": [
+      "dynamic",
+      "custom"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "requiredTables": [
+      "pages",
+      "posts",
+      "media"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "enquiry-management",
+    "name": "Enquiry management (stored)",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 3,
+    "modes": [
+      "dynamic",
+      "custom"
+    ],
+    "dependencies": [
+      "contact-enquiry",
+      "customer-accounts"
+    ],
+    "requiredTables": [
+      "enquiries"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "customer-management",
+    "name": "Customer management",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 3,
+    "modes": [
+      "dynamic",
+      "custom"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "requiredTables": [
+      "customers"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "custom-forms",
+    "name": "Custom forms",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 3,
+    "modes": [
+      "dynamic",
+      "custom"
+    ],
+    "dependencies": [
+      "enquiry-management"
+    ],
+    "requiredTables": [
+      "forms",
+      "form_entries"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "notifications",
+    "name": "Notifications",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 5,
+    "modes": [
+      "dynamic",
+      "custom"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "requiredTables": [
+      "notifications"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "staff-management",
+    "name": "Staff management",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 5,
+    "modes": [
+      "booking"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "requiredTables": [
+      "staff",
+      "availability"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "appointment-booking",
+    "name": "Appointment booking",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 5,
+    "modes": [
+      "booking"
+    ],
+    "dependencies": [
+      "services",
+      "staff-management",
+      "customer-management"
+    ],
+    "requiredTables": [
+      "appointments",
+      "holidays"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "table-reservations",
+    "name": "Table reservations",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 10,
+    "modes": [
+      "booking"
+    ],
+    "dependencies": [
+      "appointment-booking"
+    ],
+    "requiredTables": [
+      "tables",
+      "reservations"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "hotel-reservations",
+    "name": "Hotel reservations",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 10,
+    "modes": [
+      "booking"
+    ],
+    "dependencies": [
+      "appointment-booking"
+    ],
+    "requiredTables": [
+      "rooms",
+      "stays"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "inventory",
+    "name": "Inventory",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 6,
+    "modes": [
+      "ecommerce"
+    ],
+    "dependencies": [
+      "product-catalogue",
+      "customer-accounts"
+    ],
+    "requiredTables": [
+      "stock"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "order-management",
+    "name": "Order management",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 6,
+    "modes": [
+      "ecommerce"
+    ],
+    "dependencies": [
+      "inventory"
+    ],
+    "requiredTables": [
+      "orders",
+      "order_items"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "online-payments",
+    "name": "Online payments",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 6,
+    "modes": [
+      "ecommerce",
+      "booking"
+    ],
+    "dependencies": [
+      "order-management"
+    ],
+    "requiredTables": [
+      "payments"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "shipping",
+    "name": "Shipping",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 6,
+    "modes": [
+      "ecommerce"
+    ],
+    "dependencies": [
+      "order-management"
+    ],
+    "requiredTables": [
+      "shipments"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "invoicing",
+    "name": "Invoicing",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 6,
+    "modes": [
+      "ecommerce"
+    ],
+    "dependencies": [
+      "order-management"
+    ],
+    "requiredTables": [
+      "invoices"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "ecommerce",
+    "name": "Online store",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 6,
+    "modes": [
+      "ecommerce"
+    ],
+    "dependencies": [
+      "online-payments",
+      "shipping"
+    ],
+    "requiredTables": [
+      "carts"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "quotation-management",
+    "name": "Quotation management",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 6,
+    "modes": [
+      "catalogue"
+    ],
+    "dependencies": [
+      "enquiry-management",
+      "product-catalogue"
+    ],
+    "requiredTables": [
+      "quotations"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "food-ordering",
+    "name": "Food ordering",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 10,
+    "modes": [
+      "ecommerce"
+    ],
+    "dependencies": [
+      "restaurant-menu",
+      "order-management"
+    ],
+    "requiredTables": [
+      "food_orders"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "property-listings",
+    "name": "Property listings with filters",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 10,
+    "modes": [
+      "dynamic",
+      "custom"
+    ],
+    "dependencies": [
+      "product-catalogue"
+    ],
+    "requiredTables": [
+      "properties"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "course-management",
+    "name": "Course management",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 10,
+    "modes": [
+      "dynamic",
+      "custom"
+    ],
+    "dependencies": [
+      "cms"
+    ],
+    "requiredTables": [
+      "courses"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "admissions",
+    "name": "Admissions and applications",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 10,
+    "modes": [
+      "dynamic",
+      "custom"
+    ],
+    "dependencies": [
+      "course-management",
+      "custom-forms"
+    ],
+    "requiredTables": [
+      "applications"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "membership",
+    "name": "Membership management",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 10,
+    "modes": [
+      "dynamic",
+      "custom"
+    ],
+    "dependencies": [
+      "customer-management",
+      "online-payments"
+    ],
+    "requiredTables": [
+      "memberships"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "reviews",
+    "name": "Review collection",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 10,
+    "modes": [
+      "dynamic",
+      "custom"
+    ],
+    "dependencies": [
+      "enquiry-management"
+    ],
+    "requiredTables": [
+      "reviews"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "analytics",
+    "name": "Analytics",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 10,
+    "modes": [
+      "dynamic",
+      "custom"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "requiredTables": [
+      "events"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "crm",
+    "name": "CRM",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 10,
+    "modes": [
+      "dynamic",
+      "custom"
+    ],
+    "dependencies": [
+      "customer-management"
+    ],
+    "requiredTables": [
+      "leads"
+    ],
+    "documentation": "Not implemented yet."
+  },
+  {
+    "id": "search-filtering",
+    "name": "Search and filtering",
+    "version": "0.0.0",
+    "status": "planned",
+    "phase": 6,
+    "modes": [
+      "ecommerce",
+      "catalogue"
+    ],
+    "dependencies": [
+      "product-catalogue"
+    ],
+    "requiredTables": [],
+    "documentation": "Not implemented yet."
+  }
+]

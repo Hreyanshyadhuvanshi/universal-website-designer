@@ -1,0 +1,21 @@
+# Website schema (`content/site.json`, version 1)
+
+Source of truth: `packages/site-kit/src/schema.ts` (validated on every load and save).
+
+| Key | Meaning |
+|---|---|
+| `schemaVersion`, `siteId` | Version 1; project id |
+| `business` | name, tagline, description, logo, phone, whatsapp, email, address, city, region, postalCode, country, mapUrl, hours[], social{} |
+| `content` | services[], products[], menu[], team[], faqs[], testimonials[], gallery[], highlights[] |
+| `theme` | mode, 8 hex colours, heading/body font, radius, shadow, density, buttons, heading weight and case, backdrop |
+| `header`, `footer` | layout variant; header call-to-action; footer note |
+| `locales` | default and list; non-default languages are built under `/<code>/` |
+| `seo` | siteUrl (enables canonical, hreflang, sitemap), schema.org type |
+| `forms.endpoint` | external form service; empty means no form |
+| `features` | whatsappButton, serviceDetailPages |
+| `assets` | image key → file, size, responsive variants, alt, licence |
+| `pages[]` | id, slug ("" = home), title, navLabel, description, inNav, sections[{id,type,variant,props}] |
+
+Text is a string or `{ "en": "…", "hi": "…" }`. Links are `page:<id>`, `call`, `whatsapp`, `email` or an http(s) URL. Section props are limited to eyebrow, title, text, image, primary, secondary, items, limit, tone.
+
+Project files per client: `project.json` (status, QC, approval, exports, timings), `input.json` (wizard), `originals/`, `site/`, `history/`, `qc/`, `build/`, `history.log`.

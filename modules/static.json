@@ -1,0 +1,108 @@
+[
+  {
+    "id": "contact-enquiry",
+    "name": "Contact details and enquiry links",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 2,
+    "modes": [
+      "static",
+      "catalogue"
+    ],
+    "components": [
+      "contact",
+      "cta"
+    ],
+    "publicRoutes": [
+      "static pages"
+    ],
+    "tests": [
+      "tests/engine.test.ts"
+    ],
+    "documentation": "Phone, email, WhatsApp, map link, hours, optional external form endpoint."
+  },
+  {
+    "id": "services",
+    "name": "Service listings",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 2,
+    "modes": [
+      "static",
+      "catalogue"
+    ],
+    "components": [
+      "services"
+    ],
+    "publicRoutes": [
+      "static pages"
+    ],
+    "tests": [
+      "tests/engine.test.ts"
+    ],
+    "documentation": "Static service list with optional detail pages."
+  },
+  {
+    "id": "product-catalogue",
+    "name": "Product catalogue (enquiry only)",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 2,
+    "modes": [
+      "static",
+      "catalogue"
+    ],
+    "components": [
+      "products"
+    ],
+    "publicRoutes": [
+      "static pages"
+    ],
+    "tests": [
+      "tests/engine.test.ts"
+    ],
+    "documentation": "Catalogue with WhatsApp enquiry per item. No cart or payment."
+  },
+  {
+    "id": "restaurant-menu",
+    "name": "Digital menu",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 2,
+    "modes": [
+      "static",
+      "catalogue"
+    ],
+    "components": [
+      "menu"
+    ],
+    "publicRoutes": [
+      "static pages"
+    ],
+    "tests": [
+      "tests/engine.test.ts"
+    ],
+    "documentation": "Grouped menu or price list."
+  },
+  {
+    "id": "portfolio",
+    "name": "Portfolio gallery",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 2,
+    "modes": [
+      "static",
+      "catalogue"
+    ],
+    "components": [
+      "gallery"
+    ],
+    "publicRoutes": [
+      "static pages"
+    ],
+    "tests": [
+      "tests/engine.test.ts"
+    ],
+    "documentation": "Image gallery from customer-supplied photographs."
+  }
+]

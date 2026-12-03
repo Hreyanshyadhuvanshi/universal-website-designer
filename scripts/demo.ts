@@ -1,0 +1,114 @@
+/**
+ * End-to-end demonstration with a clearly fictional business:
+ * create → generate → quality check → draft export → independent verification.
+ * The export stays a draft because only a person may approve a website.
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { exportProject } from "@uwe/export-engine";
+import { ENGINE_ROOT, writeJson } from "@uwe/engine/paths";
+import { createProject, generate, listProjects } from "@uwe/engine/project";
+import { runQc } from "@uwe/quality-engine";
+
+const demoDir = join(ENGINE_ROOT, "assets", "shared", "demo");
+const L = (en: string, hi: string) => ({ en, hi });
+
+/** Abstract artwork made here, so the demo needs no third-party photographs. */
+function artwork(width: number, height: number, a: string, b: string, c: string, seed: number): string {
+  const shapes = Array.from({ length: 7 }, (_, i) => {
+    const x = ((seed * 97 + i * 233) % 100) / 100;
+    const y = ((seed * 53 + i * 149) % 100) / 100;
+    const size = Math.round(height * (0.18 + ((i * 37 + seed) % 30) / 100));
+    return i % 2
+      ? `<circle cx="${Math.round(x * width)}" cy="${Math.round(y * height)}" r="${size / 1.6}" fill="${i % 3 ? b : c}" opacity="0.55"/>`
+      : `<rect x="${Math.round(x * width - size / 2)}" y="${Math.round(y * height - size / 2)}" width="${size}" height="${size}" rx="${size / 6}" fill="${c}" opacity="0.4" transform="rotate(${(i * 23 + seed * 11) % 70} ${Math.round(x * width)} ${Math.round(y * height)})"/>`;
+  }).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${a}"/>${shapes}</svg>`;
+}
+
+export function writeDemoInput(dir = demoDir): string {
+  mkdirSync(dir, { recursive: true });
+  const art = [
+    ["hero.svg", artwork(1600, 1900, "#dbe6fb", "#1d4ed8", "#14b8a6", 3)],
+    ["about.svg", artwork(1500, 1200, "#e6f4f1", "#14b8a6", "#1d4ed8", 8)],
+    ["work-1.svg", artwork(1200, 1200, "#eef1f8", "#1d4ed8", "#f59e0b", 5)],
+    ["work-2.svg", artwork(1200, 900, "#fdf2e3", "#f59e0b", "#14b8a6", 12)],
+    ["work-3.svg", artwork(1200, 1500, "#ecebfb", "#6d5bd0", "#1d4ed8", 17)],
+  ] as const;
+  for (const [name, svg] of art) writeFileSync(join(dir, name), svg);
+  writeFileSync(
+    join(dir, "services.csv"),
+    [
+      "name,name_hi,summary,summary_hi,price,duration",
+      'Document assistance,दस्तावेज़ सहायता,"Help with preparing, copying and organising everyday paperwork.","रोज़ के कागज़ात तैयार करने, कॉपी करने और व्यवस्थित रखने में मदद।",,',
+      'Office supplies,ऑफ़िस सामान,"Stationery and consumables for small offices and homes.","छोटे दफ़्तरों और घरों के लिए स्टेशनरी और ज़रूरी सामान।",,',
+      'Printing and binding,प्रिंटिंग और बाइंडिंग,"Black and white or colour printing with simple binding.","साधारण बाइंडिंग के साथ ब्लैक एंड व्हाइट या रंगीन प्रिंटिंग।",,',
+      'Local delivery,लोकल डिलीवरी,"Delivery of orders within the local area, by arrangement.","पहले से तय करने पर आसपास के क्षेत्र में ऑर्डर की डिलीवरी।",,',
+    ].join("\n"),
+  );
+  const input = {
+    customerName: "Demo customer (fictional)",
+    businessName: "Navkiran Business Services",
+    industryId: "general-business",
+    templateId: "business-modern",
+    tagline: L("Everyday business support, in one place", "रोज़मर्रा की कारोबारी मदद, एक ही जगह"),
+    description: L(
+      "Navkiran Business Services is a fictional shop used to demonstrate this website engine. It offers paperwork help, printing and office supplies.",
+      "नवकिरण बिज़नेस सर्विसेज़ इस वेबसाइट इंजन को दिखाने के लिए बनाया गया एक काल्पनिक व्यवसाय है। यहाँ कागज़ात में मदद, प्रिंटिंग और ऑफ़िस का सामान मिलता है।",
+    ),
+    phone: "+91 00000 00000",
+    whatsapp: "+91 00000 00000",
+    email: "hello@example.com",
+    address: L("12 Example Market", "12 एग्ज़ाम्पल मार्केट"),
+    city: "Demo Nagar",
+    region: "Haryana",
+    postalCode: "000000",
+    hours: [
+      { days: L("Monday to Saturday", "सोमवार से शनिवार"), time: "10:00 – 19:00" },
+      { days: L("Sunday", "रविवार"), time: L("Closed", "बंद") },
+    ],
+    servicesCsv: "services.csv",
+    highlights: [
+      { title: L("One counter", "एक ही काउंटर"), text: L("Paperwork, printing and supplies together.", "कागज़ात, प्रिंटिंग और सामान एक साथ।") },
+      { title: L("Order by message", "संदेश से ऑर्डर"), text: L("Send your requirement on WhatsApp.", "अपनी ज़रूरत व्हाट्सऐप पर भेजें।") },
+      { title: L("Prices first", "पहले कीमत"), text: L("Rates are confirmed before work begins.", "काम शुरू होने से पहले दाम तय होते हैं।") },
+    ],
+    faqs: [
+      { q: L("Can I send files before visiting?", "क्या आने से पहले फ़ाइल भेज सकते हैं?"), a: L("Yes, share them on WhatsApp or email and mention how many copies you need.", "हाँ, उन्हें व्हाट्सऐप या ईमेल पर भेजें और बताएँ कि कितनी कॉपी चाहिए।") },
+      { q: L("Do you deliver?", "क्या डिलीवरी होती है?"), a: L("Local delivery can be arranged. Ask when you place the order.", "लोकल डिलीवरी तय की जा सकती है। ऑर्डर देते समय पूछें।") },
+    ],
+    heroImage: "hero.svg",
+    aboutImage: "about.svg",
+    gallery: [
+      { image: "work-1.svg", caption: L("Demonstration artwork 1", "प्रदर्शन चित्र 1") },
+      { image: "work-2.svg", caption: L("Demonstration artwork 2", "प्रदर्शन चित्र 2") },
+      { image: "work-3.svg", caption: L("Demonstration artwork 3", "प्रदर्शन चित्र 3") },
+    ],
+    modules: ["contact-enquiry", "services", "portfolio"],
+    languages: ["en", "hi"],
+    siteUrl: "https://www.example.com",
+  };
+  const file = join(dir, "demo-input.json");
+  writeJson(file, input);
+  return file;
+}
+
+const file = writeDemoInput();
+const existing = listProjects().find((p) => p.customerName === "Demo customer (fictional)" && !p.archived);
+const { readJson } = await import("@uwe/engine/paths");
+const record = existing ?? createProject(readJson(file), { importFrom: demoDir });
+console.log(`Project: ${record.id}${existing ? " (reused)" : " (created)"}`);
+
+const generated = await generate(record.id, { overwrite: true });
+console.log(`Generated in ${generated.timings.generationMs} ms`);
+
+const qc = await runQc(record.id);
+console.log(`Quality check in ${(qc.durationMs / 1000).toFixed(1)} s`);
+for (const c of qc.checks) console.log(`  ${c.result.padEnd(14)} ${c.name}${c.result === "PASS" ? "" : ` — ${c.detail}`}`);
+
+const exported = await exportProject(record.id, { draft: true });
+console.log(`Draft export in ${(exported.durationMs / 1000).toFixed(1)} s`);
+for (const c of exported.checks) console.log(`  ${c.result.padEnd(14)} ${c.name} — ${c.detail}`);
+console.log(`Package: ${exported.zip}`);
+console.log(`Automated delivery readiness: ${qc.deliveryReady && exported.verified ? "YES (still needs human approval)" : "NO"}`);
+if (!qc.deliveryReady || !exported.verified) process.exitCode = 2;

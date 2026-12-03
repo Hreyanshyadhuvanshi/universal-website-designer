@@ -1,0 +1,53 @@
+[
+  {
+    "id": "real-estate",
+    "name": "Real estate agency",
+    "category": "Property and Construction",
+    "schemaType": "RealEstateAgent",
+    "templates": [
+      "estate-prime",
+      "industry-forge"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "product-catalogue"
+    ],
+    "complianceNotes": [
+      "Check RERA registration and disclosure requirements for property advertising."
+    ]
+  },
+  {
+    "id": "builder",
+    "name": "Builder or developer",
+    "category": "Property and Construction",
+    "schemaType": "GeneralContractor",
+    "templates": [
+      "estate-prime",
+      "industry-forge"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "product-catalogue"
+    ],
+    "complianceNotes": [
+      "Check RERA registration and disclosure requirements for property advertising."
+    ]
+  },
+  {
+    "id": "construction-company",
+    "name": "Construction company",
+    "category": "Property and Construction",
+    "schemaType": "GeneralContractor",
+    "templates": [
+      "estate-prime",
+      "industry-forge"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "product-catalogue"
+    ],
+    "complianceNotes": [
+      "Check RERA registration and disclosure requirements for property advertising."
+    ]
+  }
+]

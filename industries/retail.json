@@ -1,0 +1,155 @@
+[
+  {
+    "id": "clothing-store",
+    "name": "Clothing store",
+    "category": "Retail",
+    "schemaType": "ClothingStore",
+    "templates": [
+      "boutique-saree",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "product-catalogue"
+    ],
+    "complianceNotes": [
+      "Review consumer protection, return policy and GST disclosure requirements."
+    ]
+  },
+  {
+    "id": "saree-store",
+    "name": "Saree store",
+    "category": "Retail",
+    "schemaType": "ClothingStore",
+    "templates": [
+      "boutique-saree",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "product-catalogue"
+    ],
+    "complianceNotes": [
+      "Review consumer protection, return policy and GST disclosure requirements."
+    ]
+  },
+  {
+    "id": "jewellery-store",
+    "name": "Jewellery store",
+    "category": "Retail",
+    "schemaType": "JewelryStore",
+    "templates": [
+      "boutique-saree",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "product-catalogue"
+    ],
+    "complianceNotes": [
+      "Review consumer protection, return policy and GST disclosure requirements."
+    ]
+  },
+  {
+    "id": "grocery-store",
+    "name": "Grocery store",
+    "category": "Retail",
+    "schemaType": "GroceryStore",
+    "templates": [
+      "boutique-saree",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "product-catalogue"
+    ],
+    "complianceNotes": [
+      "Review consumer protection, return policy and GST disclosure requirements."
+    ]
+  },
+  {
+    "id": "electronics-store",
+    "name": "Electronics store",
+    "category": "Retail",
+    "schemaType": "ElectronicsStore",
+    "templates": [
+      "boutique-saree",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "product-catalogue"
+    ],
+    "complianceNotes": [
+      "Review consumer protection, return policy and GST disclosure requirements."
+    ]
+  },
+  {
+    "id": "furniture-store",
+    "name": "Furniture store",
+    "category": "Retail",
+    "schemaType": "FurnitureStore",
+    "templates": [
+      "boutique-saree",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "product-catalogue"
+    ],
+    "complianceNotes": [
+      "Review consumer protection, return policy and GST disclosure requirements."
+    ]
+  },
+  {
+    "id": "gift-shop",
+    "name": "Gift shop",
+    "category": "Retail",
+    "schemaType": "Store",
+    "templates": [
+      "boutique-saree",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "product-catalogue"
+    ],
+    "complianceNotes": [
+      "Review consumer protection, return policy and GST disclosure requirements."
+    ]
+  },
+  {
+    "id": "hardware-store",
+    "name": "Hardware store",
+    "category": "Retail",
+    "schemaType": "HardwareStore",
+    "templates": [
+      "boutique-saree",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "product-catalogue"
+    ],
+    "complianceNotes": [
+      "Review consumer protection, return policy and GST disclosure requirements."
+    ]
+  },
+  {
+    "id": "bookstore",
+    "name": "Bookstore",
+    "category": "Retail",
+    "schemaType": "BookStore",
+    "templates": [
+      "boutique-saree",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "product-catalogue"
+    ],
+    "complianceNotes": [
+      "Review consumer protection, return policy and GST disclosure requirements."
+    ]
+  }
+]

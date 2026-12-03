@@ -1,0 +1,70 @@
+/**
+ * Conversion between the wizard's plain text boxes and project input.
+ * Lists use one line per item with " | " between columns.
+ * "English // हिन्दी" in any value supplies both languages.
+ */
+export type Text = string | Record<string, string>;
+
+export function toText(value: string): Text {
+  const [en = "", hi] = value.split(/\s\/\/\s/);
+  return hi?.trim() ? { en: en.trim(), hi: hi.trim() } : value.trim();
+}
+
+export function fromText(value: Text | undefined): string {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  return value.hi ? `${value.en ?? ""} // ${value.hi}` : (value.en ?? "");
+}
+
+const rows = (text: string) =>
+  text
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => l.split("|").map((c) => c.trim()));
+
+export const LISTS = {
+  services: ["name", "summary", "price", "duration", "image"],
+  products: ["name", "summary", "price", "category", "image"],
+  team: ["name", "role", "bio", "image"],
+  faqs: ["q", "a"],
+  highlights: ["title", "text"],
+  testimonials: ["quote", "name", "source"],
+  hours: ["days", "time"],
+} as const;
+export type ListKey = keyof typeof LISTS;
+
+export function parseList(key: ListKey, text: string, previous: any[] = []): any[] {
+  const columns = LISTS[key];
+  return rows(text).map((cells) => {
+    const entries = columns.map((c, i) => [c, c === "image" ? (cells[i] ?? "") : toText(cells[i] ?? "")] as const);
+    const item = Object.fromEntries(entries) as Record<string, unknown>;
+    // Keep fields the text box cannot show (such as long descriptions).
+    const old = previous.find((p) => fromText(p[columns[0]]) === fromText(item[columns[0]] as Text));
+    return old ? { ...old, ...item } : item;
+  });
+}
+
+export function formatList(key: ListKey, items: any[] = []): string {
+  return items.map((item) => LISTS[key].map((c) => fromText(item[c])).join(" | ").replace(/( \| )+$/, "")).join("\n");
+}
+
+export function parseMenu(text: string): any[] {
+  const groups: { category: Text; items: any[] }[] = [];
+  for (const line of text.split("\n").map((l) => l.trim()).filter(Boolean)) {
+    if (line.startsWith("#")) {
+      groups.push({ category: toText(line.replace(/^#+\s*/, "")), items: [] });
+      continue;
+    }
+    if (!groups.length) groups.push({ category: "Menu", items: [] });
+    const [name = "", price = "", description = ""] = line.split("|").map((c) => c.trim());
+    groups.at(-1)?.items.push({ name: toText(name), price: toText(price), description: toText(description) });
+  }
+  return groups.filter((g) => g.items.length);
+}
+
+export function formatMenu(groups: any[] = []): string {
+  return groups
+    .map((g) => [`# ${fromText(g.category)}`, ...g.items.map((i: any) => [i.name, i.price, i.description].map(fromText).join(" | ").replace(/( \| )+$/, ""))].join("\n"))
+    .join("\n");
+}

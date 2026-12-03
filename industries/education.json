@@ -1,0 +1,87 @@
+[
+  {
+    "id": "school",
+    "name": "School",
+    "category": "Education",
+    "schemaType": "School",
+    "templates": [
+      "academy-bright",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Verify every result, affiliation and accreditation claim."
+    ]
+  },
+  {
+    "id": "college",
+    "name": "College",
+    "category": "Education",
+    "schemaType": "CollegeOrUniversity",
+    "templates": [
+      "academy-bright",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Verify every result, affiliation and accreditation claim."
+    ]
+  },
+  {
+    "id": "coaching-institute",
+    "name": "Coaching institute",
+    "category": "Education",
+    "schemaType": "EducationalOrganization",
+    "templates": [
+      "academy-bright",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Verify every result, affiliation and accreditation claim."
+    ]
+  },
+  {
+    "id": "tutor",
+    "name": "Tutor",
+    "category": "Education",
+    "schemaType": "EducationalOrganization",
+    "templates": [
+      "academy-bright",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Verify every result, affiliation and accreditation claim."
+    ]
+  },
+  {
+    "id": "training-centre",
+    "name": "Training centre",
+    "category": "Education",
+    "schemaType": "EducationalOrganization",
+    "templates": [
+      "academy-bright",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": [
+      "Verify every result, affiliation and accreditation claim."
+    ]
+  }
+]

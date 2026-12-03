@@ -1,0 +1,231 @@
+import { type FormEvent, useState } from "react";
+import { api, readUpload } from "./api";
+import { formatList, formatMenu, fromText, type ListKey, parseList, parseMenu, toText } from "./form";
+
+const LIST_FIELDS: [ListKey, string, string][] = [
+  ["services", "Services", "Name | short summary | price | duration | image file"],
+  ["products", "Products or listings", "Name | summary | price | category | image file"],
+  ["team", "Team members", "Name | role | short bio | image file"],
+  ["highlights", "Highlights (only true points)", "Title | text"],
+  ["faqs", "Frequently asked questions", "Question | answer"],
+  ["testimonials", "Real customer quotes", "Quote | customer name | source"],
+  ["hours", "Business hours", "Monday to Saturday | 10:00 – 19:00"],
+];
+const SOCIAL = ["facebook", "instagram", "youtube", "linkedin", "x"] as const;
+
+export function Wizard({ registry, initial, projectId, onSaved }: { registry: any; initial?: any; projectId?: string; onSaved: (detail: any) => void }) {
+  const [data, setData] = useState<any>(initial ?? { industryId: "general-business", templateId: "business-modern", languages: ["en"], mode: "static" });
+  const [lists, setLists] = useState<Record<string, string>>(() => ({ ...Object.fromEntries(LIST_FIELDS.map(([k]) => [k, formatList(k, initial?.[k])])), menu: formatMenu(initial?.menu) }));
+  const [files, setFiles] = useState<Record<string, File[]>>({});
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const set = (key: string, value: unknown) => setData((d: any) => ({ ...d, [key]: value }));
+  const industry = registry.industries.find((i: any) => i.id === data.industryId);
+  const templates = [...registry.templates].sort((a: any, b: any) => rank(a.id) - rank(b.id));
+  function rank(id: string) {
+    const i = industry?.templates.indexOf(id) ?? -1;
+    return i < 0 ? 99 : i;
+  }
+  const categories = [...new Set<string>(registry.industries.map((i: any) => i.category))];
+
+  const field = (key: string, label: string, props: Record<string, unknown> = {}) => (
+    <label>
+      {label}
+      <input value={data[key] ?? ""} onChange={(e) => set(key, e.target.value)} {...props} />
+    </label>
+  );
+  const textField = (key: string, label: string, multiline = false) => (
+    // biome-ignore lint/a11y/noLabelWithoutControl: the control is the conditional child
+    <label className={multiline ? "wide" : undefined}>
+      {label}
+      {multiline ? <textarea rows={3} value={fromText(data[key])} onChange={(e) => set(key, e.target.value)} /> : <input value={fromText(data[key])} onChange={(e) => set(key, e.target.value)} />}
+    </label>
+  );
+  const fileField = (key: string, label: string, multiple = false) => (
+    <label>
+      {label}
+      <input type="file" accept="image/*" multiple={multiple} onChange={(e) => setFiles((f) => ({ ...f, [key]: [...(e.target.files ?? [])] }))} />
+      {!multiple && data[key] ? <small>Current: {data[key]}</small> : null}
+    </label>
+  );
+
+  async function importJson(file: File | undefined) {
+    if (!file) return;
+    try {
+      const json = JSON.parse(await file.text());
+      setData((d: any) => ({ ...d, ...json }));
+      setLists((l) => ({ ...l, ...Object.fromEntries(LIST_FIELDS.filter(([k]) => json[k]).map(([k]) => [k, formatList(k, json[k])])), ...(json.menu && { menu: formatMenu(json.menu) }) }));
+      setError("");
+    } catch (e) {
+      setError(`Could not read JSON: ${(e as Error).message}`);
+    }
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      const input: any = { ...data, menu: parseMenu(lists.menu ?? "") };
+      for (const [key] of LIST_FIELDS) input[key] = parseList(key, lists[key] ?? "", data[key]);
+      for (const key of ["tagline", "description", "address"]) input[key] = toText(fromText(data[key]));
+      const uploads = [];
+      for (const [key, selected] of Object.entries(files)) {
+        const read = await Promise.all(selected.map(readUpload));
+        uploads.push(...read);
+        if (key === "gallery") input.gallery = [...(data.gallery ?? []), ...read.map((u) => ({ image: u.name }))];
+        else if (key !== "other" && read[0]) input[key] = read[0].name;
+      }
+      const detail = projectId ? await api(`projects/${projectId}/input`, "PUT", { input, uploads }) : await api("projects", "POST", { input, uploads });
+      onSaved(detail);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="wizard">
+      <p className="hint">
+        Only enter facts the customer supplied. Missing details stay as clearly marked placeholders. For two languages write <code>{"English // हिन्दी"}</code>.
+      </p>
+      {!projectId ? (
+        <label className="import">
+          Import details from a JSON file
+          <input type="file" accept=".json,application/json" onChange={(e) => importJson(e.target.files?.[0])} />
+        </label>
+      ) : null}
+      <fieldset>
+        <legend>1. Customer and business</legend>
+        {field("customerName", "Customer name *", { required: true })}
+        {field("businessName", "Business name *", { required: true })}
+        <label>
+          Business category
+          <select value={data.industryId} onChange={(e) => setData((d: any) => ({ ...d, industryId: e.target.value, templateId: registry.industries.find((i: any) => i.id === e.target.value).templates[0] }))}>
+            {categories.map((c) => (
+              <optgroup label={c} key={c}>
+                {registry.industries.filter((i: any) => i.category === c).map((i: any) => (
+                  <option value={i.id} key={i.id}>
+                    {i.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        {data.industryId === "custom" ? field("customIndustryName", "Custom category name") : null}
+        {textField("tagline", "Tagline")}
+        {textField("description", "Business description", true)}
+        {industry?.complianceNotes.length ? <p className="warn wide">{industry.complianceNotes.join(" ")}</p> : null}
+      </fieldset>
+      <fieldset>
+        <legend>2. Design</legend>
+        <div className="templates wide">
+          {templates.map((t: any) => (
+            <button type="button" key={t.id} className={data.templateId === t.id ? "template selected" : "template"} aria-pressed={data.templateId === t.id} onClick={() => set("templateId", t.id)}>
+              {t.preview ? <img src={t.preview} alt="" loading="lazy" /> : <span className="noimg" />}
+              <strong>{t.name}</strong>
+              <small>{rank(t.id) < 99 ? "Recommended · " : ""}{t.style}</small>
+            </button>
+          ))}
+        </div>
+        <label>
+          Brand colour
+          <span className="color">
+            <input type="color" value={data.brand?.primary || "#1d4ed8"} onChange={(e) => set("brand", { ...data.brand, primary: e.target.value })} />
+            <button type="button" onClick={() => set("brand", { primary: "", accent: "" })}>
+              {data.brand?.primary ? "Use template colour" : "Template colour in use"}
+            </button>
+          </span>
+        </label>
+        {(["heading", "body"] as const).map((k) => (
+          <label key={k}>
+            {k === "heading" ? "Heading font" : "Body font"}
+            <select value={data.fonts?.[k] ?? ""} onChange={(e) => set("fonts", { ...data.fonts, [k]: e.target.value || undefined })}>
+              <option value="">Template default</option>
+              {registry.fonts.map((f: string) => (
+                <option key={f}>{f}</option>
+              ))}
+            </select>
+          </label>
+        ))}
+        <div>
+          <span>Website languages</span>
+          {(["en", "hi"] as const).map((l) => (
+            <label className="check" key={l}>
+              <input type="checkbox" checked={data.languages?.includes(l)} onChange={(e) => set("languages", e.target.checked ? [...(data.languages ?? []), l] : data.languages.filter((x: string) => x !== l))} />
+              {l === "en" ? "English" : "Hindi"}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>3. Contact</legend>
+        {field("phone", "Contact number")}
+        {field("whatsapp", "WhatsApp number")}
+        {field("email", "Email address", { type: "email" })}
+        {textField("address", "Business address")}
+        {field("city", "City")}
+        {field("region", "State")}
+        {field("postalCode", "PIN code")}
+        {field("mapUrl", "Google Maps link", { type: "url" })}
+        {SOCIAL.map((s) => (
+          <label key={s}>
+            {s} link
+            <input type="url" value={data.social?.[s] ?? ""} onChange={(e) => set("social", { ...data.social, [s]: e.target.value })} />
+          </label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>4. Content (one item per line)</legend>
+        {LIST_FIELDS.map(([key, label, format]) => (
+          <label className="wide" key={key}>
+            {label} <small>{format}</small>
+            <textarea rows={3} value={lists[key] ?? ""} onChange={(e) => setLists((l) => ({ ...l, [key]: e.target.value }))} />
+          </label>
+        ))}
+        <label className="wide">
+          Menu <small># Category, then: Item | price | description</small>
+          <textarea rows={4} value={lists.menu ?? ""} onChange={(e) => setLists((l) => ({ ...l, menu: e.target.value }))} />
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>5. Images (customer-owned or properly licensed only)</legend>
+        {fileField("logo", "Logo")}
+        {fileField("heroImage", "Main (hero) image")}
+        {fileField("aboutImage", "About image")}
+        {fileField("gallery", "Add gallery images", true)}
+        {fileField("other", "Other images named in the lists above", true)}
+        {data.gallery?.length ? (
+          <p className="wide">
+            Gallery has {data.gallery.length} images.{" "}
+            <button type="button" onClick={() => set("gallery", [])}>
+              Clear gallery
+            </button>
+          </p>
+        ) : null}
+      </fieldset>
+      <fieldset>
+        <legend>6. Publishing and notes</legend>
+        {field("siteUrl", "Website address (https://…)", { type: "url" })}
+        {field("formEndpoint", "Enquiry form service address (optional)", { type: "url" })}
+        {field("domain", "Domain details")}
+        {field("hostingPreference", "Hosting preference")}
+        <label className="wide">
+          Customer-specific requirements (agency note, not published)
+          <textarea rows={3} value={data.requirements ?? ""} onChange={(e) => set("requirements", e.target.value)} />
+        </label>
+      </fieldset>
+      {error ? (
+        <pre className="error" role="alert">
+          {error}
+        </pre>
+      ) : null}
+      <button type="submit" className="primary" disabled={saving}>
+        {saving ? "Saving…" : projectId ? "Save details" : "Create project"}
+      </button>
+    </form>
+  );
+}

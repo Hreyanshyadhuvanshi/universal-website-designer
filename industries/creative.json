@@ -1,0 +1,77 @@
+[
+  {
+    "id": "photographer",
+    "name": "Photographer",
+    "category": "Creative and Entertainment",
+    "schemaType": "ProfessionalService",
+    "templates": [
+      "lens-portfolio",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "portfolio"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "videographer",
+    "name": "Videographer",
+    "category": "Creative and Entertainment",
+    "schemaType": "ProfessionalService",
+    "templates": [
+      "lens-portfolio",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "portfolio"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "artist",
+    "name": "Artist",
+    "category": "Creative and Entertainment",
+    "schemaType": "Organization",
+    "templates": [
+      "lens-portfolio",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "portfolio"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "event-planner",
+    "name": "Event or wedding planner",
+    "category": "Creative and Entertainment",
+    "schemaType": "ProfessionalService",
+    "templates": [
+      "lens-portfolio",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "portfolio"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "personal-portfolio",
+    "name": "Personal portfolio",
+    "category": "Creative and Entertainment",
+    "schemaType": "Organization",
+    "templates": [
+      "lens-portfolio",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "portfolio"
+    ],
+    "complianceNotes": []
+  }
+]

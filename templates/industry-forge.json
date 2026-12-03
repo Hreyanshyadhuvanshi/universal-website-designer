@@ -1,0 +1,450 @@
+{
+  "id": "industry-forge",
+  "name": "Forge",
+  "version": "1.0.0",
+  "description": "Sturdy uppercase headings and a product grid for manufacturers and wholesalers.",
+  "style": "industrial",
+  "supportedIndustries": [
+    "manufacturer",
+    "distributor",
+    "builder",
+    "construction-company",
+    "hardware-store"
+  ],
+  "supportedModes": [
+    "static",
+    "catalogue"
+  ],
+  "optionalModules": [
+    "product-catalogue"
+  ],
+  "theme": {
+    "mode": "light",
+    "colors": {
+      "bg": "#ffffff",
+      "surface": "#eef0f2",
+      "text": "#161a1f",
+      "muted": "#4d545d",
+      "primary": "#b8420c",
+      "onPrimary": "#ffffff",
+      "accent": "#1f2a37",
+      "border": "#d9dde2"
+    },
+    "fonts": {
+      "heading": "oswald",
+      "body": "inter"
+    },
+    "radius": 0,
+    "shadow": "none",
+    "density": "compact",
+    "buttons": "square",
+    "headingWeight": 600,
+    "headingCase": "uppercase",
+    "backdrop": "grid"
+  },
+  "header": {
+    "variant": "bar",
+    "cta": {
+      "label": {
+        "en": "Get a quotation",
+        "hi": "कोटेशन लें"
+      },
+      "href": "page:contact"
+    }
+  },
+  "footer": {
+    "variant": "columns",
+    "note": ""
+  },
+  "features": {
+    "serviceDetailPages": false
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": "",
+      "navLabel": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "title": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "variant": "split",
+          "props": {
+            "primary": {
+              "label": {
+                "en": "Request a quotation",
+                "hi": "कोटेशन माँगें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "Products",
+                "hi": "उत्पाद"
+              },
+              "href": "page:products"
+            }
+          }
+        },
+        {
+          "id": "offer",
+          "type": "products",
+          "variant": "grid",
+          "props": {
+            "title": {
+              "en": "Products",
+              "hi": "उत्पाद"
+            },
+            "limit": 6,
+            "primary": {
+              "label": {
+                "en": "See all",
+                "hi": "सभी देखें"
+              },
+              "href": "page:products"
+            }
+          }
+        },
+        {
+          "id": "highlights",
+          "type": "highlights",
+          "variant": "grid",
+          "props": {
+            "title": {
+              "en": "Good to know",
+              "hi": "जानने योग्य बातें"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "split",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "primary": {
+              "label": {
+                "en": "More about us",
+                "hi": "हमारे बारे में और"
+              },
+              "href": "page:about"
+            },
+            "tone": "default"
+          }
+        },
+        {
+          "id": "steps",
+          "type": "steps",
+          "variant": "numbered",
+          "props": {
+            "title": {
+              "en": "How to get started",
+              "hi": "शुरुआत कैसे करें"
+            },
+            "items": [
+              {
+                "title": {
+                  "en": "Get in touch",
+                  "hi": "संपर्क करें"
+                },
+                "text": {
+                  "en": "Call, message or visit.",
+                  "hi": "फ़ोन करें, संदेश भेजें या मिलने आएँ।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Share your requirement",
+                  "hi": "अपनी ज़रूरत बताएँ"
+                },
+                "text": {
+                  "en": "Explain what you are looking for.",
+                  "hi": "बताइए कि आपको क्या चाहिए।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Confirm the details",
+                  "hi": "विवरण तय करें"
+                },
+                "text": {
+                  "en": "Agree on timing, scope and price before starting.",
+                  "hi": "शुरू करने से पहले समय, काम और कीमत तय करें।"
+                }
+              }
+            ],
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "variant": "accordion",
+          "props": {
+            "title": {
+              "en": "Common questions",
+              "hi": "आम सवाल"
+            }
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Need a quotation?",
+              "hi": "कोटेशन चाहिए?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "slug": "about",
+      "navLabel": {
+        "en": "About",
+        "hi": "परिचय"
+      },
+      "title": {
+        "en": "About us",
+        "hi": "हमारे बारे में"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "band",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "title": {
+              "en": "About us",
+              "hi": "हमारे बारे में"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "split",
+          "props": {}
+        },
+        {
+          "id": "highlights",
+          "type": "highlights",
+          "variant": "grid",
+          "props": {}
+        },
+        {
+          "id": "team",
+          "type": "team",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "Our team",
+              "hi": "हमारी टीम"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Need a quotation?",
+              "hi": "कोटेशन चाहिए?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "slug": "products",
+      "navLabel": {
+        "en": "Products",
+        "hi": "उत्पाद"
+      },
+      "title": {
+        "en": "Products",
+        "hi": "उत्पाद"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Products",
+              "hi": "उत्पाद"
+            }
+          }
+        },
+        {
+          "id": "offer",
+          "type": "products",
+          "variant": "grid",
+          "props": {}
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "variant": "accordion",
+          "props": {
+            "title": {
+              "en": "Common questions",
+              "hi": "आम सवाल"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Need a quotation?",
+              "hi": "कोटेशन चाहिए?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "slug": "gallery",
+      "navLabel": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "title": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Gallery",
+              "hi": "गैलरी"
+            }
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "variant": "grid",
+          "props": {}
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Need a quotation?",
+              "hi": "कोटेशन चाहिए?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            }
+          }
+        }
+      ],
+      "requires": "gallery"
+    },
+    {
+      "id": "contact",
+      "slug": "contact",
+      "navLabel": {
+        "en": "Contact",
+        "hi": "संपर्क"
+      },
+      "title": {
+        "en": "Contact us",
+        "hi": "संपर्क करें"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Contact us",
+              "hi": "संपर्क करें"
+            }
+          }
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "variant": "split",
+          "props": {}
+        }
+      ]
+    }
+  ]
+}

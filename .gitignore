@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.npm-cache/
+.npmrc
+.env
+.env.*
+!.env.example
+# Customer data never goes into the engine repository
+clients/
+exports/
+backups/
+logs/
+assets/shared/demo/
+.claude/settings.local.json

@@ -1,0 +1,21 @@
+# Roadmap
+
+| Phase | Scope | State |
+|---|---|---|
+| 0 | Environment audit, architecture, schema, contracts, repository, tests | Done |
+| 1 | Projects, dashboard, industry and component registries, generator, preview | Done (first version) |
+| 2 | Static factory: components, themes, 12 templates, export, clean-folder test | Working; see gaps below |
+| 3 | Backend, migrations, authentication, customer admin, CMS, enquiries, blog | Not started |
+| 4 | Visual editor (evaluate Puck first), autosave, undo/redo | Not started |
+| 5 | Appointment booking | Not started |
+| 6 | E-commerce, payments, invoices, quotations | Not started |
+| 7 | AI automation (optional providers) | Not started |
+| 8 | Delivery automation | Partly done with Phase 2 (QC, screenshots, ZIP, documents, deployment templates, backups) |
+| 9 | Production readiness: security audit, performance, accessibility, recovery | Not started |
+| 10 | Expansion: more templates and industries, vertical modules, CRM, upgrades, agency business | Not started |
+
+## Next in Phase 2 (before Phase 3)
+1. Owner reviews the 12 template previews and the demo site; fix design feedback.
+2. Remaining reference sites with fictional data (lawyer, saree store, restaurant, real estate, coaching, manufacturer, photographer) — static scope only.
+3. Lighthouse (needs owner approval for the extra download), 1200×630 social images, cookie/privacy page placeholders.
+4. Excel (.xlsx) import.

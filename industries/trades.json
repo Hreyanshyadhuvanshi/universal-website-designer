@@ -1,0 +1,77 @@
+[
+  {
+    "id": "electrician",
+    "name": "Electrician",
+    "category": "Trades and Repair",
+    "schemaType": "Electrician",
+    "templates": [
+      "fix-pro",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "plumber",
+    "name": "Plumber",
+    "category": "Trades and Repair",
+    "schemaType": "Plumber",
+    "templates": [
+      "fix-pro",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "cleaning-service",
+    "name": "Cleaning service",
+    "category": "Trades and Repair",
+    "schemaType": "LocalBusiness",
+    "templates": [
+      "fix-pro",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "repair-service",
+    "name": "Repair service",
+    "category": "Trades and Repair",
+    "schemaType": "LocalBusiness",
+    "templates": [
+      "fix-pro",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  },
+  {
+    "id": "logistics",
+    "name": "Logistics company",
+    "category": "Trades and Repair",
+    "schemaType": "LocalBusiness",
+    "templates": [
+      "fix-pro",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services"
+    ],
+    "complianceNotes": []
+  }
+]

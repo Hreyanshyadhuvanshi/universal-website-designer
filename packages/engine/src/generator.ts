@@ -1,0 +1,153 @@
+/**
+ * Turns wizard input plus a template into a website configuration.
+ * Rule: never invent facts. Missing information stays empty and is shown as a placeholder.
+ */
+import { join } from "node:path";
+import { parseSite, SITE_SCHEMA_VERSION, type Asset, type LText, type Link, type Page, type SiteConfig } from "@uwe/site-kit/schema";
+import { withBrandColors } from "@uwe/site-kit/theme";
+import { processImage } from "./assets";
+import { installFonts } from "./fonts";
+import type { ProjectInput } from "./input";
+import { slugify } from "./paths";
+import { assertModulesAvailable, AVAILABLE_MODES, getIndustry, getTemplate, resolveModules, type Template } from "./registries";
+
+export interface GenerateResult {
+  site: SiteConfig;
+  notes: string[];
+  modules: string[];
+}
+
+function withIds<T extends { name: LText }>(items: T[], prefix: string): (T & { id: string })[] {
+  const seen = new Set<string>();
+  return items.map((item, i) => {
+    const name = typeof item.name === "string" ? item.name : (item.name.en ?? "");
+    const base = slugify(name, `${prefix}-${i + 1}`);
+    let id = base;
+    for (let n = 2; seen.has(id); n++) id = `${base}-${n}`;
+    seen.add(id);
+    return { ...item, id };
+  });
+}
+
+export function selectPages(template: Template, input: ProjectInput, notes: string[]): Page[] {
+  const wanted = new Set(input.pages);
+  for (const id of wanted) if (!template.pages.some((p) => p.id === id)) notes.push(`Requested page "${id}" does not exist in template "${template.name}".`);
+  const pages: Page[] = [];
+  for (const source of template.pages) {
+    const { requires, ...page } = structuredClone(source);
+    const isHome = page.slug === "";
+    if (wanted.size && !wanted.has(page.id) && !isHome) continue;
+    if (requires && input[requires].length === 0) {
+      notes.push(`Page "${page.id}" was left out because no ${requires} were supplied.`);
+      continue;
+    }
+    pages.push(page);
+  }
+  return pages;
+}
+
+/** Point links at removed pages to the contact page, or drop them. */
+function repairLink(link: Link | undefined, ids: Set<string>): Link | undefined {
+  if (!link?.href.startsWith("page:") || ids.has(link.href.slice(5))) return link;
+  return ids.has("contact") ? { ...link, href: "page:contact" } : undefined;
+}
+
+export async function generateSite(input: ProjectInput, options: { projectId: string; siteDir: string; originalsDir: string }): Promise<GenerateResult> {
+  const notes: string[] = [];
+  const industry = getIndustry(input.industryId);
+  const template = getTemplate(input.templateId);
+  if (!AVAILABLE_MODES.includes(input.mode)) throw new Error(`Website mode "${input.mode}" is not built yet. Available now: ${AVAILABLE_MODES.join(", ")}.`);
+  if (!template.supportedIndustries.includes("*") && !template.supportedIndustries.includes(industry.id)) {
+    notes.push(`Template "${template.name}" was not designed for ${industry.name}; check the wording and layout carefully.`);
+  }
+  const modules = resolveModules(input.modules);
+  assertModulesAvailable(modules);
+
+  const publicDir = join(options.siteDir, "public");
+  const assets: Record<string, Asset> = {};
+  const addImage = async (file: string, alt: LText, maxWidth?: number): Promise<string> => {
+    if (!file) return "";
+    const { key, asset } = await processImage(options.originalsDir, file, publicDir, alt, maxWidth);
+    assets[key] ??= asset;
+    return key;
+  };
+  const withImages = async <T extends { image: string; name: LText }>(items: T[]) => {
+    const out: T[] = [];
+    for (const item of items) out.push({ ...item, image: await addImage(item.image, item.name) });
+    return out;
+  };
+
+  const logo = await addImage(input.logo, input.businessName, 480);
+  const heroImage = await addImage(input.heroImage, "");
+  const aboutImage = await addImage(input.aboutImage, "");
+  const services = await withImages(withIds(input.services, "service"));
+  const products = await withImages(withIds(input.products, "product"));
+  const team = await withImages(input.team);
+  const gallery: SiteConfig["content"]["gallery"] = [];
+  for (const g of input.gallery) gallery.push({ image: await addImage(g.image, g.alt || g.caption), caption: g.caption });
+  const uniqueGallery = gallery.filter((g, i) => gallery.findIndex((x) => x.image === g.image) === i);
+
+  const pages = selectPages(template, input, notes);
+  const ids = new Set(pages.map((p) => p.id));
+  for (const page of pages) {
+    for (const section of page.sections) {
+      section.props.primary = repairLink(section.props.primary, ids);
+      section.props.secondary = repairLink(section.props.secondary, ids);
+      if (!section.props.primary) delete section.props.primary;
+      if (!section.props.secondary) delete section.props.secondary;
+      if (section.type === "hero" && page.slug === "" && heroImage) section.props.image = heroImage;
+      if (section.type === "about" && aboutImage) section.props.image = aboutImage;
+    }
+  }
+
+  let theme = withBrandColors(template.theme, input.brand);
+  theme = { ...theme, fonts: { heading: input.fonts.heading ?? theme.fonts.heading, body: input.fonts.body ?? theme.fonts.body } };
+  const cta = repairLink(template.header.cta, ids);
+
+  const site = parseSite({
+    schemaVersion: SITE_SCHEMA_VERSION,
+    siteId: options.projectId,
+    business: {
+      name: input.businessName,
+      tagline: input.tagline,
+      description: input.description,
+      logo,
+      phone: input.phone,
+      whatsapp: input.whatsapp,
+      email: input.email,
+      address: input.address,
+      city: input.city,
+      region: input.region,
+      postalCode: input.postalCode,
+      country: input.country,
+      mapUrl: input.mapUrl,
+      hours: input.hours,
+      social: input.social,
+    },
+    content: {
+      services,
+      products,
+      menu: input.menu,
+      team,
+      faqs: input.faqs,
+      testimonials: input.testimonials,
+      gallery: uniqueGallery,
+      highlights: input.highlights,
+    },
+    theme,
+    header: { variant: template.header.variant, ...(cta && { cta }) },
+    footer: template.footer,
+    locales: { default: input.languages[0], list: [...new Set(input.languages)] },
+    seo: { siteUrl: input.siteUrl, schemaType: industry.schemaType },
+    forms: { endpoint: input.formEndpoint },
+    features: { whatsappButton: true, serviceDetailPages: template.features.serviceDetailPages && services.length > 0 },
+    assets,
+    pages,
+  });
+
+  installFonts(site, publicDir);
+
+  if (!input.siteUrl) notes.push("No website address yet: canonical URLs, social image links and sitemap.xml are skipped until seo.siteUrl is set.");
+  for (const note of industry.complianceNotes) notes.push(`Compliance review: ${note}`);
+  return { site, notes, modules: modules.map((m) => m.id) };
+}
