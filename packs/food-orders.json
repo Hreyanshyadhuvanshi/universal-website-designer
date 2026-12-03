@@ -1,0 +1,19 @@
+{
+  "id": "food-orders",
+  "name": "Food order pack",
+  "description": "Order request page for cakes, sweets, catering and delivery kitchens, menu with veg and non-veg marks and, on dynamic websites, requests that staff confirm.",
+  "sectionType": "foodrequest",
+  "dynamicModules": ["food-requests"],
+  "cta": { "label": { "en": "Order request", "hi": "ऑर्डर का अनुरोध" }, "href": "page:order" },
+  "replacesButtons": ["Order now", "Request a cake"],
+  "page": {
+    "id": "order",
+    "slug": "order",
+    "navLabel": { "en": "Order", "hi": "ऑर्डर" },
+    "title": { "en": "Send an order request", "hi": "ऑर्डर का अनुरोध भेजें" },
+    "sections": [
+      { "id": "head", "type": "pagehead", "variant": "center", "props": { "title": { "en": "Send an order request", "hi": "ऑर्डर का अनुरोध भेजें" } } },
+      { "id": "order", "type": "foodrequest", "variant": "order", "props": {} }
+    ]
+  }
+}

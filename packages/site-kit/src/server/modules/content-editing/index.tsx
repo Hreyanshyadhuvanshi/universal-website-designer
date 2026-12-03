@@ -5,7 +5,7 @@ import type { AppContext } from "../../app";
 import type { Route, ServerModule } from "../../contract";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { adminPage, Csrf, Notice } from "../../views";
-import { type EditableSection, type Field, inputName, isLocalised, type Item, readSubmitted, SECTIONS, sectionsFor, shown } from "./fields";
+import { type EditableSection, type Field, inputName, isLocalised, type Item, maxItems, readSubmitted, SECTIONS, sectionsFor, shown } from "./fields";
 import { applyOverrides, exclusively, fileChanged, fingerprint, history, latestOverrides, restoreSaved, revisionOverrides, saveRevision } from "./store";
 
 const PERMISSION = "content.edit";
@@ -31,7 +31,19 @@ function Inputs({ app, field, row, item, form }: { app: AppContext; field: Field
           // biome-ignore lint/a11y/noLabelWithoutControl: the control is the conditional child
           <label key={name} lang={locale || undefined}>
             {label}
-            {field.kind === "long" ? <textarea name={name} rows={3} defaultValue={value} /> : <input name={name} type={field.kind === "email" ? "email" : "text"} defaultValue={value} />}
+            {field.kind === "choice" ? (
+              <select name={name} defaultValue={value}>
+                {field.options?.map(([option, shownAs]) => (
+                  <option key={option} value={option}>
+                    {shownAs}
+                  </option>
+                ))}
+              </select>
+            ) : field.kind === "long" ? (
+              <textarea name={name} rows={3} defaultValue={value} />
+            ) : (
+              <input name={name} type={field.kind === "email" ? "email" : "text"} defaultValue={value} />
+            )}
           </label>
         );
       })}
@@ -44,7 +56,7 @@ async function editor(request: AppRequest, app: AppContext, section: EditableSec
   const items = section.read(app.website.current());
   const override = (await latestOverrides(app.db))[section.key];
   const form = options.form ?? null;
-  const rows = form ? Math.min(Number(form.get("rows")) || 0, 101) : section.list ? items.length + 1 : 1;
+  const rows = form ? Math.min(Number(form.get("rows")) || 0, maxItems(section) + 1) : section.list ? items.length + 1 : 1;
   return adminPage(app, request, {
     title: section.label,
     status: options.status,
@@ -139,7 +151,7 @@ function confirmed(request: AppRequest): void {
 
 const sectionRoutes = SECTIONS.flatMap((s): Route[] => [
   { method: "GET", path: `/admin/content/${s.key}`, access: PERMISSION, csrf: "none", description: `Edit form: ${s.label}`, handler: (request, app) => editor(request, app, sectionOf(app, s.key)) },
-  { method: "POST", path: `/admin/content/${s.key}`, access: PERMISSION, csrf: "session", maxBody: FORM_LIMIT, description: `Save: ${s.label}`, handler: (request, app) => save(request, app, s.key) },
+  { method: "POST", path: `/admin/content/${s.key}`, access: PERMISSION, csrf: "session", maxBody: s.maxItems ? FORM_LIMIT * 4 : FORM_LIMIT, description: `Save: ${s.label}`, handler: (request, app) => save(request, app, s.key) },
   {
     method: "POST",
     path: `/admin/content/${s.key}/reset`,
@@ -197,7 +209,7 @@ export const contentEditing: ServerModule = {
               <p>
                 <a href="/admin/content/history">Earlier versions</a>
               </p>
-              <p className="hint">Pictures, page layout, colours and a restaurant menu cannot be changed here. Ask your developer for those.</p>
+              <p className="hint">Pictures, page layout and colours cannot be changed here. Ask your developer for those.</p>
             </>
           ),
         });

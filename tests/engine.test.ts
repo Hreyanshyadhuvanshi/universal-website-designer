@@ -8,7 +8,7 @@ import { scanTree } from "@uwe/quality-engine/scan";
 import { parseSite } from "@uwe/site-kit/schema";
 import { contrastRatio, withBrandColors } from "@uwe/site-kit/theme";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { formatList, fromText, parseList, parseMenu } from "../apps/agency-dashboard/web/form";
+import { formatList, formatMenu, fromText, parseList, parseMenu } from "../apps/agency-dashboard/web/form";
 import { fullInput, minimalInput, tempData } from "./helpers";
 
 let data: ReturnType<typeof tempData>;
@@ -145,6 +145,13 @@ describe("imports and scans", () => {
     expect(formatList("plans", [plan])).toBe("Monthly | ₹000 | per month |  | One; Two // एक; दो");
     expect(parseMenu("# Drinks\nTea | ₹20")[0].items).toHaveLength(1);
     expect(fromText({ en: "a", hi: "b" })).toBe("a // b");
+  });
+
+  it("keeps food marks of a typed menu and refuses unknown ones", () => {
+    const menu = parseMenu("# Mains\nSample dish | ₹000 | | Non-veg\nSample bread | ₹00");
+    expect(menu[0].items.map((i: { diet: string }) => i.diet)).toEqual(["nonveg", ""]);
+    expect(formatMenu(menu)).toBe("# Mains\nSample dish | ₹000 |  | non-veg\nSample bread | ₹00");
+    expect(() => parseInput({ ...fullInput, menu: parseMenu("# Mains\nSample dish | | | halal") })).toThrow(/diet/);
   });
 
   it("detects secrets and local paths", () => {

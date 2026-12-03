@@ -7,6 +7,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | customer-accounts | available | 3 | yes |  | users, sessions, audit_log |
 | enquiry-management | available | 3 | yes | contact-enquiry, customer-accounts | enquiries |
 | appointment-requests | available | 3 | yes | customer-accounts | appointment_requests |
+| food-requests | available | 3 | yes | customer-accounts | food_requests |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
@@ -118,9 +119,38 @@ Migrations: 0001_appointments.sql.
 | APPOINTMENT_MAX_DAYS_AHEAD | 60 | How many days ahead a visitor may ask for. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
+### food-requests 1.0.0
+
+Visitors ask for a table (date, time, guests) or send an order request (date needed, description, quantity, pickup or delivery); staff confirm, decline, complete or cancel, see what else is confirmed that day and can open a prepared WhatsApp message. No seat or stock count, automatic confirmation, payment or delivery address.
+
+Migrations: 0001_food_requests.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| POST | /food-request | public | origin | Receive a table or order request |
+| GET | /food-request/sent | public | none | Thank-you page |
+| GET | /admin/requests | requests.read | none | List of table and order requests |
+| GET | /admin/requests/:id | requests.read | none | One request |
+| POST | /admin/requests/:id/confirm | requests.update | session | Confirm a date and time |
+| POST | /admin/requests/:id/status | requests.update | session | Decline, complete, cancel or reopen |
+| POST | /admin/requests/:id/delete | requests.delete | session | Delete a request |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| requests.read | owner, manager, employee | See table and order requests |
+| requests.update | owner, manager, employee | Confirm, decline, complete or cancel requests |
+| requests.delete | owner | Delete table and order requests permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| FOOD_REQUEST_LIMIT_PER_HOUR | 5 | Most table and order requests accepted from one network address in an hour. |
+| FOOD_REQUEST_TOTAL_PER_HOUR | 200 | Most table and order requests accepted from everyone in an hour (protects the disk). |
+| FOOD_REQUEST_MAX_DAYS_AHEAD | 90 | How many days ahead a visitor may ask for. |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
+
 ### content-editing 1.0.0
 
-Owner edits business details, hours, social links, services, products, team, questions, highlights and quotes. Versions can be restored. Pictures, page layout, design and menu lists are not editable.
+Owner edits business details, hours, social links, services, menu, products, team, plans, class timetable, questions, highlights and quotes. Versions can be restored. Pictures, page layout and design are not editable.
 
 Migrations: 0001_content.sql.
 
@@ -147,6 +177,9 @@ Migrations: 0001_content.sql.
 | GET | /admin/content/classes | content.edit | none | Edit form: Class timetable |
 | POST | /admin/content/classes | content.edit | session | Save: Class timetable |
 | POST | /admin/content/classes/reset | content.edit | session | Return to the file version: Class timetable |
+| GET | /admin/content/menu | content.edit | none | Edit form: Menu |
+| POST | /admin/content/menu | content.edit | session | Save: Menu |
+| POST | /admin/content/menu/reset | content.edit | session | Return to the file version: Menu |
 | GET | /admin/content/products | content.edit | none | Edit form: Products |
 | POST | /admin/content/products | content.edit | session | Save: Products |
 | POST | /admin/content/products/reset | content.edit | session | Return to the file version: Products |

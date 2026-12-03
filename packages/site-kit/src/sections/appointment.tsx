@@ -4,30 +4,10 @@
  */
 import type { RenderContext, SectionDef } from "../context";
 import { pick } from "../i18n";
-import { Head, Placeholder, sectionClass } from "../parts";
+import { DirectContact, Head, requestCss, sectionClass } from "../parts";
 import type { LText, SiteConfig } from "../schema";
 
-const css = `
-.appointment .cols{display:grid;gap:2.5rem}
-.appointment .notes{display:grid;gap:1rem;align-content:start}
-.appointment .notes p{margin:0}
-.appointment .warning{border-left:4px solid var(--accent);padding-left:1rem}
-.appointment .box{background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--radius) * 1.5);padding:clamp(1.25rem,4vw,2.25rem);box-shadow:var(--shadow)}
-.appointment .box .actions{margin-top:0}
-.appointment form{display:grid;gap:.95rem}
-.appointment label{display:grid;gap:.35rem;font-weight:600;font-size:.95rem}
-.appointment label.consent{display:flex;gap:.65rem;align-items:flex-start;font-weight:400}
-.appointment label.consent input{width:1.25rem;height:1.25rem;flex:none;margin-top:.15rem;padding:0}
-.appointment input,.appointment select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--muted);border-radius:var(--radius);padding:.75rem .9rem;width:100%;min-width:0}
-.appointment .two{display:grid;gap:.95rem;align-items:start}
-.appointment label{align-content:start}
-.appointment .narrow{max-width:40rem}
-.appointment [aria-invalid]{border:2px solid var(--link)}
-.appointment .field-error{font-weight:700;color:var(--text)}
-.appointment .field-error::before{content:"⚠ "}
-@media(min-width:560px){.appointment .two{grid-template-columns:1fr 1fr}}
-@media(min-width:900px){.appointment .cols{grid-template-columns:2fr 3fr;gap:4rem}}
-`;
+const css = requestCss(".appointment");
 
 export const APPOINTMENT_TIMES = ["any", "morning", "afternoon", "evening"] as const;
 export type AppointmentTime = (typeof APPOINTMENT_TIMES)[number];
@@ -137,26 +117,6 @@ export function AppointmentForm({ ctx, values, errors, dates }: { ctx: RenderCon
   );
 }
 
-function Direct({ ctx }: { ctx: RenderContext }) {
-  const wa = ctx.whatsappUrl(ctx.ui("apptWaText"));
-  const tel = ctx.telUrl();
-  if (!wa && !tel) return <Placeholder ctx={ctx} k="addPhone" />;
-  return (
-    <div className="actions">
-      {wa ? (
-        <a className="btn btn-solid" href={wa} target="_blank" rel="noopener noreferrer">
-          {ctx.ui("apptWaButton")}
-        </a>
-      ) : null}
-      {tel ? (
-        <a className="btn btn-ghost" href={tel}>
-          {ctx.ui("call")} {ctx.site.business.phone}
-        </a>
-      ) : null}
-    </div>
-  );
-}
-
 export const section: SectionDef = {
   type: "appointment",
   version: "1.0.0",
@@ -184,7 +144,7 @@ export const section: SectionDef = {
                 </div>
               ) : null}
             </div>
-            <div className="box">{storesAppointments(ctx) ? <AppointmentForm ctx={ctx} /> : <Direct ctx={ctx} />}</div>
+            <div className="box">{storesAppointments(ctx) ? <AppointmentForm ctx={ctx} /> : <DirectContact ctx={ctx} message={ctx.ui("apptWaText")} />}</div>
           </div>
         </div>
       </section>

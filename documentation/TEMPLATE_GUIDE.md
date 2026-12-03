@@ -17,7 +17,7 @@ Layouts added for clinics: hero `statement` (dark opening, first highlights on a
 
 Italic accent: `theme.fonts.accent` (`lora`, `playfair-display` or `fraunces`) sets the closing word or two of headings in that font's italic.
 
-Profession packs: one JSON file in `packs/` (page, header button, section type, server modules). An industry names it with `"pack"`. A template that already has the pack's section keeps its own pages and buttons (so a salon or gym template with its own appointment page must also place `ratelist`, `plans` or `timetable` itself). `inserts` puts sections into pages the template already has, after or instead of a section of a given type.
+Profession packs: one JSON file in `packs/` (page, header button, section type, server modules). An industry names it with `"pack"`. A template that already has the pack's section keeps its own pages and buttons (so a salon or gym template with its own appointment page must also place `ratelist`, `plans` or `timetable` itself). `inserts` puts sections into pages the template already has, after or instead of a section of a given type. `replacesButtons` lists English labels of contact-page buttons that the pack's own button replaces (the food order pack replaces "Order now" and "Request a cake").
 
 Import / export: copy the JSON file. Creating a template from a customer project is not built yet.
 

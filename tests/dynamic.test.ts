@@ -218,6 +218,51 @@ describe("salon and fitness packs", () => {
   });
 });
 
+describe("food packs", () => {
+  const menu = [{ category: "Starters", items: [{ name: "Sample paneer", price: "₹000", diet: "veg" }, { name: "Sample dish", price: "₹000" }] }];
+  const make = async (industryId: string, templateId: string, change: object = {}) => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId, templateId, menu, ...change });
+    await projects.generate(id);
+    return { id, site: projects.getSite(id) };
+  };
+  type Site = ReturnType<typeof projects.getSite>;
+  const asks = (site: Site) => site.pages.flatMap((p) => p.sections.filter((s) => s.type === "foodrequest").map((s) => `${p.id}:${s.variant}`));
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+
+  it("gives a restaurant table and party-order requests, with the business's own food marks", async () => {
+    const { id, site } = await make("restaurant", "table-restaurant");
+    expect(site.server?.modules).toContain("food-requests");
+    expect(asks(site)).toEqual(["reservation:table", "reservation:order"]);
+    expect(site.header.cta?.href).toBe("page:reservation");
+    const page = html(id, "menu");
+    expect(page.match(/class="diet diet-veg"/g)?.length).toBe(2); // the legend and the one marked dish
+    expect(page).not.toContain("diet-nonveg\"");
+    expect(html(id, "reservation")).toContain('action="../food-request"');
+  });
+
+  it("gives a bakery an order request, and a static website WhatsApp and a call instead", async () => {
+    const dynamic = await make("bakery", "bakery-cocoa", { languages: ["en"] });
+    expect(asks(dynamic.site)).toEqual(["order:order"]);
+    // "Order now" of the design leads to the order request, not to the contact page.
+    const buttons = dynamic.site.pages.flatMap((p) => p.sections.flatMap((s) => [s.props.primary, s.props.secondary])).map((b) => JSON.stringify(b));
+    expect(buttons.some((b) => b?.includes("Order now"))).toBe(false);
+    expect(html(dynamic.id, "order")).toContain("What would you like to order?");
+    const plain = await make("sweet-shop", "table-restaurant", { mode: "static", languages: ["en"] });
+    const page = html(plain.id, "order");
+    expect(page).not.toContain("food-request");
+    expect(page).toContain("https://wa.me/");
+  });
+
+  it("runs the shipped server tests of a food website", async () => {
+    const { id } = await make("cloud-kitchen", "table-restaurant");
+    const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+    expect(result.failed, result.output.slice(-3000)).toBe(0);
+  }, 300_000);
+});
+
 describe("delivery", () => {
   const zipNames = (file: string) => {
     const zip = unzipSync(readFileSync(file));

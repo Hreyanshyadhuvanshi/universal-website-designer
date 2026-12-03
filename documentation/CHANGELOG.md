@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — 2026-12-03: Food packs
+- Pack `dining` (restaurant, cafe): a table request page that also takes party or large orders.
+- Pack `food-orders` (bakery, sweet shop, catering, cloud kitchen): an order request page. The design's "Order now" and "Request a cake" buttons lead there (`replacesButtons`).
+- New section `foodrequest` (`table`, `order`): a stored form on dynamic websites, WhatsApp and call buttons elsewhere. It always says that nothing is confirmed and nothing is paid.
+- New module `food-requests`: admin list filtered by status and kind, confirm with date and time, decline, complete, cancel, reopen, owner-only deletion, what else is confirmed that day with the guest count, prepared WhatsApp confirmation that staff send themselves. No payment and no delivery address.
+- Menu items may carry a veg, non-veg or egg mark (typed by the business; nothing is assumed). Wizard menu lines take it as a fourth column.
+- The menu can be edited in the admin area (up to 300 items). The proxy template accepts forms up to 3 MB.
+- Appointment and food request forms share one layout (`requestCss`, `DirectContact`) and the server date helpers (`server/dates.ts`).
+- Quality check, export verification, customer documents and the demo script (fictional restaurant) cover the new module.
+
 ## Unreleased — 2026-12-03: Salon and Fitness packs
 - Pack `salon` (salon, spa, beauty parlour): the Services page becomes a price list with duration and the business's own headings; packages; appointment page.
 - Pack `fitness` (gym, yoga centre): weekly class timetable, membership plans on the home and Services pages, appointment page.

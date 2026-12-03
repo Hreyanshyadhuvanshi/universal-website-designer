@@ -35,6 +35,10 @@ async function formOf(browser: Browser, path: string): Promise<URLSearchParams> 
     form.set(name, decode(/value="([^"]*)"/.exec(tag)?.[1] ?? ""));
   }
   for (const [, name, value] of html.matchAll(/<textarea name="([^"]*)"[^>]*>([^<]*)<\/textarea>/g)) form.set(name as string, decode(value as string));
+  for (const [, name, options] of html.matchAll(/<select name="([^"]*)"[^>]*>(.*?)<\/select>/g)) {
+    const chosen = /<option value="([^"]*)" selected=""/.exec(options as string) ?? /<option value="([^"]*)"/.exec(options as string);
+    form.set(name as string, decode(chosen?.[1] ?? ""));
+  }
   return form;
 }
 
@@ -64,7 +68,7 @@ describe("content editing", () => {
 
   test("saving unchanged forms changes nothing", async () => {
     const owner = await site.signedIn("owner");
-    for (const path of ["business", "hours", "social", "services", "faqs"].map((k) => `/admin/content/${k}`)) {
+    for (const path of ["business", "hours", "social", "services", "menu", "faqs"].map((k) => `/admin/content/${k}`)) {
       if ((await owner.send(path)).status === 404) continue;
       const reply = await owner.send(path, { form: await formOf(owner, path) });
       assert.equal(reply.status, 303, `${path}: ${reply.body.slice(0, 400)}`);
@@ -115,6 +119,33 @@ describe("content editing", () => {
     assert.equal(conflict.status, 409);
     assert.match(conflict.body, /Second City/, "the typed text is not lost");
     assert.match((await site.browser().send("/")).body, /First City/);
+  });
+
+  test("adds a dish under an existing menu heading and refuses unknown food marks", async () => {
+    const config = JSON.parse(file());
+    const page = config.pages.find((p: { sections: { type: string }[] }) => p.sections.some((s) => s.type === "menu"));
+    if (!page || !config.content.menu.length) return;
+    const language: string = config.locales.default;
+    const heading = config.content.menu[0].category;
+    const headingText: string = typeof heading === "string" ? heading : heading[language];
+    const dishes = config.content.menu.reduce((sum: number, group: { items: unknown[] }) => sum + group.items.length, 0);
+    const address = page.slug ? `/${page.slug}/` : "/";
+    const headings = async () => (await site.browser().send(address)).body.match(/<h3/g)?.length ?? 0;
+    const before = await headings();
+
+    const owner = await site.signedIn("owner");
+    const path = "/admin/content/menu";
+    const form = await formOf(owner, path);
+    form.set(`i${dishes}.category.${language}`, headingText);
+    form.set(`i${dishes}.name.${language}`, "Test dish added by the owner");
+    form.set(`i${dishes}.diet`, "meat");
+    assert.equal((await owner.send(path, { form })).status, 400);
+    form.set(`i${dishes}.diet`, "veg");
+    const saved = await owner.send(path, { form });
+    assert.equal(saved.status, 303, saved.body.slice(0, 400));
+    const shown = (await site.browser().send(address)).body;
+    assert.match(shown, /diet diet-veg[\s\S]*Test dish added by the owner/);
+    assert.equal(await headings(), before, "the dish joins the heading it names");
   });
 
   test("adds and removes list entries", async () => {

@@ -4,5 +4,6 @@ import { appointmentRequests } from "./appointment-requests";
 import { contentEditing } from "./content-editing";
 import { customerAccounts } from "./customer-accounts";
 import { enquiryManagement } from "./enquiry-management";
+import { foodRequests } from "./food-requests";
 
-export const serverModules: Record<string, ServerModule> = Object.fromEntries([customerAccounts, enquiryManagement, appointmentRequests, contentEditing].map((m) => [m.id, m]));
+export const serverModules: Record<string, ServerModule> = Object.fromEntries([customerAccounts, enquiryManagement, appointmentRequests, foodRequests, contentEditing].map((m) => [m.id, m]));

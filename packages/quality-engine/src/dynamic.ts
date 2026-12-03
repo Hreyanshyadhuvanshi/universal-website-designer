@@ -91,6 +91,8 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
 
     const contact = site.pages.find((p) => p.sections.some((s) => s.type === "contact"));
     const message = "Fictional enquiry sent by the quality check.";
+    // The kinds of request the website offers, decided by the sections on its pages.
+    const kinds = ids.includes("food-requests") ? (["table", "order"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "foodrequest" && s.variant === k))) : [];
     for (const [device, viewport] of [["desktop", VIEWPORTS.desktop], ["mobile", VIEWPORTS.mobile]] as const) {
       const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
       const page = await context.newPage();
@@ -140,6 +142,27 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await inspect("appointment-sent");
       }
 
+      for (const kind of kinds) {
+        const asking = site.pages.find((p) => p.sections.some((s) => s.type === "foodrequest" && s.variant === kind));
+        const form = `.foodrequest-${kind} form`;
+        await page.goto(`${url}/${asking?.slug ? `${asking.slug}/` : ""}`);
+        await page.fill(`${form} [name="name"]`, `Quality Check ${kind}`);
+        await page.fill(`${form} [name="phone"]`, "+91 00000 00000");
+        await page.fill(`${form} [name="date"]`, "2000-01-01");
+        if (kind === "table") {
+          await page.fill(`${form} [name="time"]`, "20:00");
+          await page.fill(`${form} [name="guests"]`, "2");
+        } else await page.fill(`${form} [name="details"]`, "Fictional order sent by the quality check.");
+        await page.check(`${form} [name="consent"]`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForSelector(".field-error");
+        await inspect(`${kind}-error`);
+        await page.fill(`${form} [name="date"]`, new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10));
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForURL(/\/food-request\/sent/);
+        await inspect(`${kind}-sent`);
+      }
+
       await page.goto(`${url}/admin`);
       await inspect("sign-in");
       await page.fill('[name="email"]', email);
@@ -169,6 +192,19 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.goto(`${url}/admin/appointments`);
         await inspect("appointments");
         done.push(`${device}: appointment requested and confirmed`);
+      }
+      for (const kind of kinds) {
+        await page.goto(`${url}/admin/requests?view=new&kind=${kind}`);
+        await page.getByRole("link", { name: `Quality Check ${kind}` }).first().click();
+        await page.waitForURL(/\/admin\/requests\/\d+/);
+        await page.fill('main [name="time"]', "20:30");
+        await submit('main form[action$="/confirm"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        if (!(await page.locator("main").textContent())?.includes("Confirmed for")) throw new Error("the confirmation is not shown");
+        await inspect(`request-${kind}`);
+        await page.goto(`${url}/admin/requests`);
+        await inspect(`requests-${kind}`);
+        done.push(`${device}: ${kind} requested and confirmed`);
       }
       if (ids.includes("content-editing")) {
         await page.goto(`${url}/admin/content`);

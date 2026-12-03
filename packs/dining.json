@@ -1,0 +1,19 @@
+{
+  "id": "dining",
+  "name": "Dining pack",
+  "description": "Table request and party-order request page, menu with veg and non-veg marks and, on dynamic websites, requests that staff confirm.",
+  "sectionType": "foodrequest",
+  "dynamicModules": ["food-requests"],
+  "cta": { "label": { "en": "Request a table", "hi": "टेबल का अनुरोध" }, "href": "page:reservation" },
+  "page": {
+    "id": "reservation",
+    "slug": "reservation",
+    "navLabel": { "en": "Reservation", "hi": "टेबल" },
+    "title": { "en": "Request a table", "hi": "टेबल का अनुरोध" },
+    "sections": [
+      { "id": "head", "type": "pagehead", "variant": "center", "props": { "title": { "en": "Request a table", "hi": "टेबल का अनुरोध" } } },
+      { "id": "table", "type": "foodrequest", "variant": "table", "props": {} },
+      { "id": "order", "type": "foodrequest", "variant": "order", "props": { "title": { "en": "Party or large order", "hi": "पार्टी या बड़ा ऑर्डर" }, "tone": "surface" } }
+    ]
+  }
+}

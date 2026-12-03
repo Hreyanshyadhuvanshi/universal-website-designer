@@ -52,7 +52,8 @@ export function sampleInput(template: Template): Record<string, unknown> {
     services: serviceNames.map((n, i) => ({ name: n, summary: text, price: "₹000", ...(salon && { duration: "00 minutes", category: i < 2 ? "Hair" : "Skin and nails" }) })),
     ...(salon && { plans: ["Sample package one", "Sample package two", "Sample package three"].map((n) => ({ name: n, price: "₹0,000", period: "sample period", features: "Sample point one\nSample point two" })) }),
     products: productNames.map((n) => ({ name: n, summary: text, price: "₹0,000", category: "Sample" })),
-    menu: ["Starters", "Mains"].map((category) => ({ category, items: items.slice(0, 3).map((n) => ({ name: n, price: "₹000", description: text })) })),
+    // Marks only on the food designs; every dish and mark here is a fictional sample.
+    menu: ["Starters", "Mains"].map((category) => ({ category, items: items.slice(0, 3).map((n, i) => ({ name: n, price: "₹000", description: text, diet: ["veg", "nonveg", "egg"][i] })) })),
     team: ["Sample Person One", "Sample Person Two", "Sample Person Three"].map((n) => ({
       name: n,
       role: "Sample role",

@@ -8,8 +8,10 @@ export interface Field {
   key: string;
   label: string;
   /** "text" and "long" exist once per language; the others are the same in every language */
-  kind: "text" | "long" | "plain" | "phone" | "email" | "url";
+  kind: "text" | "long" | "plain" | "phone" | "email" | "url" | "choice";
   required?: boolean;
+  /** For "choice": stored value and what the owner reads */
+  options?: [string, string][];
 }
 
 export type Item = Record<string, unknown>;
@@ -24,6 +26,8 @@ export interface EditableSection {
   sectionType?: string | string[];
   read: (site: SiteConfig) => Item[];
   write: (site: SiteConfig, items: Item[]) => void;
+  /** Longer lists than usual, such as a menu */
+  maxItems?: number;
   /** New items of this list need an id */
   idPrefix?: string;
   blank?: Item;
@@ -67,6 +71,52 @@ function contentList(key: ContentKey, label: string, sectionType: string | strin
   };
 }
 
+const DIET_FIELD: Field = {
+  key: "diet",
+  label: "Food mark",
+  kind: "choice",
+  options: [
+    ["", "No mark"],
+    ["veg", "Veg"],
+    ["nonveg", "Non-veg"],
+    ["egg", "Contains egg"],
+  ],
+};
+
+/** Two headings are one when they agree in every language both of them have. */
+function sameHeading(a: LText, b: LText, locale: string): boolean {
+  const map = (value: LText) => (typeof value === "string" ? { [locale]: value } : value) as Record<string, string>;
+  const left = map(a);
+  const right = map(b);
+  if (!left[locale] || left[locale] !== right[locale]) return JSON.stringify(left) === JSON.stringify(right);
+  return Object.keys(left).every((l) => !right[l] || right[l] === left[l]);
+}
+
+/** The menu is edited as one list of dishes, each naming its heading; dishes with the same heading are shown together. */
+const MENU: EditableSection = {
+  key: "menu",
+  label: "Menu",
+  list: true,
+  sectionType: "menu",
+  maxItems: 300,
+  fields: [text("category", "Menu heading (such as Starters)", true), text("name", "Item", true), text("price", "Price"), long("description", "Description"), DIET_FIELD],
+  blank: { category: "", name: "", price: "", description: "", diet: "" },
+  read: (site) => site.content.menu.flatMap((group) => group.items.map((item) => structuredClone({ category: group.category, ...item }) as unknown as Item)),
+  write: (site, items) => {
+    const groups: SiteConfig["content"]["menu"] = [];
+    for (const { category, ...item } of items as unknown as (SiteConfig["content"]["menu"][number]["items"][number] & { category: LText })[]) {
+      const group = groups.find((g) => sameHeading(g.category, category, site.locales.default));
+      if (!group) groups.push({ category, items: [item] });
+      else {
+        // A new dish typed with the heading in one language only keeps the translations the heading already has.
+        if (typeof category !== "string") group.category = { ...category, ...(typeof group.category === "string" ? { [site.locales.default]: group.category } : group.category) };
+        group.items.push(item);
+      }
+    }
+    site.content.menu = groups;
+  },
+};
+
 export const SECTIONS: EditableSection[] = [
   {
     key: "business",
@@ -102,6 +152,7 @@ export const SECTIONS: EditableSection[] = [
   contentList("services", "Services", ["services", "ratelist"], [text("name", "Name", true), text("summary", "Short summary"), long("description", "Description"), text("price", "Price"), text("duration", "Duration"), text("category", "Price list heading")], { name: "", summary: "", description: "", price: "", duration: "", category: "", image: "" }, "service"),
   contentList("plans", "Plans and packages", "plans", [text("name", "Name", true), text("price", "Price"), text("period", "Price covers (such as per month)"), text("summary", "Short summary"), long("features", "What is included, one point per line")], { name: "", price: "", period: "", summary: "", features: "" }),
   contentList("classes", "Class timetable", "timetable", [text("day", "Day", true), text("time", "Time", true), text("name", "Class", true), text("trainer", "Trainer")], { day: "", time: "", name: "", trainer: "" }),
+  MENU,
   contentList("products", "Products", "products", [text("name", "Name", true), text("summary", "Short summary"), text("price", "Price"), text("category", "Category")], { name: "", summary: "", price: "", category: "", image: "" }, "product"),
   contentList(
     "team",
@@ -121,7 +172,8 @@ export function sectionsFor(site: SiteConfig): EditableSection[] {
 }
 
 export const MAX_ITEMS = 100;
-const LIMIT = { text: 300, long: 3000, plain: 120, phone: 20, email: 254, url: 500 } as const;
+export const maxItems = (section: EditableSection) => section.maxItems ?? MAX_ITEMS;
+const LIMIT = { text: 300, long: 3000, plain: 120, phone: 20, email: 254, url: 500, choice: 40 } as const;
 
 export const isLocalised = (field: Field) => field.kind === "text" || field.kind === "long";
 
@@ -155,6 +207,7 @@ function problemWith(field: Field, value: string): string {
   if (field.kind === "phone" && !phoneSchema.safeParse(value).success) return "is not a valid phone number";
   if (field.kind === "email" && !emailSchema.safeParse(value).success) return "is not a valid email address";
   if (field.kind === "url" && !webUrlSchema.safeParse(value).success) return "must start with http:// or https://";
+  if (field.kind === "choice" && !field.options?.some(([option]) => option === value)) return "is not one of the choices";
   return "";
 }
 
@@ -176,7 +229,7 @@ export interface Submitted {
 export function readSubmitted(form: URLSearchParams, section: EditableSection, current: Item[], site: SiteConfig): Submitted {
   const errors: string[] = [];
   const items: Item[] = [];
-  const rows = Math.min(Math.max(Math.trunc(Number(form.get("rows"))) || 0, 0), MAX_ITEMS + 1);
+  const rows = Math.min(Math.max(Math.trunc(Number(form.get("rows"))) || 0, 0), maxItems(section) + 1);
   const taken = new Set(current.map((i) => String(i.id ?? "")));
   const expected = section.list ? current.length : 1;
   if (rows < expected) errors.push("The form was incomplete. Reload the page and try again.");
@@ -204,6 +257,6 @@ export function readSubmitted(form: URLSearchParams, section: EditableSection, c
     if (!original && section.idPrefix) item.id = newId(section.idPrefix, item.name as LText, taken);
     items.push(item);
   }
-  if (items.length > MAX_ITEMS) errors.push(`No more than ${MAX_ITEMS} items are possible`);
+  if (items.length > maxItems(section)) errors.push(`No more than ${maxItems(section)} items are possible`);
   return { items, errors };
 }

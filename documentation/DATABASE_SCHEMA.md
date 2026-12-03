@@ -96,6 +96,28 @@ Personal data. Kept until the owner deletes it; there is no automatic retention 
 
 Personal data, no medical information. Kept until the owner deletes it.
 
+## food-requests
+
+### food_requests
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| kind | TEXT | `table` or `order` |
+| name, phone | TEXT | required |
+| email | TEXT | optional |
+| requested_date | TEXT | `yyyy-mm-dd`, the business's calendar day |
+| requested_time | TEXT | `hh:mm`; always set for a table, optional for an order |
+| guests | INTEGER | tables, 1 to 50; 0 for orders |
+| quantity | TEXT | orders, optional |
+| details | TEXT | the order (up to 1000 characters) or a note for a table (up to 500) |
+| handover | TEXT | orders: empty, `pickup` or `delivery` |
+| confirmed_date, confirmed_time | TEXT | set by staff; empty until confirmed |
+| locale | TEXT | language of the form |
+| status | TEXT | `new`, `confirmed`, `declined`, `completed` or `cancelled` |
+
+Personal data. No delivery address and no payment data. Kept until the owner deletes it.
+
 ## content-editing
 
 ### content_revisions
@@ -111,7 +133,7 @@ Personal data, no medical information. Kept until the owner deletes it.
 
 ## Not in the database
 
-Images, fonts, page structure, theme and menu lists stay in the project files.
+Images, fonts, page structure and theme stay in the project files.
 
 ## PostgreSQL
 

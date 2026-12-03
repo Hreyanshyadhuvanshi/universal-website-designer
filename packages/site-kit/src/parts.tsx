@@ -110,3 +110,48 @@ export function sectionClass(base: string, section: Section, extra = ""): string
   const tone = section.props.tone && section.props.tone !== "default" ? ` tone-${section.props.tone}` : "";
   return `section ${base} ${base}-${section.variant}${tone}${extra ? ` ${extra}` : ""}`;
 }
+
+/** Layout of the sections that ask the business for something: notes beside a form. */
+export const requestCss = (scope: string) =>
+  `
+& .cols{display:grid;gap:2.5rem}
+& .notes{display:grid;gap:1rem;align-content:start}
+& .notes p{margin:0}
+& .warning{border-left:4px solid var(--accent);padding-left:1rem}
+& .box{background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--radius) * 1.5);padding:clamp(1.25rem,4vw,2.25rem);box-shadow:var(--shadow)}
+& .box .actions{margin-top:0}
+& form{display:grid;gap:.95rem}
+& label{display:grid;gap:.35rem;font-weight:600;font-size:.95rem;align-content:start}
+& label.consent{display:flex;gap:.65rem;align-items:flex-start;font-weight:400}
+& label.consent input{width:1.25rem;height:1.25rem;flex:none;margin-top:.15rem;padding:0}
+& input,& select,& textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--muted);border-radius:var(--radius);padding:.75rem .9rem;width:100%;min-width:0}
+& textarea{resize:vertical}
+& .two{display:grid;gap:.95rem;align-items:start}
+& .narrow{max-width:40rem}
+& [aria-invalid]{border:2px solid var(--link)}
+& .field-error{font-weight:700;color:var(--text)}
+& .field-error::before{content:"⚠ "}
+@media(min-width:560px){& .two{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){& .cols{grid-template-columns:2fr 3fr;gap:4rem}}
+`.replaceAll("&", scope);
+
+/** For websites that cannot receive a request themselves: WhatsApp with the text prepared, and a call. */
+export function DirectContact({ ctx, message }: { ctx: RenderContext; message: string }) {
+  const wa = ctx.whatsappUrl(message);
+  const tel = ctx.telUrl();
+  if (!wa && !tel) return <Placeholder ctx={ctx} k="addPhone" />;
+  return (
+    <div className="actions">
+      {wa ? (
+        <a className="btn btn-solid" href={wa} target="_blank" rel="noopener noreferrer">
+          {ctx.ui("apptWaButton")}
+        </a>
+      ) : null}
+      {tel ? (
+        <a className="btn btn-ghost" href={tel}>
+          {ctx.ui("call")} {ctx.site.business.phone}
+        </a>
+      ) : null}
+    </div>
+  );
+}

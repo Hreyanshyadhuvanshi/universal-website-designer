@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { registry as sections } from "@uwe/site-kit/sections/index";
 import { checkModule, moduleContractSchema, type ServerModule } from "@uwe/site-kit/server/contract";
 import { serverModules } from "@uwe/site-kit/server/modules/index";
-import { linkSchema, pageSchema, sectionSchema, textSchema, themeSchema } from "@uwe/site-kit/schema";
+import { type Link, linkSchema, pageSchema, sectionSchema, textSchema, themeSchema } from "@uwe/site-kit/schema";
 import { z } from "zod";
 import { ENGINE_ROOT, readJson } from "./paths";
 
@@ -59,6 +59,8 @@ export const packSchema = z.object({
   dynamicModules: z.array(z.string()).default([]),
   cta: linkSchema,
   page: templatePageSchema,
+  /** English labels of a template's contact-page buttons that promise what the pack's page does; the pack's button takes their place */
+  replacesButtons: z.array(z.string()).default([]),
   /** Sections the pack puts into pages the template already has (the home page when it has no such page) */
   inserts: z
     .array(
@@ -128,6 +130,13 @@ export function withPack(template: Template, pack: Pack): Template {
   // The header button leads there; a menu entry as well would crowd the bar. Minimal headers have no button.
   result.pages.splice(contact < 0 ? result.pages.length : contact, 0, { ...structuredClone(pack.page), inNav: template.header.variant === "minimal" });
   result.header.cta = structuredClone(pack.cta);
+  const label = (text: Link["label"]) => (typeof text === "string" ? text : (text.en ?? ""));
+  for (const section of result.pages.flatMap((p) => p.sections)) {
+    for (const key of ["primary", "secondary"] as const) {
+      const button = section.props[key];
+      if (button?.href === "page:contact" && pack.replacesButtons.includes(label(button.label))) section.props[key] = structuredClone(pack.cta);
+    }
+  }
   const hero = result.pages.find((p) => p.slug === "")?.sections.find((s) => s.type === "hero");
   if (hero) hero.props.primary = structuredClone(pack.cta);
   for (const insert of pack.inserts) {

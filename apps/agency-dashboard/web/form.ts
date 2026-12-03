@@ -60,6 +60,10 @@ export function formatList(key: ListKey, items: any[] = []): string {
   return items.map((item) => LISTS[key].map((c) => fromText(c === "features" ? fromLines(item[c]) : item[c])).join(" | ").replace(/( \| )+$/, "")).join("\n");
 }
 
+const DIET_WORDS: Record<string, string> = { "": "", veg: "veg", "non-veg": "nonveg", "non veg": "nonveg", nonveg: "nonveg", egg: "egg" };
+/** Anything else is passed on unchanged, so that the check of the whole form reports it. */
+const dietOf = (word: string) => DIET_WORDS[word.toLowerCase()] ?? word;
+
 export function parseMenu(text: string): any[] {
   const groups: { category: Text; items: any[] }[] = [];
   for (const line of text.split("\n").map((l) => l.trim()).filter(Boolean)) {
@@ -68,14 +72,14 @@ export function parseMenu(text: string): any[] {
       continue;
     }
     if (!groups.length) groups.push({ category: "Menu", items: [] });
-    const [name = "", price = "", description = ""] = line.split("|").map((c) => c.trim());
-    groups.at(-1)?.items.push({ name: toText(name), price: toText(price), description: toText(description) });
+    const [name = "", price = "", description = "", diet = ""] = line.split("|").map((c) => c.trim());
+    groups.at(-1)?.items.push({ name: toText(name), price: toText(price), description: toText(description), diet: dietOf(diet) });
   }
   return groups.filter((g) => g.items.length);
 }
 
 export function formatMenu(groups: any[] = []): string {
   return groups
-    .map((g) => [`# ${fromText(g.category)}`, ...g.items.map((i: any) => [i.name, i.price, i.description].map(fromText).join(" | ").replace(/( \| )+$/, ""))].join("\n"))
+    .map((g) => [`# ${fromText(g.category)}`, ...g.items.map((i: any) => [i.name, i.price, i.description, i.diet === "nonveg" ? "non-veg" : i.diet].map(fromText).join(" | ").replace(/( \| )+$/, ""))].join("\n"))
     .join("\n");
 }

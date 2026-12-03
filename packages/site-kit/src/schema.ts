@@ -82,9 +82,11 @@ export const productSchema = z.object({
   category: optionalText,
   image: imageKey,
 });
+/** Only the business may say what a dish contains; empty shows no mark. */
+export const DIETS = ["", "veg", "nonveg", "egg"] as const;
 export const menuGroupSchema = z.object({
   category: textSchema,
-  items: z.array(z.object({ name: textSchema, price: optionalText, description: optionalText })).min(1),
+  items: z.array(z.object({ name: textSchema, price: optionalText, description: optionalText, diet: z.enum(DIETS).default("") })).min(1),
 });
 export const teamSchema = z.object({
   name: textSchema,
@@ -207,7 +209,7 @@ export const pageSchema = z.object({
 export type Page = z.infer<typeof pageSchema>;
 
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -261,6 +263,9 @@ export const siteSchema = z
       }
       if (site.server.modules.includes("appointment-requests") && !site.pages.some((p) => p.sections.some((s) => s.type === "appointment"))) {
         fail("appointment requests need a page with an appointment section");
+      }
+      if (site.server.modules.includes("food-requests") && !site.pages.some((p) => p.sections.some((s) => s.type === "foodrequest"))) {
+        fail("table and order requests need a page with a table or order request section");
       }
     }
     const pageIds = new Set(site.pages.map((p) => p.id));

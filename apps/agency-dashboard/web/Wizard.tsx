@@ -18,7 +18,7 @@ const PACK_ONLY: Partial<Record<ListKey, string>> = { plans: "plans", classes: "
 const SOCIAL = ["facebook", "instagram", "youtube", "linkedin", "x"] as const;
 const MODE_LABELS: Record<string, string> = {
   static: "Static: pages only, any simple hosting",
-  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing (and appointment requests for clinics, salons and fitness)",
+  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing (plus appointment requests for clinics, salons and fitness, or table and order requests for food businesses)",
   catalogue: "Catalogue: static pages with a product list",
 };
 
@@ -203,7 +203,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
           </label>
         ))}
         <label className="wide">
-          Menu <small># Category, then: Item | price | description</small>
+          Menu <small># Category, then: Item | price | description | veg, non-veg or egg (only if the customer says)</small>
           <textarea rows={4} value={lists.menu ?? ""} onChange={(e) => setLists((l) => ({ ...l, menu: e.target.value }))} />
         </label>
       </fieldset>

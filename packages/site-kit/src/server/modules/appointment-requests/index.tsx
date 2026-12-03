@@ -12,12 +12,12 @@ import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
 import { PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { addDays, formatDay as day, formatMoment as when, isDate, isTime, oneLine, today } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
-import { digest, hit, noControls } from "../../security";
+import { digest, hit } from "../../security";
 import { adminPage, busyPage, Csrf, Notice, visitorPage } from "../../views";
 
 const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
 const PAGE_SIZE = 25;
 const STATUSES = ["new", "confirmed", "declined", "completed", "cancelled"] as const;
 type Status = (typeof STATUSES)[number];
@@ -43,8 +43,6 @@ interface Appointment {
   status: Status;
 }
 
-const oneLine = (max: number) => z.string().trim().max(max).refine(noControls).refine((v) => !/[\r\n]/.test(v));
-
 const requestSchema = z.object({
   name: oneLine(100).pipe(z.string().min(1)),
   phone: z.string().trim().min(1).pipe(phoneSchema),
@@ -56,17 +54,6 @@ const requestSchema = z.object({
   consent: z.literal("yes"),
 });
 
-/** The calendar day at the business, as yyyy-mm-dd. */
-const today = (app: AppContext) => new Intl.DateTimeFormat("en-CA", { timeZone: app.config.env.DISPLAY_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(app.now());
-const addDays = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY).toISOString().slice(0, 10);
-
-function isDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  return !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && addDays(value, 0) === value;
-}
-
-const day = (date: string, locale = "en") => new Intl.DateTimeFormat(`${locale}-IN`, { dateStyle: "medium", timeZone: "UTC" }).format(Date.parse(`${date}T00:00:00Z`));
-const when = (app: AppContext, at: number) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: app.config.env.DISPLAY_TIME_ZONE }).format(at);
 const partOfDay = (time: AppointmentTime) => ui("en", TIME_LABELS[time]);
 
 function settings(app: AppContext) {
@@ -375,7 +362,7 @@ async function confirm(request: AppRequest, app: AppContext): Promise<AppRespons
   const date = request.form.get("date") ?? "";
   const time = request.form.get("time") ?? "";
   if (!isDate(date) || date < today(app)) return show(request, app, { status: 400, error: "Choose a date from today onwards." });
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return show(request, app, { status: 400, error: "Choose a time." });
+  if (!isTime(time)) return show(request, app, { status: 400, error: "Choose a time." });
   await app.db.run("UPDATE appointment_requests SET status = 'confirmed', confirmed_date = ?, confirmed_time = ?, updated_at = ? WHERE id = ?", date, time, app.now(), row.id);
   await audit(app.db, request.session!.user.id, "appointment.confirmed", `${row.id} ${date} ${time}`, app.now());
   return redirect(`/admin/appointments/${row.id}?saved=1`);

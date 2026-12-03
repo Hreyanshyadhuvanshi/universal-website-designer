@@ -23,6 +23,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     "- Owner and staff sign-in at `/admin` (hashed passwords, expiring sessions, protection against forged requests and password guessing)",
     ...(has("enquiry-management") ? ["- Enquiry form on the contact page; enquiries are stored and listed in the admin area"] : []),
     ...(has("appointment-requests") ? ["- Appointment requests: visitors ask for a date and part of the day; staff confirm a time in the admin area"] : []),
+    ...(has("food-requests") ? ["- Table and order requests: visitors send them through the website; staff confirm or decline in the admin area"] : []),
     ...(has("content-editing") ? ["- Editing of business details, opening hours, social links and lists (such as services and questions), with earlier versions"] : []),
     "- Fonts and images stored with the website (no third-party requests)",
   ];
@@ -110,6 +111,14 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             "",
           ]
         : []),
+      ...(has("food-requests")
+        ? [
+            "## Table and order requests",
+            "",
+            "Open **Tables and orders**. A new entry is only a request. Open it, call the person if needed, then confirm a date (and time) or **Decline** it. The website sends **nothing** by itself: use **Open WhatsApp with a confirmation message**, or call. **upcoming** lists what is confirmed from today. The page of one request shows what else is confirmed on that day; free seats and kitchen capacity are **not** counted. No payment is taken and no delivery address is stored.",
+            "",
+          ]
+        : []),
       ...(has("content-editing")
         ? [
             "## Changing text",
@@ -122,7 +131,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             `${CLI} export-content --to content/current.json`,
             "```",
             "",
-            "Pictures, page layout, colours and a restaurant menu cannot be changed in the admin area.",
+            "Pictures, page layout and colours cannot be changed in the admin area.",
           ]
         : []),
     ),
@@ -164,10 +173,12 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     "documentation/KNOWN_LIMITATIONS.md": lines(
       "# Known limitations",
       "",
-      has("appointment-requests") ? "- Appointments are requests confirmed by staff: no fixed time slots, doctor calendars, holiday list, automatic confirmation or reminders. No shopping cart or payments." : "- No online booking, shopping cart or payments.",
+      ...(has("appointment-requests") ? ["- Appointments are requests confirmed by staff: no fixed time slots, doctor calendars, holiday list, automatic confirmation or reminders."] : []),
+      ...(has("food-requests") ? ["- Tables and orders are requests confirmed by staff: no seat or stock count, shopping cart, delivery address, order tracking or automatic confirmation."] : []),
+      has("appointment-requests") || has("food-requests") ? "- No online payment." : "- No online booking, shopping cart or payments.",
       "- No email or message notification when something arrives; look in the admin area regularly.",
       "- No password reset by email and no two-step sign-in; accounts are managed with commands on the server.",
-      "- Pictures, page layout, design and menu lists cannot be edited in the admin area. The admin area is in English only.",
+      "- Pictures, page layout and design cannot be edited in the admin area. The admin area is in English only.",
       "- SQLite database, one server instance. PostgreSQL is not supported yet.",
       "- What visitors send is personal data: publish a privacy notice and delete what you no longer need. Nothing is deleted automatically. No legal pages are included.",
       "- Tested with Node.js 26 on Windows; other versions and operating systems, the proxy file and the Dockerfile were not tested.",
@@ -185,6 +196,8 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "- [ ] Owner account created by the customer with their own password",
       "- [ ] Test enquiry sent and seen in the admin area",
       ...(has("appointment-requests") ? ["- [ ] Test appointment requested and confirmed; staff know that confirmations are not sent automatically", clinic ? "- [ ] Doctors' qualifications, registration numbers and timings confirmed by the customer" : "- [ ] Staff names, timings, services, prices, plans and class times confirmed by the customer"] : []),
+      ...(has("food-requests") ? ["- [ ] Test table or order request sent and confirmed; staff know that confirmations are not sent automatically"] : []),
+      ...(site.content.menu.length ? ["- [ ] Dish names, prices and veg / non-veg / egg marks confirmed by the customer; FSSAI licence number shown where required"] : []),
       "- [ ] Automatic restart and regular off-server backups set up; one restore tried",
       "- [ ] Privacy notice published; legal / professional compliance reviewed",
       "- [ ] Pages checked on a real phone",

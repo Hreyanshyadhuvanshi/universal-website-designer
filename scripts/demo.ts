@@ -1,7 +1,7 @@
 /**
  * End-to-end demonstration with a clearly fictional business:
  * create → generate → quality check → draft export → independent verification,
- * once as a static website, once as a dynamic one, once as a clinic and once as a gym.
+ * once as a static website, once as a dynamic one, once as a clinic, a gym and a restaurant.
  * All exports stay drafts because only a person may approve a website.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -180,4 +180,32 @@ const fitnessReady = await deliver("Demo customer (fictional, fitness)", {
   highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
   faqs: [{ q: L("Is this a real gym?", "क्या यह असली जिम है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
 });
-if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady) process.exitCode = 2;
+console.log("Restaurant website (dining pack: menu with food marks, table and party-order requests)");
+const diningReady = await deliver("Demo customer (fictional, restaurant)", {
+  ...input,
+  mode: "dynamic",
+  businessName: "Sample Swad Kitchen",
+  industryId: "restaurant",
+  templateId: "table-restaurant",
+  tagline: L("A fictional restaurant for demonstration", "प्रदर्शन के लिए एक काल्पनिक रेस्टोरेंट"),
+  description: L(
+    "Sample Swad Kitchen is a fictional restaurant used to demonstrate this website engine. Its dishes and prices are made-up samples.",
+    "सैंपल स्वाद किचन इस वेबसाइट इंजन को दिखाने के लिए बनाया गया एक काल्पनिक रेस्टोरेंट है। इसके पकवान और दाम सिर्फ़ नमूने हैं।",
+  ),
+  servicesCsv: undefined,
+  services: [],
+  menu: [
+    {
+      category: L("Starters", "स्टार्टर"),
+      items: [
+        { name: L("Sample starter", "नमूना स्टार्टर"), price: "₹000", description: L("Sample dish.", "नमूना पकवान।"), diet: "veg" },
+        { name: L("Sample egg dish", "नमूना अंडा पकवान"), price: "₹000", diet: "egg" },
+      ],
+    },
+    { category: L("Main course", "मेन कोर्स"), items: [{ name: L("Sample main dish", "नमूना मुख्य पकवान"), price: "₹000", diet: "nonveg" }] },
+  ],
+  team: [{ name: L("Sample Cook", "नमूना रसोइया"), role: L("Sample role", "नमूना पद") }],
+  highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
+  faqs: [{ q: L("Is this a real restaurant?", "क्या यह असली रेस्टोरेंट है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
+});
+if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady) process.exitCode = 2;

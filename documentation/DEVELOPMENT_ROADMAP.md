@@ -15,12 +15,12 @@
 | 10 | Expansion: more templates and industries, vertical modules, CRM, upgrades, agency business | Not started |
 
 ## Next in the agreed order
-Foundation (done) → profession packs (clinic pack done) → booking → online store. Designs can be added whenever the owner asks.
+Foundation (done) → profession packs (clinic, salon, fitness and food packs done) → booking → online store. Designs can be added whenever the owner asks.
 
 ## Still open in Phase 3
 1. A trial deployment of a dynamic demo on a real host with HTTPS (needs the owner's approval; may cost money).
 2. Email notification of enquiries (needs a mail service chosen by the owner), password reset, account screens.
-3. Image upload and menu/price list editing; blog and extra pages (`cms`).
+3. Image upload (menu and list editing is done); blog and extra pages (`cms`).
 4. PostgreSQL adapter (needs the owner's approval to install a server for testing).
 
 ## Still open in Phase 2

@@ -1,6 +1,7 @@
 [
   {
     "id": "restaurant",
+    "pack": "dining",
     "name": "Restaurant",
     "category": "Food",
     "schemaType": "Restaurant",
@@ -12,11 +13,13 @@
       "restaurant-menu"
     ],
     "complianceNotes": [
-      "Show the FSSAI licence number where required."
+      "Show the FSSAI licence number where required.",
+      "Confirm dish prices and every veg, non-veg or egg mark with the customer."
     ]
   },
   {
     "id": "cafe",
+    "pack": "dining",
     "name": "Cafe",
     "category": "Food",
     "schemaType": "CafeOrCoffeeShop",
@@ -28,11 +31,13 @@
       "restaurant-menu"
     ],
     "complianceNotes": [
-      "Show the FSSAI licence number where required."
+      "Show the FSSAI licence number where required.",
+      "Confirm dish prices and every veg, non-veg or egg mark with the customer."
     ]
   },
   {
     "id": "bakery",
+    "pack": "food-orders",
     "name": "Bakery",
     "category": "Food",
     "schemaType": "Bakery",
@@ -48,11 +53,13 @@
       "restaurant-menu"
     ],
     "complianceNotes": [
-      "Show the FSSAI licence number where required."
+      "Show the FSSAI licence number where required.",
+      "Confirm dish prices and every veg, non-veg or egg mark with the customer."
     ]
   },
   {
     "id": "sweet-shop",
+    "pack": "food-orders",
     "name": "Sweet shop",
     "category": "Food",
     "schemaType": "FoodEstablishment",
@@ -64,11 +71,13 @@
       "restaurant-menu"
     ],
     "complianceNotes": [
-      "Show the FSSAI licence number where required."
+      "Show the FSSAI licence number where required.",
+      "Confirm dish prices and every veg, non-veg or egg mark with the customer."
     ]
   },
   {
     "id": "catering",
+    "pack": "food-orders",
     "name": "Catering business",
     "category": "Food",
     "schemaType": "FoodEstablishment",
@@ -80,11 +89,13 @@
       "restaurant-menu"
     ],
     "complianceNotes": [
-      "Show the FSSAI licence number where required."
+      "Show the FSSAI licence number where required.",
+      "Confirm dish prices and every veg, non-veg or egg mark with the customer."
     ]
   },
   {
     "id": "cloud-kitchen",
+    "pack": "food-orders",
     "name": "Cloud kitchen",
     "category": "Food",
     "schemaType": "FoodEstablishment",
@@ -96,7 +107,8 @@
       "restaurant-menu"
     ],
     "complianceNotes": [
-      "Show the FSSAI licence number where required."
+      "Show the FSSAI licence number where required.",
+      "Confirm dish prices and every veg, non-veg or egg mark with the customer."
     ]
   }
 ]

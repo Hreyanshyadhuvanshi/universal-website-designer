@@ -110,7 +110,8 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
     expect((await get("/no-such-page/")).status === 404, "unknown page must be 404");
     expect((await get("/content/site.json")).status === 404, "project files must not be served");
     expect((await get("/admin")).location === "/admin/login", "admin must ask for sign-in");
-    const modules = (JSON.parse(readFileSync(join(source, "content", "site.json"), "utf8")) as { server: { modules: string[] } }).server.modules;
+    const site = JSON.parse(readFileSync(join(source, "content", "site.json"), "utf8")) as { server: { modules: string[] }; pages: { sections: { type: string; variant: string }[] }[] };
+    const modules = site.server.modules;
     // What a visitor sends must reach the matching admin list, before and after a restart.
     const received: { page: string; text: string }[] = [];
     if (modules.includes("enquiry-management")) {
@@ -127,6 +128,17 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
       expect(sent.status === 303 && sent.location.startsWith("/appointment-request/sent"), `appointment request ${sent.status}`);
       received.push({ page: "/admin/appointments", text: name });
     }
+    if (modules.includes("food-requests")) {
+      const kinds = new Set(site.pages.flatMap((p) => p.sections.filter((s) => s.type === "foodrequest").map((s) => s.variant)));
+      const date = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+      for (const kind of kinds) {
+        const name = `Verification ${randomBytes(4).toString("hex")}`;
+        const asked: Record<string, string> = kind === "table" ? { time: "20:00", guests: "2", details: "" } : { time: "", details: "Verification order", quantity: "", handover: "" };
+        const sent = await get("/food-request", { kind, name, phone: "+91 00000 00000", email: "", date, ...asked, consent: "yes", locale: "en", company_url: "" });
+        expect(sent.status === 303 && sent.location.startsWith("/food-request/sent"), `${kind} request ${sent.status}`);
+        received.push({ page: "/admin/requests", text: name });
+      }
+    }
     const login = await get("/admin/login");
     const signedIn = await get("/admin/login", { _csrf: csrfOf(login.body), email, password: secret });
     expect(signedIn.status === 303 && signedIn.location === "/admin", `sign-in ${signedIn.status}`);
@@ -137,7 +149,7 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
       }
     };
     await arrived("");
-    done.push(`pages, sign-in${received.map((r) => `, ${r.page.slice(7)}`).join("")}`);
+    done.push(`pages, sign-in${[...new Set(received.map((r) => `, ${r.page.slice(7)}`))].join("")}`);
 
     const city = `Verified ${randomBytes(4).toString("hex")}`;
     const editor = await get("/admin/content/business");
