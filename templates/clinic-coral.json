@@ -1,0 +1,453 @@
+{
+  "id": "clinic-coral",
+  "name": "Coral Smile",
+  "version": "1.0.0",
+  "description": "Rounded coral opening with a floating menu bar, portrait and speciality pills. Suits dental and skin practices.",
+  "style": "healthcare",
+  "supportedIndustries": [
+    "doctor",
+    "dentist",
+    "clinic",
+    "hospital",
+    "diagnostic-lab",
+    "physiotherapist",
+    "veterinary",
+    "pharmacy",
+    "nutritionist",
+    "wellness-centre"
+  ],
+  "supportedModes": [
+    "static",
+    "dynamic",
+    "catalogue"
+  ],
+  "optionalModules": [
+    "services"
+  ],
+  "theme": {
+    "mode": "light",
+    "colors": {
+      "bg": "#fffaf7",
+      "surface": "#fdeee7",
+      "text": "#2d1812",
+      "muted": "#75564d",
+      "primary": "#b83a1e",
+      "onPrimary": "#ffffff",
+      "accent": "#ffd9ae",
+      "border": "#f1d9cf"
+    },
+    "fonts": {
+      "heading": "manrope",
+      "body": "inter",
+      "accent": "playfair-display"
+    },
+    "radius": 22,
+    "shadow": "soft",
+    "density": "comfortable",
+    "buttons": "pill",
+    "headingWeight": 700,
+    "headingCase": "none",
+    "backdrop": "plain"
+  },
+  "header": {
+    "variant": "pill",
+    "cta": {
+      "label": {
+        "en": "Contact",
+        "hi": "संपर्क"
+      },
+      "href": "page:contact"
+    }
+  },
+  "footer": {
+    "variant": "columns",
+    "note": ""
+  },
+  "features": {
+    "serviceDetailPages": true
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": "",
+      "navLabel": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "title": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "variant": "bloom",
+          "props": {
+            "primary": {
+              "label": {
+                "en": "Contact the clinic",
+                "hi": "क्लिनिक से संपर्क करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "View services",
+                "hi": "सेवाएँ देखें"
+              },
+              "href": "page:services"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "floating",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "title": {
+              "en": "Comfort comes first here",
+              "hi": "यहाँ आपका आराम सबसे पहले"
+            },
+            "primary": {
+              "label": {
+                "en": "More about us",
+                "hi": "हमारे बारे में और"
+              },
+              "href": "page:about"
+            }
+          }
+        },
+        {
+          "id": "highlights",
+          "type": "highlights",
+          "variant": "quad",
+          "props": {
+            "title": {
+              "en": "Good to know",
+              "hi": "जानने योग्य बातें"
+            }
+          }
+        },
+        {
+          "id": "team",
+          "type": "team",
+          "variant": "portrait",
+          "props": {
+            "title": {
+              "en": "The people you will meet",
+              "hi": "जिनसे आप मिलेंगे"
+            },
+            "tone": "primary"
+          }
+        },
+        {
+          "id": "offer",
+          "type": "services",
+          "variant": "showcase",
+          "props": {
+            "title": {
+              "en": "Treatments and services",
+              "hi": "उपचार और सेवाएँ"
+            },
+            "limit": 4,
+            "primary": {
+              "label": {
+                "en": "See all",
+                "hi": "सभी देखें"
+              },
+              "href": "page:services"
+            }
+          }
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "What people say",
+              "hi": "लोग क्या कहते हैं"
+            }
+          }
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "variant": "accordion",
+          "props": {
+            "title": {
+              "en": "Common questions",
+              "hi": "आम सवाल"
+            }
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "panel",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "slug": "about",
+      "navLabel": {
+        "en": "About",
+        "hi": "परिचय"
+      },
+      "title": {
+        "en": "About us",
+        "hi": "हमारे बारे में"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "title": {
+              "en": "About us",
+              "hi": "हमारे बारे में"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "split",
+          "props": {
+            "eyebrow": {
+              "en": "Who we are",
+              "hi": "हम कौन हैं"
+            },
+            "title": {
+              "en": "Comfort comes first here",
+              "hi": "यहाँ आपका आराम सबसे पहले"
+            }
+          }
+        },
+        {
+          "id": "highlights",
+          "type": "highlights",
+          "variant": "quad",
+          "props": {
+            "title": {
+              "en": "Good to know",
+              "hi": "जानने योग्य बातें"
+            }
+          }
+        },
+        {
+          "id": "team",
+          "type": "team",
+          "variant": "portrait",
+          "props": {
+            "title": {
+              "en": "Our team",
+              "hi": "हमारी टीम"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "panel",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "slug": "services",
+      "navLabel": {
+        "en": "Services",
+        "hi": "सेवाएँ"
+      },
+      "title": {
+        "en": "Services",
+        "hi": "सेवाएँ"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Services",
+              "hi": "सेवाएँ"
+            }
+          }
+        },
+        {
+          "id": "offer",
+          "type": "services",
+          "variant": "showcase",
+          "props": {}
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "variant": "accordion",
+          "props": {
+            "title": {
+              "en": "Common questions",
+              "hi": "आम सवाल"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "panel",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "slug": "gallery",
+      "navLabel": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "title": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Gallery",
+              "hi": "गैलरी"
+            }
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "variant": "grid",
+          "props": {}
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "panel",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            }
+          }
+        }
+      ],
+      "requires": "gallery"
+    },
+    {
+      "id": "contact",
+      "slug": "contact",
+      "navLabel": {
+        "en": "Contact",
+        "hi": "संपर्क"
+      },
+      "title": {
+        "en": "Contact us",
+        "hi": "संपर्क करें"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Contact us",
+              "hi": "संपर्क करें"
+            }
+          }
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "variant": "split",
+          "props": {}
+        }
+      ]
+    }
+  ]
+}

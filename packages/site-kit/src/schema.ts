@@ -123,6 +123,9 @@ export const FONT_IDS = [
 ] as const;
 export type FontId = (typeof FONT_IDS)[number];
 
+/** Fonts that ship a true italic, used for the accented words in headings. */
+export const ACCENT_FONT_IDS = ["lora", "playfair-display", "fraunces"] as const;
+
 export const themeSchema = z.object({
   mode: z.enum(["light", "dark"]).default("light"),
   colors: z.object({
@@ -135,7 +138,7 @@ export const themeSchema = z.object({
     accent: colorSchema,
     border: colorSchema,
   }),
-  fonts: z.object({ heading: z.enum(FONT_IDS), body: z.enum(FONT_IDS) }),
+  fonts: z.object({ heading: z.enum(FONT_IDS), body: z.enum(FONT_IDS), accent: z.enum(ACCENT_FONT_IDS).optional() }),
   radius: z.number().min(0).max(32).default(10),
   shadow: z.enum(["none", "soft", "strong"]).default("soft"),
   density: z.enum(["compact", "comfortable", "airy"]).default("comfortable"),
@@ -198,7 +201,7 @@ export const siteSchema = z
     business: businessSchema,
     content: contentSchema,
     theme: themeSchema,
-    header: z.object({ variant: z.enum(["classic", "centered", "bar", "minimal", "solid"]), cta: linkSchema.optional() }),
+    header: z.object({ variant: z.enum(["classic", "centered", "bar", "minimal", "solid", "blend", "pill"]), cta: linkSchema.optional() }),
     footer: z.object({ variant: z.enum(["columns", "centered", "compact", "solid"]), note: optionalText }),
     locales: z.object({ default: localeSchema, list: z.array(localeSchema).min(1) }),
     seo: z.object({

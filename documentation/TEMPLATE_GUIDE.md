@@ -13,6 +13,10 @@ Using an external design as a reference (for example a Dribbble shot chosen by t
 
 Layouts added for bakeries: hero `poster` (giant business name, cut-out picture, first two highlights as stickers), `feature` (headline beside photo, first product as a small card), `overlap` (large photo with a headline card), `spotlight` (dark opening with contact details, centred product and a dripping edge).
 
+Layouts added for clinics: hero `statement` (dark opening, first highlights on a card, first five services as a numbered strip), `framed` (photo in an arch with two service chips), `bloom` (rounded colour panel, first gallery picture as a small card, service pills); about `approach`, `aside`, `floating` (first three gallery pictures); services `index`, `showcase`; highlights `numbered`, `badges`, `quad`; team `portrait`; headers `blend`, `pill`. The three hero layouts suit a cut-out (transparent background) portrait and also work with an ordinary photograph.
+
+Italic accent: `theme.fonts.accent` (`lora`, `playfair-display` or `fraunces`) sets the closing word or two of headings in that font's italic.
+
 Profession packs: one JSON file in `packs/` (page, header button, section type, server modules). An industry names it with `"pack"`. A template that already has the pack's section keeps its own pages and buttons.
 
 Import / export: copy the JSON file. Creating a template from a customer project is not built yet.

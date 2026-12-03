@@ -42,7 +42,7 @@ export const templateSchema = z.object({
   supportedModes: z.array(z.enum(MODES)),
   optionalModules: z.array(z.string()).default([]),
   theme: themeSchema,
-  header: z.object({ variant: z.enum(["classic", "centered", "bar", "minimal", "solid"]), cta: linkSchema.optional() }),
+  header: z.object({ variant: z.enum(["classic", "centered", "bar", "minimal", "solid", "blend", "pill"]), cta: linkSchema.optional() }),
   footer: z.object({ variant: z.enum(["columns", "centered", "compact", "solid"]), note: textSchema.default("") }),
   features: z.object({ serviceDetailPages: z.boolean().default(false) }).default({ serviceDetailPages: false }),
   pages: z.array(templatePageSchema).min(1),

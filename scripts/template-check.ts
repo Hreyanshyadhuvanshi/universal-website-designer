@@ -26,7 +26,8 @@ try {
     for (const [name, svg] of art) writeFileSync(join(originalsDir(record.id), name), svg);
     const input = getInput(record.id);
     const products = input.products.map((p, i) => (art.some(([name]) => name === `product-${i + 1}.svg`) ? { ...p, image: `product-${i + 1}.svg` } : p));
-    updateInput(record.id, { ...input, products, heroImage: "hero.svg", aboutImage: "about.svg", gallery: [1, 2, 3].map((n) => ({ image: `work-${n}.svg`, caption: `Sample artwork ${n}` })) });
+    const team = input.team.map((m, i) => (art.some(([name]) => name === `team-${i + 1}.svg`) ? { ...m, image: `team-${i + 1}.svg` } : m));
+    updateInput(record.id, { ...input, products, team, heroImage: "hero.svg", aboutImage: "about.svg", gallery: [1, 2, 3].map((n) => ({ image: `work-${n}.svg`, caption: `Sample artwork ${n}` })) });
     await generate(record.id);
     const report = await runQc(record.id);
     const problems = report.checks.filter((c) => c.result === "FAIL" || (c.result === "WARNING" && c.area !== "Content"));

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-12-03: three more clinic designs
+- Templates `clinic-harbour` (deep teal, numbered specialities, areas of care as rows), `clinic-meadow` (cream and green, framed photo) and `clinic-coral` (coral panel, floating menu bar, for dental and skin practices). Original layouts and neutral English and Hindi text; offered to all nine clinic-pack industries. `clinic-calm` stays the default.
+- New layouts: hero `statement`, `framed`, `bloom`; about `approach`, `aside`, `floating`; services `index`, `showcase`; highlights `numbered`, `badges`, `quad`; team `portrait`; headers `blend`, `pill`.
+- Themes may name an italic accent font (`fonts.accent`: Lora, Playfair Display or Fraunces) for the closing words of headings; its italic files are copied into the website. Devanagari text is coloured, not slanted.
+- Original preview illustrations (`scripts/clinic-art.ts`); real websites need the clinic's own photographs.
+- Fixed: the module tests shipped with a website expected English text, so a dynamic website whose main language is Hindi failed its quality check.
+
 ## Unreleased — 2026-12-03: clinic pack (first profession pack)
 - Profession packs (`packs/`): an industry can name a pack that adds its page, header button and server modules to any template. Used by doctor, dentist, clinic, hospital, diagnostic lab, physiotherapist, veterinary, nutritionist and wellness centre.
 - New section `appointment` (layouts `clinic`, `standard`): a stored request form on dynamic websites, WhatsApp and call buttons elsewhere. The `clinic` layout says the form is not for emergencies.

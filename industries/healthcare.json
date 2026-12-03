@@ -7,6 +7,9 @@
     "schemaType": "Physician",
     "templates": [
       "clinic-calm",
+      "clinic-meadow",
+      "clinic-harbour",
+      "clinic-coral",
       "business-modern"
     ],
     "modules": [
@@ -26,6 +29,9 @@
     "schemaType": "Dentist",
     "templates": [
       "clinic-calm",
+      "clinic-coral",
+      "clinic-meadow",
+      "clinic-harbour",
       "business-modern"
     ],
     "modules": [
@@ -45,6 +51,9 @@
     "schemaType": "MedicalClinic",
     "templates": [
       "clinic-calm",
+      "clinic-harbour",
+      "clinic-meadow",
+      "clinic-coral",
       "business-modern"
     ],
     "modules": [
@@ -64,6 +73,9 @@
     "schemaType": "Hospital",
     "templates": [
       "clinic-calm",
+      "clinic-harbour",
+      "clinic-meadow",
+      "clinic-coral",
       "business-modern"
     ],
     "modules": [
@@ -83,6 +95,9 @@
     "schemaType": "DiagnosticLab",
     "templates": [
       "clinic-calm",
+      "clinic-harbour",
+      "clinic-meadow",
+      "clinic-coral",
       "business-modern"
     ],
     "modules": [
@@ -102,6 +117,9 @@
     "schemaType": "Physiotherapy",
     "templates": [
       "clinic-calm",
+      "clinic-meadow",
+      "clinic-harbour",
+      "clinic-coral",
       "business-modern"
     ],
     "modules": [
@@ -121,6 +139,9 @@
     "schemaType": "VeterinaryCare",
     "templates": [
       "clinic-calm",
+      "clinic-meadow",
+      "clinic-harbour",
+      "clinic-coral",
       "business-modern"
     ],
     "modules": [
@@ -158,6 +179,9 @@
     "schemaType": "LocalBusiness",
     "templates": [
       "clinic-calm",
+      "clinic-meadow",
+      "clinic-harbour",
+      "clinic-coral",
       "business-modern"
     ],
     "modules": [
@@ -177,6 +201,9 @@
     "schemaType": "HealthAndBeautyBusiness",
     "templates": [
       "clinic-calm",
+      "clinic-meadow",
+      "clinic-harbour",
+      "clinic-coral",
       "business-modern"
     ],
     "modules": [

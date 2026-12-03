@@ -1,5 +1,5 @@
 import type { SectionDef } from "../context";
-import { Actions, Head, Picture, Placeholder, sectionClass } from "../parts";
+import { Actions, Art, Head, Picture, Placeholder, sectionClass } from "../parts";
 
 const css = `
 .services-cards .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
@@ -16,6 +16,25 @@ const css = `
 .services-rows .tile{display:grid;place-items:center;background:var(--surface);border:1px solid var(--border);font-family:var(--font-heading);font-size:4rem;color:var(--link)}
 .meta{display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-size:.95rem;font-weight:600}
 .meta span:empty{display:none}
+.services-index ol,.services-showcase ol{list-style:none;margin:0;padding:0}
+.services-index ol{border-top:1px solid var(--border)}
+.services-index li{display:grid;grid-template-columns:auto 1fr auto;gap:.35rem 1.25rem;align-items:center;padding:1.5rem 0;border-bottom:1px solid var(--border)}
+.services-index .num,.services-showcase .num{font-weight:700;font-size:.85rem;letter-spacing:.14em;color:var(--link)}
+.services-index h3{margin:0;font-size:clamp(1.2rem,2.4vw,1.75rem)}
+.services-index p{margin:0;grid-column:2}
+.services-index .price{font-weight:700;color:var(--text)}
+.services-index .go{grid-column:3;grid-row:1;display:grid;place-items:center;width:3rem;height:3rem;border:1px solid var(--border);border-radius:50%;text-decoration:none;font-size:1.2rem}
+.services-index .go:hover{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.showcase{display:grid;gap:2rem;align-items:start}
+.showcase>img,.showcase>.art{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:calc(var(--radius) * 1.6)}
+.services-showcase li{display:grid;grid-template-columns:auto 1fr;gap:.25rem 1.25rem;padding:1.35rem 1.4rem;margin-bottom:.85rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.services-showcase h3{margin:0;font-size:1.25rem}
+.services-showcase li>:not(.num){grid-column:2}
+.services-showcase li>.num{grid-row:1;align-self:center}
+.services-showcase li>h3{grid-row:1}
+.services-showcase p{margin:0}
+.services-showcase .meta{padding-top:.35rem}
+@media(min-width:900px){.showcase{grid-template-columns:.8fr 1.2fr;gap:3.5rem}.services-index li{grid-template-columns:4rem 1fr 1.2fr auto}.services-index p{grid-column:3;grid-row:1}.services-index .go{grid-column:4}}
 @media(min-width:800px){
 .services-list li{grid-template-columns:1fr 1.5fr auto;align-items:baseline}
 .services-rows .row{grid-template-columns:1fr 1fr;gap:3.5rem}
@@ -25,9 +44,9 @@ const css = `
 
 export const section: SectionDef = {
   type: "services",
-  version: "1.0.0",
+  version: "1.1.0",
   description: "Lists the services entered for the business.",
-  variants: ["cards", "list", "rows"],
+  variants: ["cards", "list", "rows", "index", "showcase"],
   css,
   render(ctx, s) {
     const all = ctx.site.content.services;
@@ -41,6 +60,7 @@ export const section: SectionDef = {
         {detail ? <a href={href(item.id)}>{ctx.ui("details")} →</a> : null}
       </div>
     );
+    const picture = s.props.image ?? all.find((item) => item.image)?.image ?? ctx.site.content.gallery[1]?.image ?? ctx.site.content.gallery[0]?.image;
     return (
       <section className={sectionClass("services", s)}>
         <div className="wrap">
@@ -49,6 +69,41 @@ export const section: SectionDef = {
             <p>
               <Placeholder ctx={ctx} k="addServices" />
             </p>
+          ) : s.variant === "index" ? (
+            <ol>
+              {items.map((item, i) => (
+                <li key={item.id}>
+                  <span className="num" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3>{ctx.t(item.name)}</h3>
+                  <p className="muted">
+                    {ctx.t(item.summary)} <span className="price">{ctx.t(item.price)}</span>
+                  </p>
+                  {detail ? (
+                    <a className="go" href={href(item.id)} aria-label={`${ctx.ui("details")}: ${ctx.t(item.name)}`}>
+                      →
+                    </a>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          ) : s.variant === "showcase" ? (
+            <div className="showcase">
+              {ctx.asset(picture) ? <Picture ctx={ctx} image={picture} sizes="(min-width: 900px) 40vw, 100vw" /> : <Art ctx={ctx} />}
+              <ol>
+                {items.map((item, i) => (
+                  <li key={item.id}>
+                    <span className="num" aria-hidden="true">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <h3>{ctx.t(item.name)}</h3>
+                    <p className="muted">{ctx.t(item.summary)}</p>
+                    {meta(item)}
+                  </li>
+                ))}
+              </ol>
+            </div>
           ) : s.variant === "list" ? (
             <ol>
               {items.map((item) => (

@@ -98,6 +98,7 @@ export function themeCss(theme: Theme): string {
     "--border": c.border,
     "--font-heading": fontStack(theme.fonts.heading),
     "--font-body": fontStack(theme.fonts.body),
+    ...(theme.fonts.accent && { "--font-accent": fontStack(theme.fonts.accent) }),
     "--radius": `${theme.radius}px`,
     "--radius-button": buttonRadius,
     "--shadow": shadow,

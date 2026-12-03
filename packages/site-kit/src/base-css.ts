@@ -18,6 +18,9 @@ main>div:has(>.section:not([class*=tone-]):not(.cta-band):not(.pagehead):not(.he
 .tone-primary .btn-solid{background:var(--on-primary);border-color:var(--on-primary);color:var(--primary)}
 .tone-primary .btn-ghost{color:var(--on-primary);border-color:currentColor}
 .word-box{display:inline-block;padding:0 .3em;background:var(--accent);color:var(--on-accent);border:2px solid var(--text);border-radius:.3em;transform:rotate(-2.5deg)}
+em.accent{font-family:var(--font-accent);font-style:italic;font-weight:500;letter-spacing:0;text-transform:none;color:var(--link)}
+:lang(hi) em.accent{font-style:normal;font-weight:inherit}
+.tone-primary em.accent,.cta-band em.accent,.cta-panel em.accent{color:var(--accent-on-primary)}
 .muted,.lead{color:var(--muted)}
 .lead{font-size:1.12rem}
 .eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--link);margin:0 0 .8rem}
@@ -102,5 +105,14 @@ body:has(.wa-float) .site-footer{padding-bottom:6rem}
 .site-footer.footer-solid{background:var(--text);color:var(--bg);border:0}
 .footer-solid a,.footer-solid .brand,.footer-solid nav a,.footer-solid .legal{color:var(--bg)}
 .footer-solid .legal{border-top-color:color-mix(in srgb,var(--bg) 35%,transparent)}
+.header-blend{background:var(--primary);border:0}
+.header-blend .brand,.header-blend .nav-wide a,.header-blend .header-tools>.langs a,.header-blend .nav-mobile summary{color:var(--on-primary)}
+.header-blend .nav-wide a[aria-current],.header-blend .nav-wide a:hover{border-bottom-color:var(--accent-on-primary)}
+.header-blend .header-tools>.btn-solid{background:var(--on-primary);border-color:var(--on-primary);color:var(--primary)}
+.header-blend .nav-mobile summary{border-color:currentColor}
+.header-pill{border:0;padding-top:.85rem}
+.header-pill .header-row{min-height:4.25rem;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:.4rem .75rem .4rem 1.5rem;box-shadow:var(--shadow)}
+.header-pill .brand{font-size:1.2rem}
+.header-pill .nav-wide a[aria-current],.header-pill .nav-wide a:hover{border-bottom-color:var(--primary)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 `;

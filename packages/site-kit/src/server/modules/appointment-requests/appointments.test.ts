@@ -1,6 +1,7 @@
 /** Appointment requests: validation, limits, authorisation and the confirmation steps. */
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
+import { ui } from "../../../i18n";
 import { type Browser, siteConfig, startTestServer, type TestServer } from "../../testing/harness";
 
 let site: TestServer;
@@ -15,7 +16,9 @@ beforeEach(async () => {
   site.clock.now = Date.parse("2026-12-03T04:30:00Z");
 });
 
-const valid = { name: "Test Patient", phone: "+91 00000 00000", email: "", service: "", person: "", date: "2026-12-10", time: "morning", consent: "yes", locale: "en", company_url: "" };
+// The tests run on every website, so they speak its own main language.
+const language: string = siteConfig().locales.default;
+const valid = { name: "Test Patient", phone: "+91 00000 00000", email: "", service: "", person: "", date: "2026-12-10", time: "morning", consent: "yes", locale: language, company_url: "" };
 const send = (form: Record<string, string>) => site.browser().send("/appointment-request", { form });
 const count = async () => (await site.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM appointment_requests"))?.n;
 
@@ -45,7 +48,7 @@ describe("public form", () => {
     const page = await site.browser().send(appointmentPath());
     assert.equal(page.status, 200);
     assert.match(page.body, /<form action="(\.\.\/)*appointment-request" method="post">/);
-    assert.match(page.body, /only after we confirm it/);
+    assert.ok(page.body.includes(ui(language, "apptNotConfirmed")));
     assert.ok(!page.body.includes("<textarea"), "no free text field that could collect medical details");
   });
 
@@ -55,10 +58,10 @@ describe("public form", () => {
     const person = team[0] ? inDefaultLanguage(team[0].name) : "";
     const reply = await send({ ...valid, service, person });
     assert.equal(reply.status, 303);
-    assert.equal(reply.headers.location, "/appointment-request/sent?lang=en");
+    assert.equal(reply.headers.location, `/appointment-request/sent?lang=${language}`);
     const stored = await row();
     assert.deepEqual([stored.status, stored.service, stored.person, stored.confirmed_date], ["new", service, person, ""]);
-    assert.match((await site.browser().send("/appointment-request/sent?lang=en")).body, /not confirmed yet/);
+    assert.ok((await site.browser().send(`/appointment-request/sent?lang=${language}`)).body.includes(ui(language, "apptSentText")));
   });
 
   test("refuses wrong dates, unknown choices and missing consent", async () => {

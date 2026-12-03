@@ -40,7 +40,11 @@ export function Head({ ctx, section, center }: { ctx: RenderContext; section: Se
   return (
     <header className={center ? "head head-center" : "head"}>
       {eyebrow ? <p className="eyebrow">{ctx.t(eyebrow)}</p> : null}
-      {title ? <h2>{ctx.t(title)}</h2> : null}
+      {title ? (
+        <h2>
+          <Accent ctx={ctx} text={ctx.t(title)} />
+        </h2>
+      ) : null}
       {text ? <p className="lead">{ctx.t(text)}</p> : null}
     </header>
   );
@@ -86,6 +90,18 @@ export function Boxed({ text, word }: { text: string; word: number }) {
   return (
     <>
       {before} <span className="word-box">{words[at]}</span> {after}
+    </>
+  );
+}
+
+/** Sets the closing word or two of a heading in the theme's italic accent font, when the theme has one. */
+export function Accent({ ctx, text }: { ctx: RenderContext; text: string }) {
+  const words = text.trim().split(/\s+/);
+  if (!ctx.site.theme.fonts.accent || words.length < 2) return text;
+  const take = words.length >= 6 ? 2 : 1;
+  return (
+    <>
+      {words.slice(0, -take).join(" ")} <em className="accent">{words.slice(-take).join(" ")}</em>
     </>
   );
 }

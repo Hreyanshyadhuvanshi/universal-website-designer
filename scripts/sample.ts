@@ -1,6 +1,7 @@
 /** Clearly fictional sample content used for template previews and tests. */
 import { loadIndustries, type Template } from "@uwe/engine/registries";
 import { BAKERY_PRODUCTS, bakeryArt } from "./bakery-art";
+import { CLINIC_DESIGNS, clinicArt } from "./clinic-art";
 
 const NAMES: Record<string, [string, string]> = {
   "bakery-celebration": ["Sample Cake Studio", "Cakes made for your special days"],
@@ -8,6 +9,9 @@ const NAMES: Record<string, [string, string]> = {
   "bakery-pop": ["Sample Crumbs", "Sweet things, boldly baked"],
   "bakery-cocoa": ["Sample Cocoa Oven", "Freshly baked goodness every day"],
   "clinic-calm": ["Sample Care Clinic", "Calm, clear care close to home"],
+  "clinic-harbour": ["Sample Harbour Clinic", "Clear care for every stage of life"],
+  "clinic-meadow": ["Sample Meadow Clinic", "Gentle care for your whole family"],
+  "clinic-coral": ["Sample Smile Studio", "Dental care that feels at ease"],
   "counsel-classic": ["Sample & Associates", "Considered advice, plainly explained"],
   "atelier-salon": ["Sample Atelier", "Unhurried care for hair and skin"],
   "boutique-saree": ["Sample Weaves", "Sarees chosen for every occasion"],
@@ -28,7 +32,9 @@ export function sampleInput(template: Template): Record<string, unknown> {
   const text = "Short fictional description used to preview this layout.";
   const bakery = BAKERY_PRODUCTS[template.id];
   const productNames = bakery?.map((p) => p.name) ?? items;
-  const points = bakery ? ["New flavour", "Order ahead", "Sample offer", ...(template.id === "bakery-cocoa" ? ["Gift boxes"] : [])] : ["Sample point one", "Sample point two", "Sample point three"];
+  const clinic = CLINIC_DESIGNS.includes(template.id);
+  const serviceNames = clinic ? ["General consultation", "Child health", "Dental care", "Skin care", "Physiotherapy"] : items;
+  const points = clinic ? ["Clear explanations", "Time for questions", "Written instructions", "Follow-up reminders"] : bakery ? ["New flavour", "Order ahead", "Sample offer", ...(template.id === "bakery-cocoa" ? ["Gift boxes"] : [])] : ["Sample point one", "Sample point two", "Sample point three"];
   return {
     customerName: "Template preview",
     businessName: name,
@@ -42,14 +48,14 @@ export function sampleInput(template: Template): Record<string, unknown> {
     address: "1 Sample Street",
     city: "Demo Nagar",
     hours: [{ days: "Monday to Saturday", time: "10:00 – 19:00" }],
-    services: items.map((n) => ({ name: n, summary: text, price: "₹000" })),
+    services: serviceNames.map((n) => ({ name: n, summary: text, price: "₹000" })),
     products: productNames.map((n) => ({ name: n, summary: text, price: "₹0,000", category: "Sample" })),
     menu: ["Starters", "Mains"].map((category) => ({ category, items: items.slice(0, 3).map((n) => ({ name: n, price: "₹000", description: text })) })),
     team: ["Sample Person One", "Sample Person Two", "Sample Person Three"].map((n) => ({
       name: n,
       role: "Sample role",
       bio: text,
-      ...(template.id === "clinic-calm" && { qualifications: "Sample qualification (fictional)", registration: "SAMPLE-0000", timings: "Sample days, 00:00 – 00:00" }),
+      ...((clinic || template.id === "clinic-calm") && { qualifications: "Sample qualification (fictional)", registration: "SAMPLE-0000", timings: "Sample days, 00:00 – 00:00" }),
     })),
     faqs: [{ q: "Is this a real business?", a: "No. It is fictional preview content." }, { q: "Can the text be changed?", a: "Yes, every text comes from the project details." }],
     highlights: points.map((title) => ({ title, text })),
@@ -58,7 +64,7 @@ export function sampleInput(template: Template): Record<string, unknown> {
 }
 
 export function sampleArt(template: Template): [string, string][] {
-  const drawings = bakeryArt(template.id);
+  const drawings = [...bakeryArt(template.id), ...clinicArt(template.id, template.theme.colors)];
   if (drawings.length) return drawings;
   const { primary, accent, surface } = template.theme.colors;
   const art = (w: number, h: number, seed: number) =>

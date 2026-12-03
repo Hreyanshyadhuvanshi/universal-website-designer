@@ -1,5 +1,5 @@
 import type { SectionDef } from "../context";
-import { Actions, Art, Picture, Placeholder, sectionClass } from "../parts";
+import { Accent, Actions, Art, Picture, Placeholder, sectionClass } from "../parts";
 
 /** Colours the closing words of a longer headline. */
 function accented(title: string) {
@@ -111,6 +111,60 @@ const css = `
 .spot-side .actions{justify-content:center;margin:0}
 .hero-spotlight .btn-solid{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .hero-spotlight .btn-ghost{color:var(--on-primary);border-color:currentColor}
+.hero-statement{background:linear-gradient(180deg,var(--primary),color-mix(in srgb,var(--primary) 72%,#000));color:var(--on-primary);padding-top:clamp(1.5rem,4vw,3rem)}
+.hero-statement .eyebrow,.hero-statement .lead{color:var(--on-primary)}
+.hero-statement h1,.hero-framed h1,.hero-bloom h1{font-size:clamp(2.5rem,5.4vw,4.5rem);line-height:1.1}
+:lang(hi) .hero-statement h1,:lang(hi) .hero-framed h1,:lang(hi) .hero-bloom h1{line-height:1.35}
+.hero-statement em.accent{color:var(--accent-on-primary)}
+.hero-statement .btn-solid{background:var(--on-primary);border-color:var(--on-primary);color:var(--primary)}
+.hero-statement .btn-ghost,.hero-bloom .btn-ghost{color:var(--on-primary);border-color:currentColor}
+.statement-stage{display:grid;gap:2.5rem;align-items:end;padding-bottom:2.5rem}
+.statement-media{position:relative;align-self:end}
+.statement-media img,.statement-media .art{width:100%;aspect-ratio:4/4.3;object-fit:cover;border-radius:calc(var(--radius) * 2)}
+.statement-media.is-cutout img{object-fit:contain;object-position:bottom;border-radius:0}
+.float-card{position:relative;margin:-2.5rem .75rem 0;padding:1rem 1.15rem;background:var(--bg);color:var(--text);border-radius:calc(var(--radius) * 1.3);box-shadow:var(--shadow)}
+.float-card ul,.pill-row{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.float-card li{padding:.3rem .85rem;border:1px solid var(--border);border-radius:999px;font-size:.88rem;font-weight:600}
+.index-strip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.75rem),1fr));border-top:1px solid color-mix(in srgb,var(--on-primary) 28%,transparent)}
+.index-strip li{padding:1.1rem 1rem 1.2rem 0;font-weight:700;line-height:1.35}
+.index-strip span{display:block;margin-bottom:.35rem;font-size:.8rem;letter-spacing:.14em;color:var(--accent-on-primary)}
+.index-strip a{color:var(--on-primary);text-decoration:none}
+.index-strip a:hover{text-decoration:underline}
+.hero-framed{padding-block:clamp(2.5rem,6vw,4.5rem)}
+.hero-framed .wrap{display:grid;gap:3rem;align-items:center}
+.hero-framed .eyebrow{display:inline-block;padding:.4rem 1rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);margin-bottom:1.25rem}
+.framed-media{position:relative;padding:.75rem;background:var(--surface);border:1px solid var(--border);border-radius:999px 999px calc(var(--radius) * 2) calc(var(--radius) * 2);max-width:30rem;width:100%;margin-inline:auto}
+.framed-media>img,.framed-media>.art{width:100%;aspect-ratio:4/4.6;object-fit:cover;border-radius:999px 999px calc(var(--radius) * 1.4) calc(var(--radius) * 1.4)}
+.framed-media.is-cutout>img{object-fit:contain;object-position:bottom}
+.chip{position:absolute;max-width:15rem;margin:0;padding:.55rem 1rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);font-weight:700;font-size:.9rem;line-height:1.35}
+.chip::before{content:"";display:inline-block;width:.6rem;height:.6rem;margin-right:.5rem;border-radius:50%;background:var(--primary)}
+.chip-1{left:-.5rem;bottom:27%}
+.chip-2{right:-.5rem;bottom:9%}
+.hero-bloom{padding-top:1rem}
+.bloom-panel{position:relative;overflow:hidden;color:var(--on-primary);background:radial-gradient(60% 80% at 78% 20%,color-mix(in srgb,var(--primary) 78%,var(--accent)),transparent 70%),linear-gradient(135deg,var(--primary),color-mix(in srgb,var(--primary) 70%,#000));border-radius:calc(var(--radius) * 1.8);padding:clamp(1.5rem,4.5vw,3.5rem) clamp(1.25rem,4.5vw,3.5rem) 0}
+.hero-bloom .eyebrow,.hero-bloom .lead{color:var(--on-primary)}
+.hero-bloom em.accent{color:inherit}
+.hero-bloom .btn-solid{background:var(--on-primary);border-color:var(--on-primary);color:var(--primary)}
+.bloom-stage{display:grid;gap:2rem;align-items:end}
+.bloom-copy{align-self:center}
+.bloom-media{align-self:end;justify-self:center;width:min(100%,27rem)}
+.bloom-media img,.bloom-media .art{width:100%;aspect-ratio:4/4.5;object-fit:cover;border-radius:999px 999px 0 0}
+.bloom-media.is-cutout img{object-fit:contain;object-position:bottom;border-radius:0}
+.bloom-inset{display:flex;gap:.85rem;align-items:center;max-width:20rem;margin:2rem 0 0;padding:.6rem;background:var(--bg);color:var(--text);border-radius:var(--radius);font-weight:600;font-size:.9rem;line-height:1.4}
+.bloom-inset img{width:6rem;height:4.5rem;flex:none;object-fit:cover;border-radius:calc(var(--radius) * .7)}
+.pill-row{justify-content:center;padding-block:1.4rem 0}
+.pill-row li{padding:.55rem 1.2rem;background:var(--surface);border:1px solid var(--border);border-radius:999px;font-weight:600;font-size:.94rem}
+@media(min-width:900px){
+.statement-stage{grid-template-columns:1.2fr .8fr;gap:3.5rem}
+.statement-copy{align-self:center}
+.float-card{position:absolute;left:-3.25rem;bottom:1rem;max-width:15rem;margin:0}
+.statement-media.is-cutout{padding-left:7rem}
+.hero-framed .wrap{grid-template-columns:1.1fr .9fr;gap:4rem}
+.chip-1{left:-2rem}
+.chip-2{right:-1.5rem}
+.bloom-stage{grid-template-columns:1.15fr .85fr}
+.bloom-copy{padding-bottom:3.5rem}
+}
 @media(min-width:960px){
 .spot-stage{grid-template-columns:1fr minmax(0,27rem) 1fr;gap:2rem}
 .spot-product{order:0;margin:0}
@@ -135,9 +189,9 @@ const css = `
 
 export const section: SectionDef = {
   type: "hero",
-  version: "1.2.0",
+  version: "1.3.0",
   description: "Opening banner with the page heading (h1) and call-to-action buttons.",
-  variants: ["split", "centered", "cover", "editorial", "panel", "feature", "overlap", "poster", "spotlight"],
+  variants: ["split", "centered", "cover", "editorial", "panel", "feature", "overlap", "poster", "spotlight", "statement", "framed", "bloom"],
   css,
   render(ctx, s) {
     const { site } = ctx;
@@ -234,6 +288,99 @@ export const section: SectionDef = {
                 <Actions ctx={ctx} section={s} />
               </div>
             </div>
+          </div>
+        </section>
+      );
+    }
+    if (s.variant === "statement" || s.variant === "framed" || s.variant === "bloom") {
+      const cutout = ctx.asset(s.props.image)?.cutout ? " is-cutout" : "";
+      const { services, highlights, gallery } = site.content;
+      const copy = (
+        <>
+          <p className="eyebrow">{eyebrow}</p>
+          <h1>
+            <Accent ctx={ctx} text={title} />
+          </h1>
+          {lead}
+          <Actions ctx={ctx} section={s} />
+        </>
+      );
+      const serviceHref = (id: string) => ctx.pathUrl(`${ctx.locale === site.locales.default ? "" : `${ctx.locale}/`}service/${id}/`);
+      if (s.variant === "statement") {
+        return (
+          <section className={sectionClass("hero", s)}>
+            <div className="wrap">
+              <div className="statement-stage">
+                <div className="statement-copy">{copy}</div>
+                <div className={`statement-media${cutout}`}>
+                  {media}
+                  {highlights.length ? (
+                    <div className="float-card">
+                      <ul>
+                        {highlights.slice(0, 4).map((h) => (
+                          <li key={ctx.t(h.title)}>{ctx.t(h.title)}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+              {services.length ? (
+                <ol className="index-strip">
+                  {services.slice(0, 5).map((item, i) => (
+                    <li key={item.id}>
+                      <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                      {site.features.serviceDetailPages ? <a href={serviceHref(item.id)}>{ctx.t(item.name)}</a> : ctx.t(item.name)}
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+            </div>
+          </section>
+        );
+      }
+      if (s.variant === "framed") {
+        return (
+          <section className={sectionClass("hero", s)}>
+            <div className="wrap">
+              <div>{copy}</div>
+              <div className={`framed-media${cutout}`}>
+                {media}
+                {services.slice(0, 2).map((item, i) => (
+                  <p className={`chip chip-${i + 1}`} key={item.id}>
+                    {ctx.t(item.name)}
+                  </p>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      }
+      const inset = gallery[0];
+      return (
+        <section className={sectionClass("hero", s)}>
+          <div className="wrap">
+            <div className="bloom-panel">
+              <div className="bloom-stage">
+                <div className="bloom-copy">
+                  {copy}
+                  {inset ? (
+                    <div className="bloom-inset">
+                      <Picture ctx={ctx} image={inset.image} sizes="6rem" />
+                      <span>{ctx.t(inset.caption)}</span>
+                    </div>
+                  ) : null}
+                </div>
+                <div className={`bloom-media${cutout}`}>{media}</div>
+              </div>
+            </div>
+            {services.length ? (
+              <ul className="pill-row">
+                {services.slice(0, 5).map((item) => (
+                  <li key={item.id}>{ctx.t(item.name)}</li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         </section>
       );

@@ -122,7 +122,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   }
 
   let theme = withBrandColors(template.theme, input.brand);
-  theme = { ...theme, fonts: { heading: input.fonts.heading ?? theme.fonts.heading, body: input.fonts.body ?? theme.fonts.body } };
+  theme = { ...theme, fonts: { ...theme.fonts, heading: input.fonts.heading ?? theme.fonts.heading, body: input.fonts.body ?? theme.fonts.body } };
   const cta = repairLink(design.header.cta, ids);
 
   const site = parseSite({

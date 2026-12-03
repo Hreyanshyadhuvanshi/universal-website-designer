@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, beforeEach, describe, test } from "node:test";
+import { ui } from "../../../i18n";
 import { openSqlite } from "../../db";
 import { siteConfig, startTestServer, type TestServer } from "../../testing/harness";
 
@@ -15,7 +16,9 @@ beforeEach(async () => {
   await site.db.run("DELETE FROM enquiries");
 });
 
-const valid = { name: "Test Visitor", phone: "+91 00000 00000", email: "visitor@example.test", message: "A fictional question.", locale: "en", company_url: "" };
+// The tests run on every website, so they speak its own main language.
+const language: string = siteConfig().locales.default;
+const valid = { name: "Test Visitor", phone: "+91 00000 00000", email: "visitor@example.test", message: "A fictional question.", locale: language, company_url: "" };
 const count = async () => (await site.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM enquiries"))?.n;
 const send = (form: Record<string, string>) => site.browser().send("/enquiry", { form });
 const contactPath = () => {
@@ -34,19 +37,17 @@ describe("public form", () => {
   test("stores a valid enquiry and answers with a thank-you page", async () => {
     const reply = await send(valid);
     assert.equal(reply.status, 303);
-    assert.equal(reply.headers.location, "/enquiry/sent?lang=en");
+    assert.equal(reply.headers.location, `/enquiry/sent?lang=${language}`);
     assert.equal(await count(), 1);
-    const thanks = await site.browser().send("/enquiry/sent?lang=en");
+    const thanks = await site.browser().send(`/enquiry/sent?lang=${language}`);
     assert.equal(thanks.status, 200);
-    assert.match(thanks.body, /Thank you/);
+    assert.ok(thanks.body.includes(ui(language, "enquirySentTitle")));
   });
 
   test("refuses incomplete or wrong input and keeps the typed text, safely", async () => {
     const reply = await send({ ...valid, name: "", phone: "abc", email: "not-an-address", message: '"><script>alert(1)</script>' });
     assert.equal(reply.status, 400);
-    assert.match(reply.body, /Please enter your name/);
-    assert.match(reply.body, /valid phone number/);
-    assert.match(reply.body, /valid email address/);
+    for (const key of ["errName", "errPhone", "errEmail"] as const) assert.ok(reply.body.includes(ui(language, key)), key);
     assert.ok(!reply.body.includes("<script>alert"));
     assert.match(reply.body, /&lt;script&gt;alert/);
     assert.equal((await send({ ...valid, message: "x".repeat(2001) })).status, 400);

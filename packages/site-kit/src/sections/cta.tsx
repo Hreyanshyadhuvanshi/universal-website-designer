@@ -1,5 +1,5 @@
 import type { SectionDef } from "../context";
-import { Actions, sectionClass } from "../parts";
+import { Accent, Actions, sectionClass } from "../parts";
 
 const css = `
 .cta h2{margin-top:0}
@@ -19,7 +19,7 @@ const css = `
 
 export const section: SectionDef = {
   type: "cta",
-  version: "1.1.0",
+  version: "1.2.0",
   description: "Call-to-action band.",
   variants: ["band", "card", "panel"],
   css,
@@ -28,7 +28,9 @@ export const section: SectionDef = {
       <section className={sectionClass("cta", s)}>
         <div className="wrap">
           <div className="box">
-            <h2>{ctx.t(s.props.title) || ctx.site.business.name}</h2>
+            <h2>
+              <Accent ctx={ctx} text={ctx.t(s.props.title) || ctx.site.business.name} />
+            </h2>
             {s.props.text ? <p className="lead">{ctx.t(s.props.text)}</p> : null}
             <Actions ctx={ctx} section={s} />
           </div>
