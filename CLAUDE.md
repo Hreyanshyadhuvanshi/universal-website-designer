@@ -9,6 +9,12 @@ Read this file, `PROJECT_STATUS.md` and `SESSION_HANDOFF.md`. Then read only the
 - Reply to the owner in simple Hindi. Code, documents and reports in English.
 - Do routine local development without asking. Ask before: purchases, paid APIs, new system software, public deployment, domains, destructive operations.
 
+## Product direction (agreed with the owner, 2026-12-03)
+- Keep the backend (data and modules) separate from design (templates). One strong backend is reused across professions; designs change on top of it.
+- Every new backend feature is a module: tables and migrations, public routes, admin screens, permissions, settings, tests, documentation.
+- Order: Phase 3 foundation (database, secure sign-in, enquiry admin, content editing) → profession packs → booking → online store. Designs can be added whenever the owner asks.
+- Design requests: the owner names a profession or gives a Dribbble link. Use it as a reference only (never copy pictures, names, text or code; browse at human pace), build an original template, check desktop and mobile, then show the owner.
+
 ## Hard rules
 1. All development stays in `D:\Universal-Website-Engine`. Never modify `D:\Free-Documentary-Studio` or `D:\HistoryStudio-AI`.
 2. Exported websites must work without this engine: `packages/site-kit` may import only its own files plus `react`, `react-dom`, `zod`.
