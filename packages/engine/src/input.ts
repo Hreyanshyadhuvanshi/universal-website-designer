@@ -5,6 +5,7 @@ import {
   faqSchema,
   FONT_IDS,
   areaSchema,
+  MAX_PHOTOS,
   batchSchema,
   classSchema,
   highlightSchema,
@@ -81,6 +82,7 @@ export const inputSchema = z
     batches: z.array(batchSchema).default([]),
     properties: z.array(property).default([]),
     areas: z.array(areaSchema).default([]),
+    works: z.array(z.object({ name: textSchema, category: text, when: text, location: text, summary: text, description: text, video: webUrlSchema.default(""), image, photos: z.array(fileNameSchema.refine(Boolean, "picture file name is required")).max(MAX_PHOTOS).default([]) })).default([]),
     gallery: z.array(z.object({ image: fileNameSchema.refine(Boolean, "gallery image is required"), caption: text, alt: text })).default([]),
     /** Template page ids to include; empty means all pages of the template. */
     pages: z.array(z.string()).default([]),

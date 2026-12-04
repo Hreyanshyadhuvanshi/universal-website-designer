@@ -106,6 +106,13 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   const products = await withImages(withIds(input.products, "product"));
   const team = await withImages(input.team);
   const properties = await withImages(withIds(input.properties, "property"));
+  const works: SiteConfig["content"]["works"] = [];
+  for (const work of await withImages(withIds(input.works, "work"))) {
+    const photos: string[] = [];
+    for (const photo of work.photos) photos.push(await addImage(photo, work.name));
+    // The cover is not repeated among the further pictures.
+    works.push({ ...work, photos: [...new Set(photos)].filter((p) => p !== work.image) });
+  }
   const gallery: SiteConfig["content"]["gallery"] = [];
   for (const g of input.gallery) gallery.push({ image: await addImage(g.image, g.alt || g.caption), caption: g.caption });
   const uniqueGallery = gallery.filter((g, i) => gallery.findIndex((x) => x.image === g.image) === i);
@@ -113,6 +120,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   const shows = (type: string) => pages.some((p) => p.sections.some((s) => s.type === type));
   if (input.products.length && !shows("products") && !shows("catalogue")) notes.push(`Products were entered but this website has no product list${shows("properties") ? "; enter listings as properties or projects" : ""}.`);
   if (input.properties.length && !shows("properties")) notes.push("Properties were entered but this website has no property list; choose a property or construction business.");
+  if (input.works.length && !shows("works")) notes.push("Pieces of work were entered but this website does not show them; choose a creative or event business, or use the gallery.");
   if (input.areas.length && !shows("serviceareas") && !shows("servicerequest")) notes.push("Areas served were entered but this website does not show them; choose a trades, repair or transport business.");
 
   const ids = new Set(pages.map((p) => p.id));
@@ -165,6 +173,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
       batches: input.batches,
       properties,
       areas: input.areas,
+      works,
     },
     theme,
     header: { variant: template.header.variant, ...(cta && { cta }) },

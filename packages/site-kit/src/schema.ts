@@ -136,6 +136,24 @@ export const batchSchema = z.object({ name: textSchema, course: optionalText, st
 /** An area or locality the business says it serves. Nothing is worked out from maps or distances. */
 export const areaSchema = z.object({ name: textSchema, note: optionalText });
 
+export const MAX_PHOTOS = 12;
+/** A piece of work the business made. A video stays where it is published; only its address is kept. */
+export const workSchema = z.object({
+  id: idSchema,
+  name: textSchema,
+  category: optionalText,
+  /** Date or year in the business's own words */
+  when: optionalText,
+  location: optionalText,
+  summary: optionalText,
+  description: optionalText,
+  video: webUrlSchema.default(""),
+  image: imageKey,
+  /** Further pictures shown on the page of this piece */
+  photos: z.array(z.string().min(1)).max(MAX_PHOTOS).default([]),
+});
+export type Work = z.infer<typeof workSchema>;
+
 /** Empty means the business has not said; nothing is shown for it. */
 export const PROPERTY_PURPOSES = ["", "sale", "rent"] as const;
 export const PROPERTY_TYPES = ["", "apartment", "house", "plot", "shop", "office", "other"] as const;
@@ -177,6 +195,7 @@ export const contentSchema = z.object({
   batches: z.array(batchSchema).default([]),
   properties: z.array(propertySchema).default([]),
   areas: z.array(areaSchema).default([]),
+  works: z.array(workSchema).default([]),
 });
 export type Content = z.infer<typeof contentSchema>;
 
@@ -261,7 +280,7 @@ export const pageSchema = z.object({
 export type Page = z.infer<typeof pageSchema>;
 
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "event-enquiry", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -301,6 +320,7 @@ export const siteSchema = z
     unique(site.content.services.map((s) => s.id), "service id");
     unique(site.content.products.map((s) => s.id), "product id");
     unique(site.content.properties.map((s) => s.id), "property id");
+    unique(site.content.works.map((s) => s.id), "work id");
     for (const p of site.pages) {
       unique(p.sections.map((s) => s.id), `section id on page ${p.id}`);
       if (site.locales.list.includes(p.slug)) fail(`page slug "${p.slug}" collides with a language folder`);
@@ -338,6 +358,9 @@ export const siteSchema = z
       if (site.server.modules.includes("service-requests") && !site.pages.some((p) => p.sections.some((s) => s.type === "servicerequest"))) {
         fail("service requests need a page with a service request form");
       }
+      if (site.server.modules.includes("event-enquiries") && !site.pages.some((p) => p.sections.some((s) => s.type === "eventenquiry"))) {
+        fail("event and project enquiries need a page with an enquiry form");
+      }
     }
     const pageIds = new Set(site.pages.map((p) => p.id));
     const links = [site.header.cta, ...site.pages.flatMap((p) => p.sections.flatMap((s) => [s.props.primary, s.props.secondary]))];
@@ -351,6 +374,7 @@ export const siteSchema = z
       ...site.content.team.map((s) => s.image),
       ...site.content.gallery.map((s) => s.image),
       ...site.content.properties.map((s) => s.image),
+      ...site.content.works.flatMap((w) => [w.image, ...w.photos]),
       ...site.pages.flatMap((p) => p.sections.map((s) => s.props.image ?? "")),
     ];
     for (const key of images) if (key && !site.assets[key]) fail(`image "${key}" is not listed in assets`);

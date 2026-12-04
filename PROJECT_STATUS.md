@@ -1,4 +1,4 @@
-# Project status — verified 2026-12-04 (version 0.1.0 plus bakery designs, Phase 3 foundation, clinic pack, three more clinic designs, salon, fitness, food, education, hotel, travel, property, project, retail, professional, trades and logistics packs)
+# Project status — verified 2026-12-04 (version 0.1.0 plus bakery designs, Phase 3 foundation, clinic pack, three more clinic designs, salon, fitness, food, education, hotel, travel, property, project, retail, professional, trades, logistics, events and portfolio packs)
 
 **Milestones reached:**
 1. Static workflow: create project → industry → template → details → generate → preview → quality check → human approval → independent export → clean-folder verification → ZIP.
@@ -6,11 +6,20 @@
 
 3. First profession pack, **clinic**: appointment page for nine healthcare industries, doctor details, and on dynamic websites appointment requests that staff confirm.
 
-4. Further profession packs: **salon**, **fitness**, and **food** (`dining` for restaurants and cafes, `food-orders` for bakeries, sweet shops, caterers and cloud kitchens) with table and order requests, food marks and menu editing; and **education** (schools, colleges, coaching institutes, tutors, training centres) with batches and admission enquiries; and **hotel and travel** (`stay` for hotels, resorts and guest houses, `tours` for travel agencies, `taxi` for taxi and car rental) with rooms, packages or cars and booking, trip or ride requests; and **property** (`property` for real estate agencies and builders, `projects` for construction companies) with a list that can be narrowed, a page for each entry and site visit requests; and **retail** (nine kinds of shop) with a product catalogue that can be narrowed, a page for each product and product enquiries; and **professional** (ten professional trades) with consultation requests and the documents to keep ready for each service; and **trades and transport** (`trades` for electricians, plumbers, cleaning and repair services, `logistics` for logistics companies) with service or pick-up requests that carry the address, the areas served and the status of each job for staff.
+4. Further profession packs: **salon**, **fitness**, and **food** (`dining` for restaurants and cafes, `food-orders` for bakeries, sweet shops, caterers and cloud kitchens) with table and order requests, food marks and menu editing; and **education** (schools, colleges, coaching institutes, tutors, training centres) with batches and admission enquiries; and **hotel and travel** (`stay` for hotels, resorts and guest houses, `tours` for travel agencies, `taxi` for taxi and car rental) with rooms, packages or cars and booking, trip or ride requests; and **property** (`property` for real estate agencies and builders, `projects` for construction companies) with a list that can be narrowed, a page for each entry and site visit requests; and **retail** (nine kinds of shop) with a product catalogue that can be narrowed, a page for each product and product enquiries; and **professional** (ten professional trades) with consultation requests and the documents to keep ready for each service; and **trades and transport** (`trades` for electricians, plumbers, cleaning and repair services, `logistics` for logistics companies) with service or pick-up requests that carry the address, the areas served and the status of each job for staff; and **creative and events** (`events` for photographers, videographers and event planners, `portfolio` for artists and personal portfolios) with a page for each piece of work and date or project enquiries.
 
 ## Verified on this PC (Windows 11, Node 26.14.0)
 | What | Result |
 |---|---|
+| After the events and portfolio packs: `npm run check` (type check, lint, 84 tests) | PASS |
+| All 19 templates after the events and portfolio packs | PASS: 0 FAIL, 0 WARNING (`boutique-saree`, `estate-prime` and `lens-portfolio` 23 checks including the list filter, the others 22) |
+| `npm run demo`: twelve fictional draft exports verified, CLIENT-0013 is the photographer (smoke test includes a date enquiry, before and after a restart) | PASS |
+| Photographer (`lens-portfolio`), fictional, dynamic, English + Hindi: quality check | 28 PASS, 0 FAIL, 0 WARNING, 4 NOT TESTED, 3 NOT APPLICABLE; draft export verified |
+| Real browser, temporary data: work list narrowed (4 pieces, 2 weddings); link from a piece to the enquiry; Hindi phone enquiry with a last day before the first refused and then sent; staff hold the days and keep a note; a second enquiry for that day is shown the first; owner adds a piece of work with a video link and it gets its own page | PASS |
+| Work pages, enquiry page and admin screens: desktop, 375 px phone, Hindi, static artist on `business-modern` (screenshots viewed) | looked at; no fault found. The only failed response was the deliberately wrong enquiry |
+| Project enquiry (`portfolio` pack) on a dynamic website in a real browser | NOT TESTED (shipped server tests on a personal portfolio website; static artist pages only) |
+| Videographer, event planner, artist and personal portfolio websites: full quality check and export | NOT TESTED (shipped server tests on videographer and personal portfolio websites, automated page tests on artist and event planner) |
+| Dashboard "Work or projects" box in a browser | NOT TESTED (box text and CSV covered by an automated test) |
 | After the trades and logistics packs: `npm run check` (type check, lint, 77 tests) | PASS |
 | All 19 templates after the trades and logistics packs | PASS: 0 FAIL, 0 WARNING (`boutique-saree` and `estate-prime` 23 checks, the others 22) |
 | `npm run demo`: eleven fictional draft exports verified, CLIENT-0012 is the electrician (smoke test includes a service request, before and after a restart) | PASS |
@@ -90,7 +99,7 @@
 Measured on the demo: quality check about 11 s static, 31 s dynamic; export with verification about 9 s static, 25 s dynamic.
 
 ## Status by level
-- **Tested:** static and catalogue generation, 27 sections, 19 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `appointment-requests`, `food-requests`, `admission-enquiries`, `travel-requests`, `site-visits`, `product-enquiries`, `consultation-requests`, `service-requests`, `content-editing`; clinic, salon, fitness, food, education, hotel, travel, property, project, retail, professional, trades and logistics packs.
+- **Tested:** static and catalogue generation, 29 sections, 19 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `appointment-requests`, `food-requests`, `admission-enquiries`, `travel-requests`, `site-visits`, `product-enquiries`, `consultation-requests`, `service-requests`, `event-enquiries`, `content-editing`; clinic, salon, fitness, food, education, hotel, travel, property, project, retail, professional, trades, logistics, events and portfolio packs.
 - **Built, not tested live:** Netlify/Vercel/nginx/Docker configurations, enquiry form with an external service, "mark delivered/published", dynamic deployment.
 - **Not built:** PostgreSQL, notifications, password reset, staff account screens, image editing, blog, visual editor, booking, e-commerce, AI generator, deployment centre, quotations/invoices, upgrades.
 - **Not production-ready yet:** dynamic websites need a trial deployment with HTTPS; Hindi proof-reading; real photographs; first real customer trial.
@@ -102,7 +111,8 @@ Measured on the demo: quality check about 11 s static, 31 s dynamic; export with
 - Try the salon and gym demo and say what they still need.
 - Try the restaurant demo (table and order requests, menu editing) and say what it still needs; proof-read its Hindi wording.
 - Try the coaching demo (admission enquiry, follow-up, batches) and say what it still needs; proof-read its Hindi wording.
-- Decide: designs for any trade, the next profession pack (Creative & Events is proposed), and whether to try a real deployment (hosting may cost money).
+- Decide: designs for any profession, when to start Booking (proposed next, then the online store), and whether to try a real deployment (hosting may cost money).
+- Try the photographer demo (work list, date enquiry, hold or book the days, editing the work) and say what the events and portfolio packs still need; proof-read their Hindi wording.
 - Try the accountants demo (consultation request, confirm, document lists) and say what the professional pack still needs; proof-read its Hindi wording.
 - Try the electrician demo (service request, fix a day, job status, areas) and say what the trades and logistics packs still need; proof-read their Hindi wording.
 - Try the shop demo (list filter, product page, enquiry, product editing) and say what the retail pack still needs; proof-read its Hindi wording.
@@ -110,4 +120,4 @@ Measured on the demo: quality check about 11 s static, 31 s dynamic; export with
 - Try the property demo (list filter, property page, site visit request, property editing) and say what the property and project packs still need; proof-read their Hindi wording.
 - No real customer export has been approved; demo exports are DRAFTS on purpose.
 
-See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo), CLIENT-0004 (clinic demo), CLIENT-0005 (gym demo), CLIENT-0006 (restaurant demo), CLIENT-0007 (coaching demo), CLIENT-0008 (hotel demo), CLIENT-0009 (property demo), CLIENT-0010 (saree shop demo), CLIENT-0011 (accountants demo), CLIENT-0012 (electrician demo).
+See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo), CLIENT-0004 (clinic demo), CLIENT-0005 (gym demo), CLIENT-0006 (restaurant demo), CLIENT-0007 (coaching demo), CLIENT-0008 (hotel demo), CLIENT-0009 (property demo), CLIENT-0010 (saree shop demo), CLIENT-0011 (accountants demo), CLIENT-0012 (electrician demo), CLIENT-0013 (photographer demo).

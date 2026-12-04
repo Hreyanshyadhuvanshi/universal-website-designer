@@ -245,6 +245,29 @@ Personal data that may concern private legal or money matters. No files, identit
 
 Personal data including home addresses. No files, identity numbers or payment data are asked for. Kept until the owner deletes it.
 
+## event-enquiries
+
+### event_enquiries
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| kind | TEXT | `event` (a date) or `project` |
+| name, phone | TEXT | required |
+| email | TEXT | optional |
+| service_id, service_name | TEXT | the service as listed when the enquiry was sent, or empty; the name stays if the service is later changed or removed |
+| event_date | TEXT | `yyyy-mm-dd` asked about; may be empty for a project |
+| end_date | TEXT | last day of a longer event, otherwise empty |
+| place | TEXT | event only, optional |
+| guests | INTEGER | event only; 0 when not said |
+| details | TEXT | visitor's words, up to 1000 characters |
+| held_from, held_to | TEXT | days staff held or booked; empty otherwise, cleared when released, closed or reopened |
+| staff_note | TEXT | staff only, up to 2000 characters, never shown to visitors or written to the activity log |
+| locale | TEXT | language of the form |
+| status | TEXT | `new`, `replied`, `held`, `booked`, `completed`, `cancelled` or `closed` |
+
+Personal data. No files, identity numbers or payment data are asked for. Kept until the owner deletes it.
+
 ## content-editing
 
 ### content_revisions

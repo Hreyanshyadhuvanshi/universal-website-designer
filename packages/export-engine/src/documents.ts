@@ -36,6 +36,8 @@ function staticDocuments({ site, version, draft, pageCount, components }: DocCon
     ...(site.content.services.some((s) => JSON.stringify(s.documents) !== '""') && site.pages.some((p) => p.sections.some((s) => s.type === "consultation")) ? ["- Documents to keep ready, listed for each service as the business gave them"] : []),
     ...(site.content.areas.length && site.pages.some((p) => p.sections.some((s) => s.type === "serviceareas")) ? [`- ${site.content.areas.length} areas served, as the business listed them`] : []),
     ...(site.pages.some((p) => p.sections.some((s) => s.type === "servicerequest")) ? ["- Request page for a job or a pick-up, offering WhatsApp and a call"] : []),
+    ...(site.content.works.length && site.pages.some((p) => p.sections.some((s) => s.type === "works")) ? [`- ${site.content.works.length} pieces of work, each with its own page`] : []),
+    ...(site.pages.some((p) => p.sections.some((s) => s.type === "eventenquiry")) ? ["- Page for date or project enquiries, offering WhatsApp and a call"] : []),
     ...(site.content.menu.length ? ["- Menu / price list"] : []),
     ...(site.content.properties.length ? [`- ${site.content.properties.length} properties or projects, each with its own page, and a list that can be narrowed`] : []),
     ...(site.content.gallery.length ? [`- Gallery with ${site.content.gallery.length} images`] : []),

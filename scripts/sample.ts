@@ -52,6 +52,13 @@ export function sampleInput(template: Template): Record<string, unknown> {
     services: serviceNames.map((n, i) => ({ name: n, summary: text, price: "₹000", ...(template.id === "stay-resort" && { capacity: "Sample number of guests", features: "Sample facility one\nSample facility two" }), ...(salon && { duration: "00 minutes", category: i < 2 ? "Hair" : "Skin and nails" }), ...(template.id === "counsel-classic" && i < 3 && { documents: "Sample document one\nSample document two" }) })),
     ...(salon && { plans: ["Sample package one", "Sample package two", "Sample package three"].map((n) => ({ name: n, price: "₹0,000", period: "sample period", features: "Sample point one\nSample point two" })) }),
     ...(template.id === "academy-bright" && { batches: ["Sample morning batch", "Sample evening batch", "Sample weekend batch"].map((n) => ({ name: n, course: "First sample item", starts: "Sample date", days: "Sample days", time: "00:00 – 00:00" })) }),
+    ...(template.id === "lens-portfolio" && {
+      works: [
+        { name: "Sample celebration", category: "Sample weddings", when: "Sample year", location: "Sample Nagar", summary: text, description: text, image: "work-1.svg", photos: ["work-2.svg"] },
+        { name: "Sample portrait set", category: "Sample portraits", summary: text, image: "work-3.svg" },
+        { name: "Sample film", category: "Sample films", summary: text, image: "work-2.svg", video: "https://example.com/sample-video" },
+      ],
+    }),
     ...(template.id === "fix-pro" && { areas: [{ name: "Sample Nagar", note: "Sample note" }, { name: "Demo Vihar" }, { name: "Sample Colony" }, { name: "Demo Enclave" }] }),
     ...(template.id === "estate-prime" && {
       properties: [

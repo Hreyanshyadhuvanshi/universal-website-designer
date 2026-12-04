@@ -160,6 +160,18 @@ describe("imports and scans", () => {
     expect(() => parseInput({ ...fullInput, properties: [{ name: "Bad", type: "castle" }] })).toThrow(/type/);
   });
 
+  it("takes pieces of work with further pictures and a video link, from the wizard box and CSV", () => {
+    const [work] = parseList("works", "Sample piece // नमूना काम | Weddings | 2000 | Sample Nagar | Short | cover.jpg | one.jpg; two.jpg | https://example.com/film");
+    expect(work).toMatchObject({ name: { en: "Sample piece", hi: "नमूना काम" }, image: "cover.jpg", photos: ["one.jpg", "two.jpg"], video: "https://example.com/film" });
+    expect(parseList("works", formatList("works", [work]))).toEqual([work]);
+    // What the box cannot show is kept.
+    expect(parseList("works", formatList("works", [work]), [{ ...work, description: "Long" }])[0].description).toBe("Long");
+    const csv = importList("works", "name,category,video\nSample film,Films,https://example.com/two");
+    const { works } = parseInput({ ...fullInput, works: [work, ...csv, { name: "Bare" }] });
+    expect(works.map((w) => w.photos.length)).toEqual([2, 0, 0]);
+    expect(() => parseInput({ ...fullInput, works: [{ name: "Bad", video: "javascript:alert(1)" }] })).toThrow(/video/);
+  });
+
   it("takes the areas a business serves from the wizard box", () => {
     const typed = parseList("areas", "Sample Nagar // सैंपल नगर | Sample note\nDemo Vihar");
     expect(typed[0]).toMatchObject({ name: { en: "Sample Nagar", hi: "सैंपल नगर" }, note: "Sample note" });

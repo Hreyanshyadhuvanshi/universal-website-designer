@@ -14,6 +14,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | product-enquiries | available | 3 | yes | customer-accounts | product_enquiries |
 | consultation-requests | available | 3 | yes | customer-accounts | consultation_requests |
 | service-requests | available | 3 | yes | customer-accounts | service_requests |
+| event-enquiries | available | 3 | yes | customer-accounts | event_enquiries |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
@@ -46,6 +47,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | property-listings | available | 3 |  |  |  |
 | document-checklist | available | 3 |  |  |  |
 | service-areas | available | 3 |  |  |  |
+| enquiry-by-date | available | 3 |  |  |  |
 
 ## Server modules
 
@@ -331,6 +333,36 @@ Migrations: 0001_service_requests.sql.
 | SERVICE_REQUEST_MAX_DAYS_AHEAD | 60 | How many days ahead a visitor may ask for. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
+### event-enquiries 1.0.0
+
+A visitor asks about an event date (with an optional last day, place and number of guests) or about a project; staff mark it replied, hold or book the days, see what else is held or booked then, complete, cancel or close it, keep a private note and can start a WhatsApp message. No availability shown to visitors, automatic booking, contract, invoice, deposit, payment or file upload.
+
+Migrations: 0001_event_enquiries.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| POST | /event-enquiry | public | origin | Receive an event or project enquiry |
+| GET | /event-enquiry/sent | public | none | Thank-you page |
+| GET | /admin/events | events.read | none | List of event and project enquiries |
+| GET | /admin/events/:id | events.read | none | One enquiry |
+| POST | /admin/events/:id/dates | events.update | session | Hold or book the days |
+| POST | /admin/events/:id/note | events.update | session | Save the private note |
+| POST | /admin/events/:id/status | events.update | session | Mark replied, release, complete, cancel, close or reopen |
+| POST | /admin/events/:id/delete | events.delete | session | Delete an enquiry |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| events.read | owner, manager, employee | See event and project enquiries |
+| events.update | owner, manager, employee | Reply, hold or book days and keep notes |
+| events.delete | owner | Delete event and project enquiries permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| EVENT_ENQUIRY_LIMIT_PER_HOUR | 5 | Most event or project enquiries accepted from one network address in an hour. |
+| EVENT_ENQUIRY_TOTAL_PER_HOUR | 200 | Most event or project enquiries accepted from everyone in an hour (protects the disk). |
+| EVENT_ENQUIRY_MAX_DAYS_AHEAD | 730 | How many days ahead a visitor may ask about. |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
+
 ### content-editing 1.0.0
 
 Owner edits business details, hours, social links, services, menu, products, team, plans, class timetable, batches, questions, highlights and quotes. Versions can be restored. Pictures, page layout and design are not editable.
@@ -354,6 +386,9 @@ Migrations: 0001_content.sql.
 | GET | /admin/content/services | content.edit | none | Edit form: Services |
 | POST | /admin/content/services | content.edit | session | Save: Services |
 | POST | /admin/content/services/reset | content.edit | session | Return to the file version: Services |
+| GET | /admin/content/works | content.edit | none | Edit form: Work and projects |
+| POST | /admin/content/works | content.edit | session | Save: Work and projects |
+| POST | /admin/content/works/reset | content.edit | session | Return to the file version: Work and projects |
 | GET | /admin/content/areas | content.edit | none | Edit form: Areas served (only real ones) |
 | POST | /admin/content/areas | content.edit | session | Save: Areas served (only real ones) |
 | POST | /admin/content/areas/reset | content.edit | session | Return to the file version: Areas served (only real ones) |

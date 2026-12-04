@@ -1,0 +1,104 @@
+{
+  "id": "portfolio",
+  "name": "Portfolio pack",
+  "description": "Pieces of work with a page each, and a project enquiry with an optional date. On dynamic websites, staff reply, agree a day and keep notes. No shop, commission contract or payment.",
+  "sectionType": "eventenquiry",
+  "dynamicModules": [
+    "event-enquiries"
+  ],
+  "cta": {
+    "label": {
+      "en": "Start an enquiry",
+      "hi": "पूछताछ भेजें"
+    },
+    "href": "page:project-enquiry"
+  },
+  "replacesButtons": [
+    "Contact us"
+  ],
+  "page": {
+    "id": "project-enquiry",
+    "slug": "project-enquiry",
+    "navLabel": {
+      "en": "Enquire",
+      "hi": "पूछताछ"
+    },
+    "title": {
+      "en": "Tell us about your project",
+      "hi": "अपने काम के बारे में बताएँ"
+    },
+    "sections": [
+      {
+        "id": "head",
+        "type": "pagehead",
+        "variant": "center",
+        "props": {
+          "title": {
+            "en": "Tell us about your project",
+            "hi": "अपने काम के बारे में बताएँ"
+          }
+        }
+      },
+      {
+        "id": "enquiry",
+        "type": "eventenquiry",
+        "variant": "project",
+        "props": {}
+      }
+    ]
+  },
+  "extraPages": [
+    {
+      "id": "work",
+      "slug": "work",
+      "requires": "works",
+      "navLabel": {
+        "en": "Work",
+        "hi": "काम"
+      },
+      "title": {
+        "en": "Our work",
+        "hi": "हमारा काम"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Our work",
+              "hi": "हमारा काम"
+            }
+          }
+        },
+        {
+          "id": "work",
+          "type": "works",
+          "variant": "list",
+          "props": {}
+        }
+      ]
+    }
+  ],
+  "inserts": [
+    {
+      "page": "home",
+      "after": "hero",
+      "sections": [
+        {
+          "id": "work",
+          "type": "works",
+          "variant": "featured",
+          "props": {
+            "title": {
+              "en": "Selected work",
+              "hi": "चुना हुआ काम"
+            },
+            "limit": 6
+          }
+        }
+      ]
+    }
+  ]
+}

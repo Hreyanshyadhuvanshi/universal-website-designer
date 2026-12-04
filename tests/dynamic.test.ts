@@ -2,7 +2,7 @@
  * Dynamic websites: module contract, generation rules, the module security tests, and
  * independent delivery. Needs Chrome or Edge and the npm cache or registry.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { startDynamicPreview } from "@uwe/engine/dynamic-preview";
 import { exportProject } from "@uwe/export-engine";
@@ -640,6 +640,83 @@ describe("trades pack", () => {
     const result = await exportProject(id, { draft: true });
     expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
     expect(result.verified).toBe(true);
+  }, 400_000);
+});
+
+describe("creative packs", () => {
+  const services = [{ name: "Sample package", summary: "Short.", price: "₹00" }];
+  const works = [
+    { name: "Sample celebration", category: { en: "Weddings", hi: "शादियाँ" }, summary: "Short.", image: "one.svg", photos: ["two.svg", "one.svg"], video: "https://example.com/film" },
+    { name: "Sample portrait", category: "Portraits", summary: "Short." },
+  ];
+  const make = async (industryId: string, templateId: string, change: object = {}) => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId, templateId, services, works, ...change });
+    // Different sizes: two identical files would rightly become one picture.
+    for (const [name, width] of [["one.svg", 40], ["two.svg", 60]] as const) writeFileSync(join(projects.originalsDir(id), name), `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="30"><rect width="${width}" height="30"/></svg>`);
+    await projects.generate(id);
+    return { id, site: projects.getSite(id) };
+  };
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+
+  it("gives photographers their work with a page each and a date enquiry", async () => {
+    const { id, site } = await make("photographer", "lens-portfolio");
+    expect(site.server?.modules).toContain("event-enquiries");
+    expect(site.header.cta?.href).toBe("page:date-enquiry");
+    expect(site.content.works[0]?.photos).toHaveLength(1);
+    const list = html(id, "work");
+    expect(list).toContain('class="finder"');
+    expect(list).toContain("Sample portrait");
+    const piece = html(id, "work/sample-celebration");
+    expect(piece).toContain('href="https://example.com/film"');
+    expect(piece).toContain('href="../../date-enquiry/"');
+    expect(piece.match(/<img /g)?.length).toBeGreaterThanOrEqual(2);
+    expect(html(id, "hi/work")).toContain("शादियाँ");
+    const form = html(id, "date-enquiry");
+    expect(form).toContain('action="../event-enquiry"');
+    expect(form).toContain('name="endDate"');
+    expect(html(id, "")).toContain("Sample celebration");
+  });
+
+  it("asks artists about a project, on any of the designs", async () => {
+    const { id, site } = await make("artist", "business-modern", { languages: ["en"] });
+    expect(site.header.cta?.href).toBe("page:project-enquiry");
+    const form = html(id, "project-enquiry");
+    expect(form).toContain('value="project"');
+    expect(form).not.toContain('name="endDate"');
+    expect(form).not.toContain('name="guests"');
+  });
+
+  it("does without a work page where none was entered, and offers WhatsApp on static websites", async () => {
+    const { id, site } = await make("event-planner", "lens-portfolio", { mode: "static", languages: ["en"], works: [] });
+    expect(site.server).toBeUndefined();
+    expect(site.pages.some((p) => p.id === "work")).toBe(false);
+    expect(html(id, "")).not.toContain("Selected work");
+    const page = html(id, "date-enquiry");
+    expect(page).not.toContain('event-enquiry"');
+    expect(page).toContain("https://wa.me/");
+  });
+
+  for (const [industryId, templateId] of [["videographer", "lens-portfolio"], ["personal-portfolio", "business-modern"]] as const) {
+    it(`runs the shipped server tests of a ${industryId} website`, async () => {
+      const { id } = await make(industryId, templateId, industryId === "personal-portfolio" ? { services: [] } : {});
+      const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+      expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+    }, 300_000);
+  }
+
+  it("passes the quality check and works alone after delivery", async () => {
+    const { id } = await make("photographer", "lens-portfolio", { languages: ["en"] });
+    const report = await runQc(id);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    expect(report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.result).toBe("PASS");
+    expect(report.checks.find((c) => c.name === "Lists can be narrowed")?.result).toBe("PASS");
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    expect(result.verified).toBe(true);
+    expect(existsSync(join(result.folder, "assets", "two.svg"))).toBe(true);
   }, 400_000);
 });
 

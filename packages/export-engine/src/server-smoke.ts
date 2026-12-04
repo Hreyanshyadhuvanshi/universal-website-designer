@@ -163,6 +163,15 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
         received.push({ page: "/admin/jobs", text: name });
       }
     }
+    if (modules.includes("event-enquiries")) {
+      const date = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+      for (const kind of new Set(site.pages.flatMap((p) => p.sections.filter((s) => s.type === "eventenquiry").map((s) => s.variant)))) {
+        const name = `Verification ${randomBytes(4).toString("hex")}`;
+        const sent = await get("/event-enquiry", { kind, name, phone: "+91 00000 00000", email: "", service: "", date, endDate: "", place: "", guests: "", details: "Verification enquiry", consent: "yes", locale: "en", company_url: "" });
+        expect(sent.status === 303 && sent.location.startsWith("/event-enquiry/sent"), `event enquiry ${sent.status}`);
+        received.push({ page: "/admin/events", text: name });
+      }
+    }
     if (modules.includes("travel-requests")) {
       const day = (ahead: number) => new Date(Date.now() + ahead * 86_400_000).toISOString().slice(0, 10);
       for (const kind of ["stay", "tour", "ride"].filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === k)))) {

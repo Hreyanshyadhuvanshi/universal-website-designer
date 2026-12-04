@@ -28,7 +28,7 @@ export type Industry = z.infer<typeof industrySchema>;
 
 const templatePageSchema = pageSchema.extend({
   /** Drop the whole page when this content list is empty. */
-  requires: z.enum(["services", "products", "menu", "team", "gallery", "faqs", "testimonials", "highlights"]).optional(),
+  requires: z.enum(["services", "products", "menu", "team", "gallery", "faqs", "testimonials", "highlights", "works"]).optional(),
 });
 export type TemplatePage = z.infer<typeof templatePageSchema>;
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-12-04: Creative & Events packs
+- Pack `events` (photographer, videographer, event planner): a date enquiry page, selected work on the home page and a work page. Pack `portfolio` (artist, personal portfolio): the same work pages with a project enquiry. The designs' contact buttons lead to the enquiry page.
+- New content `works` (title, category, date or year, place, summary, description, cover picture, up to 12 further pictures, video link): wizard box, JSON and CSV import, and admin content editing of the words and the link. A video stays where it is published; only its address is kept.
+- New sections `works` (`list` narrowed by category without any script, `featured`; every piece gets its own page at `work/<id>/`) and `eventenquiry` (`event`, `project`): a stored form on dynamic websites, WhatsApp and call buttons elsewhere. No files, identity or payment details.
+- New module `event-enquiries`: admin list with upcoming held and booked work; hold or book the days; other work held or booked then; release, complete, cancel, close and reopen; private staff note; owner-only deletion; a prepared WhatsApp message that staff send themselves. Visitors see no availability.
+- The quality check (enquiry flow), export verification, customer documents and the demo script (fictional photo studio) cover the new module.
+
 ## Unreleased — 2026-12-04: Trades & Repair and Logistics packs
 - Pack `trades` (electrician, plumber, cleaning service, repair service): a service request page with the address and area of the job, and the areas served on the home page. Pack `logistics` (logistics company): a pick-up request with the pick-up and delivery addresses. The designs' contact and visit buttons lead there.
 - New content `areas` (name, note), entered only as the business names them: wizard box, JSON input and admin content editing.

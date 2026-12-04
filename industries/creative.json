@@ -10,9 +10,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "portfolio"
+      "portfolio",
+      "enquiry-by-date"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Publish only work you made or may show; get permission from the people in photographs and videos, and take particular care with pictures of children."
+    ],
+    "pack": "events"
   },
   {
     "id": "videographer",
@@ -25,9 +29,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "portfolio"
+      "portfolio",
+      "enquiry-by-date"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Publish only work you made or may show; get permission from the people in photographs and videos, and take particular care with pictures of children."
+    ],
+    "pack": "events"
   },
   {
     "id": "artist",
@@ -40,9 +48,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "portfolio"
+      "portfolio",
+      "enquiry-by-date"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Publish only work you made or may show; get permission from the people in photographs and videos, and take particular care with pictures of children."
+    ],
+    "pack": "portfolio"
   },
   {
     "id": "event-planner",
@@ -55,9 +67,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "portfolio"
+      "portfolio",
+      "enquiry-by-date"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Publish only work you made or may show; get permission from the people in photographs and videos, and take particular care with pictures of children."
+    ],
+    "pack": "events"
   },
   {
     "id": "personal-portfolio",
@@ -70,8 +86,12 @@
     ],
     "modules": [
       "contact-enquiry",
-      "portfolio"
+      "portfolio",
+      "enquiry-by-date"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Publish only work you made or may show; get permission from the people in photographs and videos, and take particular care with pictures of children."
+    ],
+    "pack": "portfolio"
   }
 ]

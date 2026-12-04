@@ -90,12 +90,13 @@
       "catalogue"
     ],
     "components": [
-      "gallery"
+      "gallery",
+      "works"
     ],
     "tests": [
       "tests/engine.test.ts"
     ],
-    "documentation": "Image gallery from customer-supplied photographs."
+    "documentation": "Image gallery from customer-supplied photographs, and pieces of work with a page for each, further pictures, a link to a video kept elsewhere and a list that can be narrowed by category."
   },
   {
     "id": "property-listings",
@@ -154,5 +155,24 @@
       "tests/dynamic.test.ts"
     ],
     "documentation": "The areas the business serves, exactly as it lists them, and a request page that on static websites offers WhatsApp and a call. Nothing is worked out from maps or distances."
+  },
+  {
+    "id": "enquiry-by-date",
+    "name": "Enquiry about a date or project",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "static",
+      "dynamic",
+      "catalogue"
+    ],
+    "components": [
+      "eventenquiry"
+    ],
+    "tests": [
+      "tests/dynamic.test.ts"
+    ],
+    "documentation": "A page for asking about an event date or a project; static websites offer WhatsApp and a call. No availability is shown."
   }
 ]

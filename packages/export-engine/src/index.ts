@@ -97,7 +97,7 @@ export async function exportProject(id: string, options: { draft?: boolean } = {
   const { components } = writeWebsiteSource({ site, siteDir: siteDir(id), target: source, packageName: slugify(record.businessName, "website"), version: `${version}.0` });
 
   const input = getInput(id);
-  const originals = [input.logo, input.heroImage, input.aboutImage, ...[input.services, input.products, input.team, input.gallery, input.properties].flatMap((list) => list.map((i) => i.image))];
+  const originals = [input.logo, input.heroImage, input.aboutImage, ...[input.services, input.products, input.team, input.gallery, input.properties, input.works].flatMap((list) => list.map((i) => i.image)), ...input.works.flatMap((w) => w.photos)];
   mkdirSync(join(folder, "assets"), { recursive: true });
   let copied = 0;
   for (const file of new Set(originals.filter(Boolean))) {

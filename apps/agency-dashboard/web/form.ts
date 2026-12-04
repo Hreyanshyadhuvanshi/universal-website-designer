@@ -36,6 +36,7 @@ export const LISTS = {
   classes: ["day", "time", "name", "trainer"],
   batches: ["name", "course", "starts", "days", "time", "teacher"],
   areas: ["name", "note"],
+  works: ["name", "category", "when", "location", "summary", "image", "photos", "video"],
   properties: ["name", "purpose", "type", "location", "price", "size", "configuration", "status", "summary", "features", "registration", "image"],
 } as const;
 export type ListKey = keyof typeof LISTS;
@@ -52,7 +53,8 @@ export function parseList(key: ListKey, text: string, previous: any[] = []): any
     const entries = columns.map((c, i) => {
       const cell = cells[i] ?? "";
       // File names, numbers and fixed choices are the same in every language.
-      if (["image", "registration", "purpose", "type", "status", "availability", "code"].includes(c)) return [c, cell] as const;
+      if (["image", "registration", "purpose", "type", "status", "availability", "code", "video"].includes(c)) return [c, cell] as const;
+      if (c === "photos") return [c, cell.split(";").map((p) => p.trim()).filter(Boolean)] as const;
       return [c, POINTS.includes(c) ? toLines(toText(cell)) : toText(cell)] as const;
     });
     const item = Object.fromEntries(entries) as Record<string, unknown>;
@@ -63,7 +65,8 @@ export function parseList(key: ListKey, text: string, previous: any[] = []): any
 }
 
 export function formatList(key: ListKey, items: any[] = []): string {
-  return items.map((item) => LISTS[key].map((c) => fromText(POINTS.includes(c) ? fromLines(item[c]) : item[c])).join(" | ").replace(/( \| )+$/, "")).join("\n");
+  const cell = (item: any, c: string) => (c === "photos" ? (item.photos ?? []).join("; ") : fromText(POINTS.includes(c) ? fromLines(item[c]) : item[c]));
+  return items.map((item) => LISTS[key].map((c) => cell(item, c)).join(" | ").replace(/( \| )+$/, "")).join("\n");
 }
 
 const DIET_WORDS: Record<string, string> = { "": "", veg: "veg", "non-veg": "nonveg", "non veg": "nonveg", nonveg: "nonveg", egg: "egg" };

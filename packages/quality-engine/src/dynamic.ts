@@ -94,6 +94,7 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
     // The kinds of request the website offers, decided by the sections on its pages.
     const kinds = ids.includes("food-requests") ? (["table", "order"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "foodrequest" && s.variant === k))) : [];
     const trips = ids.includes("travel-requests") ? (["stay", "tour", "ride"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === k))) : [];
+    const enquiryKinds = ids.includes("event-enquiries") ? (["event", "project"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "eventenquiry" && s.variant === k))) : [];
     const jobKinds = ids.includes("service-requests") ? (["job", "move"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "servicerequest" && s.variant === k))) : [];
     for (const [device, viewport] of [["desktop", VIEWPORTS.desktop], ["mobile", VIEWPORTS.mobile]] as const) {
       const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
@@ -227,6 +228,24 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await submit(`${form} button[type="submit"]`);
         await page.waitForURL(/\/consultation-request\/sent/);
         await inspect("consultation-sent");
+      }
+
+      for (const kind of enquiryKinds) {
+        const asking = site.pages.find((p) => p.sections.some((s) => s.type === "eventenquiry" && s.variant === kind)) as SiteConfig["pages"][number];
+        const form = `.eventenquiry-${kind} form[action$="event-enquiry"]`;
+        await page.goto(`${url}/${asking.slug ? `${asking.slug}/` : ""}`);
+        await page.fill(`${form} [name="name"]`, `Quality Check ${kind}`);
+        await page.fill(`${form} [name="phone"]`, "+91 00000 00000");
+        await page.fill(`${form} [name="details"]`, "Fictional enquiry sent by the quality check.");
+        await page.fill(`${form} [name="date"]`, "2000-01-01");
+        await page.check(`${form} [name="consent"]`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForSelector(".field-error");
+        await inspect(`${kind}-enquiry-error`);
+        await page.fill(`${form} [name="date"]`, new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10));
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForURL(/\/event-enquiry\/sent/);
+        await inspect(`${kind}-enquiry-sent`);
       }
 
       for (const kind of jobKinds) {
@@ -399,6 +418,21 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.goto(`${url}/admin/consultations`);
         await inspect("consultations");
         done.push(`${device}: consultation requested and confirmed`);
+      }
+      for (const kind of enquiryKinds) {
+        await page.goto(`${url}/admin/events?view=new`);
+        await page.getByRole("link", { name: `Quality Check ${kind}` }).first().click();
+        await page.waitForURL(/\/admin\/events\/\d+/);
+        await submit('main form[action$="/dates"] button[value="booked"]');
+        await page.waitForURL(/saved=1/);
+        await page.fill('main [name="note"]', "Fictional note by the quality check.");
+        await submit('main form[action$="/note"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        if (!(await page.locator("main").textContent())?.includes("Booked for")) throw new Error("the booked day is not shown");
+        await inspect(`enquiry-${kind}`);
+        await page.goto(`${url}/admin/events`);
+        await inspect(`enquiries-${kind}`);
+        done.push(`${device}: ${kind} enquiry sent and booked`);
       }
       for (const kind of jobKinds) {
         await page.goto(`${url}/admin/jobs?view=new`);

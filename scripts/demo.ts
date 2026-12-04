@@ -1,7 +1,7 @@
 /**
  * End-to-end demonstration with a clearly fictional business:
  * create → generate → quality check → draft export → independent verification,
- * once as a static website, once as a dynamic one, once as a clinic, a gym, a restaurant, a coaching institute, a hotel, a property agency, a saree shop, a firm of accountants and an electrician.
+ * once as a static website, once as a dynamic one, once as a clinic, a gym, a restaurant, a coaching institute, a hotel, a property agency, a saree shop, a firm of accountants, an electrician and a photographer.
  * All exports stay drafts because only a person may approve a website.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -347,4 +347,30 @@ const tradesReady = await deliver("Demo customer (fictional, electrician)", {
   highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
   faqs: [{ q: L("Is this a real business?", "क्या यह असली व्यवसाय है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
 });
-if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady || !tradesReady) process.exitCode = 2;
+console.log("Photographer website (events pack: pieces of work, date enquiries)");
+const creativeReady = await deliver("Demo customer (fictional, photographer)", {
+  ...input,
+  mode: "dynamic",
+  businessName: "Sample Tasveer Studio",
+  industryId: "photographer",
+  templateId: "lens-portfolio",
+  tagline: L("A fictional photo studio for demonstration", "प्रदर्शन के लिए एक काल्पनिक फ़ोटो स्टूडियो"),
+  description: L(
+    "Sample Tasveer Studio is a fictional business used to demonstrate this website engine. Its work, packages and prices are made-up samples.",
+    "सैंपल तस्वीर स्टूडियो इस वेबसाइट इंजन को दिखाने के लिए बनाया गया एक काल्पनिक व्यवसाय है। इसका काम, पैकेज और कीमतें सिर्फ़ नमूने हैं।",
+  ),
+  servicesCsv: undefined,
+  services: [
+    { name: L("Sample wedding package", "नमूना शादी पैकेज"), summary: L("Sample service.", "नमूना सेवा।"), price: L("₹00,000", "₹00,000") },
+    { name: L("Sample portrait session", "नमूना पोर्ट्रेट सेशन"), summary: L("Sample service.", "नमूना सेवा।") },
+  ],
+  works: [
+    { name: L("Sample celebration", "नमूना समारोह"), category: L("Sample weddings", "नमूना शादियाँ"), when: L("Sample year", "नमूना साल"), location: L("Sample Nagar", "सैंपल नगर"), summary: L("Sample work.", "नमूना काम।"), description: L("A made-up piece used to show the layout.", "लेआउट दिखाने के लिए बनाया गया काल्पनिक काम।"), image: "work-1.svg", photos: ["work-2.svg", "work-3.svg"] },
+    { name: L("Sample portrait set", "नमूना पोर्ट्रेट"), category: L("Sample portraits", "नमूना पोर्ट्रेट"), summary: L("Sample work.", "नमूना काम।"), image: "work-3.svg" },
+    { name: L("Sample short film", "नमूना छोटी फ़िल्म"), category: L("Sample films", "नमूना फ़िल्में"), summary: L("Sample work.", "नमूना काम।"), image: "work-2.svg", video: "https://example.com/sample-video" },
+  ],
+  team: [{ name: L("Sample Photographer", "नमूना फ़ोटोग्राफ़र"), role: L("Sample role", "नमूना पद") }],
+  highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
+  faqs: [{ q: L("Is this a real studio?", "क्या यह असली स्टूडियो है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
+});
+if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady || !tradesReady || !creativeReady) process.exitCode = 2;
