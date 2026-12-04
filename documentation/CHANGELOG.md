@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — 2026-12-04: Appointment booking, stage 1
+- New module `appointment-booking`: visitors choose a service (and, if they wish, a person), a day and one of the free times, give name and phone, and get a private link to view or cancel. A time is written to the database only if the person is still free, so it cannot be given twice.
+- Staff: list (upcoming, waiting, today, past, cancelled), week and day calendar, confirm, decline, cancel, move, mark completed or missed, restore, add a booking taken by phone, history, private note, owner-only deletion, prepared WhatsApp message.
+- Owner and manager: a **Booking times** screen for service lengths and gaps, people with weekly hours and breaks, holidays and leave, notice, days ahead, cancelling limit and the business's own cancellation policy. Appointments that fall on a new holiday are listed, not cancelled.
+- Staff approval by default (the time is held at once); instant confirmation can be switched on. Limits per network, in total and per phone number.
+- New section `booking` (`clinic`, `standard`). On dynamic clinic, salon and fitness websites with working times entered, it takes the place of the appointment request form and the buttons say "Book appointment". Without working times, and on static websites, nothing changes.
+- New input `booking` and a **7. Online booking** box in the dashboard form (clinic, salon and fitness, dynamic websites).
+- Fixed: for salon-type businesses the dashboard form did not show the **Services** box (introduced with the property packs).
+- Fixed before release: on a phone the working-times screen was too wide and the holiday list cut its text; the quality report of a booking website said booking was not part of it.
+- The quality check (booking flow), export verification, customer documents and the demo script (fictional salon) cover the new module. No new package, no paid service.
+
 ## Unreleased — 2026-12-04: Creative & Events packs
 - Pack `events` (photographer, videographer, event planner): a date enquiry page, selected work on the home page and a work page. Pack `portfolio` (artist, personal portfolio): the same work pages with a project enquiry. The designs' contact buttons lead to the enquiry page.
 - New content `works` (title, category, date or year, place, summary, description, cover picture, up to 12 further pictures, video link): wizard box, JSON and CSV import, and admin content editing of the words and the link. A video stays where it is published; only its address is kept.

@@ -7,6 +7,10 @@ import {
   areaSchema,
   MAX_PHOTOS,
   batchSchema,
+  bookingClosedSchema,
+  bookingHoursSchema,
+  bookingOfferSchema,
+  bookingRulesSchema,
   classSchema,
   highlightSchema,
   menuGroupSchema,
@@ -46,6 +50,15 @@ const product = productSchema.omit({ id: true }).extend({
   image,
 });
 
+/** Booking times as the customer gives them: services and people are named, not numbered. */
+const booking = bookingRulesSchema
+  .extend({
+    services: z.array(bookingOfferSchema.omit({ service: true }).extend({ name: z.string().trim().min(1, "a bookable service needs its name") }).strict()).default([]),
+    people: z.array(z.object({ name: textSchema, services: z.array(z.string().trim().min(1)).default([]), hours: z.array(bookingHoursSchema).default([]) }).strict()).default([]),
+    closed: z.array(bookingClosedSchema).default([]),
+  })
+  .strict();
+
 export const inputSchema = z
   .object({
     customerName: z.string().trim().min(1, "customer name is required"),
@@ -82,6 +95,8 @@ export const inputSchema = z
     batches: z.array(batchSchema).default([]),
     properties: z.array(property).default([]),
     areas: z.array(areaSchema).default([]),
+    /** Only for dynamic clinic, salon and fitness websites that take bookings */
+    booking: booking.optional(),
     works: z.array(z.object({ name: textSchema, category: text, when: text, location: text, summary: text, description: text, video: webUrlSchema.default(""), image, photos: z.array(fileNameSchema.refine(Boolean, "picture file name is required")).max(MAX_PHOTOS).default([]) })).default([]),
     gallery: z.array(z.object({ image: fileNameSchema.refine(Boolean, "gallery image is required"), caption: text, alt: text })).default([]),
     /** Template page ids to include; empty means all pages of the template. */

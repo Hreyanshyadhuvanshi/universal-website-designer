@@ -1,7 +1,7 @@
 {
   "id": "clinic",
   "name": "Clinic pack",
-  "description": "Appointment page, doctor details (qualifications, registration number, timings) and, on dynamic websites, appointment requests that staff confirm.",
+  "description": "Appointment page, doctor details (qualifications, registration number, timings) and, on dynamic websites, appointment requests that staff confirm; where working times are entered, visitors book a free time instead.",
   "sectionType": "appointment",
   "dynamicModules": ["appointment-requests"],
   "cta": { "label": { "en": "Request appointment", "hi": "अपॉइंटमेंट लें" }, "href": "page:appointment" },
@@ -14,5 +14,21 @@
       { "id": "head", "type": "pagehead", "variant": "center", "props": { "title": { "en": "Request an appointment", "hi": "अपॉइंटमेंट का अनुरोध" } } },
       { "id": "appointment", "type": "appointment", "variant": "clinic", "props": {} }
     ]
+  },
+  "booking": {
+    "sectionType": "booking",
+    "dynamicModules": [
+      "appointment-booking"
+    ],
+    "retitle": {
+      "Request appointment": {
+        "en": "Book appointment",
+        "hi": "अपॉइंटमेंट बुक करें"
+      },
+      "Request an appointment": {
+        "en": "Book an appointment",
+        "hi": "अपॉइंटमेंट बुक करें"
+      }
+    }
   }
 }

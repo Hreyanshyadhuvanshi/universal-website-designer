@@ -1,7 +1,7 @@
 {
   "id": "salon",
   "name": "Salon pack",
-  "description": "Price list with duration and the business's own headings, packages, staff choice, appointment page and, on dynamic websites, appointment requests that staff confirm.",
+  "description": "Price list with duration and the business's own headings, packages, staff choice, appointment page and, on dynamic websites, appointment requests that staff confirm; where working times are entered, visitors book a free time instead.",
   "sectionType": "appointment",
   "dynamicModules": [
     "appointment-requests"
@@ -88,5 +88,21 @@
         }
       ]
     }
-  ]
+  ],
+  "booking": {
+    "sectionType": "booking",
+    "dynamicModules": [
+      "appointment-booking"
+    ],
+    "retitle": {
+      "Request appointment": {
+        "en": "Book appointment",
+        "hi": "अपॉइंटमेंट बुक करें"
+      },
+      "Request an appointment": {
+        "en": "Book an appointment",
+        "hi": "अपॉइंटमेंट बुक करें"
+      }
+    }
+  }
 }

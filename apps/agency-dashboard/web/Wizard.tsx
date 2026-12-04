@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { api, readUpload } from "./api";
-import { formatList, formatMenu, fromText, type ListKey, parseList, parseMenu, toText } from "./form";
+import { type BookingText, formatBooking, formatList, formatMenu, fromText, type ListKey, listReplaced, parseBooking, parseList, parseMenu, toText } from "./form";
 
 const LIST_FIELDS: [ListKey, string, string][] = [
   ["services", "Services", "Name | short summary | price | duration | image file | price list heading (such as Hair) | how many it is for (rooms, cars) | included point; next point | document to keep ready; next document"],
@@ -17,18 +17,30 @@ const LIST_FIELDS: [ListKey, string, string][] = [
   ["classes", "Class timetable", "Day | time | class | trainer"],
   ["batches", "Batches (courses are entered as Services)", "Batch | course | starts | days | time | teacher"],
 ];
+const BOOKING_FIELDS: [keyof BookingText, string, string][] = [
+  ["services", "Services that can be booked (the customer's own durations)", "Service name as typed above | minutes it takes | minutes free after it"],
+  ["people", "Who takes appointments, and when", "Name | days (Mon-Sat or Mon, Wed) | 10:00-13:00, 15:00-18:00 | services; separated (empty: all). Another line with the same name adds other days."],
+  ["closed", "Holidays and leave", "first day (2026-12-25) | last day (empty: one day) | person (empty: whole business) | note for staff"],
+];
+const BOOKING_RULES = [
+  ["noticeHours", "Shortest notice (hours)", 2],
+  ["daysAhead", "Days ahead that can be booked", 30],
+  ["cancelHours", "Online cancelling ends this many hours before", 0],
+  ["stepMinutes", "Offer a time every (minutes)", 30],
+] as const;
 /** Boxes shown only when the profession pack of the chosen business has the matching section. */
 const PACK_ONLY: Partial<Record<ListKey, string>> = { plans: "plans", classes: "timetable", batches: "batches", properties: "properties", areas: "serviceareas", works: "works" };
 const SOCIAL = ["facebook", "instagram", "youtube", "linkedin", "x"] as const;
 const MODE_LABELS: Record<string, string> = {
   static: "Static: pages only, any simple hosting",
-  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing (plus appointment requests for clinics, salons and fitness, table and order requests for food businesses, admission enquiries for education, booking, trip and ride requests for hotels, travel agencies and taxis, site visit requests for property businesses, product enquiries for shops, consultation requests for professionals, service and pick-up requests for trades and transport, or date and project enquiries for creative and event work)",
+  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing (plus appointment requests, or booking of free times, for clinics, salons and fitness, table and order requests for food businesses, admission enquiries for education, booking, trip and ride requests for hotels, travel agencies and taxis, site visit requests for property businesses, product enquiries for shops, consultation requests for professionals, service and pick-up requests for trades and transport, or date and project enquiries for creative and event work)",
   catalogue: "Catalogue: static pages with a product list",
 };
 
 export function Wizard({ registry, initial, projectId, onSaved }: { registry: any; initial?: any; projectId?: string; onSaved: (detail: any) => void }) {
   const [data, setData] = useState<any>(initial ?? { industryId: "general-business", templateId: "business-modern", languages: ["en"], mode: "static" });
   const [lists, setLists] = useState<Record<string, string>>(() => ({ ...Object.fromEntries(LIST_FIELDS.map(([k]) => [k, formatList(k, initial?.[k])])), menu: formatMenu(initial?.menu) }));
+  const [bookingText, setBookingText] = useState<BookingText>(() => formatBooking(initial?.booking));
   const [files, setFiles] = useState<Record<string, File[]>>({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -37,10 +49,8 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
   const industry = registry.industries.find((i: any) => i.id === data.industryId);
   const pack = registry.packs?.find((p: any) => p.id === industry?.pack);
   const packUses = (type?: string) => pack?.inserts?.some((i: any) => i.sections.some((s: any) => s.type === type)) ?? false;
-  /** A pack that puts its own list where the product list was */
-  const packReplaces = (type: string) => pack?.inserts?.some((i: any) => i.replace && i.after === type) ?? false;
-  /** The catalogue shows the same products as the list it replaces, so their box stays. */
-  const hidden = (key: string) => packReplaces(key) && !(key === "products" && packUses("catalogue"));
+  const canBook = Boolean(pack?.booking) && data.mode === "dynamic";
+  const setRule = (key: string, value: unknown) => set("booking", { ...data.booking, [key]: value });
   const templates = [...registry.templates].sort((a: any, b: any) => rank(a.id) - rank(b.id));
   function rank(id: string) {
     const i = industry?.templates.indexOf(id) ?? -1;
@@ -75,6 +85,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
       const json = JSON.parse(await file.text());
       setData((d: any) => ({ ...d, ...json }));
       setLists((l) => ({ ...l, ...Object.fromEntries(LIST_FIELDS.filter(([k]) => json[k]).map(([k]) => [k, formatList(k, json[k])])), ...(json.menu && { menu: formatMenu(json.menu) }) }));
+      if (json.booking) setBookingText(formatBooking(json.booking));
       setError("");
     } catch (e) {
       setError(`Could not read JSON: ${(e as Error).message}`);
@@ -89,6 +100,10 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
       const input: any = { ...data, menu: parseMenu(lists.menu ?? "") };
       for (const [key] of LIST_FIELDS) input[key] = parseList(key, lists[key] ?? "", data[key]);
       for (const key of ["tagline", "description", "address"]) input[key] = toText(fromText(data[key]));
+      if (canBook) {
+        const booking = { ...data.booking, ...parseBooking(bookingText), policy: toText(fromText(data.booking?.policy)) };
+        if (data.booking || booking.services.length || booking.people.length || booking.closed.length) input.booking = booking;
+      }
       const uploads = [];
       for (const [key, selected] of Object.entries(files)) {
         const read = await Promise.all(selected.map(readUpload));
@@ -204,7 +219,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
       </fieldset>
       <fieldset>
         <legend>4. Content (one item per line)</legend>
-        {LIST_FIELDS.filter(([key]) => lists[key] || (!hidden(key) && (!PACK_ONLY[key] || packUses(PACK_ONLY[key])))).map(([key, label, format]) => (
+        {LIST_FIELDS.filter(([key]) => lists[key] || (!listReplaced(pack, key) && (!PACK_ONLY[key] || packUses(PACK_ONLY[key])))).map(([key, label, format]) => (
           <label className="wide" key={key}>
             {label} <small>{format}</small>
             <textarea rows={3} value={lists[key] ?? ""} onChange={(e) => setLists((l) => ({ ...l, [key]: e.target.value }))} />
@@ -257,6 +272,35 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
           <textarea rows={3} value={data.requirements ?? ""} onChange={(e) => set("requirements", e.target.value)} />
         </label>
       </fieldset>
+      {canBook ? (
+        <fieldset>
+          <legend>7. Online booking (optional)</legend>
+          <p className="hint wide">Visitors can book a free time once at least one person has working times. Enter only what the customer gave you; without it the website keeps the appointment request form. The owner can change all of this in the admin area.</p>
+          {BOOKING_FIELDS.map(([key, label, format]) => (
+            <label className="wide" key={key}>
+              {label} <small>{format}</small>
+              <textarea rows={3} value={bookingText[key]} onChange={(e) => setBookingText((t) => ({ ...t, [key]: e.target.value }))} />
+            </label>
+          ))}
+          <label>
+            When somebody books
+            <select value={data.booking?.mode ?? "approval"} onChange={(e) => setRule("mode", e.target.value)}>
+              <option value="approval">Staff confirm each booking</option>
+              <option value="instant">Confirmed at once</option>
+            </select>
+          </label>
+          {BOOKING_RULES.map(([key, label, usual]) => (
+            <label key={key}>
+              {label}
+              <input type="number" min={0} value={data.booking?.[key] ?? usual} onChange={(e) => setRule(key, e.target.value === "" ? undefined : Number(e.target.value))} />
+            </label>
+          ))}
+          <label className="wide">
+            Cancellation policy, in the customer's own words (optional)
+            <textarea rows={2} value={fromText(data.booking?.policy)} onChange={(e) => setRule("policy", e.target.value)} />
+          </label>
+        </fieldset>
+      ) : null}
       {error ? (
         <pre className="error" role="alert">
           {error}

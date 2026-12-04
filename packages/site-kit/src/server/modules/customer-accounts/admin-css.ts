@@ -40,9 +40,9 @@ tr.new td{font-weight:700}
 .badge-new{background:#dbe8ff;color:#0f3678}
 .badge-confirmed,.badge-admitted,.badge-completed,.badge-done{background:#d9f0df;color:#14421f}
 .badge-scheduled,.badge-working,.badge-replied{background:#e8e2fb;color:#35206d}
-.badge-waiting,.badge-held{background:#fff0cc;color:#4d3800}
+.badge-waiting,.badge-held,.badge-pending{background:#fff0cc;color:#4d3800}
 .badge-booked{background:#d9f0df;color:#14421f}
-.badge-declined,.badge-cancelled{background:#fbe0e2;color:#6d1119}
+.badge-declined,.badge-cancelled,.badge-missed{background:#fbe0e2;color:#6d1119}
 .tiles{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));list-style:none;margin:0;padding:0}
 .tiles a{display:block;background:#fff;border:1px solid #d8dbe2;border-radius:8px;padding:1.25rem;font-weight:700;text-decoration:none}
 dl{display:grid;gap:.9rem;margin:0}
@@ -50,6 +50,15 @@ dt{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em
 dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .hint{color:#4a505c;font-size:.92rem}
 form+form.panel,form.actions+form.panel{margin-top:1.5rem}
+.week{display:grid;gap:.5rem}
+.week>div{display:grid;gap:.5rem;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.week label{min-width:0;grid-template-columns:minmax(0,1fr)}
+.week input:not([type=checkbox]),.week select{min-width:0}
+.week strong{grid-column:1/-1;overflow-wrap:anywhere}
+.closures label:nth-of-type(n+3){grid-column:1/-1}
+@media(min-width:44rem){.week>div{grid-template-columns:7rem repeat(4,minmax(0,1fr))}.week strong{grid-column:auto;padding-bottom:.6rem}.closures label:nth-of-type(n+3){grid-column:auto}}
+.checks{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem}
+.days h2{display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:baseline;justify-content:space-between}
 @media(max-width:40rem){
 .inbox thead{position:absolute;left:-999rem}
 .inbox table,.inbox tbody,.inbox tr,.inbox td{display:block}

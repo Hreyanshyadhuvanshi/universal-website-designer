@@ -10,6 +10,9 @@
 | 2026-12-03 | playwright-core with installed Chrome/Edge | no browser download |
 | 2026-12-03 | Fonts from @fontsource (OFL), copied into each site | no CDN, offline, licensed |
 | 2026-12-03 | Planned modules and modes are refused, not faked | honesty rule |
+| 2026-12-04 | Booking: staff approval by default, instant confirmation optional (owner agreed) | an unverified phone number should not become a confirmed appointment unless the business wants it |
+| 2026-12-04 | Booking: a time is taken by one conditional SQL statement; free times are computed, not stored | two visitors can never get the same time, and changed working hours apply at once |
+| 2026-12-04 | Booking: working times start in `site.json` and are overridden from the admin area | the export is complete by itself and the owner can still run the diary |
 | 2026-12-03 | Dynamic mode: small `node:http` server inside `site-kit` that serves the static build plus a few dynamic routes; not Next.js | see evaluation below |
 | 2026-12-03 | Database: built-in `node:sqlite` now; PostgreSQL stays the production target for larger sites and is **not built yet** | no new dependency or system software; one business, one server, one file |
 | 2026-12-03 | Plain SQL migration files per module with our own small runner (checksummed); no ORM | readable by any developer who receives the export |

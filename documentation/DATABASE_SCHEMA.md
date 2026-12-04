@@ -268,6 +268,38 @@ Personal data including home addresses. No files, identity numbers or payment da
 
 Personal data. No files, identity numbers or payment data are asked for. Kept until the owner deletes it.
 
+## appointment-booking
+
+### booking_setup
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | newest row is live; without a row the `booking` part of `content/site.json` is used |
+| created_at | INTEGER | |
+| user_id | INTEGER → users, set null | |
+| base | TEXT | fingerprint of the file's booking settings when saved |
+| setup | TEXT (JSON) | same shape as `booking` in the website schema. The last 50 rows are kept |
+
+### bookings
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| name, phone | TEXT | required |
+| phone_key | TEXT | last ten digits, for the per-phone limit |
+| email | TEXT | optional |
+| service_id, service_name, person_id, person_name | TEXT | as listed when booked; names stay if the entry is later changed or removed |
+| date, start, minutes, until | TEXT, INTEGER | day, minutes after midnight, length, and when the person is free again (length plus gap) |
+| status | TEXT | `pending`, `confirmed`, `completed`, `missed`, `declined` or `cancelled`; the first four occupy the time |
+| source | TEXT | `website` or `staff` |
+| key_digest | TEXT | SHA-256 of the visitor's private key; empty for staff bookings |
+| staff_note | TEXT | staff only, up to 1000 characters |
+| locale | TEXT | language of the visitor |
+
+### booking_events
+History of each booking: booking_id (deleted with it), at, user_id, who (`visitor` or `staff`), what.
+
+A booking is inserted or moved by one statement that writes only if no occupying booking of that person overlaps. No medical or payment data is stored. Kept until the owner deletes it.
+
 ## content-editing
 
 ### content_revisions

@@ -181,6 +181,65 @@ export const propertySchema = z.object({
 });
 export type Property = z.infer<typeof propertySchema>;
 
+/** A time of day, 24 hours */
+export const clockSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "times look like 09:30");
+export const calendarDaySchema = z.string().refine((v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) && new Date(`${v}T00:00:00Z`).toISOString().startsWith(v), "dates look like 2026-12-25");
+
+export const BOOKING_MODES = ["approval", "instant"] as const;
+/** Working times one person may have on one day, such as a morning and an evening */
+export const MAX_RANGES_PER_DAY = 2;
+export const MAX_BOOKING_PEOPLE = 30;
+export const bookingRulesSchema = z.object({
+  /** approval: a time is held until staff confirm it. instant: it is confirmed at once. */
+  mode: z.enum(BOOKING_MODES).default("approval"),
+  /** Free times are offered every this many minutes */
+  stepMinutes: z.number().int().min(5).max(120).default(30),
+  /** How long before a time it can still be booked online */
+  noticeHours: z.number().int().min(0).max(168).default(2),
+  /** How long before the time a visitor can still cancel online */
+  cancelHours: z.number().int().min(0).max(168).default(0),
+  daysAhead: z.number().int().min(1).max(180).default(30),
+  /** The business's own words about cancelling; empty shows nothing */
+  policy: textSchema.default(""),
+});
+export const bookingOfferSchema = z.object({ service: idSchema, minutes: z.number().int().min(5).max(480), buffer: z.number().int().min(0).max(240).default(0) });
+export const bookingHoursSchema = z.object({ day: z.number().int().min(0).max(6), from: clockSchema, to: clockSchema });
+export const bookingClosedSchema = z.object({ from: calendarDaySchema, to: calendarDaySchema, person: z.string().default(""), note: z.string().max(200).default("") });
+export const bookingPersonSchema = z.object({
+  id: idSchema,
+  name: textSchema,
+  /** Empty means every bookable service */
+  services: z.array(idSchema).default([]),
+  /** Weekly working times; day 0 is Sunday */
+  hours: z.array(bookingHoursSchema).default([]),
+});
+/** How appointments are booked. Every time, length and holiday comes from the business. */
+export const bookingSchema = bookingRulesSchema
+  .extend({
+    services: z.array(bookingOfferSchema).max(300).default([]),
+    people: z.array(bookingPersonSchema).max(MAX_BOOKING_PEOPLE).default([]),
+    /** Holidays and leave; an empty person closes the whole business */
+    closed: z.array(bookingClosedSchema).max(200).default([]),
+  })
+  .superRefine((booking, ctx) => {
+    const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+    const people = booking.people.map((p) => p.id);
+    if (new Set(people).size !== people.length) fail("two people who take bookings have the same id");
+    if (new Set(booking.services.map((s) => s.service)).size !== booking.services.length) fail("a service is listed twice for booking");
+    for (const person of booking.people) {
+      for (let day = 0; day < 7; day++) {
+        const ranges = person.hours.filter((h) => h.day === day).sort((a, b) => a.from.localeCompare(b.from));
+        if (ranges.length > MAX_RANGES_PER_DAY) fail(`${person.id}: at most ${MAX_RANGES_PER_DAY} working times on one day`);
+        if (ranges.some((r, i) => r.to <= r.from || (i > 0 && r.from < (ranges[i - 1]?.to ?? "")))) fail(`${person.id}: working times must end after they start and must not overlap`);
+      }
+    }
+    for (const closed of booking.closed) {
+      if (closed.to < closed.from) fail("a closed period must not end before it starts");
+      if (closed.person && !people.includes(closed.person)) fail(`a closed period names someone who is not listed: ${closed.person}`);
+    }
+  });
+export type Booking = z.infer<typeof bookingSchema>;
+
 export const contentSchema = z.object({
   services: z.array(serviceSchema).default([]),
   products: z.array(productSchema).default([]),
@@ -280,7 +339,7 @@ export const pageSchema = z.object({
 export type Page = z.infer<typeof pageSchema>;
 
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "event-enquiry", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "event-enquiry", "book", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -303,6 +362,8 @@ export const siteSchema = z
     assets: z.record(z.string(), assetSchema).default({}),
     /** Present only for dynamic websites: the server modules this website runs. */
     server: z.object({ modules: z.array(idSchema).min(1) }).optional(),
+    /** Present only on websites that take bookings. The owner can change it in the admin area. */
+    booking: bookingSchema.optional(),
     pages: z.array(pageSchema).min(1),
   })
   .superRefine((site, ctx) => {
@@ -360,6 +421,9 @@ export const siteSchema = z
       }
       if (site.server.modules.includes("event-enquiries") && !site.pages.some((p) => p.sections.some((s) => s.type === "eventenquiry"))) {
         fail("event and project enquiries need a page with an enquiry form");
+      }
+      if (site.server.modules.includes("appointment-booking") && !site.pages.some((p) => p.sections.some((s) => s.type === "booking"))) {
+        fail("appointment booking needs a page with a booking section");
       }
     }
     const pageIds = new Set(site.pages.map((p) => p.id));

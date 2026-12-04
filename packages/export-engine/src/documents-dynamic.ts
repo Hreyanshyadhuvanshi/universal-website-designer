@@ -11,7 +11,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
   const name = site.business.name;
   const modules = (site.server?.modules ?? []).map((id) => serverModules[id] as ServerModule);
   const has = (id: string) => modules.some((m) => m.id === id);
-  const clinic = site.pages.some((p) => p.sections.some((s) => s.type === "appointment" && s.variant === "clinic"));
+  const clinic = site.pages.some((p) => p.sections.some((s) => (s.type === "appointment" || s.type === "booking") && s.variant === "clinic"));
   // Two modules may use the same setting; it is listed once.
   const variables = [...new Map([...CORE_ENV, ...modules.flatMap((m) => m.envVars)].map((v) => [v.name, v])).values()].filter((v) => !v.secret);
   const permissions = modules.flatMap((m) => m.permissions);
@@ -23,6 +23,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     "- Owner and staff sign-in at `/admin` (hashed passwords, expiring sessions, protection against forged requests and password guessing)",
     ...(has("enquiry-management") ? ["- Enquiry form on the contact page; enquiries are stored and listed in the admin area"] : []),
     ...(has("appointment-requests") ? ["- Appointment requests: visitors ask for a date and part of the day; staff confirm a time in the admin area"] : []),
+    ...(has("appointment-booking") ? ["- Appointment booking: visitors take one of the free times and view or cancel it through a private link; staff run a list and a day and week calendar; working times, holidays and rules are set in the admin area"] : []),
     ...(has("food-requests") ? ["- Table and order requests: visitors send them through the website; staff confirm or decline in the admin area"] : []),
     ...(has("admission-enquiries") ? ["- Admission enquiries: sent through the website; staff record the status, a follow-up date and a note"] : []),
     ...(has("travel-requests") ? ["- Booking, trip or ride requests with dates: sent through the website; staff confirm, decline, complete or cancel them"] : []),
@@ -115,6 +116,18 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             "## Appointments",
             "",
             "Open **Appointments**. A new entry is only a request. Open it, call the person if needed, choose a date and time and press **Confirm appointment**, or **Decline** it. The website sends **nothing** by itself: use **Open WhatsApp with a confirmation message**, or call. **upcoming** lists confirmed appointments from today. The system does not block two appointments at the same time; it only warns. Do not write medical or other sensitive information anywhere in the admin area.",
+            "",
+          ]
+        : []),
+      ...(has("appointment-booking")
+        ? [
+            "## Appointment bookings",
+            "",
+            "**Booking times** (owner and manager): tick each service that can be booked and give its length and the free time needed after it; add each person who takes appointments, the services they do and their working times for each day (a break is the gap between the first and the second time); enter holidays and leave; choose whether staff confirm each booking or it is confirmed at once; set how much notice you need, how far ahead visitors may book, until when they may cancel online, and your cancellation policy. Saving changes the free times at once. If a holiday falls on appointments already booked, they are listed for you; nothing is cancelled by itself.",
+            "",
+            "**Bookings**: **waiting** shows what you still have to confirm. A new booking holds its time even before you confirm it. Open it to **Confirm**, **Decline**, **Cancel**, move it to another time or person, and after the day mark it **completed** or **Did not come**. **Calendar** shows a week or one day. **Add a booking** is for people who phone or walk in; you may book outside working hours, but never on top of another appointment.",
+            "",
+            "The website sends **nothing** by itself: after confirming, moving or cancelling, use **Open WhatsApp with a message** or call. The visitor gets a private link when booking; only that link shows their appointment, and it cannot be recovered from the admin area. Do not write medical or other sensitive information anywhere in the admin area. Delete bookings you no longer need.",
             "",
           ]
         : []),
@@ -237,6 +250,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "# Known limitations",
       "",
       ...(has("appointment-requests") ? ["- Appointments are requests confirmed by staff: no fixed time slots, doctor calendars, holiday list, automatic confirmation or reminders."] : []),
+      ...(has("appointment-booking") ? ["- Appointment booking: no automatic SMS, WhatsApp or email, reminders, payment or deposit, group or repeating appointments, waiting list or calendar connection (such as Google Calendar). The phone number is not verified, so a made-up booking is possible; limits per number and per network only slow this down. A visitor can cancel but not move an appointment online. Only services can be booked, not packages. All times are the business's own clock; in a time zone with daylight saving, check the days the clocks change."] : []),
       ...(has("food-requests") ? ["- Tables and orders are requests confirmed by staff: no seat or stock count, shopping cart, delivery address, order tracking or automatic confirmation."] : []),
       ...(has("travel-requests") ? ["- Booking requests only: no live availability, room, seat or vehicle inventory, fare or tariff calculation, channel manager, identity documents, cancellations by the visitor or reminders."] : []),
       ...(has("site-visits") ? ["- Site visits are requests confirmed by staff: no fixed slots, automatic confirmation, reminders, map, price search, booking amount, loan calculator or listing upload by outsiders. One picture per property."] : []),
@@ -245,7 +259,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(has("event-enquiries") ? ["- Event and project enquiries only: no availability calendar for visitors, automatic booking, reminders, quotation, contract, invoice, deposit or payment, file upload, client galleries or downloads. Held and booked days that overlap are listed, not blocked."] : []),
       ...(has("service-requests") ? ["- Service requests are followed by staff only: no customer-side status, automatic confirmation or reminders, staff app or sign-off, price estimate, invoice, payment, map, route planning, shipment tracking or photo upload. Listed areas are not checked against the address."] : []),
       ...(has("admission-enquiries") ? ["- Admission enquiries only: no application form, document upload, seat or fee management, student accounts or reminders."] : []),
-      has("appointment-requests") || has("food-requests") || has("admission-enquiries") || has("travel-requests") || has("site-visits") || has("product-enquiries") || has("consultation-requests") || has("service-requests") || has("event-enquiries") ? "- No online payment." : "- No online booking, shopping cart or payments.",
+      has("appointment-requests") || has("appointment-booking") || has("food-requests") || has("admission-enquiries") || has("travel-requests") || has("site-visits") || has("product-enquiries") || has("consultation-requests") || has("service-requests") || has("event-enquiries") ? "- No online payment." : "- No online booking, shopping cart or payments.",
       "- No email or message notification when something arrives; look in the admin area regularly.",
       "- No password reset by email and no two-step sign-in; accounts are managed with commands on the server.",
       "- Pictures, page layout and design cannot be edited in the admin area. The admin area is in English only.",
@@ -266,6 +280,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "- [ ] Owner account created by the customer with their own password",
       "- [ ] Test enquiry sent and seen in the admin area",
       ...(has("appointment-requests") ? ["- [ ] Test appointment requested and confirmed; staff know that confirmations are not sent automatically", clinic ? "- [ ] Doctors' qualifications, registration numbers and timings confirmed by the customer" : "- [ ] Staff names, timings, services, prices, plans and class times confirmed by the customer"] : []),
+      ...(has("appointment-booking") ? ["- [ ] Working times, holidays, service lengths and the cancellation policy confirmed by the customer", "- [ ] Test appointment booked on a phone, confirmed, and cancelled through its private link; staff know that nothing is sent automatically", clinic ? "- [ ] Doctors' qualifications, registration numbers and timings confirmed by the customer" : "- [ ] Staff names, services, prices and plans confirmed by the customer"] : []),
       ...(has("food-requests") ? ["- [ ] Test table or order request sent and confirmed; staff know that confirmations are not sent automatically"] : []),
       ...(site.content.menu.length ? ["- [ ] Dish names, prices and veg / non-veg / egg marks confirmed by the customer; FSSAI licence number shown where required"] : []),
       ...(has("admission-enquiries") ? ["- [ ] Test admission enquiry sent and followed up; course names, fees, batch dates, results and affiliations confirmed by the customer"] : []),

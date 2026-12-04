@@ -25,7 +25,7 @@ export const section: SectionDef = {
   css,
   hasContent: (site) => site.content.plans.length > 0,
   render(ctx, s) {
-    const target = ["appointment", "contact"].map((type) => ctx.site.pages.find((p) => p.sections.some((x) => x.type === type))).find(Boolean);
+    const target = ["booking", "appointment", "contact"].map((type) => ctx.site.pages.find((p) => p.sections.some((x) => x.type === type))).find(Boolean);
     return (
       <section className={sectionClass("plans", s)}>
         <div className="wrap">

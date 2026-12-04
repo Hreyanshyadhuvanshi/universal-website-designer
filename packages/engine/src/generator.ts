@@ -3,13 +3,13 @@
  * Rule: never invent facts. Missing information stays empty and is shown as a placeholder.
  */
 import { join } from "node:path";
-import { parseSite, SITE_SCHEMA_VERSION, type Asset, type LText, type Link, type Page, type SiteConfig } from "@uwe/site-kit/schema";
+import { type Booking, bookingSchema, parseSite, SITE_SCHEMA_VERSION, type Asset, type LText, type Link, type Page, type SiteConfig } from "@uwe/site-kit/schema";
 import { withBrandColors } from "@uwe/site-kit/theme";
 import { processImage } from "./assets";
 import { installFonts } from "./fonts";
 import type { ProjectInput } from "./input";
 import { slugify } from "./paths";
-import { assertModulesAvailable, AVAILABLE_MODES, getIndustry, getPack, getTemplate, resolveModules, type Template, withPack } from "./registries";
+import { asBooking, assertModulesAvailable, AVAILABLE_MODES, getIndustry, getPack, getTemplate, resolveModules, type Template, withPack } from "./registries";
 
 /** Server modules of a dynamic website when none was chosen explicitly. */
 const DYNAMIC_DEFAULTS = ["enquiry-management", "content-editing"];
@@ -30,6 +30,29 @@ function withIds<T extends { name: LText }>(items: T[], prefix: string): (T & { 
     seen.add(id);
     return { ...item, id };
   });
+}
+
+const BOOKING_MODULE = "appointment-booking";
+
+/** Every language's wording of a name, for finding what the customer meant. */
+const spellings = (name: LText) => (typeof name === "string" ? [name] : Object.values(name)).map((n) => n.trim().toLowerCase());
+
+/** The customer names services and people; the website refers to them by id. */
+function bookingOf(input: NonNullable<ProjectInput["booking"]>, services: SiteConfig["content"]["services"]): Booking {
+  const people = withIds(input.people, "person");
+  const find = <T extends { id: string; name: LText }>(items: T[], name: string, what: string) => {
+    const found = items.find((i) => spellings(i.name).includes(name.trim().toLowerCase()));
+    if (!found) throw new Error(`Booking: no ${what} called "${name}"`);
+    return found.id;
+  };
+  const result = bookingSchema.safeParse({
+    ...input,
+    services: input.services.map(({ name, ...offer }) => ({ ...offer, service: find(services, name, "service") })),
+    people: people.map((p) => ({ ...p, services: p.services.map((name) => find(services, name, "service")) })),
+    closed: input.closed.map((c) => ({ ...c, person: c.person.trim() ? find(people, c.person, "person who takes bookings") : "" })),
+  });
+  if (!result.success) throw new Error(`Booking: ${result.error.issues.map((i) => i.message).join("; ")}`);
+  return result.data;
 }
 
 export function selectPages(template: Template, input: ProjectInput, notes: string[]): Page[] {
@@ -64,10 +87,15 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
     notes.push(`Template "${template.name}" was not designed for ${industry.name}; check the wording and layout carefully.`);
   }
   const pack = industry.pack ? getPack(industry.pack) : null;
+  // Booking needs the website's own server. Modules chosen by hand decide for themselves.
+  const handChosen = resolveModules(input.modules).some((m) => m.server);
+  const books = input.mode === "dynamic" && Boolean(pack?.booking) && (handChosen ? input.modules.includes(BOOKING_MODULE) : Boolean(input.booking?.people.length));
   // A hand-made page selection that leaves the pack's page out leaves the whole pack out.
-  const design = pack && (!input.pages.length || input.pages.includes(pack.page.id)) ? withPack(template, pack) : template;
+  const packed = pack && (!input.pages.length || input.pages.includes(pack.page.id)) ? withPack(template, pack) : template;
+  const design = pack && books ? asBooking(packed, pack) : packed;
   const pages = selectPages(design, input, notes);
-  const packInUse = pack && pages.some((p) => p.sections.some((s) => s.type === pack.sectionType)) ? pack : null;
+  const inUse = books ? pack?.booking : pack;
+  const packInUse = pack && inUse && pages.some((p) => p.sections.some((s) => s.type === inUse.sectionType)) ? { name: pack.name, dynamicModules: inUse.dynamicModules } : null;
   const requested = [...input.modules];
   if (input.mode === "dynamic") {
     if (input.formEndpoint) throw new Error("A dynamic website receives enquiries itself. Remove the external form address, or use static mode.");
@@ -80,6 +108,8 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   const modules = resolveModules(requested);
   assertModulesAvailable(modules);
   const serverIds = modules.filter((m) => m.server).map((m) => m.id);
+  const takesBookings = serverIds.includes(BOOKING_MODULE);
+  if (input.booking && !takesBookings) notes.push("Booking times were entered but ignored: booking needs a dynamic clinic, salon or fitness website with at least one person who takes bookings, and the appointment-booking module if modules are chosen by hand.");
   if (serverIds.length && input.mode !== "dynamic") throw new Error(`These modules need a dynamic website: ${serverIds.join(", ")}`);
   const unsupported = modules.filter((m) => !m.modes.includes(input.mode));
   if (unsupported.length) notes.push(`Modules not designed for ${input.mode} websites: ${unsupported.map((m) => m.id).join(", ")}`);
@@ -139,6 +169,9 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   theme = { ...theme, fonts: { ...theme.fonts, heading: input.fonts.heading ?? theme.fonts.heading, body: input.fonts.body ?? theme.fonts.body } };
   const cta = repairLink(design.header.cta, ids);
 
+  const booking = takesBookings && input.booking ? bookingOf(input.booking, services) : undefined;
+  if (takesBookings && !(booking?.services.length && booking.people.some((p) => p.hours.length))) notes.push("Booking: give at least one service its length and one person working times. Until then the website cannot be delivered.");
+
   const site = parseSite({
     schemaVersion: SITE_SCHEMA_VERSION,
     siteId: options.projectId,
@@ -183,6 +216,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
     forms: { endpoint: input.formEndpoint },
     features: { whatsappButton: true, serviceDetailPages: template.features.serviceDetailPages && services.length > 0 },
     ...(serverIds.length && { server: { modules: serverIds } }),
+    ...(booking && { booking }),
     assets,
     pages,
   });

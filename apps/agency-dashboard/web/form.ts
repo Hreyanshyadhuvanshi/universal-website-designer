@@ -47,6 +47,16 @@ const fromLines = (value: Text | undefined) => (value ? eachLanguage(value, (v) 
 /** Columns typed as "first; second" and kept one per line. */
 const POINTS = ["features", "documents"];
 
+/** Sections that show the same list as the plainer one they take the place of */
+const SHOWS_SAME: Record<string, string> = { catalogue: "products", ratelist: "services" };
+
+/** True when the profession pack takes this list off the website, so the wizard need not ask for it. */
+export function listReplaced(pack: any, key: string): boolean {
+  const inserts: any[] = pack?.inserts ?? [];
+  if (!inserts.some((i) => i.replace && i.after === key)) return false;
+  return !inserts.some((i) => i.sections.some((s: any) => SHOWS_SAME[s.type] === key));
+}
+
 export function parseList(key: ListKey, text: string, previous: any[] = []): any[] {
   const columns = LISTS[key];
   return rows(text).map((cells) => {
@@ -91,4 +101,113 @@ export function formatMenu(groups: any[] = []): string {
   return groups
     .map((g) => [`# ${fromText(g.category)}`, ...g.items.map((i: any) => [i.name, i.price, i.description, i.diet === "nonveg" ? "non-veg" : i.diet].map(fromText).join(" | ").replace(/( \| )+$/, ""))].join("\n"))
     .join("\n");
+}
+
+/** The three booking boxes of the wizard, as typed. */
+export interface BookingText {
+  services: string;
+  people: string;
+  closed: string;
+}
+
+const WEEK = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const SHOWN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+/** Position in the Monday-first week to the stored number, where 0 is Sunday, and back */
+const stored = (position: number) => (position + 1) % 7;
+const position = (day: number) => (day + 6) % 7;
+
+function minutes(cell: string, what: string, line: string, empty?: number): number {
+  if (!cell && empty !== undefined) return empty;
+  const value = Number(cell);
+  if (!cell || !Number.isInteger(value)) throw new Error(`Booking: give ${what} as a number of minutes in "${line}"`);
+  return value;
+}
+
+/** "Mon-Sat", "Mon, Wed" or "daily" */
+function daysOf(cell: string, line: string): number[] {
+  if (/^(daily|every ?day|all)$/i.test(cell)) return WEEK.map((_, i) => stored(i));
+  const found = (word: string) => {
+    const at = WEEK.indexOf(word.trim().slice(0, 3).toLowerCase());
+    if (at < 0) throw new Error(`Booking: "${word.trim()}" is not a day in "${line}". Write days as Mon-Sat or Mon, Wed.`);
+    return at;
+  };
+  return cell.split(",").flatMap((part) => {
+    const [first = "", last] = part.split(/\s*(?:-|–|\bto\b)\s*/);
+    const from = found(first);
+    const to = last === undefined ? from : found(last);
+    return Array.from({ length: ((to - from + 7) % 7) + 1 }, (_, i) => stored((from + i) % 7));
+  });
+}
+
+const clock = (value: string, line: string) => {
+  const match = /^(\d{1,2})[:.](\d{2})$/.exec(value.trim());
+  if (!match) throw new Error(`Booking: write times as 10:00-13:00 (24 hours) in "${line}"`);
+  return `${(match[1] as string).padStart(2, "0")}:${match[2]}`;
+};
+
+function timesOf(cell: string, line: string): { from: string; to: string }[] {
+  return cell.split(",").map((range) => {
+    const [from = "", to = ""] = range.split(/\s*(?:-|–|\bto\b)\s*/);
+    return { from: clock(from, line), to: clock(to, line) };
+  });
+}
+
+/** Names are matched in any language, so the first wording is enough to point at somebody. */
+const firstWording = (value: string) => (value.split(/\s\/\/\s/)[0] ?? "").trim();
+const names = (cell: string) => cell.split(";").map(firstWording).filter(Boolean);
+
+export function parseBooking(text: BookingText): { services: any[]; people: any[]; closed: any[] } {
+  const services = rows(text.services).map((cells) => {
+    const line = cells.join(" | ");
+    return { name: firstWording(cells[0] ?? ""), minutes: minutes(cells[1] ?? "", "the length", line), buffer: minutes(cells[2] ?? "", "the gap", line, 0) };
+  });
+  const people: { name: Text; services: string[]; hours: { day: number; from: string; to: string }[] }[] = [];
+  for (const cells of rows(text.people)) {
+    const [name = "", days = "", times = "", offered = ""] = cells;
+    const line = cells.join(" | ");
+    if (!name) throw new Error(`Booking: a name is missing in "${line}"`);
+    if (!days !== !times) throw new Error(`Booking: give both the days and the times in "${line}"`);
+    // Further lines with the same name add working times, such as a different Saturday.
+    let person = people.find((p) => fromText(p.name) === fromText(toText(name)));
+    if (!person) {
+      person = { name: toText(name), services: [], hours: [] };
+      people.push(person);
+    }
+    person.services = [...new Set([...person.services, ...names(offered)])];
+    if (days) for (const day of daysOf(days, line)) for (const range of timesOf(times, line)) person.hours.push({ day, ...range });
+  }
+  const closed = rows(text.closed).map(([from = "", to = "", person = "", note = ""]) => ({ from, to: to || from, person: firstWording(person), note }));
+  return { services, people, closed };
+}
+
+/** [0,1,2,5] (Monday first) becomes "Mon-Wed, Sat" */
+function dayList(days: number[]): string {
+  const runs: number[][] = [];
+  for (const day of days) {
+    const run = runs.at(-1);
+    if (run && day === (run.at(-1) as number) + 1) run.push(day);
+    else runs.push([day]);
+  }
+  return runs.map((run) => (run.length > 2 ? `${SHOWN[run[0] as number]}-${SHOWN[run.at(-1) as number]}` : run.map((d) => SHOWN[d]).join(", "))).join(", ");
+}
+
+export function formatBooking(booking: any): BookingText {
+  const services = (booking?.services ?? []).map((s: any) => [s.name, s.minutes, s.buffer || ""].join(" | ").replace(/( \| )+$/, "")).join("\n");
+  const people = (booking?.people ?? [])
+    .flatMap((p: any) => {
+      const byTimes = new Map<string, number[]>();
+      for (let at = 0; at < 7; at++) {
+        const times = (p.hours ?? [])
+          .filter((h: any) => position(h.day) === at)
+          .map((h: any) => `${h.from}-${h.to}`)
+          .sort()
+          .join(", ");
+        if (times) byTimes.set(times, [...(byTimes.get(times) ?? []), at]);
+      }
+      const lines = byTimes.size ? [...byTimes].map(([times, days]) => [dayList(days), times]) : [["", ""]];
+      return lines.map(([days, times], i) => [fromText(p.name), days, times, i ? "" : (p.services ?? []).join("; ")].join(" | ").replace(/( \| )+$/, ""));
+    })
+    .join("\n");
+  const closed = (booking?.closed ?? []).map((c: any) => [c.from, c.to === c.from ? "" : c.to, c.person, c.note].join(" | ").replace(/( \| )+$/, "")).join("\n");
+  return { services, people, closed };
 }

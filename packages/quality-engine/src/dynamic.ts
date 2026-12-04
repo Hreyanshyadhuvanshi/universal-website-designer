@@ -145,6 +145,29 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await inspect("appointment-sent");
       }
 
+      const slots = site.pages.find((p) => p.sections.some((s) => s.type === "booking"));
+      if (ids.includes("appointment-booking") && slots) {
+        const form = ".booking form";
+        await page.goto(`${url}/${slots.slug ? `${slots.slug}/` : ""}`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForURL(/\/book\?/);
+        await inspect("booking-service");
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForURL(/\/book\/times/);
+        await inspect("booking-times");
+        await page.locator(`${form} [name="time"]`).first().check();
+        await page.fill(`${form} [name="name"]`, "   ");
+        await page.fill(`${form} [name="phone"]`, "+91 00000 00000");
+        await page.check(`${form} [name="consent"]`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForSelector(".field-error");
+        await inspect("booking-error");
+        await page.fill(`${form} [name="name"]`, `Quality Check booking ${device}`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForURL(/\/book\/mine\?key=/);
+        await inspect("booking-mine");
+      }
+
       const admission = site.pages.find((p) => p.sections.some((s) => s.type === "admission"));
       if (ids.includes("admission-enquiries") && admission) {
         const form = ".admission form";
@@ -343,6 +366,34 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.goto(`${url}/admin/appointments`);
         await inspect("appointments");
         done.push(`${device}: appointment requested and confirmed`);
+      }
+      if (ids.includes("appointment-booking") && slots) {
+        await page.goto(`${url}/admin/appointment-bookings`);
+        await page.getByRole("link", { name: `Quality Check booking ${device}` }).click();
+        await page.waitForURL(/\/admin\/appointment-bookings\/\d+/);
+        const confirm = 'main button[name="status"][value="confirmed"]';
+        if (await page.locator(confirm).count()) {
+          await submit(confirm);
+          await page.waitForURL(/saved=1/);
+        }
+        await page.fill('main [name="note"]', "Fictional note by the quality check.");
+        await submit('main form[action$="/note"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        if ((await page.locator("main .badge").first().textContent()) !== "confirmed") throw new Error("the booking is not shown as confirmed");
+        await inspect("booked");
+        const day = await page.locator('main form[action$="/move"] [name="date"]').inputValue();
+        await page.goto(`${url}/admin/appointment-bookings`);
+        await inspect("booked-list");
+        await page.goto(`${url}/admin/appointment-bookings/calendar?view=week&date=${day}`);
+        await inspect("calendar-week");
+        await page.goto(`${url}/admin/appointment-bookings/calendar?view=day&date=${day}`);
+        if (!(await page.locator("main").textContent())?.includes(`Quality Check booking ${device}`)) throw new Error("the booking is not in the calendar");
+        await inspect("calendar-day");
+        await page.goto(`${url}/admin/booking-setup`);
+        await submit('main form[action="/admin/booking-setup"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        await inspect("booking-setup", device === "mobile");
+        done.push(`${device}: appointment booked, confirmed and shown in the calendar`);
       }
       for (const kind of kinds) {
         await page.goto(`${url}/admin/requests?view=new&kind=${kind}`);

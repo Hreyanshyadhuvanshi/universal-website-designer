@@ -1,4 +1,4 @@
-# Project status — verified 2026-12-04 (version 0.1.0 plus bakery designs, Phase 3 foundation, clinic pack, three more clinic designs, salon, fitness, food, education, hotel, travel, property, project, retail, professional, trades, logistics, events and portfolio packs)
+# Project status — verified 2026-12-04 (version 0.1.0 plus bakery designs, Phase 3 foundation, clinic pack, three more clinic designs, salon, fitness, food, education, hotel, travel, property, project, retail, professional, trades, logistics, events and portfolio packs, and appointment booking stage 1)
 
 **Milestones reached:**
 1. Static workflow: create project → industry → template → details → generate → preview → quality check → human approval → independent export → clean-folder verification → ZIP.
@@ -8,9 +8,21 @@
 
 4. Further profession packs: **salon**, **fitness**, and **food** (`dining` for restaurants and cafes, `food-orders` for bakeries, sweet shops, caterers and cloud kitchens) with table and order requests, food marks and menu editing; and **education** (schools, colleges, coaching institutes, tutors, training centres) with batches and admission enquiries; and **hotel and travel** (`stay` for hotels, resorts and guest houses, `tours` for travel agencies, `taxi` for taxi and car rental) with rooms, packages or cars and booking, trip or ride requests; and **property** (`property` for real estate agencies and builders, `projects` for construction companies) with a list that can be narrowed, a page for each entry and site visit requests; and **retail** (nine kinds of shop) with a product catalogue that can be narrowed, a page for each product and product enquiries; and **professional** (ten professional trades) with consultation requests and the documents to keep ready for each service; and **trades and transport** (`trades` for electricians, plumbers, cleaning and repair services, `logistics` for logistics companies) with service or pick-up requests that carry the address, the areas served and the status of each job for staff; and **creative and events** (`events` for photographers, videographers and event planners, `portfolio` for artists and personal portfolios) with a page for each piece of work and date or project enquiries.
 
+5. **Appointment booking, stage 1** (module `appointment-booking`): on dynamic clinic, salon and fitness websites with working times entered, a visitor chooses a service, a day and a free time and gets a private link to see or cancel it; staff confirm, move, complete or cancel, add telephone bookings and see a day and week calendar; the owner sets working times, breaks, leave, holidays, service lengths and rules. One time can be given to only one booking. No automatic messages and no payment.
+
 ## Verified on this PC (Windows 11, Node 26.14.0)
 | What | Result |
 |---|---|
+| After appointment booking stage 1: type check, lint, 92 tests (run one at a time at low priority) | PASS |
+| All 19 templates after appointment booking | PASS: 0 FAIL, 0 WARNING |
+| `npm run demo`: thirteen fictional draft exports verified, CLIENT-0014 is the salon with booking (smoke test includes a booking, before and after a restart) | PASS |
+| After two last corrections (a booking line in the quality report, holiday fields on a phone): type check, lint, the six tests named "passes the quality check and works alone", then CLIENT-0014 generated, checked (27 PASS, 0 FAIL, 0 WARNING, 4 NOT TESTED, 3 NOT APPLICABLE) and draft-exported again; the phone screenshot viewed. The full test run was not repeated | PASS |
+| Booking: double booking (second attempt refused; eight attempts at once give exactly one booking), free times, notice, breaks, holidays, buffers, limits, private link, cancel rule, staff and owner screens: 19 shipped module tests on a generated website | PASS |
+| Booking: salon and gym websites generated with working times pass their shipped server tests; salon quality check including the visitor and staff flows; draft export verified (automated tests, temporary data) | PASS |
+| Booking in a real browser, temporary data: desktop English and 375 px Hindi visitor, staff screens on desktop and phone (screenshots viewed) | looked at; no HTTP errors, nothing wider than the screen. The quality check had earlier found the working-times screen 16 px too wide on a phone; fixed |
+| Dashboard booking boxes (temporary build and data): hidden for a static website, typed lines saved and shown again, generation gives the booking module | PASS |
+| Booking on a clinic website: full quality check, export and browser walk | NOT TESTED (shipped module tests ran on a salon and a gym) |
+| Booking in a time zone with daylight saving time; Hindi proof-reading of booking pages | NOT TESTED |
 | After the events and portfolio packs: `npm run check` (type check, lint, 84 tests) | PASS |
 | All 19 templates after the events and portfolio packs | PASS: 0 FAIL, 0 WARNING (`boutique-saree`, `estate-prime` and `lens-portfolio` 23 checks including the list filter, the others 22) |
 | `npm run demo`: twelve fictional draft exports verified, CLIENT-0013 is the photographer (smoke test includes a date enquiry, before and after a restart) | PASS |
@@ -99,9 +111,9 @@
 Measured on the demo: quality check about 11 s static, 31 s dynamic; export with verification about 9 s static, 25 s dynamic.
 
 ## Status by level
-- **Tested:** static and catalogue generation, 29 sections, 19 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `appointment-requests`, `food-requests`, `admission-enquiries`, `travel-requests`, `site-visits`, `product-enquiries`, `consultation-requests`, `service-requests`, `event-enquiries`, `content-editing`; clinic, salon, fitness, food, education, hotel, travel, property, project, retail, professional, trades, logistics, events and portfolio packs.
+- **Tested:** static and catalogue generation, 30 sections, 19 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `appointment-requests`, `appointment-booking`, `food-requests`, `admission-enquiries`, `travel-requests`, `site-visits`, `product-enquiries`, `consultation-requests`, `service-requests`, `event-enquiries`, `content-editing`; clinic, salon, fitness, food, education, hotel, travel, property, project, retail, professional, trades, logistics, events and portfolio packs.
 - **Built, not tested live:** Netlify/Vercel/nginx/Docker configurations, enquiry form with an external service, "mark delivered/published", dynamic deployment.
-- **Not built:** PostgreSQL, notifications, password reset, staff account screens, image editing, blog, visual editor, booking, e-commerce, AI generator, deployment centre, quotations/invoices, upgrades.
+- **Not built:** PostgreSQL, notifications, password reset, staff account screens, image editing, blog, visual editor, booking stages 2–4 (automatic email and reminders; advance payment; rooms, tables and class seats), group and recurring bookings, calendar sync, e-commerce, AI generator, deployment centre, quotations/invoices, upgrades.
 - **Not production-ready yet:** dynamic websites need a trial deployment with HTTPS; Hindi proof-reading; real photographs; first real customer trial.
 
 ## Waiting on the owner
@@ -111,7 +123,8 @@ Measured on the demo: quality check about 11 s static, 31 s dynamic; export with
 - Try the salon and gym demo and say what they still need.
 - Try the restaurant demo (table and order requests, menu editing) and say what it still needs; proof-read its Hindi wording.
 - Try the coaching demo (admission enquiry, follow-up, batches) and say what it still needs; proof-read its Hindi wording.
-- Decide: designs for any profession, when to start Booking (proposed next, then the online store), and whether to try a real deployment (hosting may cost money).
+- Try the booking demo (visitor chooses a time, staff calendar, working times, holidays) and say what it still needs; proof-read its Hindi wording.
+- Decide: designs for any profession, whether booking stage 2 (automatic email, needs a mail service chosen by the owner) or the online store comes next, and whether to try a real deployment (hosting may cost money).
 - Try the photographer demo (work list, date enquiry, hold or book the days, editing the work) and say what the events and portfolio packs still need; proof-read their Hindi wording.
 - Try the accountants demo (consultation request, confirm, document lists) and say what the professional pack still needs; proof-read its Hindi wording.
 - Try the electrician demo (service request, fix a day, job status, areas) and say what the trades and logistics packs still need; proof-read their Hindi wording.
@@ -120,4 +133,4 @@ Measured on the demo: quality check about 11 s static, 31 s dynamic; export with
 - Try the property demo (list filter, property page, site visit request, property editing) and say what the property and project packs still need; proof-read their Hindi wording.
 - No real customer export has been approved; demo exports are DRAFTS on purpose.
 
-See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo), CLIENT-0004 (clinic demo), CLIENT-0005 (gym demo), CLIENT-0006 (restaurant demo), CLIENT-0007 (coaching demo), CLIENT-0008 (hotel demo), CLIENT-0009 (property demo), CLIENT-0010 (saree shop demo), CLIENT-0011 (accountants demo), CLIENT-0012 (electrician demo), CLIENT-0013 (photographer demo).
+See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo), CLIENT-0004 (clinic demo), CLIENT-0005 (gym demo), CLIENT-0006 (restaurant demo), CLIENT-0007 (coaching demo), CLIENT-0008 (hotel demo), CLIENT-0009 (property demo), CLIENT-0010 (saree shop demo), CLIENT-0011 (accountants demo), CLIENT-0012 (electrician demo), CLIENT-0013 (photographer demo), CLIENT-0014 (salon with booking demo).

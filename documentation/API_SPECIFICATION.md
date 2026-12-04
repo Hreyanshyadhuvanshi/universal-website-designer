@@ -36,7 +36,12 @@ HTML forms only (`application/x-www-form-urlencoded`), no JSON API, no scripts. 
 | `POST /consultation-request` (`name`, `phone`, `email?`, `organisation?`, `service?` (id of a listed service), `meeting` = empty, `office`, `phone` or `online`, `date`, `time` = `any`, `morning`, `afternoon` or `evening`, `matter?` (up to 500 characters; required when no service is chosen), `consent`, `locale`) | 303 to `/consultation-request/sent`; 400 for wrong input, an unknown service or an empty request; 429 when limited |
 | `POST /service-request` (`kind` = `job` or `move`, `name`, `phone`, `email?`, `service?` (id of a listed service), `area?` (job only; one of the listed areas, or free text up to 100 characters when none is listed), `address` (up to 300 characters), `destination` (move: required), `details` (up to 1000 characters), `date`, `time` = `any`, `morning`, `afternoon` or `evening`, `consent`, `locale`) | 303 to `/service-request/sent`; 400 for wrong input, an unknown service or area, or a kind the website does not offer; 429 when limited |
 | `POST /event-enquiry` (`kind` = `event` or `project`, `name`, `phone`, `email?`, `service?` (id of a listed service), `date` (event: required; project: optional), `endDate?` (event; same day to 30 days later), `place?`, `guests?` (event; 1 to 100000), `details` (up to 1000 characters; required for a project or when no service is chosen), `consent`, `locale`) | 303 to `/event-enquiry/sent`; 400 for wrong input, an unknown service, or a kind the website does not offer; 429 when limited |
+| `GET /book` (`lang?`) | choice of service and person; a page saying booking is not possible when nothing can be booked |
+| `GET /book/times` (`service`, `person?`, `date?`, `after?`, `lang?`) | up to 14 days with free times and the times of the chosen day; 400 for a service or person that cannot be booked |
+| `POST /book` (`service`, `person?`, `date`, `time` = `HH:MM`, `name`, `phone`, `email?`, `consent`, `locale`) | 303 to `/book/mine?key=…`; 400 for wrong input; 409 when the time is not (or no longer) free; 429 when limited or the phone already holds the allowed number |
+| `GET /book/mine` (`key`) | the one appointment of that private key; 404 otherwise |
+| `POST /book/cancel` (`key`, `confirm` = `yes`) | 303 back; 400 without confirmation; 404 for an unknown key; 409 when it can no longer be cancelled online |
 | `GET /admin…` without a session | 303 to `/admin/login` |
 | `POST /admin…` without a session / permission / token | 401 / 403 / 403 |
 
-A booking API (time slots) will be specified in Phase 5.
+Booking uses these HTML pages only. A JSON interface (for example for a marketplace that lists several businesses) is not built; a delivered website must never depend on one.

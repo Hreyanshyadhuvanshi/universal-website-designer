@@ -82,6 +82,8 @@ export const packSchema = z.object({
       }),
     )
     .default([]),
+  /** What a dynamic website gets instead when it takes bookings: the section and server modules in place of the request ones */
+  booking: z.object({ sectionType: z.string(), dynamicModules: z.array(z.string()).min(1), retitle: z.record(z.string(), textSchema).default({}) }).strict().optional(),
 });
 export type Pack = z.infer<typeof packSchema>;
 
@@ -130,6 +132,32 @@ export function getPack(id: string): Pack {
   return found;
 }
 
+const english = (text: Link["label"]) => (typeof text === "string" ? text : (text.en ?? ""));
+
+/** Titles, menu names and button labels with a listed English wording take the new wording. */
+function retitle(template: Template, words: Pack["retitle"]): void {
+  const renamed = <T extends Link["label"]>(text: T) => structuredClone(words[english(text)] ?? text) as T;
+  if (template.header.cta) template.header.cta.label = renamed(template.header.cta.label);
+  for (const page of template.pages) {
+    page.navLabel = renamed(page.navLabel);
+    page.title = renamed(page.title);
+    for (const section of page.sections) {
+      if (section.props.title) section.props.title = renamed(section.props.title);
+      for (const button of [section.props.primary, section.props.secondary]) if (button) button.label = renamed(button.label);
+    }
+  }
+}
+
+/** The same pages, with times that can be booked in place of the request form. */
+export function asBooking(template: Template, pack: Pack): Template {
+  const booking = pack.booking;
+  if (!booking) return template;
+  const result = structuredClone(template);
+  for (const section of result.pages.flatMap((p) => p.sections)) if (section.type === pack.sectionType) section.type = booking.sectionType;
+  retitle(result, booking.retitle);
+  return result;
+}
+
 /** The template with the pack's page before the contact page, its call to action in front and its sections in place. */
 export function withPack(template: Template, pack: Pack): Template {
   if (template.pages.some((p) => p.sections.some((s) => s.type === pack.sectionType))) return template;
@@ -143,20 +171,11 @@ export function withPack(template: Template, pack: Pack): Template {
   // The header button leads there; a menu entry as well would crowd the bar. Minimal headers have no button.
   result.pages.splice(contact < 0 ? result.pages.length : contact, 0, { ...structuredClone(pack.page), inNav: template.header.variant === "minimal" });
   result.header.cta = structuredClone(pack.cta);
-  const label = (text: Link["label"]) => (typeof text === "string" ? text : (text.en ?? ""));
-  const renamed = <T extends Link["label"]>(text: T) => structuredClone(pack.retitle[label(text)] ?? text) as T;
-  for (const page of result.pages) {
-    page.navLabel = renamed(page.navLabel);
-    page.title = renamed(page.title);
-    for (const section of page.sections) {
-      if (section.props.title) section.props.title = renamed(section.props.title);
-      for (const button of [section.props.primary, section.props.secondary]) if (button) button.label = renamed(button.label);
-    }
-  }
+  retitle(result, pack.retitle);
   for (const section of result.pages.flatMap((p) => p.sections)) {
     for (const key of ["primary", "secondary"] as const) {
       const button = section.props[key];
-      if (button?.href === "page:contact" && pack.replacesButtons.includes(label(button.label))) section.props[key] = structuredClone(pack.cta);
+      if (button?.href === "page:contact" && pack.replacesButtons.includes(english(button.label))) section.props[key] = structuredClone(pack.cta);
     }
   }
   const hero = result.pages.find((p) => p.slug === "")?.sections.find((s) => s.type === "hero");

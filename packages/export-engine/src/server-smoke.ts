@@ -128,6 +128,20 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
       expect(sent.status === 303 && sent.location.startsWith("/appointment-request/sent"), `appointment request ${sent.status}`);
       received.push({ page: "/admin/appointments", text: name });
     }
+    if (modules.includes("appointment-booking")) {
+      const first = /name="service"[^>]*>\s*<option value="([^"]+)"/.exec((await get("/book")).body)?.[1] ?? "";
+      expect(first !== "", "the booking page must offer a service");
+      const times = (await get(`/book/times?service=${encodeURIComponent(first)}`)).body;
+      const date = /name="date" value="([^"]+)"/.exec(times)?.[1] ?? "";
+      const time = /name="time" value="([^"]+)"/.exec(times)?.[1] ?? "";
+      expect(date !== "" && time !== "", "the booking page must offer a free time");
+      const name = `Verification ${randomBytes(4).toString("hex")}`;
+      const asked = { service: first, person: "", date, time, name, phone: "+91 00000 00000", email: "", consent: "yes", locale: "en", company_url: "" };
+      const sent = await get("/book", asked);
+      expect(sent.status === 303 && sent.location.startsWith("/book/mine?key="), `booking ${sent.status}`);
+      expect((await get(sent.location)).body.includes(name), "the private link must show the booking");
+      received.push({ page: "/admin/appointment-bookings", text: name });
+    }
     if (modules.includes("admission-enquiries")) {
       const student = `Verification ${randomBytes(4).toString("hex")}`;
       const sent = await get("/admission-enquiry", { student, guardian: "", phone: "+91 00000 00000", email: "", course: "", batch: "", level: "", message: "", consent: "yes", locale: "en", company_url: "" });

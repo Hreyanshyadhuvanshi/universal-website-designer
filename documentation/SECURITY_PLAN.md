@@ -18,6 +18,7 @@
 | Sessions | Random 256-bit identifier in an HttpOnly, SameSite=Strict cookie (`__Host-` and Secure on HTTPS); only its SHA-256 digest is stored; idle (60 min) and absolute (12 h) expiry; new identifier at sign-in; ended by sign-out, password change and disabling |
 | Forged requests | Origin must match on every POST; per-session token for signed-in forms; separate token for the sign-in form |
 | Guessing and spam | Database-backed limits: sign-in per address (30), per address and email (5), per email (50) in 15 minutes; enquiries, appointment requests, table or order requests, admission enquiries, booking requests, site visit requests, product enquiries, consultation requests, service requests and event or project enquiries each per address (5/hour) and in total (200/hour); hidden trap field |
+| Appointment booking | One statement writes a booking only if the person is still free; per address (5/hour, 30 attempts), in total (200/hour) and per phone number (3 open); the visitor's private key is random, 256 bits, and only its digest is stored; setting working times is owner and manager only |
 | Authorisation | Roles owner, manager, employee; permissions declared by modules; deleting enquiries and requests is owner only; editing content is owner and manager |
 | Input | Body limits (16 KB, content editing 512 KB, menu and product editing 2 MB), urlencoded only, length and character checks, schema validation of edited content, parameterised queries only |
 | Output | React escaping; CSP `script-src 'none'`, `form-action 'self'`, `frame-ancestors 'none'`; `no-store` on server responses; HSTS on HTTPS; errors do not reveal internals |
@@ -30,6 +31,8 @@ The tests beside each module (`packages/site-kit/src/server/modules/*/*.test.ts`
 - No dashboard login: anyone using this Windows account can use it.
 - Client data and customer databases are not encrypted at rest; backups stay on the same disk unless copied.
 - `custom.css` is trusted agency input.
+- Booking does not verify phone numbers. Anyone can hold real times with invented details until staff decline them; limits only slow this down. Watch the **waiting** list.
+- The private booking link is a password in an address: whoever has it can see the visitor's name and appointment and cancel it. It may remain in browser history, and in a proxy's access log unless query strings are left out.
 - No two-step sign-in, password reset by email, or screen for managing accounts and reading the activity log.
 - Rate limits use the network address; many visitors behind one address share a limit. With `TRUST_PROXY=1` the server must not be reachable except through the proxy.
 - A flood of requests (denial of service) must be handled by the proxy or host.

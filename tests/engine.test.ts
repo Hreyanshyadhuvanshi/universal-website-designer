@@ -3,12 +3,12 @@ import { join } from "node:path";
 import { importList, parseCsv } from "@uwe/engine/importers";
 import { parseInput } from "@uwe/engine/input";
 import * as projects from "@uwe/engine/project";
-import { assertModulesAvailable, componentCatalogue, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
+import { assertModulesAvailable, componentCatalogue, getPack, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
 import { scanTree } from "@uwe/quality-engine/scan";
 import { parseSite } from "@uwe/site-kit/schema";
 import { contrastRatio, withBrandColors } from "@uwe/site-kit/theme";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { formatList, formatMenu, fromText, parseList, parseMenu } from "../apps/agency-dashboard/web/form";
+import { formatBooking, formatList, formatMenu, fromText, listReplaced, parseBooking, parseList, parseMenu } from "../apps/agency-dashboard/web/form";
 import { fullInput, minimalInput, tempData } from "./helpers";
 
 let data: ReturnType<typeof tempData>;
@@ -35,9 +35,9 @@ describe("registries", () => {
   });
 
   it("resolves module dependencies and refuses unbuilt or circular ones", () => {
-    const ids = resolveModules(["appointment-booking"]).map((m) => m.id);
-    expect(ids.indexOf("staff-management")).toBeLessThan(ids.indexOf("appointment-booking"));
-    expect(() => assertModulesAvailable(resolveModules(["appointment-booking"]))).toThrow(/not built yet/);
+    const ids = resolveModules(["table-reservations"]).map((m) => m.id);
+    expect(ids.indexOf("appointment-booking")).toBeLessThan(ids.indexOf("table-reservations"));
+    expect(() => assertModulesAvailable(resolveModules(["table-reservations"]))).toThrow(/not built yet/);
     expect(() => resolveModules(["nope"])).toThrow(/Unknown module/);
     const loop = (id: string, dep: string) => ({ id, dependencies: [dep] }) as ModuleDef;
     expect(() => resolveModules(["a"], [loop("a", "b"), loop("b", "a")])).toThrow(/Circular/);
@@ -170,6 +170,36 @@ describe("imports and scans", () => {
     const { works } = parseInput({ ...fullInput, works: [work, ...csv, { name: "Bare" }] });
     expect(works.map((w) => w.photos.length)).toEqual([2, 0, 0]);
     expect(() => parseInput({ ...fullInput, works: [{ name: "Bad", video: "javascript:alert(1)" }] })).toThrow(/video/);
+  });
+
+  it("asks in the wizard for every list the website still shows", () => {
+    const replaced = (id: string, key: string) => listReplaced(getPack(id), key);
+    // A price list and a catalogue show the same entries as the lists they take the place of.
+    expect([replaced("salon", "services"), replaced("retail", "products")]).toEqual([false, false]);
+    expect([replaced("property", "products"), replaced("projects", "products")]).toEqual([true, true]);
+    expect([replaced("clinic", "services"), listReplaced(undefined, "services")]).toEqual([false, false]);
+  });
+
+  it("takes booking times from the wizard boxes", () => {
+    const typed = parseBooking({
+      services: "Sample cut // नमूना कट | 30 | 10\nSample colour | 90",
+      people: "Sample Person // नमूना व्यक्ति | Mon-Fri | 10:00-13:00, 15:00-18:00 | Sample cut\nSample Person // नमूना व्यक्ति | Sat | 9.00-12:00\nSecond Person | Fri-Mon | 10:00-11:00",
+      closed: "2026-12-25 | | Sample Person | Sample note\n2027-01-01 | 2027-01-02",
+    });
+    expect(typed.services).toEqual([{ name: "Sample cut", minutes: 30, buffer: 10 }, { name: "Sample colour", minutes: 90, buffer: 0 }]);
+    expect(typed.people).toHaveLength(2);
+    expect(typed.people[0].hours).toHaveLength(11);
+    expect(typed.people[0].hours.at(-1)).toEqual({ day: 6, from: "09:00", to: "12:00" });
+    expect(typed.people[1].hours.map((h: { day: number }) => h.day)).toEqual([5, 6, 0, 1]);
+    expect(typed.closed[0]).toEqual({ from: "2026-12-25", to: "2026-12-25", person: "Sample Person", note: "Sample note" });
+    const again = parseBooking(formatBooking(typed));
+    const sorted = (people: any[]) => people.map((p) => ({ ...p, hours: p.hours.map((h: any) => `${h.day} ${h.from}-${h.to}`).sort() }));
+    expect(sorted(again.people)).toEqual(sorted(typed.people));
+    expect([again.services, again.closed]).toEqual([typed.services, typed.closed]);
+    expect(parseInput({ ...fullInput, booking: typed }).booking).toMatchObject({ mode: "approval", noticeHours: 2, daysAhead: 30 });
+    for (const people of ["Sample | Funday | 10:00-11:00", "Sample | Mon | morning", "Sample | Mon", "| Mon | 10:00-11:00"]) expect(() => parseBooking({ services: "", people, closed: "" }), people).toThrow(/Booking/);
+    expect(() => parseBooking({ services: "Sample cut", people: "", closed: "" })).toThrow(/length/);
+    expect(() => parseInput({ ...fullInput, booking: { people: [{ name: "Sample", hours: [{ day: 9, from: "10:00", to: "11:00" }] }] } })).toThrow(/day/);
   });
 
   it("takes the areas a business serves from the wizard box", () => {

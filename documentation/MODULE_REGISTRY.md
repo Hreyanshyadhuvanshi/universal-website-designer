@@ -15,13 +15,13 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | consultation-requests | available | 3 | yes | customer-accounts | consultation_requests |
 | service-requests | available | 3 | yes | customer-accounts | service_requests |
 | event-enquiries | available | 3 | yes | customer-accounts | event_enquiries |
+| appointment-booking | available | 5 | yes | customer-accounts | booking_setup, bookings, booking_events |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
 | custom-forms | planned | 3 |  | enquiry-management | forms, form_entries |
 | notifications | planned | 5 |  | customer-accounts | notifications |
 | staff-management | planned | 5 |  | customer-accounts | staff, availability |
-| appointment-booking | planned | 5 |  | services, staff-management, customer-management | appointments, holidays |
 | table-reservations | planned | 10 |  | appointment-booking | tables, reservations |
 | hotel-reservations | planned | 10 |  | appointment-booking | rooms, stays |
 | inventory | planned | 6 |  | product-catalogue, customer-accounts | stock |
@@ -362,6 +362,46 @@ Migrations: 0001_event_enquiries.sql.
 | EVENT_ENQUIRY_TOTAL_PER_HOUR | 200 | Most event or project enquiries accepted from everyone in an hour (protects the disk). |
 | EVENT_ENQUIRY_MAX_DAYS_AHEAD | 730 | How many days ahead a visitor may ask about. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
+
+### appointment-booking 1.0.0
+
+Visitors book a free time with a service and, if wanted, a person, and view or cancel it through a private link. Staff have a list and a day and week calendar; they confirm, move, cancel and add bookings. The owner sets working times, service lengths, holidays and the cancellation policy. Staff approval by default, instant confirmation optional. No automatic messages, payment, group or repeating bookings, or calendar connection.
+
+Migrations: 0001_booking.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| GET | /book | public | none | Choose a service to book |
+| GET | /book/times | public | none | Free days and times |
+| POST | /book | public | origin | Book a free time |
+| GET | /book/mine | public | none | One appointment, through its private address |
+| POST | /book/cancel | public | origin | Cancel an appointment through its private address |
+| GET | /admin/appointment-bookings | bookings.read | none | List of bookings |
+| GET | /admin/appointment-bookings/calendar | bookings.read | none | Week and day calendar |
+| GET | /admin/appointment-bookings/new | bookings.update | none | Form to add a booking |
+| POST | /admin/appointment-bookings/new | bookings.update | session | Add a booking taken by staff |
+| GET | /admin/appointment-bookings/:id | bookings.read | none | One booking and its history |
+| POST | /admin/appointment-bookings/:id/status | bookings.update | session | Confirm, decline, complete, cancel or restore |
+| POST | /admin/appointment-bookings/:id/move | bookings.update | session | Move to another day, time or person |
+| POST | /admin/appointment-bookings/:id/note | bookings.update | session | Save the private note |
+| POST | /admin/appointment-bookings/:id/delete | bookings.delete | session | Delete a booking |
+| GET | /admin/booking-setup | bookings.setup | none | Booking rules, service lengths, working times and holidays |
+| POST | /admin/booking-setup | bookings.setup | session | Save the booking settings |
+| POST | /admin/booking-setup/reset | bookings.setup | session | Return to the delivered booking settings |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| bookings.read | owner, manager, employee | See bookings and the calendar |
+| bookings.update | owner, manager, employee | Add, confirm, move, complete or cancel bookings |
+| bookings.setup | owner, manager | Set service lengths, working times, holidays and booking rules |
+| bookings.delete | owner | Delete bookings permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| BOOKING_LIMIT_PER_HOUR | 5 | Most bookings accepted from one network address in an hour. |
+| BOOKING_TOTAL_PER_HOUR | 200 | Most bookings accepted from everyone in an hour. |
+| BOOKING_MAX_PER_PHONE | 3 | Most open appointments one phone number may hold at a time through the website. |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone of the business: working times and booked times are read in it. |
 
 ### content-editing 1.0.0
 

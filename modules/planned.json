@@ -93,26 +93,6 @@
     "documentation": "Not implemented yet."
   },
   {
-    "id": "appointment-booking",
-    "name": "Appointment booking",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 5,
-    "modes": [
-      "booking"
-    ],
-    "dependencies": [
-      "services",
-      "staff-management",
-      "customer-management"
-    ],
-    "requiredTables": [
-      "appointments",
-      "holidays"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
     "id": "table-reservations",
     "name": "Table reservations",
     "version": "0.0.0",

@@ -720,6 +720,81 @@ describe("creative packs", () => {
   }, 400_000);
 });
 
+describe("appointment booking", () => {
+  const services = [{ name: "Sample cut", summary: "Short.", price: "₹00" }, { name: "Sample colour", summary: "Short." }];
+  const team = [{ name: "Sample Person", role: "Sample role" }];
+  const booking = {
+    services: [{ name: "sample cut", minutes: 30, buffer: 10 }, { name: "Sample colour", minutes: 60 }],
+    people: [{ name: "Sample Person", services: ["Sample cut"], hours: [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, from: "10:00", to: "19:00" })) }, { name: "Second Person", hours: [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, from: "10:00", to: "19:00" })) }],
+    closed: [{ from: "2030-01-01", to: "2030-01-01", person: "Second Person" }],
+  };
+  const make = async (change: object = {}) => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId: "salon", templateId: "business-modern", services, team, booking, ...change });
+    const record = await projects.generate(id);
+    return { id, site: projects.getSite(id), notes: record.generated?.notes.join(" ") ?? "" };
+  };
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+  const sections = (site: ReturnType<typeof projects.getSite>) => site.pages.flatMap((p) => p.sections.map((s) => s.type));
+
+  it("takes the place of the request form once working times are given", async () => {
+    const { id, site } = await make();
+    expect(site.server?.modules).toContain("appointment-booking");
+    expect(site.server?.modules).not.toContain("appointment-requests");
+    expect(sections(site)).toContain("booking");
+    expect(sections(site)).not.toContain("appointment");
+    expect(site.header.cta).toMatchObject({ href: "page:appointment", label: { en: "Book appointment" } });
+    expect(site.booking).toMatchObject({ mode: "approval", people: [{ id: "sample-person", services: ["sample-cut"] }, { id: "second-person" }], closed: [{ person: "second-person" }] });
+    expect(site.booking?.services.map((s) => s.service)).toEqual(["sample-cut", "sample-colour"]);
+    const page = html(id, "appointment");
+    expect(page).toContain('<form action="../book" method="get">');
+    expect(page).not.toContain("data-placeholder=\"addBooking\"");
+    expect(html(id, "hi/appointment")).toContain("अपॉइंटमेंट बुक करें");
+  });
+
+  it("keeps the request form without working times, and stays out of static websites", async () => {
+    const asking = await make({ booking: undefined });
+    expect(asking.site.server?.modules).toContain("appointment-requests");
+    expect(sections(asking.site)).not.toContain("booking");
+    const fixed = await make({ mode: "static" });
+    expect(fixed.site.server).toBeUndefined();
+    expect(fixed.site.booking).toBeUndefined();
+    expect(fixed.notes).toMatch(/Booking times were entered but ignored/);
+    expect(html(fixed.id, "appointment")).not.toContain('book" method');
+  });
+
+  it("asks for what is missing and refuses names that match nothing", async () => {
+    const empty = await make({ booking: undefined, modules: ["enquiry-management", "appointment-booking"] });
+    expect(empty.notes).toMatch(/cannot be delivered/);
+    expect(html(empty.id, "appointment")).toContain("data-placeholder");
+    const wrong = { ...booking, services: [{ name: "Sample perm", minutes: 30 }] };
+    await expect(make({ booking: wrong })).rejects.toThrow(/no service called "Sample perm"/);
+    await expect(make({ booking: { ...booking, closed: [{ from: "2030-01-01", to: "2030-01-01", person: "Nobody" }] } })).rejects.toThrow(/no person/);
+  });
+
+  for (const [industryId, templateId] of [["salon", "business-modern"], ["gym", "business-modern"]] as const) {
+    it(`runs the shipped server tests of a ${industryId} website that takes bookings`, async () => {
+      const { id } = await make({ industryId, templateId });
+      const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+      expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+    }, 300_000);
+  }
+
+  it("passes the quality check and works alone after delivery", async () => {
+    const { id } = await make({ languages: ["en"] });
+    const report = await runQc(id);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    expect(report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.detail).toMatch(/appointment booked, confirmed/);
+    expect(report.checks.filter((c) => c.result === "NOT APPLICABLE").map((c) => c.name)).not.toContain("Booking, cart, checkout and payments");
+    expect(report.checks.map((c) => c.name)).toContain("Cart, checkout and payments");
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    expect(result.verified).toBe(true);
+  }, 400_000);
+});
+
 describe("delivery", () => {
   const zipNames = (file: string) => {
     const zip = unzipSync(readFileSync(file));

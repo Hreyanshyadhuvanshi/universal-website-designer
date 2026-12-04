@@ -1,5 +1,6 @@
 /** Server modules available to the engine. A delivered website gets a list of only its own. */
 import type { ServerModule } from "../contract";
+import { appointmentBooking } from "./appointment-booking";
 import { admissionEnquiries } from "./admission-enquiries";
 import { appointmentRequests } from "./appointment-requests";
 import { consultationRequests } from "./consultation-requests";
@@ -13,4 +14,4 @@ import { serviceRequests } from "./service-requests";
 import { siteVisits } from "./site-visits";
 import { travelRequests } from "./travel-requests";
 
-export const serverModules: Record<string, ServerModule> = Object.fromEntries([customerAccounts, enquiryManagement, appointmentRequests, foodRequests, admissionEnquiries, travelRequests, siteVisits, productEnquiries, consultationRequests, serviceRequests, eventEnquiries, contentEditing].map((m) => [m.id, m]));
+export const serverModules: Record<string, ServerModule> = Object.fromEntries([customerAccounts, enquiryManagement, appointmentRequests, foodRequests, admissionEnquiries, travelRequests, siteVisits, productEnquiries, consultationRequests, serviceRequests, eventEnquiries, appointmentBooking, contentEditing].map((m) => [m.id, m]));

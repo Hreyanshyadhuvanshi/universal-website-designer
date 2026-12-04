@@ -1,7 +1,7 @@
 /**
  * End-to-end demonstration with a clearly fictional business:
  * create → generate → quality check → draft export → independent verification,
- * once as a static website, once as a dynamic one, once as a clinic, a gym, a restaurant, a coaching institute, a hotel, a property agency, a saree shop, a firm of accountants, an electrician and a photographer.
+ * once as a static website, once as a dynamic one, once as a clinic, a gym, a restaurant, a coaching institute, a hotel, a property agency, a saree shop, a firm of accountants, an electrician, a photographer and a salon that takes bookings.
  * All exports stay drafts because only a person may approve a website.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -373,4 +373,37 @@ const creativeReady = await deliver("Demo customer (fictional, photographer)", {
   highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
   faqs: [{ q: L("Is this a real studio?", "क्या यह असली स्टूडियो है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
 });
-if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady || !tradesReady || !creativeReady) process.exitCode = 2;
+console.log("Salon website (appointment booking: free times, private link, staff calendar)");
+const bookingReady = await deliver("Demo customer (fictional, salon with booking)", {
+  ...input,
+  mode: "dynamic",
+  businessName: "Sample Nikhar Salon",
+  industryId: "salon",
+  templateId: "atelier-salon",
+  tagline: L("A fictional salon for demonstration", "प्रदर्शन के लिए एक काल्पनिक सैलून"),
+  description: L(
+    "Sample Nikhar Salon is a fictional business used to demonstrate this website engine. Its staff, times, services and prices are made-up samples.",
+    "सैंपल निखार सैलून इस वेबसाइट इंजन को दिखाने के लिए बनाया गया एक काल्पनिक व्यवसाय है। इसके कर्मचारी, समय, सेवाएँ और दाम सिर्फ़ नमूने हैं।",
+  ),
+  servicesCsv: undefined,
+  services: [
+    { name: L("Sample haircut", "नमूना हेयरकट"), summary: L("Sample service.", "नमूना सेवा।"), price: "₹000", category: L("Sample hair", "नमूना बाल") },
+    { name: L("Sample facial", "नमूना फ़ेशियल"), summary: L("Sample service.", "नमूना सेवा।"), price: "₹000", category: L("Sample skin", "नमूना त्वचा") },
+  ],
+  team: [
+    { name: L("Sample Stylist", "नमूना स्टाइलिस्ट"), role: L("Sample role", "नमूना पद") },
+    { name: L("Sample Beautician", "नमूना ब्यूटीशियन"), role: L("Sample role", "नमूना पद") },
+  ],
+  highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
+  faqs: [{ q: L("Is this a real salon?", "क्या यह असली सैलून है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
+  booking: {
+    policy: L("Sample policy: replace with the salon's own words.", "नमूना नीति: इसकी जगह सैलून के अपने शब्द लिखें।"),
+    services: [{ name: "Sample haircut", minutes: 30, buffer: 10 }, { name: "Sample facial", minutes: 60, buffer: 15 }],
+    people: [
+      { name: L("Sample Stylist", "नमूना स्टाइलिस्ट"), services: ["Sample haircut"], hours: [1, 2, 3, 4, 5, 6].flatMap((day) => [{ day, from: "10:00", to: "13:00" }, { day, from: "14:00", to: "19:00" }]) },
+      { name: L("Sample Beautician", "नमूना ब्यूटीशियन"), services: [], hours: [0, 2, 3, 4, 5, 6].map((day) => ({ day, from: "11:00", to: "18:00" })) },
+    ],
+    closed: [],
+  },
+});
+if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady || !tradesReady || !creativeReady || !bookingReady) process.exitCode = 2;
