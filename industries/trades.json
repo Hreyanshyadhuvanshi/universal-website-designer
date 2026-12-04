@@ -10,9 +10,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "service-areas"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Confirm any licence, certification or warranty before publishing it; do not promise response times the business has not agreed to."
+    ],
+    "pack": "trades"
   },
   {
     "id": "plumber",
@@ -25,9 +29,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "service-areas"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Confirm any licence, certification or warranty before publishing it; do not promise response times the business has not agreed to."
+    ],
+    "pack": "trades"
   },
   {
     "id": "cleaning-service",
@@ -40,9 +48,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "service-areas"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Confirm any licence, certification or warranty before publishing it; do not promise response times the business has not agreed to."
+    ],
+    "pack": "trades"
   },
   {
     "id": "repair-service",
@@ -55,9 +67,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "service-areas"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Confirm any licence, certification or warranty before publishing it; do not promise response times the business has not agreed to."
+    ],
+    "pack": "trades"
   },
   {
     "id": "logistics",
@@ -70,8 +86,12 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "service-areas"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Confirm any licence, goods insurance or permit number before publishing it; do not promise arrival or delivery times the business has not agreed to."
+    ],
+    "pack": "logistics"
   }
 ]

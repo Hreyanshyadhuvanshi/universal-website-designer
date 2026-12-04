@@ -160,6 +160,14 @@ describe("imports and scans", () => {
     expect(() => parseInput({ ...fullInput, properties: [{ name: "Bad", type: "castle" }] })).toThrow(/type/);
   });
 
+  it("takes the areas a business serves from the wizard box", () => {
+    const typed = parseList("areas", "Sample Nagar // सैंपल नगर | Sample note\nDemo Vihar");
+    expect(typed[0]).toMatchObject({ name: { en: "Sample Nagar", hi: "सैंपल नगर" }, note: "Sample note" });
+    expect(parseList("areas", formatList("areas", typed))).toEqual(typed);
+    expect(parseInput({ ...fullInput, areas: typed }).areas.map((a) => a.note)).toEqual(["Sample note", ""]);
+    expect(() => parseInput({ ...fullInput, areas: [{ note: "No name" }] })).toThrow(/areas/);
+  });
+
   it("takes the documents of a service, from the wizard box and CSV", () => {
     const typed = parseList("services", "Sample filing | Short | ₹00 | | | | | | Sample paper one; Sample paper two");
     expect(typed[0].documents).toBe("Sample paper one\nSample paper two");

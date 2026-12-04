@@ -574,6 +574,75 @@ describe("professional pack", () => {
   }, 400_000);
 });
 
+describe("trades pack", () => {
+  const services = [{ name: "Sample wiring work", summary: "Short.", price: "₹00" }, { name: "Sample fault check", summary: "Short." }];
+  const areas = [{ name: { en: "Sample Nagar", hi: "सैंपल नगर" }, note: "Sample note" }, { name: "Demo Vihar" }];
+  const make = async (industryId: string, templateId: string, change: object = {}) => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId, templateId, services, areas, ...change });
+    await projects.generate(id);
+    return { id, site: projects.getSite(id) };
+  };
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+
+  it("gives tradespeople a service request with the address and their areas", async () => {
+    const { id, site } = await make("electrician", "fix-pro");
+    expect(site.server?.modules).toContain("service-requests");
+    expect(site.header.cta?.href).toBe("page:request");
+    const page = html(id, "request");
+    expect(page).toContain('action="../service-request"');
+    expect(page).toContain('name="address"');
+    expect(page).not.toContain('name="destination"');
+    expect(page).toContain('<option value="Sample Nagar">Sample Nagar</option>');
+    // The Hindi page shows the Hindi name and sends the name the office reads.
+    expect(html(id, "hi/request")).toContain('<option value="Sample Nagar">सैंपल नगर</option>');
+    const home = html(id, "");
+    expect(home).toContain("<strong>Sample Nagar</strong><span>Sample note</span>");
+    // The design's visit buttons lead to the request instead.
+    expect(home).not.toContain("Request a visit");
+    expect(home).toContain('href="request/"');
+  });
+
+  it("asks transport companies for two addresses, on any of the designs", async () => {
+    const { id, site } = await make("logistics", "business-modern", { languages: ["en"] });
+    expect(site.server?.modules).toContain("service-requests");
+    const page = html(id, "request");
+    expect(page).toContain('name="destination"');
+    expect(page).toContain('value="move"');
+    expect(page).not.toContain('name="area"');
+  });
+
+  it("shows no empty area list, and offers WhatsApp on static websites", async () => {
+    const { id, site } = await make("plumber", "fix-pro", { mode: "static", languages: ["en"], areas: [] });
+    expect(site.server).toBeUndefined();
+    const page = html(id, "request");
+    expect(page).not.toContain('service-request"');
+    expect(page).toContain("https://wa.me/");
+    expect(page).not.toContain("serviceareas");
+    expect(html(id, "")).not.toContain("Areas we serve");
+  });
+
+  for (const [industryId, templateId] of [["electrician", "fix-pro"], ["logistics", "business-modern"]] as const) {
+    it(`runs the shipped server tests of a ${industryId} website`, async () => {
+      const { id } = await make(industryId, templateId, industryId === "logistics" ? { areas: [] } : {});
+      const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+      expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+    }, 300_000);
+  }
+
+  it("passes the quality check and works alone after delivery", async () => {
+    const { id } = await make("electrician", "fix-pro", { languages: ["en"] });
+    const report = await runQc(id);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    expect(report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.result).toBe("PASS");
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    expect(result.verified).toBe(true);
+  }, 400_000);
+});
+
 describe("delivery", () => {
   const zipNames = (file: string) => {
     const zip = unzipSync(readFileSync(file));

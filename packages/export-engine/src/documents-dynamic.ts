@@ -29,6 +29,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     ...(has("site-visits") ? ["- Site visit requests: sent from the visit page or from a property's own page; staff confirm a time, decline, complete or cancel and keep a private note"] : []),
     ...(has("product-enquiries") ? ["- Product enquiries: sent from the enquiry page or from a product's own page; staff mark them replied, waiting for stock, completed or closed and keep a private note"] : []),
     ...(has("consultation-requests") ? ["- Consultation requests: visitors choose a service, how to talk and a date; staff confirm a time, decline, mark done or cancel and keep a private note"] : []),
+    ...(has("service-requests") ? ["- Service or pick-up requests with addresses: staff fix a day and a person, follow the job until it is done and keep a private note"] : []),
     ...(has("content-editing") ? ["- Editing of business details, opening hours, social links and lists (such as services and questions), with earlier versions"] : []),
     "- Fonts and images stored with the website (no third-party requests)",
   ];
@@ -164,6 +165,14 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             "",
           ]
         : []),
+      ...(has("service-requests")
+        ? [
+            "## Service requests",
+            "",
+            "Open **Service requests**. A request fixes nothing until you do. Open it, call the person, choose the day and time (and, if you like, who will go) and press **Fix the day**, or **Decline** it. Then use **Open WhatsApp with a confirmation message** or call, and agree your charges yourself. While the work goes on, press **Work started**, **Waiting (parts or customer)** or **Mark as done**. **today** and **upcoming** list the fixed work. The website sends **nothing** by itself and the customer cannot see the status. The private note and the name of the person going are for your team only. Addresses are personal data: delete requests you no longer need. To change the areas you list, open **Content**, then **Areas served**.",
+            "",
+          ]
+        : []),
       ...(has("content-editing")
         ? [
             "## Changing text",
@@ -224,8 +233,9 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(has("site-visits") ? ["- Site visits are requests confirmed by staff: no fixed slots, automatic confirmation, reminders, map, price search, booking amount, loan calculator or listing upload by outsiders. One picture per property."] : []),
       ...(has("product-enquiries") ? ["- Product enquiries only: no shopping cart, order, reservation, stock count, delivery, delivery address, invoice or order tracking. Prices and availability are what the business types. One picture per product."] : []),
       ...(has("consultation-requests") ? ["- Consultations are requests confirmed by staff: no fixed slots, staff calendars, automatic confirmation, reminders, fees or payment, document upload, client accounts or case files. The documents listed are what the business types."] : []),
+      ...(has("service-requests") ? ["- Service requests are followed by staff only: no customer-side status, automatic confirmation or reminders, staff app or sign-off, price estimate, invoice, payment, map, route planning, shipment tracking or photo upload. Listed areas are not checked against the address."] : []),
       ...(has("admission-enquiries") ? ["- Admission enquiries only: no application form, document upload, seat or fee management, student accounts or reminders."] : []),
-      has("appointment-requests") || has("food-requests") || has("admission-enquiries") || has("travel-requests") || has("site-visits") || has("product-enquiries") || has("consultation-requests") ? "- No online payment." : "- No online booking, shopping cart or payments.",
+      has("appointment-requests") || has("food-requests") || has("admission-enquiries") || has("travel-requests") || has("site-visits") || has("product-enquiries") || has("consultation-requests") || has("service-requests") ? "- No online payment." : "- No online booking, shopping cart or payments.",
       "- No email or message notification when something arrives; look in the admin area regularly.",
       "- No password reset by email and no two-step sign-in; accounts are managed with commands on the server.",
       "- Pictures, page layout and design cannot be edited in the admin area. The admin area is in English only.",
@@ -253,6 +263,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(has("site-visits") ? ["- [ ] Test site visit requested and confirmed"] : []),
       ...(has("product-enquiries") ? ["- [ ] Test product enquiry sent and answered; product names, prices, availability, choices, return and warranty terms and the right to show the pictures confirmed by the customer"] : []),
       ...(has("consultation-requests") ? ["- [ ] Test consultation requested and confirmed; services, fees, qualifications and every listed document confirmed by the customer; the form and wording allowed under their professional rules"] : []),
+      ...(has("service-requests") ? ["- [ ] Test service request sent, fixed for a day and followed to done; services, rates, areas served, licences and warranty terms confirmed by the customer"] : []),
       ...(site.content.properties.length ? ["- [ ] Every property or project confirmed by the customer: price, area and how it is measured, status, registration (such as RERA) number and the right to show its pictures"] : []),
       "- [ ] Automatic restart and regular off-server backups set up; one restore tried",
       "- [ ] Privacy notice published; legal / professional compliance reviewed",

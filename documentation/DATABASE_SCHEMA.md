@@ -220,6 +220,31 @@ Personal data. No delivery address and no payment data are asked for. Kept until
 
 Personal data that may concern private legal or money matters. No files, identity numbers or payment data are asked for. Kept until the owner deletes it.
 
+## service-requests
+
+### service_requests
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| kind | TEXT | `job` (work at an address) or `move` (pick-up and delivery) |
+| name, phone | TEXT | required |
+| email | TEXT | optional |
+| service_id, service_name | TEXT | the service as listed when the request was sent, or empty; the name stays if the service is later changed or removed |
+| area | TEXT | job only: the chosen or typed area, or empty |
+| address | TEXT | where the work is, or the pick-up address; up to 300 characters |
+| destination | TEXT | delivery address of a `move`, otherwise empty |
+| details | TEXT | visitor's words, up to 1000 characters |
+| preferred_date | TEXT | `yyyy-mm-dd` |
+| preferred_time | TEXT | `any`, `morning`, `afternoon` or `evening` |
+| scheduled_date, scheduled_time | TEXT | set by staff; empty until a day is fixed, cleared when reopened or declined |
+| assigned_to | TEXT | who will go, free text, staff only |
+| staff_note | TEXT | staff only, up to 2000 characters, never shown to visitors or written to the activity log |
+| locale | TEXT | language of the form |
+| status | TEXT | `new`, `scheduled`, `working`, `waiting`, `done`, `cancelled` or `declined` |
+
+Personal data including home addresses. No files, identity numbers or payment data are asked for. Kept until the owner deletes it.
+
 ## content-editing
 
 ### content_revisions

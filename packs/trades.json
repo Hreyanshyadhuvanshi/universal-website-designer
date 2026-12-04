@@ -1,0 +1,84 @@
+{
+  "id": "trades",
+  "name": "Trades & Repair pack",
+  "description": "A service request page with the address and area of the job, and the areas the business serves. On dynamic websites, staff fix a day and follow the job until it is done. No prices, payment or customer-side tracking.",
+  "sectionType": "servicerequest",
+  "dynamicModules": [
+    "service-requests"
+  ],
+  "cta": {
+    "label": {
+      "en": "Request a service",
+      "hi": "सेवा का अनुरोध"
+    },
+    "href": "page:request"
+  },
+  "replacesButtons": [
+    "Contact us",
+    "Request a visit"
+  ],
+  "page": {
+    "id": "request",
+    "slug": "request",
+    "navLabel": {
+      "en": "Request",
+      "hi": "अनुरोध"
+    },
+    "title": {
+      "en": "Request a service",
+      "hi": "सेवा के लिए अनुरोध"
+    },
+    "sections": [
+      {
+        "id": "head",
+        "type": "pagehead",
+        "variant": "center",
+        "props": {
+          "title": {
+            "en": "Request a service",
+            "hi": "सेवा के लिए अनुरोध"
+          }
+        }
+      },
+      {
+        "id": "request",
+        "type": "servicerequest",
+        "variant": "job",
+        "props": {}
+      },
+      {
+        "id": "areas",
+        "type": "serviceareas",
+        "variant": "chips",
+        "props": {
+          "title": {
+            "en": "Areas we serve",
+            "hi": "हम इन इलाक़ों में काम करते हैं"
+          },
+          "tone": "surface"
+        }
+      }
+    ]
+  },
+  "inserts": [
+    {
+      "page": "home",
+      "after": "services",
+      "orAfter": "hero",
+      "sections": [
+        {
+          "id": "areas",
+          "type": "serviceareas",
+          "variant": "chips",
+          "props": {
+            "title": {
+              "en": "Areas we serve",
+              "hi": "हम इन इलाक़ों में काम करते हैं"
+            },
+            "tone": "default"
+          }
+        }
+      ]
+    }
+  ]
+}

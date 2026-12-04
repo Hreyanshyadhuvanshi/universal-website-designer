@@ -1,10 +1,10 @@
-# Session handoff — 2026-12-04 (professional pack)
+# Session handoff — 2026-12-04 (trades and logistics packs)
 
 ## Where things stand
-Phases 0–1 done, Phase 2 working, Phase 3 foundation done. Profession packs built, verified and committed: **clinic**, **salon**, **fitness**, **food**, **education**, **hotel and travel**, **property**, **retail** and **professional** (`packs/professional.json`, section `consultation`, module `consultation-requests`). The owner has accepted the three newer clinic designs; the salon, fitness, food, education, hotel, travel, property, project, retail and professional packs are not yet reviewed. Details: `PROJECT_STATUS.md`. The owner's own dashboard on port 4300 was left running; it must be restarted to load this version.
+Phases 0–1 done, Phase 2 working, Phase 3 foundation done. Profession packs built, verified and committed: **clinic**, **salon**, **fitness**, **food**, **education**, **hotel and travel**, **property**, **retail**, **professional** and **trades and logistics** (`packs/trades.json`, `packs/logistics.json`, sections `servicerequest` and `serviceareas`, content `areas`, module `service-requests`). The owner has accepted the three newer clinic designs; the salon, fitness, food, education, hotel, travel, property, project, retail, professional, trades and logistics packs are not yet reviewed. Details: `PROJECT_STATUS.md`. The owner's own dashboard on port 4300 was left running; it must be restarted to load this version.
 
-## Try the accountants demo
-`npm run uwe -- preview CLIENT-0011` prints a local address and a temporary sign-in (clinic: CLIENT-0004, gym: CLIENT-0005, restaurant: CLIENT-0006, coaching: CLIENT-0007, hotel: CLIENT-0008, property: CLIENT-0009, shop: CLIENT-0010).
+## Try the electrician demo
+`npm run uwe -- preview CLIENT-0012` prints a local address and a temporary sign-in (clinic: CLIENT-0004, gym: CLIENT-0005, restaurant: CLIENT-0006, coaching: CLIENT-0007, hotel: CLIENT-0008, property: CLIENT-0009, shop: CLIENT-0010, accountants: CLIENT-0011).
 
 ## Environment notes
 - Node is at `C:\Program Files\nodejs`. Use `npm.cmd` in PowerShell.
@@ -15,8 +15,8 @@ Phases 0–1 done, Phase 2 working, Phase 3 foundation done. Profession packs bu
 Shortlist Dribbble references for one industry → owner picks → build original layouts → previews → owner feedback. Reference only; never copy pictures, names, text or code. Clinic picks: Awe Design Studio shot 27797984 (Harbour), Muha Omar Faruk shot 26463966 (Meadow), Solvex Studio shot 27677034 (Coral). Bakery picks: Anthony Animates (Celebration), Jebin Akter JOVELLE (Hearth), Joy Saha (Pop), Laiba Farooq shot 27767667 (Cocoa).
 
 ## Next exact task
-1. Owner reviews the accountants demo (CLIENT-0011). On request: professional designs (Dribbble shortlist method).
-2. Next profession pack when the owner names it (proposed order: Trades & Repair, Creative & Events). Then booking, then the online store.
+1. Owner reviews the electrician demo (CLIENT-0012). On request: trades designs (Dribbble shortlist method).
+2. Next profession pack when the owner agrees: Creative & Events. Then booking, then the online store.
 3. With the owner: restart the dashboard, proof-read the Hindi wording.
 4. Before any real dynamic customer: trial deployment with HTTPS (owner's approval needed).
 

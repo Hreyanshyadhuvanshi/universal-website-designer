@@ -8,7 +8,8 @@ import { customerAccounts } from "./customer-accounts";
 import { enquiryManagement } from "./enquiry-management";
 import { foodRequests } from "./food-requests";
 import { productEnquiries } from "./product-enquiries";
+import { serviceRequests } from "./service-requests";
 import { siteVisits } from "./site-visits";
 import { travelRequests } from "./travel-requests";
 
-export const serverModules: Record<string, ServerModule> = Object.fromEntries([customerAccounts, enquiryManagement, appointmentRequests, foodRequests, admissionEnquiries, travelRequests, siteVisits, productEnquiries, consultationRequests, contentEditing].map((m) => [m.id, m]));
+export const serverModules: Record<string, ServerModule> = Object.fromEntries([customerAccounts, enquiryManagement, appointmentRequests, foodRequests, admissionEnquiries, travelRequests, siteVisits, productEnquiries, consultationRequests, serviceRequests, contentEditing].map((m) => [m.id, m]));

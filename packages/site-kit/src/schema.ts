@@ -133,6 +133,8 @@ export const planSchema = z.object({
 export const classSchema = z.object({ day: textSchema, time: textSchema, name: textSchema, trainer: optionalText });
 /** A batch that can be joined. Every value is the institute's own wording; nothing is calculated from it. */
 export const batchSchema = z.object({ name: textSchema, course: optionalText, starts: optionalText, days: optionalText, time: optionalText, teacher: optionalText });
+/** An area or locality the business says it serves. Nothing is worked out from maps or distances. */
+export const areaSchema = z.object({ name: textSchema, note: optionalText });
 
 /** Empty means the business has not said; nothing is shown for it. */
 export const PROPERTY_PURPOSES = ["", "sale", "rent"] as const;
@@ -174,6 +176,7 @@ export const contentSchema = z.object({
   classes: z.array(classSchema).default([]),
   batches: z.array(batchSchema).default([]),
   properties: z.array(propertySchema).default([]),
+  areas: z.array(areaSchema).default([]),
 });
 export type Content = z.infer<typeof contentSchema>;
 
@@ -258,7 +261,7 @@ export const pageSchema = z.object({
 export type Page = z.infer<typeof pageSchema>;
 
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -331,6 +334,9 @@ export const siteSchema = z
       }
       if (site.server.modules.includes("consultation-requests") && !site.pages.some((p) => p.sections.some((s) => s.type === "consultation" && s.variant === "request"))) {
         fail("consultation requests need a page with a consultation form");
+      }
+      if (site.server.modules.includes("service-requests") && !site.pages.some((p) => p.sections.some((s) => s.type === "servicerequest"))) {
+        fail("service requests need a page with a service request form");
       }
     }
     const pageIds = new Set(site.pages.map((p) => p.id));

@@ -154,6 +154,15 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
       expect(sent.status === 303 && sent.location.startsWith("/consultation-request/sent"), `consultation request ${sent.status}`);
       received.push({ page: "/admin/consultations", text: name });
     }
+    if (modules.includes("service-requests")) {
+      const date = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+      for (const kind of new Set(site.pages.flatMap((p) => p.sections.filter((s) => s.type === "servicerequest").map((s) => s.variant)))) {
+        const name = `Verification ${randomBytes(4).toString("hex")}`;
+        const sent = await get("/service-request", { kind, name, phone: "+91 00000 00000", email: "", service: "", area: "", address: "Verification address", destination: kind === "move" ? "Verification delivery" : "", details: "Verification request", date, time: "any", consent: "yes", locale: "en", company_url: "" });
+        expect(sent.status === 303 && sent.location.startsWith("/service-request/sent"), `service request ${sent.status}`);
+        received.push({ page: "/admin/jobs", text: name });
+      }
+    }
     if (modules.includes("travel-requests")) {
       const day = (ahead: number) => new Date(Date.now() + ahead * 86_400_000).toISOString().slice(0, 10);
       for (const kind of ["stay", "tour", "ride"].filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === k)))) {

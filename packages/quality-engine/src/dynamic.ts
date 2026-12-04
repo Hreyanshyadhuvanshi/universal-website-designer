@@ -94,6 +94,7 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
     // The kinds of request the website offers, decided by the sections on its pages.
     const kinds = ids.includes("food-requests") ? (["table", "order"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "foodrequest" && s.variant === k))) : [];
     const trips = ids.includes("travel-requests") ? (["stay", "tour", "ride"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === k))) : [];
+    const jobKinds = ids.includes("service-requests") ? (["job", "move"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "servicerequest" && s.variant === k))) : [];
     for (const [device, viewport] of [["desktop", VIEWPORTS.desktop], ["mobile", VIEWPORTS.mobile]] as const) {
       const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
       const page = await context.newPage();
@@ -226,6 +227,27 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await submit(`${form} button[type="submit"]`);
         await page.waitForURL(/\/consultation-request\/sent/);
         await inspect("consultation-sent");
+      }
+
+      for (const kind of jobKinds) {
+        const asking = site.pages.find((p) => p.sections.some((s) => s.type === "servicerequest" && s.variant === kind)) as SiteConfig["pages"][number];
+        const form = `.servicerequest-${kind} form[action$="service-request"]`;
+        await page.goto(`${url}/${asking.slug ? `${asking.slug}/` : ""}`);
+        await page.fill(`${form} [name="name"]`, `Quality Check ${kind}`);
+        await page.fill(`${form} [name="phone"]`, "+91 00000 00000");
+        await page.fill(`${form} [name="address"]`, "Fictional address used by the quality check");
+        if (kind === "move") await page.fill(`${form} [name="destination"]`, "Fictional delivery address");
+        await page.fill(`${form} [name="details"]`, "Fictional work described by the quality check.");
+        await page.fill(`${form} [name="date"]`, "2000-01-01");
+        await page.check(`${form} [name="consent"]`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForSelector(".field-error");
+        await inspect(`service-${kind}-error`);
+        await page.fill(`${form} [name="date"]`, new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10));
+        if (site.content.areas.length && kind === "job") await page.selectOption(`${form} [name="area"]`, { index: 1 });
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForURL(/\/service-request\/sent/);
+        await inspect(`service-${kind}-sent`);
       }
 
       for (const kind of trips) {
@@ -377,6 +399,22 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.goto(`${url}/admin/consultations`);
         await inspect("consultations");
         done.push(`${device}: consultation requested and confirmed`);
+      }
+      for (const kind of jobKinds) {
+        await page.goto(`${url}/admin/jobs?view=new`);
+        await page.getByRole("link", { name: `Quality Check ${kind}` }).first().click();
+        await page.waitForURL(/\/admin\/jobs\/\d+/);
+        await page.fill('main [name="time"]', "11:00");
+        await page.fill('main [name="assigned"]', "Quality Check worker");
+        await submit('main form[action$="/schedule"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        await submit('main button[name="status"][value="working"]');
+        await page.waitForURL(/saved=1/);
+        if (!(await page.locator("main").textContent())?.includes("Fixed for")) throw new Error("the fixed day is not shown");
+        await inspect(`job-${kind}`);
+        await page.goto(`${url}/admin/jobs`);
+        await inspect(`jobs-${kind}`);
+        done.push(`${device}: ${kind === "move" ? "pick-up" : "service"} requested, fixed and started`);
       }
       for (const kind of trips) {
         await page.goto(`${url}/admin/bookings?view=new`);

@@ -68,7 +68,7 @@ describe("content editing", () => {
 
   test("saving unchanged forms changes nothing", async () => {
     const owner = await site.signedIn("owner");
-    for (const path of ["business", "hours", "social", "services", "products", "properties", "menu", "faqs"].map((k) => `/admin/content/${k}`)) {
+    for (const path of ["business", "hours", "social", "services", "products", "properties", "areas", "menu", "faqs"].map((k) => `/admin/content/${k}`)) {
       if ((await owner.send(path)).status === 404) continue;
       const reply = await owner.send(path, { form: await formOf(owner, path) });
       assert.equal(reply.status, 303, `${path}: ${reply.body.slice(0, 400)}`);

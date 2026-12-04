@@ -113,6 +113,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   const shows = (type: string) => pages.some((p) => p.sections.some((s) => s.type === type));
   if (input.products.length && !shows("products") && !shows("catalogue")) notes.push(`Products were entered but this website has no product list${shows("properties") ? "; enter listings as properties or projects" : ""}.`);
   if (input.properties.length && !shows("properties")) notes.push("Properties were entered but this website has no property list; choose a property or construction business.");
+  if (input.areas.length && !shows("serviceareas") && !shows("servicerequest")) notes.push("Areas served were entered but this website does not show them; choose a trades, repair or transport business.");
 
   const ids = new Set(pages.map((p) => p.id));
   for (const page of pages) {
@@ -163,6 +164,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
       classes: input.classes,
       batches: input.batches,
       properties,
+      areas: input.areas,
     },
     theme,
     header: { variant: template.header.variant, ...(cta && { cta }) },

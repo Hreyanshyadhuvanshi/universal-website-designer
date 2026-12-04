@@ -13,6 +13,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | site-visits | available | 3 | yes | customer-accounts | site_visits |
 | product-enquiries | available | 3 | yes | customer-accounts | product_enquiries |
 | consultation-requests | available | 3 | yes | customer-accounts | consultation_requests |
+| service-requests | available | 3 | yes | customer-accounts | service_requests |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
@@ -44,6 +45,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | portfolio | available | 2 |  |  |  |
 | property-listings | available | 3 |  |  |  |
 | document-checklist | available | 3 |  |  |  |
+| service-areas | available | 3 |  |  |  |
 
 ## Server modules
 
@@ -299,6 +301,36 @@ Migrations: 0001_consultation_requests.sql.
 | CONSULTATION_REQUEST_MAX_DAYS_AHEAD | 90 | How many days ahead a visitor may ask for. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
+### service-requests 1.0.0
+
+A visitor describes a job and gives the address and area (or a pick-up and a delivery address); staff fix a day and a person, mark the job started, waiting, done, cancelled or declined, keep a private note, filter by area and can start a WhatsApp confirmation. No customer-side tracking, rates, payment, map, route planning or file upload.
+
+Migrations: 0001_service_requests.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| POST | /service-request | public | origin | Receive a service or pick-up request |
+| GET | /service-request/sent | public | none | Thank-you page |
+| GET | /admin/jobs | jobs.read | none | List of service requests |
+| GET | /admin/jobs/:id | jobs.read | none | One request |
+| POST | /admin/jobs/:id/schedule | jobs.update | session | Fix or change the day |
+| POST | /admin/jobs/:id/note | jobs.update | session | Save the private note |
+| POST | /admin/jobs/:id/status | jobs.update | session | Follow the job: started, waiting, done, cancelled, declined or reopened |
+| POST | /admin/jobs/:id/delete | jobs.delete | session | Delete a request |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| jobs.read | owner, manager, employee | See service requests and their addresses |
+| jobs.update | owner, manager, employee | Fix days, follow jobs and keep notes |
+| jobs.delete | owner | Delete service requests permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| SERVICE_REQUEST_LIMIT_PER_HOUR | 5 | Most service requests accepted from one network address in an hour. |
+| SERVICE_REQUEST_TOTAL_PER_HOUR | 200 | Most service requests accepted from everyone in an hour (protects the disk). |
+| SERVICE_REQUEST_MAX_DAYS_AHEAD | 60 | How many days ahead a visitor may ask for. |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
+
 ### content-editing 1.0.0
 
 Owner edits business details, hours, social links, services, menu, products, team, plans, class timetable, batches, questions, highlights and quotes. Versions can be restored. Pictures, page layout and design are not editable.
@@ -322,6 +354,9 @@ Migrations: 0001_content.sql.
 | GET | /admin/content/services | content.edit | none | Edit form: Services |
 | POST | /admin/content/services | content.edit | session | Save: Services |
 | POST | /admin/content/services/reset | content.edit | session | Return to the file version: Services |
+| GET | /admin/content/areas | content.edit | none | Edit form: Areas served (only real ones) |
+| POST | /admin/content/areas | content.edit | session | Save: Areas served (only real ones) |
+| POST | /admin/content/areas/reset | content.edit | session | Return to the file version: Areas served (only real ones) |
 | GET | /admin/content/plans | content.edit | none | Edit form: Plans and packages |
 | POST | /admin/content/plans | content.edit | session | Save: Plans and packages |
 | POST | /admin/content/plans/reset | content.edit | session | Return to the file version: Plans and packages |

@@ -4,6 +4,7 @@ import { formatList, formatMenu, fromText, type ListKey, parseList, parseMenu, t
 
 const LIST_FIELDS: [ListKey, string, string][] = [
   ["services", "Services", "Name | short summary | price | duration | image file | price list heading (such as Hair) | how many it is for (rooms, cars) | included point; next point | document to keep ready; next document"],
+  ["areas", "Areas served (only real ones)", "Area or locality | note"],
   ["properties", "Properties or projects (only real ones)", "Name | sale or rent | flat, house, plot, shop, office | locality | price | area | layout (such as 2 BHK) | ready, under construction, sold … | short summary | feature; next feature | RERA or registration number | image file"],
   ["products", "Products or listings", "Name | summary | price | category | image file | available, made to order, out of stock | sizes or colours | item code | detail; next detail"],
   ["team", "Team members, doctors or trainers", "Name | role | short bio | image file | qualifications | registration number | available days and times"],
@@ -16,11 +17,11 @@ const LIST_FIELDS: [ListKey, string, string][] = [
   ["batches", "Batches (courses are entered as Services)", "Batch | course | starts | days | time | teacher"],
 ];
 /** Boxes shown only when the profession pack of the chosen business has the matching section. */
-const PACK_ONLY: Partial<Record<ListKey, string>> = { plans: "plans", classes: "timetable", batches: "batches", properties: "properties" };
+const PACK_ONLY: Partial<Record<ListKey, string>> = { plans: "plans", classes: "timetable", batches: "batches", properties: "properties", areas: "serviceareas" };
 const SOCIAL = ["facebook", "instagram", "youtube", "linkedin", "x"] as const;
 const MODE_LABELS: Record<string, string> = {
   static: "Static: pages only, any simple hosting",
-  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing (plus appointment requests for clinics, salons and fitness, table and order requests for food businesses, admission enquiries for education, booking, trip and ride requests for hotels, travel agencies and taxis, site visit requests for property businesses, product enquiries for shops, or consultation requests for professionals)",
+  dynamic: "Dynamic: own server, owner sign-in, enquiries, content editing (plus appointment requests for clinics, salons and fitness, table and order requests for food businesses, admission enquiries for education, booking, trip and ride requests for hotels, travel agencies and taxis, site visit requests for property businesses, product enquiries for shops, consultation requests for professionals, or service and pick-up requests for trades and transport)",
   catalogue: "Catalogue: static pages with a product list",
 };
 

@@ -134,5 +134,25 @@
       "tests/dynamic.test.ts"
     ],
     "documentation": "The documents a client should keep ready for each service, exactly as the business lists them, on the consultation page and on each service's page. Nothing is uploaded or checked."
+  },
+  {
+    "id": "service-areas",
+    "name": "Areas served and service request page",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "static",
+      "dynamic",
+      "catalogue"
+    ],
+    "components": [
+      "serviceareas",
+      "servicerequest"
+    ],
+    "tests": [
+      "tests/dynamic.test.ts"
+    ],
+    "documentation": "The areas the business serves, exactly as it lists them, and a request page that on static websites offers WhatsApp and a call. Nothing is worked out from maps or distances."
   }
 ]

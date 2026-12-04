@@ -35,6 +35,7 @@ export const LISTS = {
   plans: ["name", "price", "period", "summary", "features"],
   classes: ["day", "time", "name", "trainer"],
   batches: ["name", "course", "starts", "days", "time", "teacher"],
+  areas: ["name", "note"],
   properties: ["name", "purpose", "type", "location", "price", "size", "configuration", "status", "summary", "features", "registration", "image"],
 } as const;
 export type ListKey = keyof typeof LISTS;

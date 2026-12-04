@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-12-04: Trades & Repair and Logistics packs
+- Pack `trades` (electrician, plumber, cleaning service, repair service): a service request page with the address and area of the job, and the areas served on the home page. Pack `logistics` (logistics company): a pick-up request with the pick-up and delivery addresses. The designs' contact and visit buttons lead there.
+- New content `areas` (name, note), entered only as the business names them: wizard box, JSON input and admin content editing.
+- New sections `servicerequest` (`job`, `move`) and `serviceareas` (hidden when no area is listed): a stored form on dynamic websites, WhatsApp and call buttons elsewhere. No files, identity or payment details; the form tells people to call emergency services when someone is in danger.
+- New module `service-requests`: admin list with today's and upcoming work, filtered by status and area; fix a day, time and (optionally) who goes; work started, waiting, done, cancelled, declined and reopen; other work fixed that day; private staff note; owner-only deletion; a prepared WhatsApp confirmation (without the address, the worker's name or the note) that staff send themselves. The status is for staff only.
+- The quality check (service request flow), export verification, customer documents and the demo script (fictional electrician) cover the new module.
+
 ## Unreleased — 2026-12-04: Professional pack
 - Pack `professional` for the ten professional trades (lawyer, chartered accountant, financial consultant, insurance agent, architect, engineer, interior designer, business consultant, freelancer, marketing agency): a consultation request page with the documents to keep ready. The design's "Contact us" buttons lead there.
 - Services may list the documents a client should keep ready, one per line: wizard (one more column), CSV import (`documents`) and admin content editing where the website has the consultation page. Shown on the consultation page and on each service's own page. Nothing is assumed: a service without a list shows none.

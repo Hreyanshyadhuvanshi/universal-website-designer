@@ -177,6 +177,27 @@
     "documentation": "A visitor asks for a consultation (service, how to talk, date, part of the day, a few words); staff confirm a time, decline, mark it done or cancel, keep a private note, see the documents listed for the service and can start a WhatsApp confirmation that names them. No fixed slots, reminders, fees, payment, document upload or identity numbers."
   },
   {
+    "id": "service-requests",
+    "name": "Service and pick-up requests",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "components": [
+      "servicerequest",
+      "serviceareas"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/service-requests/jobs.test.ts"
+    ],
+    "documentation": "A visitor describes a job and gives the address and area (or a pick-up and a delivery address); staff fix a day and a person, mark the job started, waiting, done, cancelled or declined, keep a private note, filter by area and can start a WhatsApp confirmation. No customer-side tracking, rates, payment, map, route planning or file upload."
+  },
+  {
     "id": "content-editing",
     "name": "Basic content editing",
     "version": "1.0.0",
