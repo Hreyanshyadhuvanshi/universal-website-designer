@@ -25,7 +25,7 @@ const rows = (text: string) =>
     .map((l) => l.split("|").map((c) => c.trim()));
 
 export const LISTS = {
-  services: ["name", "summary", "price", "duration", "image", "category", "capacity", "features"],
+  services: ["name", "summary", "price", "duration", "image", "category", "capacity", "features", "documents"],
   products: ["name", "summary", "price", "category", "image", "availability", "options", "code", "features"],
   team: ["name", "role", "bio", "image", "qualifications", "registration", "timings"],
   faqs: ["q", "a"],
@@ -42,6 +42,8 @@ export type ListKey = keyof typeof LISTS;
 const eachLanguage = (value: Text, change: (v: string) => string): Text => (typeof value === "string" ? change(value) : Object.fromEntries(Object.entries(value).map(([l, v]) => [l, change(v)])));
 const toLines = (value: Text) => eachLanguage(value, (v) => v.split(";").map((p) => p.trim()).filter(Boolean).join("\n"));
 const fromLines = (value: Text | undefined) => (value ? eachLanguage(value, (v) => v.split("\n").join("; ")) : value);
+/** Columns typed as "first; second" and kept one per line. */
+const POINTS = ["features", "documents"];
 
 export function parseList(key: ListKey, text: string, previous: any[] = []): any[] {
   const columns = LISTS[key];
@@ -50,7 +52,7 @@ export function parseList(key: ListKey, text: string, previous: any[] = []): any
       const cell = cells[i] ?? "";
       // File names, numbers and fixed choices are the same in every language.
       if (["image", "registration", "purpose", "type", "status", "availability", "code"].includes(c)) return [c, cell] as const;
-      return [c, c === "features" ? toLines(toText(cell)) : toText(cell)] as const;
+      return [c, POINTS.includes(c) ? toLines(toText(cell)) : toText(cell)] as const;
     });
     const item = Object.fromEntries(entries) as Record<string, unknown>;
     // Keep fields the text box cannot show (such as long descriptions).
@@ -60,7 +62,7 @@ export function parseList(key: ListKey, text: string, previous: any[] = []): any
 }
 
 export function formatList(key: ListKey, items: any[] = []): string {
-  return items.map((item) => LISTS[key].map((c) => fromText(c === "features" ? fromLines(item[c]) : item[c])).join(" | ").replace(/( \| )+$/, "")).join("\n");
+  return items.map((item) => LISTS[key].map((c) => fromText(POINTS.includes(c) ? fromLines(item[c]) : item[c])).join(" | ").replace(/( \| )+$/, "")).join("\n");
 }
 
 const DIET_WORDS: Record<string, string> = { "": "", veg: "veg", "non-veg": "nonveg", "non veg": "nonveg", nonveg: "nonveg", egg: "egg" };

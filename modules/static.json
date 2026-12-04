@@ -115,5 +115,24 @@
       "tests/dynamic.test.ts"
     ],
     "documentation": "Properties or projects entered by the business, a page for each, and a list narrowed by sale or rent, type and place without scripts. No map, search by price or live availability."
+  },
+  {
+    "id": "document-checklist",
+    "name": "Documents to keep ready",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "static",
+      "dynamic",
+      "catalogue"
+    ],
+    "components": [
+      "consultation"
+    ],
+    "tests": [
+      "tests/dynamic.test.ts"
+    ],
+    "documentation": "The documents a client should keep ready for each service, exactly as the business lists them, on the consultation page and on each service's page. Nothing is uploaded or checked."
   }
 ]

@@ -17,7 +17,7 @@
 | Accounts | Created and reset only by a command on the server. No default account, no default password. |
 | Sessions | Random 256-bit identifier in an HttpOnly, SameSite=Strict cookie (`__Host-` and Secure on HTTPS); only its SHA-256 digest is stored; idle (60 min) and absolute (12 h) expiry; new identifier at sign-in; ended by sign-out, password change and disabling |
 | Forged requests | Origin must match on every POST; per-session token for signed-in forms; separate token for the sign-in form |
-| Guessing and spam | Database-backed limits: sign-in per address (30), per address and email (5), per email (50) in 15 minutes; enquiries, appointment requests, table or order requests, admission enquiries, booking requests, site visit requests and product enquiries each per address (5/hour) and in total (200/hour); hidden trap field |
+| Guessing and spam | Database-backed limits: sign-in per address (30), per address and email (5), per email (50) in 15 minutes; enquiries, appointment requests, table or order requests, admission enquiries, booking requests, site visit requests, product enquiries and consultation requests each per address (5/hour) and in total (200/hour); hidden trap field |
 | Authorisation | Roles owner, manager, employee; permissions declared by modules; deleting enquiries and requests is owner only; editing content is owner and manager |
 | Input | Body limits (16 KB, content editing 512 KB, menu and product editing 2 MB), urlencoded only, length and character checks, schema validation of edited content, parameterised queries only |
 | Output | React escaping; CSP `script-src 'none'`, `form-action 'self'`, `frame-ancestors 'none'`; `no-store` on server responses; HSTS on HTTPS; errors do not reveal internals |
@@ -37,6 +37,7 @@ The tests beside each module (`packages/site-kit/src/server/modules/*/*.test.ts`
 - An order request has a free text field; no payment details or delivery address are asked for.
 - Ride requests hold pick-up and drop places, and stay requests tell when somebody travels: treat the booking list as private. No identity documents are collected; legal guest-register duties stay with the business.
 - Site visit requests ask for no identity documents or income details. Property advertising rules (such as RERA) and every listing's price, area and status must be checked by a person.
+- Consultation requests may touch private legal or money matters. The form takes no files, asks people not to write passwords, bank details or identity numbers, and cannot stop them from doing so: treat the list as confidential. It is no engagement or advice; professional advertising and confidentiality rules must be checked by a person.
 - Product enquiries have a free text field. No delivery address or payment details are asked for; prices, availability and product claims must be checked by a person.
 - Admission enquiries may concern children. The form asks the sender to be a parent, guardian or an adult student; this is their statement and is not verified. Each institute needs its own privacy notice and legal check.
 - The appointment form asks for no medical details and has no free text; staff are told not to record any.

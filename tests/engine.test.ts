@@ -160,6 +160,16 @@ describe("imports and scans", () => {
     expect(() => parseInput({ ...fullInput, properties: [{ name: "Bad", type: "castle" }] })).toThrow(/type/);
   });
 
+  it("takes the documents of a service, from the wizard box and CSV", () => {
+    const typed = parseList("services", "Sample filing | Short | ₹00 | | | | | | Sample paper one; Sample paper two");
+    expect(typed[0].documents).toBe("Sample paper one\nSample paper two");
+    expect(formatList("services", typed)).toContain("Sample paper one; Sample paper two");
+    const imported = importList("services", "name,documents\nSample filing,One; Two\n");
+    expect(imported[0]).toEqual({ name: "Sample filing", documents: "One\nTwo" });
+    // Lines typed before this column existed still mean the same.
+    expect(parseList("services", "Sample filing | Short | ₹00")[0].documents).toBe("");
+  });
+
   it("takes what a shop says about a product, from the wizard box and CSV", () => {
     const [saree] = parseList("products", "Sample saree // नमूना साड़ी | Short | 000 | Silk | saree.jpg | In stock | Red; blue | S-1 | One; Two");
     expect(saree).toMatchObject({ category: "Silk", image: "saree.jpg", availability: "In stock", code: "S-1", features: "One\nTwo" });

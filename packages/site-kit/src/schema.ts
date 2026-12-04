@@ -76,8 +76,11 @@ export const serviceSchema = z.object({
   capacity: optionalText,
   /** What is included, one point per line */
   features: optionalText,
+  /** Papers a client should keep ready, one per line, exactly as the business lists them */
+  documents: optionalText,
   image: imageKey,
 });
+export type Service = z.infer<typeof serviceSchema>;
 /** Only what the business says; no stock is counted. */
 export const AVAILABILITY = ["", "available", "order", "out"] as const;
 export const productSchema = z.object({
@@ -255,7 +258,7 @@ export const pageSchema = z.object({
 export type Page = z.infer<typeof pageSchema>;
 
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -325,6 +328,9 @@ export const siteSchema = z
       }
       if (site.server.modules.includes("product-enquiries") && !site.pages.some((p) => p.sections.some((s) => s.type === "catalogue" && s.variant === "request"))) {
         fail("product enquiries need a page with a product enquiry form");
+      }
+      if (site.server.modules.includes("consultation-requests") && !site.pages.some((p) => p.sections.some((s) => s.type === "consultation" && s.variant === "request"))) {
+        fail("consultation requests need a page with a consultation form");
       }
     }
     const pageIds = new Set(site.pages.map((p) => p.id));

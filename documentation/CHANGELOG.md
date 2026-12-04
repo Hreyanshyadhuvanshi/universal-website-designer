@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-12-04: Professional pack
+- Pack `professional` for the ten professional trades (lawyer, chartered accountant, financial consultant, insurance agent, architect, engineer, interior designer, business consultant, freelancer, marketing agency): a consultation request page with the documents to keep ready. The design's "Contact us" buttons lead there.
+- Services may list the documents a client should keep ready, one per line: wizard (one more column), CSV import (`documents`) and admin content editing where the website has the consultation page. Shown on the consultation page and on each service's own page. Nothing is assumed: a service without a list shows none.
+- New section `consultation` (`request`, `checklist`): a stored form on dynamic websites, WhatsApp and call buttons elsewhere. It asks people not to write passwords, bank details or identity numbers and takes no files.
+- New module `consultation-requests`: admin list filtered by status and service with upcoming consultations, confirm with date and time, other consultations confirmed that day, the documents listed for the service, decline, mark done, cancel, reopen, private staff note, owner-only deletion, and a prepared WhatsApp confirmation (naming the documents) that staff send themselves. No payment.
+- The quality check (consultation flow), export verification, customer documents and the demo script (fictional firm of accountants) cover the new module.
+
 ## Unreleased — 2026-12-03: Retail pack
 - Pack `retail` for the nine shop types (clothing, saree, jewellery, grocery, electronics, furniture, gift, hardware, bookstore): a product list on the home page and its own page, a page for each product and a product enquiry page. Designs without a product list get a products page, with the products shown right after the opening.
 - Products may now say availability (available, made to order, out of stock), sizes or colours, item code, description and details (one point per line): in the wizard (four more columns), CSV import and admin content editing. Short product lines typed before still mean the same. The admin area now edits up to 300 products (before: 100).

@@ -1,7 +1,7 @@
 /**
  * End-to-end demonstration with a clearly fictional business:
  * create → generate → quality check → draft export → independent verification,
- * once as a static website, once as a dynamic one, once as a clinic, a gym, a restaurant, a coaching institute, a hotel, a property agency and a saree shop.
+ * once as a static website, once as a dynamic one, once as a clinic, a gym, a restaurant, a coaching institute, a hotel, a property agency, a saree shop and a firm of accountants.
  * All exports stay drafts because only a person may approve a website.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -302,4 +302,26 @@ const retailReady = await deliver("Demo customer (fictional, shop)", {
   highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
   faqs: [{ q: L("Is this a real shop?", "क्या यह असली दुकान है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
 });
-if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady) process.exitCode = 2;
+console.log("Professional website (professional pack: consultation requests, documents to keep ready)");
+const professionalReady = await deliver("Demo customer (fictional, accountants)", {
+  ...input,
+  mode: "dynamic",
+  businessName: "Sample Hisab Associates",
+  industryId: "chartered-accountant",
+  templateId: "counsel-classic",
+  tagline: L("A fictional accounts office for demonstration", "प्रदर्शन के लिए एक काल्पनिक अकाउंट्स कार्यालय"),
+  description: L(
+    "Sample Hisab Associates is a fictional office used to demonstrate this website engine. Its services, fees and document lists are made-up samples.",
+    "सैंपल हिसाब एसोसिएट्स इस वेबसाइट इंजन को दिखाने के लिए बनाया गया एक काल्पनिक कार्यालय है। इसकी सेवाएँ, फ़ीस और दस्तावेज़ों की सूचियाँ सिर्फ़ नमूने हैं।",
+  ),
+  servicesCsv: undefined,
+  services: [
+    { name: L("Sample filing service", "नमूना फ़ाइलिंग सेवा"), summary: L("Sample service.", "नमूना सेवा।"), price: L("₹0,000", "₹0,000"), documents: L("Sample document one\nSample document two\nSample document three", "नमूना दस्तावेज़ एक\nनमूना दस्तावेज़ दो\nनमूना दस्तावेज़ तीन") },
+    { name: L("Sample registration service", "नमूना पंजीकरण सेवा"), summary: L("Sample service.", "नमूना सेवा।"), documents: L("Sample document four\nSample document five", "नमूना दस्तावेज़ चार\nनमूना दस्तावेज़ पाँच") },
+    { name: L("Sample advice meeting", "नमूना सलाह बैठक"), summary: L("Sample service.", "नमूना सेवा।") },
+  ],
+  team: [{ name: L("Sample Partner", "नमूना साझेदार"), role: L("Sample role", "नमूना पद") }],
+  highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
+  faqs: [{ q: L("Is this a real office?", "क्या यह असली कार्यालय है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
+});
+if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady) process.exitCode = 2;

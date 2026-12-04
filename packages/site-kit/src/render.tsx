@@ -153,6 +153,8 @@ export function renderSite(site: SiteConfig, options: RenderOptions): RenderResu
     }
     if (site.features.serviceDetailPages) {
       const contact = site.pages.find((p) => p.id === "contact");
+      // Core files never import a single section, so the consultation form is recognised by its name.
+      const consultation = site.pages.find((p) => p.sections.some((s) => s.type === "consultation" && s.variant === "request"));
       for (const service of site.content.services) {
         emit(locale, `service/${service.id}`, null, (ctx) => {
           const name = ctx.t(service.name);
@@ -174,8 +176,18 @@ export function renderSite(site: SiteConfig, options: RenderOptions): RenderResu
                     <strong>{[ctx.t(service.price), ctx.t(service.duration), ctx.t(service.capacity)].filter(Boolean).join(" · ")}</strong>
                   </p>
                   <Included text={ctx.t(service.features)} />
+                  {ctx.t(service.documents).trim() ? (
+                    <>
+                      <h2>{ctx.ui("docsTitle")}</h2>
+                      <Included text={ctx.t(service.documents)} />
+                    </>
+                  ) : null}
                   <div className="actions">
-                    {contact ? (
+                    {consultation ? (
+                      <a className="btn btn-solid" href={ctx.pageUrl(consultation.id)}>
+                        {ctx.ui("consultButton")}
+                      </a>
+                    ) : contact ? (
                       <a className="btn btn-solid" href={ctx.pageUrl("contact")}>
                         {ctx.ui("enquire")}
                       </a>
@@ -233,7 +245,7 @@ export function renderSite(site: SiteConfig, options: RenderOptions): RenderResu
   });
 
   const sectionCss = [...used].sort().map((type) => (registry[type] as SectionDef).css);
-  const detailCss = site.features.serviceDetailPages ? ".detail .wrap{max-width:52rem}.detail img{width:100%;border-radius:var(--radius);margin-block:1.5rem}.detail h1{font-size:clamp(2.1rem,5vw,3.5rem);margin:0 0 1rem}" : "";
+  const detailCss = site.features.serviceDetailPages ? ".detail .wrap{max-width:52rem}.detail img{width:100%;border-radius:var(--radius);margin-block:1.5rem}.detail h1{font-size:clamp(2.1rem,5vw,3.5rem);margin:0 0 1rem}.detail h2{font-size:1.5rem;margin:2rem 0 .75rem}" : "";
   files["assets/site.css"] = [themeCss(site.theme), baseCss, ...sectionCss, detailCss, options.customCss ?? ""].join("\n");
   files["assets/favicon.svg"] = faviconSvg(site);
   files["robots.txt"] = robotsTxt(site);

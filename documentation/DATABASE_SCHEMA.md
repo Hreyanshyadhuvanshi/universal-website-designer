@@ -199,6 +199,27 @@ Personal data. No identity documents, income details or payment data are asked f
 
 Personal data. No delivery address and no payment data are asked for. Kept until the owner deletes it.
 
+## consultation-requests
+
+### consultation_requests
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| name, phone | TEXT | required |
+| email, organisation | TEXT | optional |
+| service_id, service_name | TEXT | the service as listed when the request was sent, or empty; the name stays if the service is later changed or removed |
+| meeting | TEXT | empty (no preference), `office`, `phone` or `online` |
+| preferred_date | TEXT | `yyyy-mm-dd` |
+| preferred_time | TEXT | `any`, `morning`, `afternoon` or `evening` |
+| matter | TEXT | visitor's words, up to 500 characters |
+| confirmed_date, confirmed_time | TEXT | set by staff; empty until confirmed |
+| staff_note | TEXT | staff only, up to 2000 characters, never shown to visitors or written to the activity log |
+| locale | TEXT | language of the form |
+| status | TEXT | `new`, `confirmed`, `declined`, `completed` or `cancelled` |
+
+Personal data that may concern private legal or money matters. No files, identity numbers or payment data are asked for. Kept until the owner deletes it.
+
 ## content-editing
 
 ### content_revisions

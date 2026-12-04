@@ -15,7 +15,7 @@
 | 10 | Expansion: more templates and industries, vertical modules, CRM, upgrades, agency business | Not started |
 
 ## Next in the agreed order
-Foundation (done) → profession packs (clinic, salon, fitness, food, education, hotel and travel, property, project and retail packs done) → booking → online store. Designs can be added whenever the owner asks.
+Foundation (done) → profession packs (clinic, salon, fitness, food, education, hotel and travel, property, project, retail and professional packs done) → booking → online store. Designs can be added whenever the owner asks.
 
 ## Still open in Phase 3
 1. A trial deployment of a dynamic demo on a real host with HTTPS (needs the owner's approval; may cost money).

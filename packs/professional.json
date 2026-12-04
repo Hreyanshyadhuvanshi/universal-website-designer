@@ -1,0 +1,62 @@
+{
+  "id": "professional",
+  "name": "Professional pack",
+  "description": "A consultation request page with the documents a client should keep ready for each service. On dynamic websites, requests that staff confirm. No fees, payment, document upload or advice.",
+  "sectionType": "consultation",
+  "dynamicModules": [
+    "consultation-requests"
+  ],
+  "cta": {
+    "label": {
+      "en": "Request a consultation",
+      "hi": "परामर्श का अनुरोध"
+    },
+    "href": "page:consultation"
+  },
+  "replacesButtons": [
+    "Contact us"
+  ],
+  "page": {
+    "id": "consultation",
+    "slug": "consultation",
+    "navLabel": {
+      "en": "Consultation",
+      "hi": "परामर्श"
+    },
+    "title": {
+      "en": "Request a consultation",
+      "hi": "परामर्श के लिए अनुरोध"
+    },
+    "sections": [
+      {
+        "id": "head",
+        "type": "pagehead",
+        "variant": "center",
+        "props": {
+          "title": {
+            "en": "Request a consultation",
+            "hi": "परामर्श के लिए अनुरोध"
+          }
+        }
+      },
+      {
+        "id": "consultation",
+        "type": "consultation",
+        "variant": "request",
+        "props": {}
+      },
+      {
+        "id": "documents",
+        "type": "consultation",
+        "variant": "checklist",
+        "props": {
+          "title": {
+            "en": "Documents to keep ready",
+            "hi": "तैयार रखने वाले दस्तावेज़"
+          },
+          "tone": "surface"
+        }
+      }
+    ]
+  }
+}

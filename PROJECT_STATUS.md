@@ -1,4 +1,4 @@
-# Project status — verified 2026-12-03 (version 0.1.0 plus bakery designs, Phase 3 foundation, clinic pack, three more clinic designs, salon, fitness, food, education, hotel, travel, property, project and retail packs)
+# Project status — verified 2026-12-04 (version 0.1.0 plus bakery designs, Phase 3 foundation, clinic pack, three more clinic designs, salon, fitness, food, education, hotel, travel, property, project, retail and professional packs)
 
 **Milestones reached:**
 1. Static workflow: create project → industry → template → details → generate → preview → quality check → human approval → independent export → clean-folder verification → ZIP.
@@ -6,11 +6,19 @@
 
 3. First profession pack, **clinic**: appointment page for nine healthcare industries, doctor details, and on dynamic websites appointment requests that staff confirm.
 
-4. Further profession packs: **salon**, **fitness**, and **food** (`dining` for restaurants and cafes, `food-orders` for bakeries, sweet shops, caterers and cloud kitchens) with table and order requests, food marks and menu editing; and **education** (schools, colleges, coaching institutes, tutors, training centres) with batches and admission enquiries; and **hotel and travel** (`stay` for hotels, resorts and guest houses, `tours` for travel agencies, `taxi` for taxi and car rental) with rooms, packages or cars and booking, trip or ride requests; and **property** (`property` for real estate agencies and builders, `projects` for construction companies) with a list that can be narrowed, a page for each entry and site visit requests; and **retail** (nine kinds of shop) with a product catalogue that can be narrowed, a page for each product and product enquiries.
+4. Further profession packs: **salon**, **fitness**, and **food** (`dining` for restaurants and cafes, `food-orders` for bakeries, sweet shops, caterers and cloud kitchens) with table and order requests, food marks and menu editing; and **education** (schools, colleges, coaching institutes, tutors, training centres) with batches and admission enquiries; and **hotel and travel** (`stay` for hotels, resorts and guest houses, `tours` for travel agencies, `taxi` for taxi and car rental) with rooms, packages or cars and booking, trip or ride requests; and **property** (`property` for real estate agencies and builders, `projects` for construction companies) with a list that can be narrowed, a page for each entry and site visit requests; and **retail** (nine kinds of shop) with a product catalogue that can be narrowed, a page for each product and product enquiries; and **professional** (ten professional trades) with consultation requests and the documents to keep ready for each service.
 
 ## Verified on this PC (Windows 11, Node 26.14.0)
 | What | Result |
 |---|---|
+| After the professional pack: `npm run check` (type check, lint, 70 tests) | PASS |
+| All 19 templates after the professional pack | PASS: 0 FAIL, 0 WARNING (`boutique-saree` and `estate-prime` 23 checks, the others 22) |
+| `npm run demo`: ten fictional draft exports verified, CLIENT-0011 is the firm of accountants (smoke test includes a consultation request, before and after a restart) | PASS |
+| Accountants (`counsel-classic`), fictional, dynamic, English + Hindi: quality check | 27 PASS, 0 FAIL, 0 WARNING, 4 NOT TESTED, 3 NOT APPLICABLE; draft export verified |
+| Real browser, temporary data: document list link, request from a service page, empty request refused, staff confirm, WhatsApp text names the documents; owner adds a document list and it appears; Hindi phone error and send | PASS |
+| Consultation page, service page and admin screens: desktop, 375 px phone, Hindi, static `business-modern` (screenshots viewed) | looked at; no fault found |
+| The other professions: full quality check and export | NOT TESTED (module tests on chartered accountant and marketing agency websites, static lawyer pages and screenshots only) |
+| Dashboard "Services" box with the new documents column in a browser | NOT TESTED (box text and CSV covered by an automated test) |
 | After the retail pack: `npm run check` (type check, lint, 64 tests) | PASS |
 | All 19 templates after the retail pack | PASS: 0 FAIL, 0 WARNING (`boutique-saree` and `estate-prime` 23 checks including the list filter, the others 22) |
 | `npm run demo`: nine fictional draft exports verified, CLIENT-0010 is the saree shop (smoke test includes a product enquiry, before and after a restart) | PASS |
@@ -74,7 +82,7 @@
 Measured on the demo: quality check about 11 s static, 31 s dynamic; export with verification about 9 s static, 25 s dynamic.
 
 ## Status by level
-- **Tested:** static and catalogue generation, 24 sections, 19 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `appointment-requests`, `food-requests`, `admission-enquiries`, `travel-requests`, `site-visits`, `product-enquiries`, `content-editing`; clinic, salon, fitness, food, education, hotel, travel, property, project and retail packs.
+- **Tested:** static and catalogue generation, 25 sections, 19 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `appointment-requests`, `food-requests`, `admission-enquiries`, `travel-requests`, `site-visits`, `product-enquiries`, `consultation-requests`, `content-editing`; clinic, salon, fitness, food, education, hotel, travel, property, project, retail and professional packs.
 - **Built, not tested live:** Netlify/Vercel/nginx/Docker configurations, enquiry form with an external service, "mark delivered/published", dynamic deployment.
 - **Not built:** PostgreSQL, notifications, password reset, staff account screens, image editing, blog, visual editor, booking, e-commerce, AI generator, deployment centre, quotations/invoices, upgrades.
 - **Not production-ready yet:** dynamic websites need a trial deployment with HTTPS; Hindi proof-reading; real photographs; first real customer trial.
@@ -86,10 +94,11 @@ Measured on the demo: quality check about 11 s static, 31 s dynamic; export with
 - Try the salon and gym demo and say what they still need.
 - Try the restaurant demo (table and order requests, menu editing) and say what it still needs; proof-read its Hindi wording.
 - Try the coaching demo (admission enquiry, follow-up, batches) and say what it still needs; proof-read its Hindi wording.
-- Decide: designs for any trade, the next profession pack (Professional is proposed), and whether to try a real deployment (hosting may cost money).
+- Decide: designs for any trade, the next profession pack (Trades & Repair is proposed), and whether to try a real deployment (hosting may cost money).
+- Try the accountants demo (consultation request, confirm, document lists) and say what the professional pack still needs; proof-read its Hindi wording.
 - Try the shop demo (list filter, product page, enquiry, product editing) and say what the retail pack still needs; proof-read its Hindi wording.
 - Try the hotel demo (booking request, confirm, room editing) and say what the hotel, travel agency and taxi packs still need; proof-read their Hindi wording.
 - Try the property demo (list filter, property page, site visit request, property editing) and say what the property and project packs still need; proof-read their Hindi wording.
 - No real customer export has been approved; demo exports are DRAFTS on purpose.
 
-See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo), CLIENT-0004 (clinic demo), CLIENT-0005 (gym demo), CLIENT-0006 (restaurant demo), CLIENT-0007 (coaching demo), CLIENT-0008 (hotel demo), CLIENT-0009 (property demo), CLIENT-0010 (saree shop demo).
+See `documentation/KNOWN_ISSUES.md`. Local demo data: CLIENT-0001 (static demo), CLIENT-0002 (archived dashboard test), CLIENT-0003 (dynamic demo), CLIENT-0004 (clinic demo), CLIENT-0005 (gym demo), CLIENT-0006 (restaurant demo), CLIENT-0007 (coaching demo), CLIENT-0008 (hotel demo), CLIENT-0009 (property demo), CLIENT-0010 (saree shop demo), CLIENT-0011 (accountants demo).

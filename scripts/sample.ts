@@ -49,7 +49,7 @@ export function sampleInput(template: Template): Record<string, unknown> {
     address: "1 Sample Street",
     city: "Demo Nagar",
     hours: [{ days: "Monday to Saturday", time: "10:00 – 19:00" }],
-    services: serviceNames.map((n, i) => ({ name: n, summary: text, price: "₹000", ...(template.id === "stay-resort" && { capacity: "Sample number of guests", features: "Sample facility one\nSample facility two" }), ...(salon && { duration: "00 minutes", category: i < 2 ? "Hair" : "Skin and nails" }) })),
+    services: serviceNames.map((n, i) => ({ name: n, summary: text, price: "₹000", ...(template.id === "stay-resort" && { capacity: "Sample number of guests", features: "Sample facility one\nSample facility two" }), ...(salon && { duration: "00 minutes", category: i < 2 ? "Hair" : "Skin and nails" }), ...(template.id === "counsel-classic" && i < 3 && { documents: "Sample document one\nSample document two" }) })),
     ...(salon && { plans: ["Sample package one", "Sample package two", "Sample package three"].map((n) => ({ name: n, price: "₹0,000", period: "sample period", features: "Sample point one\nSample point two" })) }),
     ...(template.id === "academy-bright" && { batches: ["Sample morning batch", "Sample evening batch", "Sample weekend batch"].map((n) => ({ name: n, course: "First sample item", starts: "Sample date", days: "Sample days", time: "00:00 – 00:00" })) }),
     ...(template.id === "estate-prime" && {

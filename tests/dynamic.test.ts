@@ -511,6 +511,69 @@ describe("retail pack", () => {
   }, 400_000);
 });
 
+describe("professional pack", () => {
+  const services = [
+    { name: "Sample filing", summary: "Short.", price: "₹00", documents: "Sample paper one\nSample paper two" },
+    { name: "Sample meeting", summary: "Short." },
+  ];
+  const make = async (industryId: string, templateId: string, change: object = {}) => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId, templateId, services, ...change });
+    await projects.generate(id);
+    return { id, site: projects.getSite(id) };
+  };
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+
+  it("gives professionals a consultation page with the documents of each service", async () => {
+    const { id, site } = await make("chartered-accountant", "counsel-classic", { languages: ["en", "hi"] });
+    expect(site.server?.modules).toContain("consultation-requests");
+    expect(site.header.cta?.href).toBe("page:consultation");
+    const page = html(id, "consultation");
+    expect(page).toContain('action="../consultation-request"');
+    expect(page).toContain('href="#documents"');
+    expect(page).toContain("<li>Sample paper two</li>");
+    expect(page).toContain('<option value="sample-filing">Sample filing</option>');
+    // Only the service that has documents is listed with them.
+    expect(page).not.toContain("<h3>Sample meeting</h3>");
+    const service = html(id, "service/sample-filing");
+    expect(service).toContain("<li>Sample paper one</li>");
+    expect(service).toContain('href="../../consultation/"');
+    expect(html(id, "service/sample-meeting")).not.toContain('class="included"');
+    // The design's contact buttons lead to the request instead.
+    expect(html(id, "")).toContain('href="consultation/"');
+  });
+
+  it("leaves the document list out where none was given, and offers WhatsApp on static websites", async () => {
+    const { id, site } = await make("lawyer", "business-modern", { mode: "static", languages: ["en"], services: [{ name: "Sample meeting", summary: "Short." }] });
+    expect(site.server).toBeUndefined();
+    const page = html(id, "consultation");
+    expect(page).not.toContain("consultation-request\"");
+    expect(page).toContain("https://wa.me/");
+    expect(page).not.toContain("consultation-checklist");
+    expect(page).not.toContain('href="#documents"');
+  });
+
+  for (const [industryId, templateId] of [["chartered-accountant", "counsel-classic"], ["marketing-agency", "business-modern"]] as const) {
+    it(`runs the shipped server tests of a ${industryId} website`, async () => {
+      const { id } = await make(industryId, templateId);
+      const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+      expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+    }, 300_000);
+  }
+
+  it("passes the quality check and works alone after delivery", async () => {
+    const { id } = await make("chartered-accountant", "counsel-classic", { languages: ["en"] });
+    const report = await runQc(id);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    expect(report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.result).toBe("PASS");
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    expect(result.verified).toBe(true);
+  }, 400_000);
+});
+
 describe("delivery", () => {
   const zipNames = (file: string) => {
     const zip = unzipSync(readFileSync(file));

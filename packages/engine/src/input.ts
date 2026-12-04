@@ -68,7 +68,7 @@ export const inputSchema = z
     mapUrl: webUrlSchema.default(""),
     hours: z.array(z.object({ days: textSchema, time: textSchema })).default([]),
     social: z.partialRecord(z.enum(["facebook", "instagram", "youtube", "linkedin", "x"]), webUrlSchema).default({}),
-    services: z.array(z.object({ name: textSchema, summary: text, description: text, price: text, duration: text, category: text, capacity: text, features: text, image })).default([]),
+    services: z.array(z.object({ name: textSchema, summary: text, description: text, price: text, duration: text, category: text, capacity: text, features: text, documents: text, image })).default([]),
     products: z.array(product).default([]),
     menu: z.array(menuGroupSchema).default([]),
     team: z.array(z.object({ name: textSchema, role: text, bio: text, image, qualifications: text, registration: z.string().default(""), timings: text })).default([]),

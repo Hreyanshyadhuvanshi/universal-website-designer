@@ -10,11 +10,14 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "document-checklist"
     ],
     "complianceNotes": [
-      "Advocate advertising is restricted in India (Bar Council of India rules); have the customer approve all wording."
-    ]
+      "Advocate advertising is restricted in India (Bar Council of India rules); have the customer approve all wording.",
+      "Confirm with the customer that a consultation request form and its wording are allowed under their professional rules, and that every listed document is correct."
+    ],
+    "pack": "professional"
   },
   {
     "id": "chartered-accountant",
@@ -27,11 +30,14 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "document-checklist"
     ],
     "complianceNotes": [
-      "Check professional body and regulator rules for advertising financial or insurance services."
-    ]
+      "Check professional body and regulator rules for advertising financial or insurance services.",
+      "Confirm with the customer that a consultation request form and its wording are allowed under their professional rules, and that every listed document is correct."
+    ],
+    "pack": "professional"
   },
   {
     "id": "financial-consultant",
@@ -44,11 +50,14 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "document-checklist"
     ],
     "complianceNotes": [
-      "Check professional body and regulator rules for advertising financial or insurance services."
-    ]
+      "Check professional body and regulator rules for advertising financial or insurance services.",
+      "Confirm with the customer that a consultation request form and its wording are allowed under their professional rules, and that every listed document is correct."
+    ],
+    "pack": "professional"
   },
   {
     "id": "insurance-agent",
@@ -61,11 +70,14 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "document-checklist"
     ],
     "complianceNotes": [
-      "Check professional body and regulator rules for advertising financial or insurance services."
-    ]
+      "Check professional body and regulator rules for advertising financial or insurance services.",
+      "Confirm with the customer that a consultation request form and its wording are allowed under their professional rules, and that every listed document is correct."
+    ],
+    "pack": "professional"
   },
   {
     "id": "architect",
@@ -78,9 +90,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "document-checklist"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Confirm with the customer that a consultation request form and its wording are allowed under their professional rules, and that every listed document is correct."
+    ],
+    "pack": "professional"
   },
   {
     "id": "engineer",
@@ -93,9 +109,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "document-checklist"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Confirm with the customer that a consultation request form and its wording are allowed under their professional rules, and that every listed document is correct."
+    ],
+    "pack": "professional"
   },
   {
     "id": "interior-designer",
@@ -108,9 +128,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "document-checklist"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Confirm with the customer that a consultation request form and its wording are allowed under their professional rules, and that every listed document is correct."
+    ],
+    "pack": "professional"
   },
   {
     "id": "business-consultant",
@@ -123,9 +147,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "document-checklist"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Confirm with the customer that a consultation request form and its wording are allowed under their professional rules, and that every listed document is correct."
+    ],
+    "pack": "professional"
   },
   {
     "id": "freelancer",
@@ -138,9 +166,13 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "document-checklist"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Confirm with the customer that a consultation request form and its wording are allowed under their professional rules, and that every listed document is correct."
+    ],
+    "pack": "professional"
   },
   {
     "id": "marketing-agency",
@@ -153,8 +185,12 @@
     ],
     "modules": [
       "contact-enquiry",
-      "services"
+      "services",
+      "document-checklist"
     ],
-    "complianceNotes": []
+    "complianceNotes": [
+      "Confirm with the customer that a consultation request form and its wording are allowed under their professional rules, and that every listed document is correct."
+    ],
+    "pack": "professional"
   }
 ]

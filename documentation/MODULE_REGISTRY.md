@@ -12,6 +12,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | travel-requests | available | 3 | yes | customer-accounts | travel_requests |
 | site-visits | available | 3 | yes | customer-accounts | site_visits |
 | product-enquiries | available | 3 | yes | customer-accounts | product_enquiries |
+| consultation-requests | available | 3 | yes | customer-accounts | consultation_requests |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
@@ -42,6 +43,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | restaurant-menu | available | 2 |  |  |  |
 | portfolio | available | 2 |  |  |  |
 | property-listings | available | 3 |  |  |  |
+| document-checklist | available | 3 |  |  |  |
 
 ## Server modules
 
@@ -265,6 +267,36 @@ Migrations: 0001_product_enquiries.sql.
 |---|---|---|
 | PRODUCT_ENQUIRY_LIMIT_PER_HOUR | 5 | Most product enquiries accepted from one network address in an hour. |
 | PRODUCT_ENQUIRY_TOTAL_PER_HOUR | 200 | Most product enquiries accepted from everyone in an hour (protects the disk). |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
+
+### consultation-requests 1.0.0
+
+A visitor asks for a consultation (service, how to talk, date, part of the day, a few words); staff confirm a time, decline, mark it done or cancel, keep a private note, see the documents listed for the service and can start a WhatsApp confirmation that names them. No fixed slots, reminders, fees, payment, document upload or identity numbers.
+
+Migrations: 0001_consultation_requests.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| POST | /consultation-request | public | origin | Receive a consultation request |
+| GET | /consultation-request/sent | public | none | Thank-you page |
+| GET | /admin/consultations | consultations.read | none | List of consultation requests |
+| GET | /admin/consultations/:id | consultations.read | none | One request |
+| POST | /admin/consultations/:id/confirm | consultations.update | session | Confirm the consultation |
+| POST | /admin/consultations/:id/note | consultations.update | session | Save the private note |
+| POST | /admin/consultations/:id/status | consultations.update | session | Decline, complete, cancel or reopen |
+| POST | /admin/consultations/:id/delete | consultations.delete | session | Delete a request |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| consultations.read | owner, manager, employee | See consultation requests |
+| consultations.update | owner, manager, employee | Confirm, decline, complete or cancel consultations and keep notes |
+| consultations.delete | owner | Delete consultation requests permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| CONSULTATION_REQUEST_LIMIT_PER_HOUR | 5 | Most consultation requests accepted from one network address in an hour. |
+| CONSULTATION_REQUEST_TOTAL_PER_HOUR | 200 | Most consultation requests accepted from everyone in an hour (protects the disk). |
+| CONSULTATION_REQUEST_MAX_DAYS_AHEAD | 90 | How many days ahead a visitor may ask for. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
 ### content-editing 1.0.0

@@ -178,7 +178,7 @@ export const SECTIONS: EditableSection[] = [
       site.business.social = Object.fromEntries(Object.entries(item ?? {}).filter(([, v]) => v)) as SiteConfig["business"]["social"];
     },
   },
-  contentList("services", "Services", ["services", "ratelist"], [text("name", "Name", true), text("summary", "Short summary"), long("description", "Description"), text("price", "Price"), text("duration", "Duration"), text("category", "Price list heading"), text("capacity", "How many it is for (rooms, packages, cars)"), long("features", "What is included, one point per line")], { name: "", summary: "", description: "", price: "", duration: "", category: "", capacity: "", features: "", image: "" }, "service"),
+  contentList("services", "Services", ["services", "ratelist"], [text("name", "Name", true), text("summary", "Short summary"), long("description", "Description"), text("price", "Price"), text("duration", "Duration"), text("category", "Price list heading"), text("capacity", "How many it is for (rooms, packages, cars)"), long("features", "What is included, one point per line")], { name: "", summary: "", description: "", price: "", duration: "", category: "", capacity: "", features: "", documents: "", image: "" }, "service"),
   contentList("plans", "Plans and packages", "plans", [text("name", "Name", true), text("price", "Price"), text("period", "Price covers (such as per month)"), text("summary", "Short summary"), long("features", "What is included, one point per line")], { name: "", price: "", period: "", summary: "", features: "" }),
   contentList("classes", "Class timetable", "timetable", [text("day", "Day", true), text("time", "Time", true), text("name", "Class", true), text("trainer", "Trainer")], { day: "", time: "", name: "", trainer: "" }),
   contentList("batches", "Batches", "batches", [text("name", "Batch name", true), text("course", "Course"), text("starts", "Starts (such as 5 January)"), text("days", "Days"), text("time", "Time"), text("teacher", "Teacher")], { name: "", course: "", starts: "", days: "", time: "", teacher: "" }),
@@ -197,9 +197,16 @@ export const SECTIONS: EditableSection[] = [
   contentList("testimonials", "Customer quotes (real ones only)", "testimonials", [long("quote", "Quote", true), text("name", "Customer name", true), text("source", "Source")], { quote: "", name: "", source: "" }),
 ];
 
+/** Asked for where the website has a consultation page that can show it. */
+const DOCUMENTS_FIELD = long("documents", "Documents to keep ready, one per line");
+
 export function sectionsFor(site: SiteConfig): EditableSection[] {
   const types = new Set(site.pages.flatMap((p) => p.sections.map((s) => s.type)));
-  return SECTIONS.filter((s) => !s.sectionType || [s.sectionType].flat().some((type) => types.has(type))).map((s) => (s.key === "products" && types.has("catalogue") ? { ...s, fields: CATALOGUE_FIELDS } : s));
+  return SECTIONS.filter((s) => !s.sectionType || [s.sectionType].flat().some((type) => types.has(type))).map((s) => {
+    if (s.key === "products" && types.has("catalogue")) return { ...s, fields: CATALOGUE_FIELDS };
+    if (s.key === "services" && types.has("consultation")) return { ...s, fields: [...s.fields, DOCUMENTS_FIELD] };
+    return s;
+  });
 }
 
 export const MAX_ITEMS = 100;
