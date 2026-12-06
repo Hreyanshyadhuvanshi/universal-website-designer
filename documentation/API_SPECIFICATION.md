@@ -38,10 +38,16 @@ HTML forms only (`application/x-www-form-urlencoded`), no JSON API, no scripts. 
 | `POST /event-enquiry` (`kind` = `event` or `project`, `name`, `phone`, `email?`, `service?` (id of a listed service), `date` (event: required; project: optional), `endDate?` (event; same day to 30 days later), `place?`, `guests?` (event; 1 to 100000), `details` (up to 1000 characters; required for a project or when no service is chosen), `consent`, `locale`) | 303 to `/event-enquiry/sent`; 400 for wrong input, an unknown service, or a kind the website does not offer; 429 when limited |
 | `GET /book` (`lang?`) | choice of service and person; a page saying booking is not possible when nothing can be booked |
 | `GET /book/times` (`service`, `person?`, `date?`, `after?`, `lang?`) | up to 14 days with free times and the times of the chosen day; 400 for a service or person that cannot be booked |
-| `POST /book` (`service`, `person?`, `date`, `time` = `HH:MM`, `name`, `phone`, `email?`, `consent`, `locale`) | 303 to `/book/mine?key=…`; 400 for wrong input; 409 when the time is not (or no longer) free; 429 when limited or the phone already holds the allowed number |
+| `POST /book` (`service`, `person?`, `date`, `time` = `HH:MM`, `name`, `phone`, `email?`, `whatsapp?` = `yes`, `consent`, `locale`) | 303 to `/book/mine?key=…`; 400 for wrong input; 409 when the time is not (or no longer) free; 429 when limited or the phone already holds the allowed number |
 | `GET /book/mine` (`key`) | the one appointment of that private key; 404 otherwise |
 | `POST /book/cancel` (`key`, `confirm` = `yes`) | 303 back; 400 without confirmation; 404 for an unknown key; 409 when it can no longer be cancelled online |
+| `GET /admin/messages` | messages waiting to be sent by hand (with a `wa.me` link) and the recent list (permission `messages.send`) |
+| `GET /admin/messages/settings`, `POST /admin/messages/settings` (`<module>.<kind>.email`, `<module>.<kind>.whatsapp`, `<module>.<kind>.template`, `reminderHours` 1–168, `businessEmail?`, `businessPhone?`) | choose messages, channels and WhatsApp template names (permission `messages.setup`) |
+| `POST /admin/messages/settings/test` (`to`) | one test email through the configured mail server; 5 an hour per user; 409 when email is not set up |
+| `POST /admin/messages/:id/done`, `/skip`, `/retry` | mark a hand-sent message sent, set it aside, or put a failed one back in line; 409 when it changed meanwhile |
 | `GET /admin…` without a session | 303 to `/admin/login` |
 | `POST /admin…` without a session / permission / token | 401 / 403 / 403 |
+
+Outgoing calls (made by the server, never by a visitor's browser): SMTP to `SMTP_HOST`, and `POST {WHATSAPP_API_URL}/{WHATSAPP_API_VERSION}/{WHATSAPP_PHONE_NUMBER_ID}/messages` (Meta WhatsApp Cloud API, template messages, bearer token). Both are off until configured in `.env`.
 
 Booking uses these HTML pages only. A JSON interface (for example for a marketplace that lists several businesses) is not built; a delivered website must never depend on one.

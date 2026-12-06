@@ -1,18 +1,20 @@
 /**
  * Appointment booking: visitors take one of the free times, staff run a calendar, and the
- * owner sets working times. No medical information, no payment and no automatic messages.
+ * owner sets working times. No medical information and no payment. Messages are sent by
+ * the notifications module, where the website has it.
  */
 import type { ServerModule } from "../../contract";
 import { formatMoment } from "../../dates";
 import { adminRoutes } from "./admin";
+import { bookingNotices } from "./notices";
 import { limits, publicRoutes } from "./public";
 import { setupRoutes } from "./setup";
 import { clockNow, loadSetup } from "./store";
 
 export const appointmentBooking: ServerModule = {
   id: "appointment-booking",
-  version: "1.0.0",
-  tables: ["booking_setup", "bookings", "booking_events"],
+  version: "1.1.0",
+  tables: ["booking_setup", "bookings", "booking_events", "booking_links"],
   permissions: [
     { id: "bookings.read", description: "See bookings and the calendar", roles: ["owner", "manager", "employee"] },
     { id: "bookings.update", description: "Add, confirm, move, complete or cancel bookings", roles: ["owner", "manager", "employee"] },
@@ -25,7 +27,7 @@ export const appointmentBooking: ServerModule = {
     { name: "BOOKING_MAX_PER_PHONE", description: "Most open appointments one phone number may hold at a time through the website.", default: "3", requiredInProduction: false, secret: false },
     { name: "DISPLAY_TIME_ZONE", description: "Time zone of the business: working times and booked times are read in it.", default: "Asia/Kolkata", requiredInProduction: false, secret: false },
   ],
-  migrations: ["0001_booking.sql"],
+  migrations: ["0001_booking.sql", "0002_messages.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [
     { path: "/admin/appointment-bookings", label: "Bookings", permission: "bookings.read" },
@@ -39,4 +41,5 @@ export const appointmentBooking: ServerModule = {
     await loadSetup(app);
   },
   routes: [...publicRoutes, ...adminRoutes, ...setupRoutes],
+  notices: bookingNotices,
 };

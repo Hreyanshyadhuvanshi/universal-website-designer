@@ -294,11 +294,38 @@ Personal data. No files, identity numbers or payment data are asked for. Kept un
 | key_digest | TEXT | SHA-256 of the visitor's private key; empty for staff bookings |
 | staff_note | TEXT | staff only, up to 1000 characters |
 | locale | TEXT | language of the visitor |
+| whatsapp | INTEGER 0/1 | the visitor agreed to WhatsApp updates (migration 0002) |
+
+### booking_links
+digest (SHA-256 of a private key sent by email, primary key), booking_id (→ bookings, deleted with it), created_at. A new row for each email; any of them opens the booking's private page. The key itself is never stored.
 
 ### booking_events
 History of each booking: booking_id (deleted with it), at, user_id, who (`visitor` or `staff`), what.
 
 A booking is inserted or moved by one statement that writes only if no occupying booking of that person overlaps. No medical or payment data is stored. Kept until the owner deletes it.
+
+## notifications
+
+### messages
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| source, kind, ref | TEXT, TEXT, INTEGER | which module, which message, and which record (for example a booking). Neither words nor addresses are stored: both are written from the record when the message is sent |
+| channel | TEXT | `email` or `whatsapp` |
+| manual | INTEGER 0/1 | 1: a person sends it by hand from the Messages screen |
+| state | TEXT | `waiting`, `sending`, `sent`, `failed` or `skipped` |
+| send_after | INTEGER | next try |
+| attempts | INTEGER | tries so far; waits of 1, 5, 30 and 120 minutes, then `failed` |
+| note | TEXT | reason, for example the server's refusal (never a password or token) |
+| once | TEXT, unique | for reminders: one per time and channel |
+
+Rows that are not waiting are deleted after 90 days. A message in `sending` at start is set to `failed`.
+
+### message_settings
+id, created_at, user_id (→ users, set null), settings (JSON: channels per message, WhatsApp template names, reminder hours, the business's own email and number). The last 20 rows are kept. Passwords and tokens are never stored here; they come from the server's `.env`.
+
+The per-address daily limit uses `rate_limits` (a SHA-256 digest of the address, no plain address).
 
 ## content-editing
 

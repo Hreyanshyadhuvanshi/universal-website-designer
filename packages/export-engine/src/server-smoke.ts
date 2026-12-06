@@ -94,7 +94,8 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
   const email = "smoke-test@example.test";
   // Random, used only inside the temporary verification folder.
   const secret = randomBytes(18).toString("base64url");
-  const env: NodeJS.ProcessEnv = { ...baseEnv, DATABASE_FILE: database, PORT: "0", HOST: "127.0.0.1", PUBLIC_ORIGIN: "" };
+  // Nothing may leave the computer during verification, whatever is set on it.
+  const env: NodeJS.ProcessEnv = { ...baseEnv, DATABASE_FILE: database, PORT: "0", HOST: "127.0.0.1", PUBLIC_ORIGIN: "", SMTP_HOST: "", WHATSAPP_TOKEN: "", WHATSAPP_PHONE_NUMBER_ID: "" };
   const done: string[] = [];
   let server: ChildProcess | undefined;
   try {
@@ -136,7 +137,7 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
       const time = /name="time" value="([^"]+)"/.exec(times)?.[1] ?? "";
       expect(date !== "" && time !== "", "the booking page must offer a free time");
       const name = `Verification ${randomBytes(4).toString("hex")}`;
-      const asked = { service: first, person: "", date, time, name, phone: "+91 00000 00000", email: "", consent: "yes", locale: "en", company_url: "" };
+      const asked = { service: first, person: "", date, time, name, phone: "+91 00000 00000", email: "", whatsapp: "yes", consent: "yes", locale: "en", company_url: "" };
       const sent = await get("/book", asked);
       expect(sent.status === 303 && sent.location.startsWith("/book/mine?key="), `booking ${sent.status}`);
       expect((await get(sent.location)).body.includes(name), "the private link must show the booking");
@@ -217,6 +218,13 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
     };
     await arrived("");
     done.push(`pages, sign-in${[...new Set(received.map((r) => `, ${r.page.slice(7)}`))].join("")}`);
+    if (site.server.modules.includes("appointment-booking") && site.server.modules.includes("notifications")) {
+      const booking = /href="(\/admin\/appointment-bookings\/\d+)"/.exec((await get("/admin/appointment-bookings")).body)?.[1] ?? "";
+      const page = (await get(booking)).body;
+      if (page.includes('value="confirmed"')) expect((await get(`${booking}/status`, { _csrf: csrfOf(page), status: "confirmed" })).status === 303, "the booking must be confirmable");
+      expect((await get("/admin/messages")).body.includes('href="https://wa.me/'), "a WhatsApp message must wait to be sent");
+      done.push("message waiting for WhatsApp");
+    }
 
     const city = `Verified ${randomBytes(4).toString("hex")}`;
     const editor = await get("/admin/content/business");

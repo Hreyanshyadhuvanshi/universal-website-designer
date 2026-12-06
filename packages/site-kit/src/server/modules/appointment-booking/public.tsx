@@ -10,11 +10,13 @@ import { type Booking, emailSchema, phoneSchema, type SiteConfig } from "../../.
 import { bookable } from "../../../sections/booking";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
-import { PUBLIC, type Route } from "../../contract";
+import { messengerOf, PUBLIC, type Route } from "../../contract";
 import { addDays, isDate, isTime, oneLine } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, newToken } from "../../security";
 import { busyPage, visitorPage } from "../../views";
+import { formatDate, formatTime, shortDate } from "./format";
+import { SOURCE } from "./notices";
 import { byLoad, freeTimes, moment, offerOf, type Offer, offers, peopleFor, type Person, toClock, toMinutes } from "./slots";
 import { type BookingRow, busyBetween, clockNow, loadSetup, OPEN, openForPhone, remember, setStatus, takeTime } from "./store";
 
@@ -22,7 +24,7 @@ const HOUR = 3_600_000;
 const DAYS_SHOWN = 14;
 const FIELDS = ["name", "phone", "email", "time", "consent"] as const;
 type FieldName = (typeof FIELDS)[number];
-type Values = Record<FieldName, string>;
+type Values = Record<FieldName, string> & { whatsapp?: string };
 type Errors = Partial<Record<FieldName, boolean>>;
 const MESSAGES: Record<FieldName, UiKey> = { name: "errName", phone: "errPhone", email: "errEmail", time: "errTimeChoice", consent: "errConsent" };
 
@@ -42,9 +44,8 @@ export function limits(app: AppContext) {
   };
 }
 
-export const formatTime = (minutes: number, locale = "en") => new Intl.DateTimeFormat(`${locale}-IN`, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(minutes * 60_000);
-export const formatDate = (date: string, locale = "en") => new Intl.DateTimeFormat(`${locale}-IN`, { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(Date.parse(`${date}T00:00:00Z`));
-const shortDate = (date: string, locale: string) => new Intl.DateTimeFormat(`${locale}-IN`, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(Date.parse(`${date}T00:00:00Z`));
+/** The ways of writing to visitors that the business uses; none without the messages module */
+export const channelsFor = async (app: AppContext) => (await messengerOf(app.modules)?.offers(app, SOURCE)) ?? { email: false, whatsapp: false };
 
 const language = (site: SiteConfig, asked: string) => (site.locales.list.includes(asked) ? asked : site.locales.default);
 
@@ -179,6 +180,7 @@ async function times(app: AppContext, locale: string, choice: Choice, asked: { d
   const free = wanted ? [...freeOn(wanted).keys()] : [];
   const service = site.content.services.find((s) => s.id === offer.service);
   const { values, errors } = problem;
+  const channels = await channelsFor(app);
 
   return page(
     app,
@@ -243,6 +245,13 @@ async function times(app: AppContext, locale: string, choice: Choice, asked: { d
                     {field("phone", "yourPhone", { type: "tel", required: true, maxLength: 20, autoComplete: "tel" })}
                     {field("email", "yourEmail", { type: "email", maxLength: 254, autoComplete: "email" })}
                   </div>
+                  {channels.email ? <p>{ctx.ui("bookEmailUpdates")}</p> : null}
+                  {channels.whatsapp ? (
+                    <label className="consent">
+                      <input type="checkbox" name="whatsapp" value="yes" defaultChecked={values?.whatsapp === "yes"} />
+                      <span>{ctx.ui("bookWaUpdates")}</span>
+                    </label>
+                  ) : null}
                   <input type="hidden" name="service" value={offer.service} />
                   <input type="hidden" name="person" value={person} />
                   <input type="hidden" name="date" value={wanted} />
@@ -314,7 +323,7 @@ async function book(request: AppRequest, app: AppContext): Promise<AppResponse> 
   if (!choice) return start(app, locale, 400);
   const { setup, offer, people } = choice;
   const date = read("date", 20);
-  const values: Values = { name: read("name", 200), phone: read("phone", 40), email: read("email", 300), time: read("time", 10), consent: read("consent", 5) };
+  const values: Values = { name: read("name", 200), phone: read("phone", 40), email: read("email", 300), time: read("time", 10), consent: read("consent", 5), whatsapp: read("whatsapp", 5) };
   const asked = { date, after: "" };
   const parsed = visitorSchema.safeParse(values);
   if (!parsed.success) {
@@ -337,6 +346,7 @@ async function book(request: AppRequest, app: AppContext): Promise<AppResponse> 
   }
 
   const key = newToken();
+  const whatsapp = values.whatsapp === "yes" && (await channelsFor(app)).whatsapp;
   const service = site.content.services.find((s) => s.id === offer.service);
   // Where anyone will do, the next person is tried if the first was taken a moment ago.
   for (const id of byLoad(free, date, busy)) {
@@ -359,11 +369,15 @@ async function book(request: AppRequest, app: AppContext): Promise<AppResponse> 
         source: "website",
         key,
         locale,
+        whatsapp,
       },
       { most: rules.perPhone, today: period.first },
     );
     if (booking) {
       await remember(app, booking, "visitor", "booked on the website");
+      const messenger = messengerOf(app.modules);
+      await messenger?.announce(app, SOURCE, setup.mode === "instant" ? "confirmed" : "received", booking);
+      await messenger?.announce(app, SOURCE, "new", booking);
       return redirect(`/book/mine?key=${key}&new=1&lang=${locale}`);
     }
   }
@@ -373,7 +387,8 @@ async function book(request: AppRequest, app: AppContext): Promise<AppResponse> 
 
 /** Only the holder of the private address reaches a booking; the database keeps a fingerprint of it. */
 async function mineOf(app: AppContext, key: string): Promise<BookingRow> {
-  const row = key.length > 20 && key.length < 100 ? await app.db.get<BookingRow>("SELECT * FROM bookings WHERE key_digest = ?", digest(key)) : undefined;
+  const mark = digest(key);
+  const row = key.length > 20 && key.length < 100 ? await app.db.get<BookingRow>("SELECT * FROM bookings WHERE key_digest = ? OR id = (SELECT booking_id FROM booking_links WHERE digest = ?)", mark, mark) : undefined;
   if (!row) throw new HttpError(404, "That appointment was not found. Check the address, or contact the business.");
   return row;
 }
@@ -458,6 +473,7 @@ async function cancel(request: AppRequest, app: AppContext): Promise<AppResponse
   if (request.form.get("confirm") !== "yes") throw new HttpError(400, "Tick the box to cancel");
   if (!standing(app, row, setup).mayCancel || !(await setStatus(app, row, "cancelled"))) throw new HttpError(409, "This appointment can no longer be cancelled here. Please contact the business.");
   await remember(app, row.id, "visitor", "cancelled by the visitor");
+  await messengerOf(app.modules)?.announce(app, SOURCE, "visitor-cancelled", row.id);
   return redirect(`/book/mine?key=${encodeURIComponent(key)}&lang=${locale}`);
 }
 

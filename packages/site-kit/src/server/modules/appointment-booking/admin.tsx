@@ -5,12 +5,14 @@ import { pick, ui } from "../../../i18n";
 import { type Booking, emailSchema, phoneSchema } from "../../../schema";
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
-import { roleMay, type Route } from "../../contract";
+import { messengerOf, roleMay, type Route } from "../../contract";
 import { addDays, formatMoment, isDate, isTime, oneLine } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { noControls } from "../../security";
 import { adminPage, Csrf, Notice } from "../../views";
-import { formatDate, formatTime } from "./public";
+import { formatDate, formatTime } from "./format";
+import { SOURCE } from "./notices";
+import { channelsFor } from "./public";
 import { closedOn, freeTimes, hoursOn, moment, offerOf, peopleFor, toClock, toMinutes } from "./slots";
 import { type BookingRow, busyBetween, clockNow, history, loadSetup, OPEN, placeBooking, remember, setStatus, type Status, takeTime } from "./store";
 
@@ -211,6 +213,7 @@ async function newForm(request: AppRequest, app: AppContext, options: { status?:
       ? freeTimes(setup, chosen.offer, person ? people.filter((p) => p.id === person.id) : people, date, await busyBetween(app, date, date), moment(today, clockNow(app).minutes))
       : null;
   const session = request.session!;
+  const channels = await channelsFor(app);
   return adminPage(app, request, {
     title: "Add a booking",
     status: options.status,
@@ -289,6 +292,11 @@ async function newForm(request: AppRequest, app: AppContext, options: { status?:
                 Email (optional)
                 <input name="email" type="email" maxLength={254} defaultValue={input.get("email") ?? ""} />
               </label>
+              {channels.whatsapp ? (
+                <label className="check">
+                  <input type="checkbox" name="whatsapp" value="yes" defaultChecked={input.get("whatsapp") === "yes"} /> They agreed to WhatsApp messages about this appointment
+                </label>
+              ) : null}
               <button type="submit">Book (confirmed)</button>
             </form>
           </>
@@ -326,10 +334,12 @@ async function create(request: AppRequest, app: AppContext): Promise<AppResponse
     source: "staff",
     key: "",
     locale: app.website.current().locales.default,
+    whatsapp: read("whatsapp") === "yes",
   });
   if (!id) return refuse(409, `${nameOf(app, person.name)} is not free then. Choose another time or person.`);
   await remember(app, id, "staff", "added by staff", request.session!.user.id);
   await audit(app.db, request.session!.user.id, "booking.added", `${id} ${date} ${time}`, app.now());
+  await messengerOf(app.modules)?.announce(app, SOURCE, "confirmed", id);
   return redirect(`/admin/appointment-bookings/${id}?saved=1`);
 }
 
@@ -370,7 +380,17 @@ async function show(request: AppRequest, app: AppContext, options: { status?: nu
           <a href="/admin/appointment-bookings">← All bookings</a> · <a href={`/admin/appointment-bookings/calendar?view=day&date=${row.date}`}>That day</a>
         </p>
         {options.error ? <Notice kind="error">{options.error}</Notice> : null}
-        {request.query.has("saved") ? <Notice kind="ok">Saved. The visitor is not told automatically: call or send a message.</Notice> : null}
+        {request.query.has("saved") ? (
+          <Notice kind="ok">
+            {messengerOf(app.modules) ? (
+              <>
+                Saved. See <a href="/admin/messages">Messages</a> for what is sent or still waiting.
+              </>
+            ) : (
+              "Saved. The visitor is not told automatically: call or send a message."
+            )}
+          </Notice>
+        ) : null}
         {OPEN.includes(row.status) && closedOn(setup, row.person_id, row.date) ? <Notice kind="warn">This day is now marked as closed. Call the visitor, then move or cancel the booking.</Notice> : null}
         <div className="panel">
           <dl>
@@ -390,6 +410,7 @@ async function show(request: AppRequest, app: AppContext, options: { status?: nu
                 <a href={`mailto:${row.email}`}>{row.email}</a>
               </Fact>
             ) : null}
+            {messengerOf(app.modules) ? <Fact label="WhatsApp messages">{row.whatsapp ? "Asked for" : "Not asked for"}</Fact> : null}
             <Fact label="Came from">{row.source === "website" ? "The website" : "Staff"}</Fact>
           </dl>
         </div>
@@ -486,6 +507,9 @@ async function change(request: AppRequest, app: AppContext): Promise<AppResponse
   } else if (!(await setStatus(app, row, wanted))) throw new HttpError(409, changed);
   await remember(app, row.id, "staff", `marked ${WORDS[wanted]}`, request.session!.user.id);
   await audit(app.db, request.session!.user.id, "booking.status", `${row.id} ${wanted}`, app.now());
+  // Marking a past visit completed or missed is the office's own record; nobody is written to.
+  if (wanted === "confirmed" && row.status !== "completed" && row.status !== "missed") await messengerOf(app.modules)?.announce(app, SOURCE, "confirmed", row.id);
+  if (GONE.includes(wanted)) await messengerOf(app.modules)?.announce(app, SOURCE, "cancelled", row.id);
   return redirect(`/admin/appointment-bookings/${row.id}?saved=1`);
 }
 
@@ -505,6 +529,7 @@ async function move(request: AppRequest, app: AppContext): Promise<AppResponse> 
   const what = `moved from ${formatDate(row.date)} ${formatTime(row.start)} (${row.person_name}) to ${formatDate(date)} ${formatTime(toMinutes(time))} (${personName})`;
   await remember(app, row.id, "staff", what, request.session!.user.id);
   await audit(app.db, request.session!.user.id, "booking.moved", `${row.id} ${date} ${time}`, app.now());
+  if (date !== row.date || toMinutes(time) !== row.start || id !== row.person_id) await messengerOf(app.modules)?.announce(app, SOURCE, "moved", row.id);
   return redirect(`/admin/appointment-bookings/${row.id}?saved=1`);
 }
 

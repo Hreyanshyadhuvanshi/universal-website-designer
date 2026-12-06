@@ -742,6 +742,7 @@ describe("appointment booking", () => {
   it("takes the place of the request form once working times are given", async () => {
     const { id, site } = await make();
     expect(site.server?.modules).toContain("appointment-booking");
+    expect(site.server?.modules).toContain("notifications");
     expect(site.server?.modules).not.toContain("appointment-requests");
     expect(sections(site)).toContain("booking");
     expect(sections(site)).not.toContain("appointment");
@@ -786,7 +787,9 @@ describe("appointment booking", () => {
     const { id } = await make({ languages: ["en"] });
     const report = await runQc(id);
     expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
-    expect(report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.detail).toMatch(/appointment booked, confirmed/);
+    const walked = report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.detail;
+    expect(walked).toMatch(/appointment booked, confirmed/);
+    expect(walked).toMatch(/WhatsApp message waiting, marked as sent/);
     expect(report.checks.filter((c) => c.result === "NOT APPLICABLE").map((c) => c.name)).not.toContain("Booking, cart, checkout and payments");
     expect(report.checks.map((c) => c.name)).toContain("Cart, checkout and payments");
     const result = await exportProject(id, { draft: true });

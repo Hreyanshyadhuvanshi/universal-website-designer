@@ -11,7 +11,7 @@ import type { Route } from "../../contract";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { noControls } from "../../security";
 import { adminPage, Csrf, Notice } from "../../views";
-import { formatDate, formatTime } from "./public";
+import { formatDate, formatTime } from "./format";
 import { type BookingRow, clockNow, fingerprint, forgetSetup, loadSetup, outOfPlace, saveSetup } from "./store";
 
 const PERMISSION = "bookings.setup";

@@ -57,24 +57,6 @@
     "documentation": "Not implemented yet."
   },
   {
-    "id": "notifications",
-    "name": "Notifications",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 5,
-    "modes": [
-      "dynamic",
-      "custom"
-    ],
-    "dependencies": [
-      "customer-accounts"
-    ],
-    "requiredTables": [
-      "notifications"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
     "id": "staff-management",
     "name": "Staff management",
     "version": "0.0.0",

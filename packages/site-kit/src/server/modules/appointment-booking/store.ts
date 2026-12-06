@@ -34,6 +34,8 @@ export interface BookingRow {
   source: "website" | "staff";
   staff_note: string;
   locale: string;
+  /** 1 when the person asked for WhatsApp messages */
+  whatsapp: number;
 }
 
 /** The last ten digits, so that the same phone written two ways counts once. */
@@ -92,6 +94,7 @@ export interface NewBooking {
   source: BookingRow["source"];
   key: string;
   locale: string;
+  whatsapp: boolean;
 }
 
 /**
@@ -103,8 +106,8 @@ export async function takeTime(app: AppContext, booking: NewBooking, limit?: { m
   const until = booking.start + booking.minutes + booking.buffer;
   const key = phoneKey(booking.phone);
   const result = await app.db.run(
-    `INSERT INTO bookings (created_at, updated_at, name, phone, phone_key, email, service_id, service_name, person_id, person_name, date, start, minutes, until, status, source, key_digest, locale)
-     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+    `INSERT INTO bookings (created_at, updated_at, name, phone, phone_key, email, service_id, service_name, person_id, person_name, date, start, minutes, until, status, source, key_digest, locale, whatsapp)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
      WHERE ${FREE}${limit ? " AND (SELECT COUNT(*) FROM bookings WHERE phone_key = ? AND status IN ('pending', 'confirmed') AND date >= ?) < ?" : ""}`,
     now,
     now,
@@ -124,6 +127,7 @@ export async function takeTime(app: AppContext, booking: NewBooking, limit?: { m
     booking.source,
     booking.key ? digest(booking.key) : "",
     booking.locale,
+    booking.whatsapp ? 1 : 0,
     ...freeValues(booking.personId, booking.date, booking.start, until, 0),
     ...(limit ? [key, limit.today, limit.most] : []),
   );

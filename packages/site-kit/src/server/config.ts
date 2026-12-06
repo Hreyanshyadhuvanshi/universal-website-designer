@@ -19,6 +19,8 @@ export interface Config {
   trustProxy: boolean;
   /** Module settings with defaults applied */
   env: Record<string, string>;
+  /** Passwords and tokens, kept apart so that they are never listed or shown by accident */
+  secrets: Record<string, string>;
 }
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
@@ -45,6 +47,7 @@ function wholeNumber(name: string, value: string, min: number, max: number): num
 export function loadConfig(env: Record<string, string | undefined>, modules: ServerModule[], root: string): Config {
   const specs = [...CORE_ENV, ...modules.flatMap((m) => m.envVars)];
   const values = Object.fromEntries(specs.filter((s) => !s.secret).map((s) => [s.name, env[s.name]?.trim() || s.default]));
+  const secrets = Object.fromEntries(specs.filter((s) => s.secret).map((s) => [s.name, env[s.name]?.trim() ?? ""]));
   const host = values.HOST as string;
   const publicOrigin = checkOrigin(values.PUBLIC_ORIGIN as string);
   if (!publicOrigin && !LOOPBACK.has(host)) throw new Error("Set PUBLIC_ORIGIN before listening on a public network address");
@@ -52,7 +55,7 @@ export function loadConfig(env: Record<string, string | undefined>, modules: Ser
   for (const folder of ["dist", "public"]) {
     if (databaseFile.startsWith(resolve(root, folder) + sep)) throw new Error(`DATABASE_FILE must not be inside ${folder}/, which is served to visitors`);
   }
-  return { host, port: wholeNumber("PORT", values.PORT as string, 0, 65535), databaseFile, publicOrigin, trustProxy: values.TRUST_PROXY === "1", env: values };
+  return { host, port: wholeNumber("PORT", values.PORT as string, 0, 65535), databaseFile, publicOrigin, trustProxy: values.TRUST_PROXY === "1", env: values, secrets };
 }
 
 export const envNumber = (config: Config, name: string, min: number, max: number): number => wholeNumber(name, config.env[name] ?? "", min, max);

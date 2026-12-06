@@ -19,6 +19,7 @@ export interface AppContext {
   modules: ServerModule[];
   website: Website;
   now: () => number;
+  log: (message: string) => void;
 }
 
 export interface AppOptions {
@@ -32,6 +33,7 @@ export interface AppOptions {
 }
 
 export const DEFAULT_BODY_LIMIT = 16 * 1024;
+const WORK_EVERY_MS = 60_000;
 
 const LOCAL_HOST = /^(127\.0\.0\.1|localhost|\[::1\])(:\d{1,5})?$/;
 
@@ -84,7 +86,7 @@ export async function createApp(options: AppOptions): Promise<{ server: Server; 
 
   const secure = config.publicOrigin.startsWith("https://");
   const idleMs = envNumber(config, "SESSION_IDLE_MINUTES", 5, 24 * 60) * 60_000;
-  const app: AppContext = { db, config, modules, website: openWebsite(options.siteDir, options.registry), now: options.now ?? Date.now };
+  const app: AppContext = { db, config, modules, website: openWebsite(options.siteDir, options.registry), now: options.now ?? Date.now, log };
   for (const module of modules) await module.maintain?.(app);
 
   const siteHeaders: Record<string, string> = {
@@ -174,5 +176,17 @@ export async function createApp(options: AppOptions): Promise<{ server: Server; 
   });
   server.requestTimeout = 30_000;
   server.headersTimeout = 15_000;
+
+  /** Repeating tasks of the modules, only while the website is actually served */
+  let timer: ReturnType<typeof setInterval> | undefined;
+  const work = async () => {
+    for (const module of modules) await module.work?.(app).catch((error: Error) => log(`${new Date().toISOString()} ${module.id}: ${error.message}`));
+  };
+  server.on("listening", () => {
+    clearInterval(timer);
+    timer = setInterval(() => void work(), WORK_EVERY_MS);
+    timer.unref();
+  });
+  server.on("close", () => clearInterval(timer));
   return { server, app };
 }

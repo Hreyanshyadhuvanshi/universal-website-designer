@@ -15,12 +15,12 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | consultation-requests | available | 3 | yes | customer-accounts | consultation_requests |
 | service-requests | available | 3 | yes | customer-accounts | service_requests |
 | event-enquiries | available | 3 | yes | customer-accounts | event_enquiries |
-| appointment-booking | available | 5 | yes | customer-accounts | booking_setup, bookings, booking_events |
+| notifications | available | 5 | yes | customer-accounts | messages, message_settings |
+| appointment-booking | available | 5 | yes | customer-accounts, notifications | booking_setup, bookings, booking_events, booking_links |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
 | custom-forms | planned | 3 |  | enquiry-management | forms, form_entries |
-| notifications | planned | 5 |  | customer-accounts | notifications |
 | staff-management | planned | 5 |  | customer-accounts | staff, availability |
 | table-reservations | planned | 10 |  | appointment-booking | tables, reservations |
 | hotel-reservations | planned | 10 |  | appointment-booking | rooms, stays |
@@ -363,11 +363,46 @@ Migrations: 0001_event_enquiries.sql.
 | EVENT_ENQUIRY_MAX_DAYS_AHEAD | 730 | How many days ahead a visitor may ask about. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
-### appointment-booking 1.0.0
+### notifications 1.0.0
 
-Visitors book a free time with a service and, if wanted, a person, and view or cancel it through a private link. Staff have a list and a day and week calendar; they confirm, move, cancel and add bookings. The owner sets working times, service lengths, holidays and the cancellation policy. Staff approval by default, instant confirmation optional. No automatic messages, payment, group or repeating bookings, or calendar connection.
+Messages about bookings by email through the business's own mail account (SMTP) and by WhatsApp: by hand from a waiting list, or automatically through Meta's official WhatsApp Business Platform with the business's own account and approved templates (charged by Meta). Owner chooses messages and channels; visitors choose by giving an email address or ticking WhatsApp. Reminders, retries and a log. No SMS or marketing messages, no delivery receipts.
 
-Migrations: 0001_booking.sql.
+Migrations: 0001_messages.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| GET | /admin/messages | messages.send | none | Messages waiting and sent |
+| GET | /admin/messages/settings | messages.setup | none | Choose messages and channels |
+| POST | /admin/messages/settings | messages.setup | session | Save the message choices |
+| POST | /admin/messages/settings/test | messages.setup | session | Send a test email |
+| POST | /admin/messages/:id/done | messages.send | session | Mark a hand-sent message as sent |
+| POST | /admin/messages/:id/skip | messages.send | session | Do not send a waiting message |
+| POST | /admin/messages/:id/retry | messages.send | session | Try a failed message again |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| messages.send | owner, manager, employee | See messages, send waiting WhatsApp messages and retry failed ones |
+| messages.setup | owner, manager | Choose which messages are sent and how, and send a test email |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| SMTP_HOST |  | Mail server of the business's email account, for example smtp.your-provider.example. Empty means no email is sent. |
+| SMTP_PORT | 587 | Port of the mail server: usually 587 with starttls, 465 with tls. |
+| SMTP_SECURITY | starttls | How the connection is encrypted: starttls or tls. (none only for a mail program on the same computer.) |
+| SMTP_USER | (secret) | Sign-in name of the mail account. |
+| SMTP_PASSWORD | (secret) | Password of the mail account (often a separate app password). |
+| MAIL_FROM |  | Email address messages are sent from. |
+| WHATSAPP_PHONE_NUMBER_ID |  | For automatic WhatsApp: the phone number ID from the business's Meta account. Empty means WhatsApp messages are sent by hand. |
+| WHATSAPP_TOKEN | (secret) | For automatic WhatsApp: the access token of the business's Meta account. |
+| WHATSAPP_API_VERSION | v27.0 | Version of Meta's Graph API; check Meta's documentation when it is retired. |
+| WHATSAPP_API_URL | https://graph.facebook.com | Address of Meta's Graph API. |
+| MESSAGES_PER_ADDRESS_PER_DAY | 10 | Most messages sent to one visitor's address or number in a day. |
+
+### appointment-booking 1.1.0
+
+Visitors book a free time with a service and, if wanted, a person, and view or cancel it through a private link. Staff have a list and a day and week calendar; they confirm, move, cancel and add bookings. The owner sets working times, service lengths, holidays and the cancellation policy. Staff approval by default, instant confirmation optional. With the notifications module it sends messages. No payment, group or repeating bookings, or calendar connection.
+
+Migrations: 0001_booking.sql, 0002_messages.sql.
 
 | Method | Path | Access | Protection | Purpose |
 |---|---|---|---|---|

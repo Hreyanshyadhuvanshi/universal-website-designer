@@ -82,6 +82,54 @@ export interface AdminLink {
   permission: string;
 }
 
+/** A message that a module can ask to have sent, for example "your appointment is confirmed". */
+export interface NoticeKind {
+  id: string;
+  label: string;
+  audience: "visitor" | "business";
+  /** Sent by itself a chosen number of hours before the thing it is about */
+  reminder?: boolean;
+  /** Which channels are switched on until the owner chooses otherwise */
+  defaults: { email: boolean; whatsapp: boolean };
+  /** The wording to have approved by WhatsApp for automatic sending, with {{1}}, {{2}} … places */
+  template: { name: string; body: Record<string, string> };
+}
+
+/** One message about one thing, written at the moment of sending so that it is never out of date. */
+export interface Notice {
+  /** Where a visitor message goes; "" when the person gave no such address or did not ask */
+  email: string;
+  phone: string;
+  locale: string;
+  subject: string;
+  /** The whole message as plain text */
+  text: string;
+  /** Values for the places in the WhatsApp template, in order */
+  values: string[];
+  /** The admin page of the thing the message is about */
+  about: { label: string; path: string };
+  /** A last paragraph made only when the message is really sent, such as a private address */
+  personal?: () => Promise<string>;
+}
+
+export interface NoticeSource {
+  kinds: NoticeKind[];
+  /** null when the message no longer applies, for example because the appointment was cancelled */
+  compose: (app: AppContext, kind: string, ref: number, channel: "email" | "whatsapp") => Promise<Notice | null>;
+  /** The admin page of a thing, also after its messages no longer apply; null when it is gone */
+  about: (app: AppContext, ref: number) => Promise<Notice["about"] | null>;
+  /** Things whose reminder is due; `stamp` changes when the time changes, so it is reminded again */
+  due?: (app: AppContext, hoursBefore: number) => Promise<{ ref: number; stamp: string }[]>;
+}
+
+/** Implemented by the module that sends messages. */
+export interface Messenger {
+  /** Something happened. Never throws: a message must not make the thing itself fail. */
+  announce: (app: AppContext, source: string, kind: string, ref: number) => Promise<void>;
+  /** Which ways of writing to visitors are in use for this source */
+  offers: (app: AppContext, source: string) => Promise<{ email: boolean; whatsapp: boolean }>;
+}
+
 export interface ServerModule {
   id: string;
   version: string;
@@ -98,7 +146,16 @@ export interface ServerModule {
   currentContent?: (base: SiteConfig, db: Database) => Promise<SiteConfig>;
   /** Runs when the server starts: check settings, clean up, apply saved data. */
   maintain?: (app: AppContext) => Promise<void>;
+  /** Runs every minute while the website is being served. */
+  work?: (app: AppContext) => Promise<void>;
+  /** Messages this module can ask to have sent */
+  notices?: NoticeSource;
+  /** Set by the module that sends messages */
+  messenger?: Messenger;
 }
+
+/** The module that sends messages, if the website has one. */
+export const messengerOf = (modules: ServerModule[]): Messenger | undefined => modules.find((m) => m.messenger)?.messenger;
 
 /** Validate a module and its internal references. Throws on the first mistake. */
 export function checkModule(module: ServerModule): ModuleContract {

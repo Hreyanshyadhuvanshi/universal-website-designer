@@ -156,6 +156,7 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.waitForURL(/\/book\/times/);
         await inspect("booking-times");
         await page.locator(`${form} [name="time"]`).first().check();
+        if (await page.locator(`${form} [name="whatsapp"]`).count()) await page.check(`${form} [name="whatsapp"]`);
         await page.fill(`${form} [name="name"]`, "   ");
         await page.fill(`${form} [name="phone"]`, "+91 00000 00000");
         await page.check(`${form} [name="consent"]`);
@@ -389,6 +390,20 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.goto(`${url}/admin/appointment-bookings/calendar?view=day&date=${day}`);
         if (!(await page.locator("main").textContent())?.includes(`Quality Check booking ${device}`)) throw new Error("the booking is not in the calendar");
         await inspect("calendar-day");
+        if (ids.includes("notifications")) {
+          // Without a WhatsApp account the confirmation waits for a person to send it.
+          await page.goto(`${url}/admin/messages`);
+          const card = `section.message:has-text("Quality Check booking ${device}")`;
+          if (!(await page.locator(`${card} a[href^="https://wa.me/"]`).count())) throw new Error("no WhatsApp message waits for the confirmed booking");
+          await inspect("messages");
+          await submit(`${card} form[action$="/done"] button`);
+          await page.waitForURL(/saved=1/);
+          await page.goto(`${url}/admin/messages/settings`);
+          await submit('main form[action="/admin/messages/settings"] button[type="submit"]');
+          await page.waitForURL(/saved=1/);
+          await inspect("message-settings", device === "mobile");
+          done.push(`${device}: WhatsApp message waiting, marked as sent, message settings saved`);
+        }
         await page.goto(`${url}/admin/booking-setup`);
         await submit('main form[action="/admin/booking-setup"] button[type="submit"]');
         await page.waitForURL(/saved=1/);

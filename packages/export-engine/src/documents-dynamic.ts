@@ -15,15 +15,17 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
   // Two modules may use the same setting; it is listed once.
   const variables = [...new Map([...CORE_ENV, ...modules.flatMap((m) => m.envVars)].map((v) => [v.name, v])).values()].filter((v) => !v.secret);
   const permissions = modules.flatMap((m) => m.permissions);
+  const messages = has("notifications");
   const roleTable = [`| What | ${ROLES.join(" | ")} |`, `|---|${ROLES.map(() => "---|").join("")}`, ...permissions.map((p) => `| ${p.description} | ${ROLES.map((r) => (roleMay(modules, r, p.id) ? "yes" : "no")).join(" | ")} |`)];
   const features = [
     `- ${site.pages.length} pages (${pageCount} documents), languages: ${site.locales.list.join(", ")}`,
     "- Responsive layout for desktop, tablet and mobile; no scripts run in the visitor's browser",
-    "- Own small web server with a SQLite database; no external service or subscription",
+    messages ? "- Own small web server with a SQLite database; no subscription is needed to run it. Email and automatic WhatsApp use the business's own accounts, if it sets them up" : "- Own small web server with a SQLite database; no external service or subscription",
     "- Owner and staff sign-in at `/admin` (hashed passwords, expiring sessions, protection against forged requests and password guessing)",
     ...(has("enquiry-management") ? ["- Enquiry form on the contact page; enquiries are stored and listed in the admin area"] : []),
     ...(has("appointment-requests") ? ["- Appointment requests: visitors ask for a date and part of the day; staff confirm a time in the admin area"] : []),
     ...(has("appointment-booking") ? ["- Appointment booking: visitors take one of the free times and view or cancel it through a private link; staff run a list and a day and week calendar; working times, holidays and rules are set in the admin area"] : []),
+    ...(messages ? ["- Messages about bookings: by email through the business's own mail account, and by WhatsApp either by hand from a waiting list or automatically through Meta's official service (charged by Meta); reminders, retries and a log"] : []),
     ...(has("food-requests") ? ["- Table and order requests: visitors send them through the website; staff confirm or decline in the admin area"] : []),
     ...(has("admission-enquiries") ? ["- Admission enquiries: sent through the website; staff record the status, a follow-up date and a note"] : []),
     ...(has("travel-requests") ? ["- Booking, trip or ride requests with dates: sent through the website; staff confirm, decline, complete or cancel them"] : []),
@@ -40,6 +42,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
   const env = lines(
     "# Settings of the website server. Copy to website-source/.env and fill in what you need.",
     "# There are no passwords or keys in this file; accounts are created with a command.",
+    ...(messages ? ["# The mail and WhatsApp sign-ins are secrets: add them yourself on the server (see CUSTOMER_ADMIN_GUIDE.md)."] : []),
     ...variables.flatMap((v) => ["", `# ${v.description}`, `${v.requiredInProduction ? "# (required when the website is public)\n" : ""}${v.name}=${v.default}`]),
   );
 
@@ -127,7 +130,23 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             "",
             "**Bookings**: **waiting** shows what you still have to confirm. A new booking holds its time even before you confirm it. Open it to **Confirm**, **Decline**, **Cancel**, move it to another time or person, and after the day mark it **completed** or **Did not come**. **Calendar** shows a week or one day. **Add a booking** is for people who phone or walk in; you may book outside working hours, but never on top of another appointment.",
             "",
-            "The website sends **nothing** by itself: after confirming, moving or cancelling, use **Open WhatsApp with a message** or call. The visitor gets a private link when booking; only that link shows their appointment, and it cannot be recovered from the admin area. Do not write medical or other sensitive information anywhere in the admin area. Delete bookings you no longer need.",
+            `${messages ? "What is told to the visitor, and how, is described under **Messages** below; where a visitor asked for neither email nor WhatsApp, call them." : "The website sends **nothing** by itself: after confirming, moving or cancelling, use **Open WhatsApp with a message** or call."} The visitor gets a private link when booking; that link and the links sent by email show their appointment, and none can be looked up in the admin area. Do not write medical or other sensitive information anywhere in the admin area. Delete bookings you no longer need.`,
+            "",
+          ]
+        : []),
+      ...(messages
+        ? [
+            "## Messages",
+            "",
+            "A visitor gets an email only after giving an email address, and WhatsApp messages only after ticking the box for them. Under **Messages**, then **Message settings** (owner and manager), choose for each message **Email**, **WhatsApp**, both or neither, how many hours before an appointment the reminder goes, and where the business is told.",
+            "",
+            "**WhatsApp by hand (free, works at once):** waiting messages are listed under **Messages**. Press **Open WhatsApp**, check the text, press send in WhatsApp, then press **I have sent it**. Reminders appear there when their time comes, so look every day.",
+            "",
+            "**Email:** add these lines to `website-source/.env` on the server, with the values from the business's own mail account, then restart: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `MAIL_FROM`, and the sign-in in `SMTP_USER` and `SMTP_PASSWORD` (many providers want a separate app password). Then use **Send test email** and look in the spam folder too. For reliable delivery send from your own domain and set the SPF and DKIM records your mail provider gives you. Without `PUBLIC_ORIGIN` emails carry no private link.",
+            "",
+            "**Automatic WhatsApp (optional, Meta charges for delivered messages):** you need your own Meta business account with the WhatsApp Business Platform, a phone number registered there, a payment method, and each message template approved in the category Utility with the wording shown under **Message settings**. Put `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_TOKEN` into `.env` and restart. From then on WhatsApp messages are sent by the server. Check Meta's current prices and rules before you start. **sent** means WhatsApp accepted the message, not that it arrived.",
+            "",
+            "A message that fails is tried again several times, then shown as **failed** with the reason and a **Try again** button. Messages and reminders go only while the server is running. Keep the passwords and tokens only in `.env`; never send them to anybody.",
             "",
           ]
         : []),
@@ -245,12 +264,14 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "- A persistent local disk for the database (not network storage).",
       "- HTTPS with a reverse proxy; about 200 MB of memory is expected for a small website (not load tested).",
       "- Not suitable: static hosting, serverless functions.",
+      ...(messages ? ["- For email the server must be allowed to reach the mail server (usually port 587 or 465); for automatic WhatsApp, graph.facebook.com over HTTPS. Some hosts block mail ports."] : []),
     ),
     "documentation/KNOWN_LIMITATIONS.md": lines(
       "# Known limitations",
       "",
       ...(has("appointment-requests") ? ["- Appointments are requests confirmed by staff: no fixed time slots, doctor calendars, holiday list, automatic confirmation or reminders."] : []),
-      ...(has("appointment-booking") ? ["- Appointment booking: no automatic SMS, WhatsApp or email, reminders, payment or deposit, group or repeating appointments, waiting list or calendar connection (such as Google Calendar). The phone number is not verified, so a made-up booking is possible; limits per number and per network only slow this down. A visitor can cancel but not move an appointment online. Only services can be booked, not packages. All times are the business's own clock; in a time zone with daylight saving, check the days the clocks change."] : []),
+      ...(messages ? ["- Messages are sent for appointment bookings only; other forms send none. No SMS or marketing messages, no delivery or reading receipts, and replies are not collected by the website. Email addresses and phone numbers are not verified. WhatsApp templates exist for English and Hindi wording and must be approved by WhatsApp."] : []),
+      ...(has("appointment-booking") ? [`- Appointment booking: no ${messages ? "SMS," : "automatic SMS, WhatsApp or email, reminders,"} payment or deposit, group or repeating appointments, waiting list or calendar connection (such as Google Calendar). The phone number is not verified, so a made-up booking is possible; limits per number and per network only slow this down. A visitor can cancel but not move an appointment online. Only services can be booked, not packages. All times are the business's own clock; in a time zone with daylight saving, check the days the clocks change.`] : []),
       ...(has("food-requests") ? ["- Tables and orders are requests confirmed by staff: no seat or stock count, shopping cart, delivery address, order tracking or automatic confirmation."] : []),
       ...(has("travel-requests") ? ["- Booking requests only: no live availability, room, seat or vehicle inventory, fare or tariff calculation, channel manager, identity documents, cancellations by the visitor or reminders."] : []),
       ...(has("site-visits") ? ["- Site visits are requests confirmed by staff: no fixed slots, automatic confirmation, reminders, map, price search, booking amount, loan calculator or listing upload by outsiders. One picture per property."] : []),
@@ -260,7 +281,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(has("service-requests") ? ["- Service requests are followed by staff only: no customer-side status, automatic confirmation or reminders, staff app or sign-off, price estimate, invoice, payment, map, route planning, shipment tracking or photo upload. Listed areas are not checked against the address."] : []),
       ...(has("admission-enquiries") ? ["- Admission enquiries only: no application form, document upload, seat or fee management, student accounts or reminders."] : []),
       has("appointment-requests") || has("appointment-booking") || has("food-requests") || has("admission-enquiries") || has("travel-requests") || has("site-visits") || has("product-enquiries") || has("consultation-requests") || has("service-requests") || has("event-enquiries") ? "- No online payment." : "- No online booking, shopping cart or payments.",
-      "- No email or message notification when something arrives; look in the admin area regularly.",
+      messages ? "- Forms other than appointment booking send no notification; look in the admin area regularly." : "- No email or message notification when something arrives; look in the admin area regularly.",
       "- No password reset by email and no two-step sign-in; accounts are managed with commands on the server.",
       "- Pictures, page layout and design cannot be edited in the admin area. The admin area is in English only.",
       "- SQLite database, one server instance. PostgreSQL is not supported yet.",
@@ -280,7 +301,8 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "- [ ] Owner account created by the customer with their own password",
       "- [ ] Test enquiry sent and seen in the admin area",
       ...(has("appointment-requests") ? ["- [ ] Test appointment requested and confirmed; staff know that confirmations are not sent automatically", clinic ? "- [ ] Doctors' qualifications, registration numbers and timings confirmed by the customer" : "- [ ] Staff names, timings, services, prices, plans and class times confirmed by the customer"] : []),
-      ...(has("appointment-booking") ? ["- [ ] Working times, holidays, service lengths and the cancellation policy confirmed by the customer", "- [ ] Test appointment booked on a phone, confirmed, and cancelled through its private link; staff know that nothing is sent automatically", clinic ? "- [ ] Doctors' qualifications, registration numbers and timings confirmed by the customer" : "- [ ] Staff names, services, prices and plans confirmed by the customer"] : []),
+      ...(has("appointment-booking") ? ["- [ ] Working times, holidays, service lengths and the cancellation policy confirmed by the customer", `- [ ] Test appointment booked on a phone, confirmed, and cancelled through its private link${messages ? "" : "; staff know that nothing is sent automatically"}`, clinic ? "- [ ] Doctors' qualifications, registration numbers and timings confirmed by the customer" : "- [ ] Staff names, services, prices and plans confirmed by the customer"] : []),
+      ...(messages ? ["- [ ] Message choices and reminder time agreed with the customer; staff know where waiting WhatsApp messages are", "- [ ] If email is used: the customer entered the mail sign-in on the server, the test email arrived (also checked in spam)", "- [ ] If automatic WhatsApp is used: the customer's own Meta account, payment method and approved templates; one real message received on a phone", "- [ ] The privacy notice mentions messages by email and WhatsApp"] : []),
       ...(has("food-requests") ? ["- [ ] Test table or order request sent and confirmed; staff know that confirmations are not sent automatically"] : []),
       ...(site.content.menu.length ? ["- [ ] Dish names, prices and veg / non-veg / egg marks confirmed by the customer; FSSAI licence number shown where required"] : []),
       ...(has("admission-enquiries") ? ["- [ ] Test admission enquiry sent and followed up; course names, fees, batch dates, results and affiliations confirmed by the customer"] : []),

@@ -9,9 +9,10 @@ import { customerAccounts } from "./customer-accounts";
 import { enquiryManagement } from "./enquiry-management";
 import { eventEnquiries } from "./event-enquiries";
 import { foodRequests } from "./food-requests";
+import { notifications } from "./notifications";
 import { productEnquiries } from "./product-enquiries";
 import { serviceRequests } from "./service-requests";
 import { siteVisits } from "./site-visits";
 import { travelRequests } from "./travel-requests";
 
-export const serverModules: Record<string, ServerModule> = Object.fromEntries([customerAccounts, enquiryManagement, appointmentRequests, foodRequests, admissionEnquiries, travelRequests, siteVisits, productEnquiries, consultationRequests, serviceRequests, eventEnquiries, appointmentBooking, contentEditing].map((m) => [m.id, m]));
+export const serverModules: Record<string, ServerModule> = Object.fromEntries([customerAccounts, enquiryManagement, appointmentRequests, foodRequests, admissionEnquiries, travelRequests, siteVisits, productEnquiries, consultationRequests, serviceRequests, eventEnquiries, notifications, appointmentBooking, contentEditing].map((m) => [m.id, m]));
