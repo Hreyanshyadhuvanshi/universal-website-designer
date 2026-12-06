@@ -36,6 +36,12 @@ export interface BookingRow {
   locale: string;
   /** 1 when the person asked for WhatsApp messages */
   whatsapp: number;
+  /** "" no advance; due: held until it is paid; paid; expired: the time was released unpaid; void: cancelled before paying */
+  pay: "" | "due" | "paid" | "expired" | "void";
+  /** The advance in paise, 0 when none */
+  pay_amount: number;
+  /** While the advance is due: when the time is released, ms since 1970 */
+  hold_until: number;
 }
 
 /** The last ten digits, so that the same phone written two ways counts once. */
@@ -95,6 +101,8 @@ export interface NewBooking {
   key: string;
   locale: string;
   whatsapp: boolean;
+  /** An advance to be paid first: the time is held until `holdUntil` */
+  advance?: { amount: number; holdUntil: number };
 }
 
 /**
@@ -106,8 +114,8 @@ export async function takeTime(app: AppContext, booking: NewBooking, limit?: { m
   const until = booking.start + booking.minutes + booking.buffer;
   const key = phoneKey(booking.phone);
   const result = await app.db.run(
-    `INSERT INTO bookings (created_at, updated_at, name, phone, phone_key, email, service_id, service_name, person_id, person_name, date, start, minutes, until, status, source, key_digest, locale, whatsapp)
-     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+    `INSERT INTO bookings (created_at, updated_at, name, phone, phone_key, email, service_id, service_name, person_id, person_name, date, start, minutes, until, status, source, key_digest, locale, whatsapp, pay, pay_amount, hold_until)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
      WHERE ${FREE}${limit ? " AND (SELECT COUNT(*) FROM bookings WHERE phone_key = ? AND status IN ('pending', 'confirmed') AND date >= ?) < ?" : ""}`,
     now,
     now,
@@ -128,6 +136,9 @@ export async function takeTime(app: AppContext, booking: NewBooking, limit?: { m
     booking.key ? digest(booking.key) : "",
     booking.locale,
     booking.whatsapp ? 1 : 0,
+    booking.advance ? "due" : "",
+    booking.advance?.amount ?? 0,
+    booking.advance?.holdUntil ?? 0,
     ...freeValues(booking.personId, booking.date, booking.start, until, 0),
     ...(limit ? [key, limit.today, limit.most] : []),
   );

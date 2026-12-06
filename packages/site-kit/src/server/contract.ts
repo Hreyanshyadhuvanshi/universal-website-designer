@@ -38,9 +38,11 @@ export type EnvVarSpec = z.infer<typeof envVarSpecSchema>;
  * How a changing request is protected. The router enforces it, so a handler cannot forget:
  * origin — same-site request only (public forms);
  * preauth — origin plus a cookie/field token (the sign-in form);
- * session — origin plus the token of the signed-in session.
+ * session — origin plus the token of the signed-in session;
+ * signed — a public POST from another service (a payment provider): there is no Origin and no
+ * form, the handler gets the raw body and must check the sender's signature itself.
  */
-export const CSRF_MODES = ["none", "origin", "preauth", "session"] as const;
+export const CSRF_MODES = ["none", "origin", "preauth", "session", "signed"] as const;
 
 export const routeSpecSchema = z
   .object({
@@ -57,6 +59,7 @@ export const routeSpecSchema = z
     if (route.method === "POST" && route.csrf === "none") fail("a POST route needs CSRF protection");
     if (route.method === "POST" && route.access !== PUBLIC && route.csrf !== "session") fail("a protected POST route needs the session token");
     if (route.access === PUBLIC && route.csrf === "session") fail("a public route has no session token");
+    if (route.csrf === "signed" && route.access !== PUBLIC) fail("a signed route is called by another service, so it is public");
   });
 export type RouteSpec = z.infer<typeof routeSpecSchema>;
 
@@ -130,6 +133,42 @@ export interface Messenger {
   offers: (app: AppContext, source: string) => Promise<{ email: boolean; whatsapp: boolean }>;
 }
 
+/** What a module that takes payments tells the payments module about the thing being paid for. */
+export interface PaymentSource {
+  /** The admin page of the thing, and whether it is over (cancelled, released) so that money still held needs a decision */
+  about: (app: AppContext, ref: number) => Promise<{ label: string; path: string; over: boolean } | null>;
+  /** The full amount was received. "refused" when the thing can no longer be given (its time was released). */
+  paid: (app: AppContext, ref: number) => Promise<"accepted" | "refused">;
+  /** The payment link ended without payment */
+  lapsed: (app: AppContext, ref: number) => Promise<void>;
+  /** Where to send the visitor after paying, as an address of this website */
+  visitorPath: (app: AppContext, ref: number) => Promise<string>;
+}
+
+export interface PaymentAsk {
+  /** Smallest currency unit (paise) */
+  amount: number;
+  description: string;
+  customer: { name: string; phone: string };
+  /** The payment link stops working then, ms since 1970 */
+  expiresAt: number;
+}
+
+/** Implemented by the module that talks to a payment provider. */
+export interface Payer {
+  /** True when the server has an account of the business set up */
+  ready: (app: AppContext) => boolean;
+  currency: (app: AppContext) => string;
+  /** Ask for a payment. Throws when the provider cannot be reached or refuses. */
+  request: (app: AppContext, source: string, ref: number, ask: PaymentAsk) => Promise<void>;
+  /** The state of the payment for one thing, or null when there is none */
+  status: (app: AppContext, source: string, ref: number) => Promise<{ state: "created" | "paid" | "lapsed" | "attention" | "refunded"; url: string; amount: number; currency: string } | null>;
+  /** Ask the provider now and update what is known. Never throws. */
+  refresh: (app: AppContext, source: string, ref: number) => Promise<void>;
+  /** Ask the provider to stop accepting the payment. Never throws. */
+  cancel: (app: AppContext, source: string, ref: number) => Promise<void>;
+}
+
 export interface ServerModule {
   id: string;
   version: string;
@@ -152,7 +191,14 @@ export interface ServerModule {
   notices?: NoticeSource;
   /** Set by the module that sends messages */
   messenger?: Messenger;
+  /** Payments this module asks for: how to treat the result */
+  payments?: PaymentSource;
+  /** Set by the module that talks to the payment provider */
+  payer?: Payer;
 }
+
+/** The module that takes payments, if the website has one. */
+export const payerOf = (modules: ServerModule[]): Payer | undefined => modules.find((m) => m.payer)?.payer;
 
 /** The module that sends messages, if the website has one. */
 export const messengerOf = (modules: ServerModule[]): Messenger | undefined => modules.find((m) => m.messenger)?.messenger;

@@ -295,6 +295,9 @@ Personal data. No files, identity numbers or payment data are asked for. Kept un
 | staff_note | TEXT | staff only, up to 1000 characters |
 | locale | TEXT | language of the visitor |
 | whatsapp | INTEGER 0/1 | the visitor agreed to WhatsApp updates (migration 0002) |
+| pay | TEXT | payment state (migration 0003): empty (no advance), `due` (time held, waiting for payment), `paid`, `expired` (released unpaid) or `void` (cancelled before paying). A separate column because SQLite cannot change the `status` check. While `pay` is `due` the booking stays `pending` and cannot be confirmed by hand |
+| pay_amount | INTEGER | the advance in paise; 0 when none |
+| hold_until | INTEGER | when the hold is released (milliseconds): the deadline shown to the visitor plus 5 minutes of grace |
 
 ### booking_links
 digest (SHA-256 of a private key sent by email, primary key), booking_id (→ bookings, deleted with it), created_at. A new row for each email; any of them opens the booking's private page. The key itself is never stored.
@@ -303,6 +306,29 @@ digest (SHA-256 of a private key sent by email, primary key), booking_id (→ bo
 History of each booking: booking_id (deleted with it), at, user_id, who (`visitor` or `staff`), what.
 
 A booking is inserted or moved by one statement that writes only if no occupying booking of that person overlaps. No medical or payment data is stored. Kept until the owner deletes it.
+
+## payments
+
+### payments
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| source, ref | TEXT, INTEGER | which module and record the money is for (booking id); the module is asked what it is about, so nothing about the visitor is copied here |
+| reference | TEXT, unique | random, at most 32 characters, sent to Razorpay as `reference_id` |
+| amount, currency | INTEGER, TEXT | in paise (more than 0); `INR` unless `PAYMENT_CURRENCY` says otherwise |
+| gateway, gateway_id, url | TEXT | `razorpay`, the id of Razorpay's payment link, and its payment page address |
+| state | TEXT | `created`, `paid`, `lapsed` (not paid in time), `attention` (needs a person: money arrived for a time that is gone) or `refunded` |
+| applied | INTEGER 0/1 | the booking has been told |
+| decided | INTEGER 0/1 | a person decided about the money of a booking that is over |
+| return_digest | TEXT | SHA-256 of the private token in the return address; the token itself is not stored |
+| expires_at, paid_at | INTEGER | when the link stops working; when it was paid (0 until then) |
+| note | TEXT | reason (never a key) |
+
+### payment_events
+One row per webhook notice (event_id, primary key; received_at) so that a repeated notice is handled once. Rows older than 30 days are deleted. The notice itself is not kept.
+
+No card, bank or UPI data and no key is stored anywhere. Kept until the owner deletes it; payment rows are not deleted with a booking.
 
 ## notifications
 

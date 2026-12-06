@@ -16,7 +16,8 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | service-requests | available | 3 | yes | customer-accounts | service_requests |
 | event-enquiries | available | 3 | yes | customer-accounts | event_enquiries |
 | notifications | available | 5 | yes | customer-accounts | messages, message_settings |
-| appointment-booking | available | 5 | yes | customer-accounts, notifications | booking_setup, bookings, booking_events, booking_links |
+| payments | available | 6 | yes | customer-accounts | payments, payment_events |
+| appointment-booking | available | 5 | yes | customer-accounts, notifications, payments | booking_setup, bookings, booking_events, booking_links |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
@@ -398,11 +399,39 @@ Migrations: 0001_messages.sql.
 | WHATSAPP_API_URL | https://graph.facebook.com | Address of Meta's Graph API. |
 | MESSAGES_PER_ADDRESS_PER_DAY | 10 | Most messages sent to one visitor's address or number in a day. |
 
-### appointment-booking 1.1.0
+### payments 1.0.0
 
-Visitors book a free time with a service and, if wanted, a person, and view or cancel it through a private link. Staff have a list and a day and week calendar; they confirm, move, cancel and add bookings. The owner sets working times, service lengths, holidays and the cancellation policy. Staff approval by default, instant confirmation optional. With the notifications module it sends messages. No payment, group or repeating bookings, or calendar connection.
+Asks for an advance payment through the business's own Razorpay account: the visitor pays on Razorpay's own page, so no card or bank detail reaches the website. The payment service is always asked directly whether it was paid (a notice from Razorpay is optional and only triggers that check). Staff see payments and decide about money for something that was cancelled; refunds are made in the Razorpay dashboard and recorded here. Test keys work without real money; live keys need the business's own verified Razorpay account. No refund by the website, invoices, instalments, other payment services, or payment for a shop cart.
 
-Migrations: 0001_booking.sql, 0002_messages.sql.
+Migrations: 0001_payments.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| GET | /pay/return | public | none | The visitor returns from the payment page |
+| POST | /payments/razorpay/webhook | public | signed | Notice from Razorpay, accepted only with its signature |
+| GET | /admin/payments | payments.read | none | Payments asked for and received |
+| POST | /admin/payments/:id/check | payments.manage | session | Ask the payment service about one payment now |
+| POST | /admin/payments/:id/refunded | payments.manage | session | Record that a payment was refunded |
+| POST | /admin/payments/:id/kept | payments.manage | session | Record that money is kept, nothing more to do |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| payments.read | owner, manager, employee | See payments and money that needs a decision |
+| payments.manage | owner, manager | Check a payment with the payment service and record refunds and decisions |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| RAZORPAY_KEY_ID |  | The business's own Razorpay key id (rzp_test_… for trying, rzp_live_… for real money). Empty means no online payment is asked for. |
+| RAZORPAY_KEY_SECRET | (secret) | The matching key secret from the business's own Razorpay account. |
+| RAZORPAY_WEBHOOK_SECRET | (secret) | Optional: the secret of the webhook set up in Razorpay for https://<your address>/payments/razorpay/webhook. Without it payments are checked every minute instead. |
+| RAZORPAY_API_URL | https://api.razorpay.com | Address of Razorpay's API. |
+| PAYMENT_CURRENCY | INR | Three-letter currency code of the business's Razorpay account. |
+
+### appointment-booking 1.2.0
+
+Visitors book a free time with a service and, if wanted, a person, and view or cancel it through a private link. Staff have a list and a day and week calendar; they confirm, move, cancel and add bookings. The owner sets working times, service lengths, holidays and the cancellation policy. Staff approval by default, instant confirmation optional. With the notifications module it sends messages; with the payments module a service can ask for an advance first (the time is held while it is paid, kept when the payment service confirms it, and released if not). No group or repeating bookings, or calendar connection.
+
+Migrations: 0001_booking.sql, 0002_messages.sql, 0003_payments.sql.
 
 | Method | Path | Access | Protection | Purpose |
 |---|---|---|---|---|

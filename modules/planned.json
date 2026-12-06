@@ -153,8 +153,7 @@
     "status": "planned",
     "phase": 6,
     "modes": [
-      "ecommerce",
-      "booking"
+      "ecommerce"
     ],
     "dependencies": [
       "order-management"
@@ -162,7 +161,7 @@
     "requiredTables": [
       "payments"
     ],
-    "documentation": "Not implemented yet."
+    "documentation": "Not implemented yet for shop orders. Advance payment for bookings is the built module `payments`; payment for shop orders would build on it."
   },
   {
     "id": "shipping",

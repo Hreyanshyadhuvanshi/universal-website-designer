@@ -16,6 +16,10 @@ export interface AppRequest {
   id: number;
   query: URLSearchParams;
   form: URLSearchParams;
+  /** The body as sent, only on routes declared "signed" (for checking the sender's signature) */
+  raw: string;
+  /** Request headers, names in lower case */
+  headers: Record<string, string>;
   cookies: Record<string, string>;
   ip: string;
   /** True when visitors reach the site over https */
@@ -57,6 +61,19 @@ export const cookieName = (name: string, secure: boolean) => (secure ? `__Host-$
 
 export function setCookie(name: string, value: string, secure: boolean, maxAgeSeconds?: number): string {
   return [`${cookieName(name, secure)}=${value}`, "Path=/", "HttpOnly", "SameSite=Strict", ...(secure ? ["Secure"] : []), ...(maxAgeSeconds === undefined ? [] : [`Max-Age=${maxAgeSeconds}`])].join("; ");
+}
+
+/** The body exactly as sent, for a signature to be checked over it. */
+export async function readRaw(request: IncomingMessage, limit: number): Promise<string> {
+  if (Number(request.headers["content-length"] ?? 0) > limit) throw new HttpError(413, "The request is too large");
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += (chunk as Buffer).length;
+    if (size > limit) throw new HttpError(413, "The request is too large");
+    chunks.push(chunk as Buffer);
+  }
+  return Buffer.concat(chunks).toString("utf8");
 }
 
 export async function readForm(request: IncomingMessage, limit: number): Promise<URLSearchParams> {

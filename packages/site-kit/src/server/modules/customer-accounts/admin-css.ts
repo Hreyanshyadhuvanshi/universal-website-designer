@@ -55,6 +55,7 @@ form+form.panel,form.actions+form.panel{margin-top:1.5rem}
 .week label{min-width:0;grid-template-columns:minmax(0,1fr)}
 .week input:not([type=checkbox]),.week select{min-width:0}
 .week strong{grid-column:1/-1;overflow-wrap:anywhere}
+.week .money{grid-column:1/-1;display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));align-items:end}
 .message h3{margin:0;font-size:1.05rem;overflow-wrap:anywhere}
 .words{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f7;border-radius:.5rem;padding:.7rem .85rem;margin:.5rem 0}
 a.open{display:inline-block;font-weight:700}
@@ -64,6 +65,10 @@ a.open{display:inline-block;font-weight:700}
 .badge-message-failed{background:#fde2e2;color:#7f1d1d}
 .badge-message-waiting,.badge-message-sending{background:#fff1cc;color:#5c4400}
 .badge-message-skipped{background:#e8eaee;color:#333a45}
+.badge-payment-paid{background:#dcf3e3;color:#14532d}
+.badge-payment-attention{background:#fde2e2;color:#7f1d1d}
+.badge-payment-created{background:#fff1cc;color:#5c4400}
+.badge-payment-lapsed,.badge-payment-refunded{background:#e8eaee;color:#333a45}
 .closures label:nth-of-type(n+3){grid-column:1/-1}
 @media(min-width:44rem){.week>div{grid-template-columns:7rem repeat(4,minmax(0,1fr))}.week strong{grid-column:auto;padding-bottom:.6rem}.closures label:nth-of-type(n+3){grid-column:auto}}
 .checks{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem}

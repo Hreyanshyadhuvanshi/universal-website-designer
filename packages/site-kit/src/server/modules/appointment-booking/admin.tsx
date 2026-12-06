@@ -5,15 +5,16 @@ import { pick, ui } from "../../../i18n";
 import { type Booking, emailSchema, phoneSchema } from "../../../schema";
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
-import { messengerOf, roleMay, type Route } from "../../contract";
-import { addDays, formatMoment, isDate, isTime, oneLine } from "../../dates";
+import { messengerOf, payerOf, roleMay, type Route } from "../../contract";
+import { addDays, formatMoment, formatMoney, isDate, isTime, oneLine } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { noControls } from "../../security";
 import { adminPage, Csrf, Notice } from "../../views";
 import { formatDate, formatTime } from "./format";
 import { SOURCE } from "./notices";
+import { payBefore } from "./paying";
 import { channelsFor } from "./public";
-import { closedOn, freeTimes, hoursOn, moment, offerOf, peopleFor, toClock, toMinutes } from "./slots";
+import { closedOn, freeTimes, hoursOn, moment, offerOf, peopleFor, toClock, toMinutes, wallClock } from "./slots";
 import { type BookingRow, busyBetween, clockNow, history, loadSetup, OPEN, placeBooking, remember, setStatus, type Status, takeTime } from "./store";
 
 const PAGE_SIZE = 25;
@@ -28,7 +29,9 @@ const NEXT: Record<Status, [Status, string][]> = {
 const WORDS: Record<Status, string> = { pending: "waiting", confirmed: "confirmed", completed: "completed", missed: "did not come", declined: "declined", cancelled: "cancelled" };
 const GONE: readonly Status[] = ["declined", "cancelled"];
 
-const Badge = ({ status }: { status: Status }) => <span className={`badge badge-${status}`}>{WORDS[status]}</span>;
+const Badge = ({ status, pay = "" }: { status: Status; pay?: BookingRow["pay"] }) => (
+  <span className={`badge badge-${status}`}>{pay === "due" && status === "pending" ? "waiting for payment" : WORDS[status]}</span>
+);
 const span = (row: BookingRow) => `${formatTime(row.start)} – ${formatTime(row.start + row.minutes)}`;
 const nameOf = (app: AppContext, name: Parameters<typeof pick>[0]) => pick(name, app.website.current().locales.default, app.website.current().locales.default);
 /** The services that have a length, with the names the website shows now */
@@ -54,7 +57,7 @@ function Table({ rows, dated = true }: { rows: BookingRow[]; dated?: boolean }) 
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.id} className={r.status === "pending" ? "new" : undefined}>
+            <tr key={r.id} className={r.status === "pending" && r.pay !== "due" ? "new" : undefined}>
               <td>{dated ? `${formatDate(r.date)}, ${formatTime(r.start)}` : span(r)}</td>
               <td>
                 <a href={`/admin/appointment-bookings/${r.id}`}>{r.name}</a>
@@ -63,7 +66,7 @@ function Table({ rows, dated = true }: { rows: BookingRow[]; dated?: boolean }) 
               <td>{r.service_name}</td>
               <td>{r.person_name}</td>
               <td>
-                <Badge status={r.status} />
+                <Badge status={r.status} pay={r.pay} />
               </td>
             </tr>
           ))}
@@ -370,7 +373,8 @@ async function show(request: AppRequest, app: AppContext, options: { status?: nu
   const about = [service ? pick(service.name, row.locale, site.locales.default) : row.service_name, formatDate(row.date, row.locale), formatTime(row.start, row.locale)].join(", ");
   const opening = ui(row.locale, row.status === "confirmed" ? "bookWaConfirm" : GONE.includes(row.status) ? "bookWaCancel" : "askWaReply");
   const message = `${opening} ${about} — ${site.business.name}`;
-  const actions = NEXT[row.status].filter(([to]) => (to === "completed" || to === "missed" ? row.date <= today : GONE.includes(row.status) ? row.date >= today : true));
+  // A time that waits for its advance is confirmed by the payment, not by a person.
+  const actions = NEXT[row.status].filter(([to]) => !(row.pay === "due" && to === "confirmed") && (to === "completed" || to === "missed" ? row.date <= today : GONE.includes(row.status) ? row.date >= today : true));
   return adminPage(app, request, {
     title: `Booking of ${row.name}`,
     status: options.status,
@@ -395,8 +399,9 @@ async function show(request: AppRequest, app: AppContext, options: { status?: nu
         <div className="panel">
           <dl>
             <Fact label="Status">
-              <Badge status={row.status} />
+              <Badge status={row.status} pay={row.pay} />
             </Fact>
+            {row.pay ? <Fact label="Advance payment">{advanceText(app, row)}</Fact> : null}
             <Fact label="Day and time">
               {formatDate(row.date)}, {span(row)}
             </Fact>
@@ -494,11 +499,22 @@ async function show(request: AppRequest, app: AppContext, options: { status?: nu
 
 const changed = "This booking has changed in the meantime. Open it again.";
 
+/** What staff read about the advance of one booking */
+function advanceText(app: AppContext, row: BookingRow): string {
+  const money = formatMoney(row.pay_amount, payerOf(app.modules)?.currency(app) ?? "INR");
+  const zone = app.config.env.DISPLAY_TIME_ZONE ?? "Asia/Kolkata";
+  if (row.pay === "due") return `${money}, waiting. The time is held until ${formatTime(wallClock(zone, payBefore(row)).minutes)}; it is confirmed by the payment itself.`;
+  if (row.pay === "paid") return `${money} paid${row.status === "cancelled" || row.status === "declined" ? ". The booking is cancelled: decide about a refund under Payments" : ""}`;
+  if (row.pay === "expired") return `${money} was not paid in time; the time was released`;
+  return `${money} was never paid; cancelled before paying`;
+}
+
 async function change(request: AppRequest, app: AppContext): Promise<AppResponse> {
   const row = await find(app, request.id);
   const today = clockNow(app).date;
   const wanted = NEXT[row.status].find(([to]) => to === request.form.get("status"))?.[0];
   if (!wanted) throw new HttpError(409, changed);
+  if (row.pay === "due" && wanted === "confirmed") throw new HttpError(409, "This time is held until the advance is paid. It is confirmed when the payment arrives.");
   if ((wanted === "completed" || wanted === "missed") && row.date > today) throw new HttpError(409, "That day has not come yet");
   if (GONE.includes(row.status)) {
     // The time may have been given to somebody else since.
@@ -507,6 +523,11 @@ async function change(request: AppRequest, app: AppContext): Promise<AppResponse
   } else if (!(await setStatus(app, row, wanted))) throw new HttpError(409, changed);
   await remember(app, row.id, "staff", `marked ${WORDS[wanted]}`, request.session!.user.id);
   await audit(app.db, request.session!.user.id, "booking.status", `${row.id} ${wanted}`, app.now());
+  if (row.pay === "due" && GONE.includes(wanted)) {
+    // The visitor is no longer asked to pay.
+    await app.db.run("UPDATE bookings SET pay = 'void', hold_until = 0 WHERE id = ? AND pay = 'due'", row.id);
+    await payerOf(app.modules)?.cancel(app, SOURCE, row.id);
+  }
   // Marking a past visit completed or missed is the office's own record; nobody is written to.
   if (wanted === "confirmed" && row.status !== "completed" && row.status !== "missed") await messengerOf(app.modules)?.announce(app, SOURCE, "confirmed", row.id);
   if (GONE.includes(wanted)) await messengerOf(app.modules)?.announce(app, SOURCE, "cancelled", row.id);

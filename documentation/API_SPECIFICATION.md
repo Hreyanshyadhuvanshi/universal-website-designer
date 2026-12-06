@@ -45,6 +45,12 @@ HTML forms only (`application/x-www-form-urlencoded`), no JSON API, no scripts. 
 | `GET /admin/messages/settings`, `POST /admin/messages/settings` (`<module>.<kind>.email`, `<module>.<kind>.whatsapp`, `<module>.<kind>.template`, `reminderHours` 1–168, `businessEmail?`, `businessPhone?`) | choose messages, channels and WhatsApp template names (permission `messages.setup`) |
 | `POST /admin/messages/settings/test` (`to`) | one test email through the configured mail server; 5 an hour per user; 409 when email is not set up |
 | `POST /admin/messages/:id/done`, `/skip`, `/retry` | mark a hand-sent message sent, set it aside, or put a failed one back in line; 409 when it changed meanwhile |
+| `GET /pay/return` (`t` = the private return token) | asks Razorpay about the payment, then 303 to `/book/mine?key=…` with a fresh private booking key; 404 for an unknown token; 429 over 30 an hour per address. Only on websites with the payments module |
+| `POST /payments/razorpay/webhook` (raw JSON body, header `X-Razorpay-Signature`) | **signed** public route (no Origin, no form token): 200 after a valid signature (the website then asks Razorpay itself), 400 for a bad signature, 413 over 64 KB, 404 when no webhook secret is set |
+| `GET /admin/payments` | payment service state, "Needs a decision" and all payments (permission `payments.read`) |
+| `POST /admin/payments/:id/check`, `/refunded`, `/kept` | ask Razorpay again now; record that staff refunded the money in Razorpay; record that the money is kept (permission `payments.manage`; 409 when the payment changed meanwhile) |
+
+Outgoing calls of the payments module (never made while no Razorpay account is set up): `POST /v1/payment_links/` (create), `GET /v1/payment_links/:id` (fetch) and `POST /v1/payment_links/:id/cancel` to `RAZORPAY_API_URL` (default `https://api.razorpay.com`), with the key id and secret as basic authentication. The fetch and cancel paths are not confirmed from Razorpay's documentation (KNOWN_ISSUES 1v). `POST /book` is unchanged for the visitor; when the service has an advance the booking is held and the visitor is taken to `/book/mine?key=…`, which shows a **Pay now** link.
 | `GET /admin…` without a session | 303 to `/admin/login` |
 | `POST /admin…` without a session / permission / token | 401 / 403 / 403 |
 

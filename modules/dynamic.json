@@ -235,9 +235,26 @@
     "documentation": "Messages about bookings by email through the business's own mail account (SMTP) and by WhatsApp: by hand from a waiting list, or automatically through Meta's official WhatsApp Business Platform with the business's own account and approved templates (charged by Meta). Owner chooses messages and channels; visitors choose by giving an email address or ticking WhatsApp. Reminders, retries and a log. No SMS or marketing messages, no delivery receipts."
   },
   {
+    "id": "payments",
+    "name": "Online payments (advance)",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 6,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/payments/payments.test.ts"
+    ],
+    "documentation": "Asks for an advance payment through the business's own Razorpay account: the visitor pays on Razorpay's own page, so no card or bank detail reaches the website. The payment service is always asked directly whether it was paid (a notice from Razorpay is optional and only triggers that check). Staff see payments and decide about money for something that was cancelled; refunds are made in the Razorpay dashboard and recorded here. Test keys work without real money; live keys need the business's own verified Razorpay account. No refund by the website, invoices, instalments, other payment services, or payment for a shop cart."
+  },
+  {
     "id": "appointment-booking",
     "name": "Appointment booking",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "status": "available",
     "phase": 5,
     "modes": [
@@ -245,7 +262,8 @@
     ],
     "dependencies": [
       "customer-accounts",
-      "notifications"
+      "notifications",
+      "payments"
     ],
     "components": [
       "booking"
@@ -253,7 +271,7 @@
     "tests": [
       "packages/site-kit/src/server/modules/appointment-booking/booking.test.ts"
     ],
-    "documentation": "Visitors book a free time with a service and, if wanted, a person, and view or cancel it through a private link. Staff have a list and a day and week calendar; they confirm, move, cancel and add bookings. The owner sets working times, service lengths, holidays and the cancellation policy. Staff approval by default, instant confirmation optional. With the notifications module it sends messages. No payment, group or repeating bookings, or calendar connection."
+    "documentation": "Visitors book a free time with a service and, if wanted, a person, and view or cancel it through a private link. Staff have a list and a day and week calendar; they confirm, move, cancel and add bookings. The owner sets working times, service lengths, holidays and the cancellation policy. Staff approval by default, instant confirmation optional. With the notifications module it sends messages; with the payments module a service can ask for an advance first (the time is held while it is paid, kept when the payment service confirms it, and released if not). No group or repeating bookings, or calendar connection."
   },
   {
     "id": "content-editing",

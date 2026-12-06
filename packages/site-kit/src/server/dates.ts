@@ -21,3 +21,6 @@ export const isTime = (value: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
 
 export const formatDay = (date: string, locale = "en") => new Intl.DateTimeFormat(`${locale}-IN`, { dateStyle: "medium", timeZone: "UTC" }).format(Date.parse(`${date}T00:00:00Z`));
 export const formatMoment = (app: AppContext, at: number) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: app.config.env.DISPLAY_TIME_ZONE }).format(at);
+
+/** An amount held in the smallest unit (paise) as people read it, for example "₹500". */
+export const formatMoney = (amount: number, currency: string, locale = "en") => new Intl.NumberFormat(`${locale}-IN`, { style: "currency", currency, minimumFractionDigits: amount % 100 === 0 ? 0 : 2 }).format(amount / 100);

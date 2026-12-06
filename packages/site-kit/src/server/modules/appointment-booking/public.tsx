@@ -10,14 +10,15 @@ import { type Booking, emailSchema, phoneSchema, type SiteConfig } from "../../.
 import { bookable } from "../../../sections/booking";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
-import { messengerOf, PUBLIC, type Route } from "../../contract";
-import { addDays, isDate, isTime, oneLine } from "../../dates";
+import { messengerOf, PUBLIC, payerOf, type Route } from "../../contract";
+import { addDays, formatMoney, isDate, isTime, oneLine } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, newToken } from "../../security";
 import { busyPage, visitorPage } from "../../views";
 import { formatDate, formatTime, shortDate } from "./format";
 import { SOURCE } from "./notices";
-import { byLoad, freeTimes, moment, offerOf, type Offer, offers, peopleFor, type Person, toClock, toMinutes } from "./slots";
+import { advanceOf, describe, holdUntil, payBefore, release } from "./paying";
+import { byLoad, freeTimes, moment, offerOf, type Offer, offers, peopleFor, type Person, toClock, toMinutes, wallClock } from "./slots";
 import { type BookingRow, busyBetween, clockNow, loadSetup, OPEN, openForPhone, remember, setStatus, takeTime } from "./store";
 
 const HOUR = 3_600_000;
@@ -181,6 +182,8 @@ async function times(app: AppContext, locale: string, choice: Choice, asked: { d
   const service = site.content.services.find((s) => s.id === offer.service);
   const { values, errors } = problem;
   const channels = await channelsFor(app);
+  const payer = payerOf(app.modules);
+  const advance = payer?.ready(app) ? advanceOf(offer) : 0;
 
   return page(
     app,
@@ -260,7 +263,17 @@ async function times(app: AppContext, locale: string, choice: Choice, asked: { d
                   <div className="sr-only" aria-hidden="true">
                     <input name="company_url" tabIndex={-1} autoComplete="off" />
                   </div>
-                  <p>{ctx.ui(setup.mode === "instant" ? "bookInstantNote" : "bookApprovalNote")}</p>
+                  {advance && payer ? (
+                    <p>
+                      <strong>
+                        {ctx.ui("bookAdvance")}: {formatMoney(advance, payer.currency(app), ctx.locale)}
+                      </strong>
+                      <br />
+                      {ctx.ui("bookAdvanceNote")} {setup.holdMinutes} {ctx.ui("bookMinutes")}{ctx.locale === "hi" ? "।" : "."}
+                    </p>
+                  ) : (
+                    <p>{ctx.ui(setup.mode === "instant" ? "bookInstantNote" : "bookApprovalNote")}</p>
+                  )}
                   <Policy ctx={ctx} setup={setup} />
                   <label className="consent">
                     <input type="checkbox" name="consent" value="yes" required defaultChecked={values?.consent === "yes"} aria-invalid={errors?.consent ? true : undefined} />
@@ -268,7 +281,7 @@ async function times(app: AppContext, locale: string, choice: Choice, asked: { d
                   </label>
                   {problemOf(ctx, "consent", errors)}
                   <button className="btn btn-solid" type="submit">
-                    {ctx.ui("bookSend")}
+                    {ctx.ui(advance ? "bookPayGo" : "bookSend")}
                   </button>
                 </form>
               </div>
@@ -348,6 +361,10 @@ async function book(request: AppRequest, app: AppContext): Promise<AppResponse> 
   const key = newToken();
   const whatsapp = values.whatsapp === "yes" && (await channelsFor(app)).whatsapp;
   const service = site.content.services.find((s) => s.id === offer.service);
+  const payer = payerOf(app.modules);
+  // Without a payment account on the server, booking stays free, as it was.
+  const advance = payer?.ready(app) ? advanceOf(offer) : 0;
+  const until = holdUntil(now, setup.holdMinutes);
   // Where anyone will do, the next person is tried if the first was taken a moment ago.
   for (const id of byLoad(free, date, busy)) {
     const person = people.find((p) => p.id === id) as Person;
@@ -365,14 +382,29 @@ async function book(request: AppRequest, app: AppContext): Promise<AppResponse> 
         start: at,
         minutes: offer.minutes,
         buffer: offer.buffer,
-        status: setup.mode === "instant" ? "confirmed" : "pending",
+        // A time that waits for an advance is never confirmed before it is paid.
+        status: advance || setup.mode !== "instant" ? "pending" : "confirmed",
         source: "website",
         key,
         locale,
         whatsapp,
+        ...(advance ? { advance: { amount: advance, holdUntil: until } } : {}),
       },
       { most: rules.perPhone, today: period.first },
     );
+    if (booking && advance && payer) {
+      await remember(app, booking, "visitor", "time held while the advance is paid");
+      try {
+        await payer.request(app, SOURCE, booking, { amount: advance, description: describe(pick(service?.name, locale, site.locales.default), date, at, locale), customer: { name: parsed.data.name, phone: parsed.data.phone }, expiresAt: until });
+      } catch (error) {
+        app.log(`${new Date().toISOString()} booking: the payment could not be started: ${(error as Error).message}`);
+        const row = await app.db.get<BookingRow>("SELECT * FROM bookings WHERE id = ?", booking);
+        if (row) await release(app, row, "void", "the payment could not be started; the time was released");
+        return closedPage(app, locale, "bookPayFailed", 502);
+      }
+      await messengerOf(app.modules)?.announce(app, SOURCE, "payment-due", booking);
+      return redirect(`/book/mine?key=${key}&new=1&lang=${locale}`);
+    }
     if (booking) {
       await remember(app, booking, "visitor", "booked on the website");
       const messenger = messengerOf(app.modules);
@@ -398,13 +430,21 @@ function standing(app: AppContext, row: BookingRow, setup: Booking) {
   const present = moment(now.date, now.minutes);
   const over = moment(row.date, row.start + row.minutes) <= present;
   const open = OPEN.includes(row.status) && !over;
-  const title: UiKey = row.status === "cancelled" ? "bookCancelledTitle" : row.status === "declined" ? "bookDeclinedTitle" : !open ? "bookPastTitle" : row.status === "confirmed" ? "bookConfirmedTitle" : "bookPendingTitle";
-  return { title, open, mayCancel: open && present + setup.cancelHours * 60 < moment(row.date, row.start) };
+  const title: UiKey = row.status === "cancelled" ? "bookCancelledTitle" : row.status === "declined" ? "bookDeclinedTitle" : !open ? "bookPastTitle" : row.status === "confirmed" ? "bookConfirmedTitle" : row.pay === "due" ? "bookDueTitle" : "bookPendingTitle";
+  // A time that is only held for a payment can always be given up.
+  return { title, open, mayCancel: open && (row.pay === "due" || present + setup.cancelHours * 60 < moment(row.date, row.start)) };
 }
 
 async function mine(request: AppRequest, app: AppContext): Promise<AppResponse> {
   const key = request.query.get("key") ?? "";
-  const row = await mineOf(app, key);
+  let row = await mineOf(app, key);
+  const payer = payerOf(app.modules);
+  // The payment service is asked directly; the visitor's own word that they paid is not used.
+  if (row.pay === "due" && payer && (await hit(app.db, `pay-check:${row.id}`, 20, HOUR, app.now())).allowed) {
+    await payer.refresh(app, SOURCE, row.id);
+    row = await mineOf(app, key);
+  }
+  const payment = row.pay === "due" ? await payer?.status(app, SOURCE, row.id) : null;
   const site = app.website.current();
   const locale = language(site, request.query.get("lang") ?? row.locale);
   const { setup } = await loadSetup(app);
@@ -433,8 +473,32 @@ async function mine(request: AppRequest, app: AppContext): Promise<AppResponse> 
             <dt>{ctx.ui("yourName")}</dt>
             <dd>{row.name}</dd>
           </div>
+          {row.pay === "paid" && row.pay_amount && payer ? (
+            <div>
+              <dt>{ctx.ui("bookPayPaid")}</dt>
+              <dd>{formatMoney(row.pay_amount, payer.currency(app), ctx.locale)}</dd>
+            </div>
+          ) : null}
         </dl>
       </div>
+      {row.pay === "due" && row.status === "pending" && payment?.state === "created" ? (
+        <div className="box">
+          <p>
+            <strong>
+              {ctx.ui("bookAdvance")}: {formatMoney(row.pay_amount, payment.currency, ctx.locale)}
+            </strong>
+            <br />
+            {ctx.ui("bookPayBefore")} {formatTime(wallClock(app.config.env.DISPLAY_TIME_ZONE ?? "Asia/Kolkata", payBefore(row)).minutes, ctx.locale)}
+          </p>
+          <p>
+            <a className="btn btn-solid" href={payment.url} rel="noopener noreferrer">
+              {ctx.ui("bookPayNow")}
+            </a>
+          </p>
+          <p>{ctx.ui("bookPayWait")}</p>
+        </div>
+      ) : null}
+      {row.pay === "expired" ? <p>{ctx.ui("bookPayLate")}</p> : null}
       {open ? <p>{ctx.ui("bookKeep")}</p> : null}
       <Policy ctx={ctx} setup={setup} />
       {mayCancel ? (
@@ -471,7 +535,15 @@ async function cancel(request: AppRequest, app: AppContext): Promise<AppResponse
   const row = await mineOf(app, key);
   const { setup } = await loadSetup(app);
   if (request.form.get("confirm") !== "yes") throw new HttpError(400, "Tick the box to cancel");
-  if (!standing(app, row, setup).mayCancel || !(await setStatus(app, row, "cancelled"))) throw new HttpError(409, "This appointment can no longer be cancelled here. Please contact the business.");
+  const cannot = new HttpError(409, "This appointment can no longer be cancelled here. Please contact the business.");
+  if (!standing(app, row, setup).mayCancel) throw cannot;
+  if (row.pay === "due") {
+    // Only held for a payment: nobody was told about it, so nobody is told it ended.
+    if (!(await release(app, row, "void", "cancelled by the visitor before paying"))) throw cannot;
+    await payerOf(app.modules)?.cancel(app, SOURCE, row.id);
+    return redirect(`/book/mine?key=${encodeURIComponent(key)}&lang=${locale}`);
+  }
+  if (!(await setStatus(app, row, "cancelled"))) throw cannot;
   await remember(app, row.id, "visitor", "cancelled by the visitor");
   await messengerOf(app.modules)?.announce(app, SOURCE, "visitor-cancelled", row.id);
   return redirect(`/book/mine?key=${encodeURIComponent(key)}&lang=${locale}`);

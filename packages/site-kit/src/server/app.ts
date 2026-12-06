@@ -8,7 +8,7 @@ import { readSession } from "./accounts";
 import { type Config, envNumber } from "./config";
 import { checkModule, PUBLIC, type Route, roleMay, SIGNED_IN, type ServerModule } from "./contract";
 import type { Database } from "./db";
-import { type AppRequest, type AppResponse, cookieName, HttpError, parseCookies, readForm, redirect } from "./http";
+import { type AppRequest, type AppResponse, cookieName, HttpError, parseCookies, readForm, readRaw, redirect } from "./http";
 import { pendingMigrations } from "./migrate";
 import { sameToken } from "./security";
 import { openWebsite, type Website } from "./website";
@@ -153,7 +153,11 @@ export async function createApp(options: AppOptions): Promise<{ server: Server; 
     }
 
     let form = new URLSearchParams();
-    if (route.method === "POST") {
+    let raw = "";
+    if (route.method === "POST" && route.csrf === "signed") {
+      // Another service calls this: no Origin, no form. The handler checks the signature.
+      raw = await readRaw(request, route.maxBody ?? DEFAULT_BODY_LIMIT);
+    } else if (route.method === "POST") {
       const expected = config.publicOrigin || `http://${host}`;
       if (request.headers.origin !== expected) throw new HttpError(403, "This form can only be sent from the website itself");
       form = await readForm(request, route.maxBody ?? DEFAULT_BODY_LIMIT);
@@ -162,7 +166,8 @@ export async function createApp(options: AppOptions): Promise<{ server: Server; 
       if (route.csrf === "preauth" && !sameToken(token, cookies[cookieName("lcsrf", secure)] ?? "")) throw new HttpError(403, "This page has expired. Reload it and try again.");
     }
 
-    const appRequest: AppRequest = { method: route.method, path, id: match.id, query: url.searchParams, form, cookies, ip: clientIp(request), secure, session };
+    const headers = Object.fromEntries(Object.entries(request.headers).flatMap(([name, value]) => (typeof value === "string" ? [[name, value]] : [])));
+    const appRequest: AppRequest = { method: route.method, path, id: match.id, query: url.searchParams, form, raw, headers, cookies, ip: clientIp(request), secure, session };
     send(request, response, await route.handler(appRequest, app));
   }
 

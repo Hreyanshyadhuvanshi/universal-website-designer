@@ -7,7 +7,7 @@
 | 2 | Static factory: components, themes, 12 templates, export, clean-folder test | Working; see gaps below |
 | 3 | Backend, migrations, authentication, customer admin, CMS, enquiries, blog | Foundation done: database, migrations, sign-in, enquiries, basic content editing, verified export. Open: PostgreSQL, blog and page editing, media upload, account screens, notifications |
 | 4 | Visual editor (evaluate Puck first), autosave, undo/redo | Not started |
-| 5 | Appointment booking | Stage 1 done (free times, private link, staff calendar, working times). Stage 2 done (email and WhatsApp messages and reminders; real sending NOT TESTED). Stages 3–4 open |
+| 5 | Appointment booking | Stage 1 done (free times, private link, staff calendar, working times). Stage 2 done (email and WhatsApp messages and reminders; real sending NOT TESTED). Stage 3 done (online advance payment through the customer's own Razorpay account; real Razorpay NOT TESTED). Stage 4 open |
 | 6 | E-commerce, payments, invoices, quotations | Not started |
 | 7 | AI automation (optional providers) | Not started |
 | 8 | Delivery automation | Partly done with Phase 2 (QC, screenshots, ZIP, documents, deployment templates, backups) |
@@ -19,7 +19,7 @@ Foundation (done) → profession packs (clinic, salon, fitness, food, education,
 
 ## Booking: later stages (each starts only when the owner asks)
 2. Done 2026-12-06: email and WhatsApp messages and reminders (module `notifications`; mail through the business's own SMTP account, WhatsApp by hand or through the business's own Meta account). Real sending still to be tried with a real account.
-3. Online advance payment through the customer's own payment gateway account (needs the owner's approval; never through the agency's account).
+3. Done 2026-12-06: online advance payment (module `payments`; Razorpay payment link of the customer's own account, the time is held while paying, confirmed only when the server asks Razorpay; refunds by hand). Real Razorpay (test keys first) still to be tried; nothing was bought or connected.
 4. Hotel rooms by night, restaurant tables, class seats (to be decided).
 Also planned after stage 1: a documented interface that a future marketplace could use. A delivered website must keep working without it.
 

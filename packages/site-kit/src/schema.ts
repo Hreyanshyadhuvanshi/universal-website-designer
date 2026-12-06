@@ -201,8 +201,28 @@ export const bookingRulesSchema = z.object({
   daysAhead: z.number().int().min(1).max(180).default(30),
   /** The business's own words about cancelling; empty shows nothing */
   policy: textSchema.default(""),
+  /** How long a time is held while the advance payment is made (at least what the payment link needs) */
+  holdMinutes: z.number().int().min(15).max(60).default(20),
 });
-export const bookingOfferSchema = z.object({ service: idSchema, minutes: z.number().int().min(5).max(480), buffer: z.number().int().min(0).max(240).default(0) });
+export const bookingOfferBase = z.object({
+    service: idSchema,
+    minutes: z.number().int().min(5).max(480),
+    buffer: z.number().int().min(0).max(240).default(0),
+    /** Whole rupees, as the business states it; only used to work out a percentage */
+    price: z.number().int().min(0).max(10_000_000).default(0),
+    /** Whole rupees to pay in advance online. 0 means none. Not together with a percentage. */
+    advanceFixed: z.number().int().min(0).max(10_000_000).default(0),
+    /** Percent of the price to pay in advance online. Needs the price. */
+    advancePercent: z.number().int().min(0).max(100).default(0),
+});
+/** The rules about an advance, for a bookable service with or without its name */
+export const offerRules = (offer: { price: number; advanceFixed: number; advancePercent: number }, ctx: z.RefinementCtx) => {
+  const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+  if (offer.advanceFixed > 0 && offer.advancePercent > 0) fail("give an advance either as an amount or as a percentage, not both");
+  if (offer.advancePercent > 0 && offer.price < 1) fail("an advance as a percentage needs the price");
+  if (offer.advanceFixed > 0 && offer.price > 0 && offer.advanceFixed > offer.price) fail("the advance cannot be more than the price");
+};
+export const bookingOfferSchema = bookingOfferBase.superRefine(offerRules);
 export const bookingHoursSchema = z.object({ day: z.number().int().min(0).max(6), from: clockSchema, to: clockSchema });
 export const bookingClosedSchema = z.object({ from: calendarDaySchema, to: calendarDaySchema, person: z.string().default(""), note: z.string().max(200).default("") });
 export const bookingPersonSchema = z.object({

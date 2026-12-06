@@ -33,6 +33,8 @@ export interface Reply {
 export interface Options {
   method?: "GET" | "POST" | "HEAD";
   form?: Record<string, string> | URLSearchParams;
+  /** A body sent as it is (JSON from another service), with no Origin unless one is given */
+  raw?: string;
   headers?: Record<string, string>;
   /** null sends no Origin header at all */
   origin?: string | null;
@@ -43,12 +45,12 @@ export class Browser {
   constructor(readonly server: TestServer) {}
 
   async send(path: string, options: Options = {}): Promise<Reply> {
-    const method = options.method ?? (options.form ? "POST" : "GET");
-    const body = options.form ? new URLSearchParams(options.form).toString() : undefined;
-    const origin = options.origin === undefined ? this.server.origin : options.origin;
+    const method = options.method ?? (options.form || options.raw !== undefined ? "POST" : "GET");
+    const body = options.raw ?? (options.form ? new URLSearchParams(options.form).toString() : undefined);
+    const origin = options.origin === undefined ? (options.raw !== undefined ? null : this.server.origin) : options.origin;
     const headers: Record<string, string> = {
       ...(this.cookies.size && { cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ") }),
-      ...(body !== undefined && { "content-type": "application/x-www-form-urlencoded", "content-length": String(Buffer.byteLength(body)) }),
+      ...(body !== undefined && { "content-type": options.raw !== undefined ? "application/json" : "application/x-www-form-urlencoded", "content-length": String(Buffer.byteLength(body)) }),
       ...(method === "POST" && origin !== null && { origin }),
       ...options.headers,
     };

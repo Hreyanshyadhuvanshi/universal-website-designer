@@ -9,7 +9,8 @@ import {
   batchSchema,
   bookingClosedSchema,
   bookingHoursSchema,
-  bookingOfferSchema,
+  bookingOfferBase,
+  offerRules,
   bookingRulesSchema,
   classSchema,
   highlightSchema,
@@ -53,7 +54,7 @@ const product = productSchema.omit({ id: true }).extend({
 /** Booking times as the customer gives them: services and people are named, not numbered. */
 const booking = bookingRulesSchema
   .extend({
-    services: z.array(bookingOfferSchema.omit({ service: true }).extend({ name: z.string().trim().min(1, "a bookable service needs its name") }).strict()).default([]),
+    services: z.array(bookingOfferBase.omit({ service: true }).extend({ name: z.string().trim().min(1, "a bookable service needs its name") }).strict().superRefine(offerRules)).default([]),
     people: z.array(z.object({ name: textSchema, services: z.array(z.string().trim().min(1)).default([]), hours: z.array(bookingHoursSchema).default([]) }).strict()).default([]),
     closed: z.array(bookingClosedSchema).default([]),
   })

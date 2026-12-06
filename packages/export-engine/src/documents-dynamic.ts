@@ -16,6 +16,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
   const variables = [...new Map([...CORE_ENV, ...modules.flatMap((m) => m.envVars)].map((v) => [v.name, v])).values()].filter((v) => !v.secret);
   const permissions = modules.flatMap((m) => m.permissions);
   const messages = has("notifications");
+  const payments = has("payments");
   const roleTable = [`| What | ${ROLES.join(" | ")} |`, `|---|${ROLES.map(() => "---|").join("")}`, ...permissions.map((p) => `| ${p.description} | ${ROLES.map((r) => (roleMay(modules, r, p.id) ? "yes" : "no")).join(" | ")} |`)];
   const features = [
     `- ${site.pages.length} pages (${pageCount} documents), languages: ${site.locales.list.join(", ")}`,
@@ -25,6 +26,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     ...(has("enquiry-management") ? ["- Enquiry form on the contact page; enquiries are stored and listed in the admin area"] : []),
     ...(has("appointment-requests") ? ["- Appointment requests: visitors ask for a date and part of the day; staff confirm a time in the admin area"] : []),
     ...(has("appointment-booking") ? ["- Appointment booking: visitors take one of the free times and view or cancel it through a private link; staff run a list and a day and week calendar; working times, holidays and rules are set in the admin area"] : []),
+    ...(payments ? ["- Advance payment for a booking through the business's own Razorpay account: the visitor pays on Razorpay's page (no card or bank detail reaches this website), the time is held while paying and kept only when Razorpay confirms the payment"] : []),
     ...(messages ? ["- Messages about bookings: by email through the business's own mail account, and by WhatsApp either by hand from a waiting list or automatically through Meta's official service (charged by Meta); reminders, retries and a log"] : []),
     ...(has("food-requests") ? ["- Table and order requests: visitors send them through the website; staff confirm or decline in the admin area"] : []),
     ...(has("admission-enquiries") ? ["- Admission enquiries: sent through the website; staff record the status, a follow-up date and a note"] : []),
@@ -43,6 +45,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     "# Settings of the website server. Copy to website-source/.env and fill in what you need.",
     "# There are no passwords or keys in this file; accounts are created with a command.",
     ...(messages ? ["# The mail and WhatsApp sign-ins are secrets: add them yourself on the server (see CUSTOMER_ADMIN_GUIDE.md)."] : []),
+    ...(payments ? ["# The Razorpay key secret and webhook secret are secrets: add them yourself on the server, never in this file (see CUSTOMER_ADMIN_GUIDE.md)."] : []),
     ...variables.flatMap((v) => ["", `# ${v.description}`, `${v.requiredInProduction ? "# (required when the website is public)\n" : ""}${v.name}=${v.default}`]),
   );
 
@@ -147,6 +150,24 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             "**Automatic WhatsApp (optional, Meta charges for delivered messages):** you need your own Meta business account with the WhatsApp Business Platform, a phone number registered there, a payment method, and each message template approved in the category Utility with the wording shown under **Message settings**. Put `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_TOKEN` into `.env` and restart. From then on WhatsApp messages are sent by the server. Check Meta's current prices and rules before you start. **sent** means WhatsApp accepted the message, not that it arrived.",
             "",
             "A message that fails is tried again several times, then shown as **failed** with the reason and a **Try again** button. Messages and reminders go only while the server is running. Keep the passwords and tokens only in `.env`; never send them to anybody.",
+            "",
+          ]
+        : []),
+      ...(payments
+        ? [
+            "## Advance payments",
+            "",
+            "A service can ask for an advance before its time is kept. Under **Booking times** (owner and manager) give a service its **price** and either an **advance in rupees** or a **percentage** of the price (not both), and choose how many minutes a time is held while the visitor pays. A service with no advance books as before. Until the account below is set up, no advance is asked for.",
+            "",
+            "**What the visitor sees:** after choosing a time the visitor goes to Razorpay's own page and pays there; this website never sees a card, bank or UPI detail. The time is held while they pay. It is confirmed (or, with staff approval, waits for staff) only when Razorpay itself confirms the payment; what the visitor's browser says is never trusted. If the advance is not paid in time the time is given back automatically, and nobody is sent a message about it.",
+            "",
+            "**Setting it up (the business's own account, never the developer's):** the business needs its own Razorpay account with its business details verified (KYC). Razorpay charges the business a fee on every successful payment; read Razorpay's current pricing page first. Start with **test keys** (`rzp_test_…`, no real money): put `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` into `website-source/.env` on the server, set `PUBLIC_ORIGIN` to the website's `https://` address, and restart. The **Payments** screen then says *test mode*. Real money needs `rzp_live_…` keys and an `https://` address, and is switched on only after the customer and the developer have tried a test booking.",
+            "",
+            "**Optional notice from Razorpay:** in the Razorpay dashboard add a webhook to `<your address>/payments/razorpay/webhook` for the payment link events (paid, expired, cancelled), and put its secret into `RAZORPAY_WEBHOOK_SECRET`. A notice is only a reason for the website to ask Razorpay; without it every open payment is asked about once a minute, which also works.",
+            "",
+            "**Money for a booking that was cancelled:** the **Payments** screen lists these under *Needs a decision*, also when a payment arrived after the time had been given to somebody else. The website does not refund anything: refund in the Razorpay dashboard if the cancellation policy says so, then press **I have refunded it**, or **Keep it** if nothing is to be returned. Payment records are kept; they are not deleted automatically.",
+            "",
+            "Keep the key secret and the webhook secret only in `.env`; never send them to anybody, and change them in Razorpay if they were shown to someone.",
             "",
           ]
         : []),
@@ -265,13 +286,14 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "- HTTPS with a reverse proxy; about 200 MB of memory is expected for a small website (not load tested).",
       "- Not suitable: static hosting, serverless functions.",
       ...(messages ? ["- For email the server must be allowed to reach the mail server (usually port 587 or 465); for automatic WhatsApp, graph.facebook.com over HTTPS. Some hosts block mail ports."] : []),
+      ...(payments ? ["- For advance payments the server must reach api.razorpay.com over HTTPS, and Razorpay must reach the website's `https://` address (the visitor returns there; an optional notice arrives at `/payments/razorpay/webhook`)."] : []),
     ),
     "documentation/KNOWN_LIMITATIONS.md": lines(
       "# Known limitations",
       "",
       ...(has("appointment-requests") ? ["- Appointments are requests confirmed by staff: no fixed time slots, doctor calendars, holiday list, automatic confirmation or reminders."] : []),
       ...(messages ? ["- Messages are sent for appointment bookings only; other forms send none. No SMS or marketing messages, no delivery or reading receipts, and replies are not collected by the website. Email addresses and phone numbers are not verified. WhatsApp templates exist for English and Hindi wording and must be approved by WhatsApp."] : []),
-      ...(has("appointment-booking") ? [`- Appointment booking: no ${messages ? "SMS," : "automatic SMS, WhatsApp or email, reminders,"} payment or deposit, group or repeating appointments, waiting list or calendar connection (such as Google Calendar). The phone number is not verified, so a made-up booking is possible; limits per number and per network only slow this down. A visitor can cancel but not move an appointment online. Only services can be booked, not packages. All times are the business's own clock; in a time zone with daylight saving, check the days the clocks change.`] : []),
+      ...(has("appointment-booking") ? [`- Appointment booking: no ${messages ? "SMS," : "automatic SMS, WhatsApp or email, reminders,"} ${payments ? "refunds or deposits kept by the website, other payment services," : "payment or deposit,"} group or repeating appointments, waiting list or calendar connection (such as Google Calendar). The phone number is not verified, so a made-up booking is possible; limits per number and per network only slow this down. A visitor can cancel but not move an appointment online. Only services can be booked, not packages. All times are the business's own clock; in a time zone with daylight saving, check the days the clocks change.`] : []),
       ...(has("food-requests") ? ["- Tables and orders are requests confirmed by staff: no seat or stock count, shopping cart, delivery address, order tracking or automatic confirmation."] : []),
       ...(has("travel-requests") ? ["- Booking requests only: no live availability, room, seat or vehicle inventory, fare or tariff calculation, channel manager, identity documents, cancellations by the visitor or reminders."] : []),
       ...(has("site-visits") ? ["- Site visits are requests confirmed by staff: no fixed slots, automatic confirmation, reminders, map, price search, booking amount, loan calculator or listing upload by outsiders. One picture per property."] : []),
@@ -302,6 +324,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "- [ ] Test enquiry sent and seen in the admin area",
       ...(has("appointment-requests") ? ["- [ ] Test appointment requested and confirmed; staff know that confirmations are not sent automatically", clinic ? "- [ ] Doctors' qualifications, registration numbers and timings confirmed by the customer" : "- [ ] Staff names, timings, services, prices, plans and class times confirmed by the customer"] : []),
       ...(has("appointment-booking") ? ["- [ ] Working times, holidays, service lengths and the cancellation policy confirmed by the customer", `- [ ] Test appointment booked on a phone, confirmed, and cancelled through its private link${messages ? "" : "; staff know that nothing is sent automatically"}`, clinic ? "- [ ] Doctors' qualifications, registration numbers and timings confirmed by the customer" : "- [ ] Staff names, services, prices and plans confirmed by the customer"] : []),
+      ...(payments ? ["- [ ] Advance amounts agreed with the customer; the customer's own Razorpay account verified; a test booking paid with test keys, then a real small payment tried only with the customer's approval", "- [ ] Razorpay fees and the refund rule explained to the customer; staff know the Payments screen and where to refund", "- [ ] The privacy notice and terms mention the online advance payment and Razorpay"] : []),
       ...(messages ? ["- [ ] Message choices and reminder time agreed with the customer; staff know where waiting WhatsApp messages are", "- [ ] If email is used: the customer entered the mail sign-in on the server, the test email arrived (also checked in spam)", "- [ ] If automatic WhatsApp is used: the customer's own Meta account, payment method and approved templates; one real message received on a phone", "- [ ] The privacy notice mentions messages by email and WhatsApp"] : []),
       ...(has("food-requests") ? ["- [ ] Test table or order request sent and confirmed; staff know that confirmations are not sent automatically"] : []),
       ...(site.content.menu.length ? ["- [ ] Dish names, prices and veg / non-veg / egg marks confirmed by the customer; FSSAI licence number shown where required"] : []),

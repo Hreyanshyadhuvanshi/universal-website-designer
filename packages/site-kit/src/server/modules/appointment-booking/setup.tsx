@@ -7,7 +7,7 @@ import { LOCALE_NAMES, pick } from "../../../i18n";
 import { type Booking, BOOKING_MODES, bookingSchema, type LText, MAX_BOOKING_PEOPLE, MAX_RANGES_PER_DAY, type SiteConfig } from "../../../schema";
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
-import type { Route } from "../../contract";
+import { payerOf, type Route } from "../../contract";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { noControls } from "../../security";
 import { adminPage, Csrf, Notice } from "../../views";
@@ -50,7 +50,11 @@ function valuesOf(setup: Booking, site: SiteConfig): Values {
     values.set(`s.${offer.service}.on`, "yes");
     values.set(`s.${offer.service}.minutes`, String(offer.minutes));
     values.set(`s.${offer.service}.buffer`, String(offer.buffer));
+    values.set(`s.${offer.service}.price`, offer.price ? String(offer.price) : "");
+    values.set(`s.${offer.service}.advanceFixed`, offer.advanceFixed ? String(offer.advanceFixed) : "");
+    values.set(`s.${offer.service}.advancePercent`, offer.advancePercent ? String(offer.advancePercent) : "");
   }
+  values.set("holdMinutes", String(setup.holdMinutes));
   setup.people.forEach((person, i) => {
     values.set(`p${i}.id`, person.id);
     for (const locale of site.locales.list) values.set(`p${i}.name.${locale}`, inLanguage(person.name, locale, site));
@@ -104,7 +108,14 @@ function read(values: Values, current: Booking, site: SiteConfig): Read {
   const number = (name: string) => (clean(values.get(name)) === "" ? Number.NaN : Number(values.get(name)));
   const rules = Object.fromEntries(RULES.map(([key]) => [key, number(key)]));
 
-  const services = site.content.services.flatMap((s) => (values.get(`s.${s.id}.on`) === "yes" ? [{ service: s.id, minutes: number(`s.${s.id}.minutes`), buffer: clean(values.get(`s.${s.id}.buffer`)) ? number(`s.${s.id}.buffer`) : 0 }] : []));
+  // The advance boxes are on the screen only with a payments module; a box that was not sent keeps what was saved.
+  const whole = (name: string, kept: number) => (!values.has(name) ? kept : clean(values.get(name)) ? number(name) : 0);
+  const services = site.content.services.flatMap((s) => {
+    if (values.get(`s.${s.id}.on`) !== "yes") return [];
+    const kept = current.services.find((o) => o.service === s.id);
+    const money = { price: whole(`s.${s.id}.price`, kept?.price ?? 0), advanceFixed: whole(`s.${s.id}.advanceFixed`, kept?.advanceFixed ?? 0), advancePercent: whole(`s.${s.id}.advancePercent`, kept?.advancePercent ?? 0) };
+    return [{ service: s.id, minutes: number(`s.${s.id}.minutes`), buffer: clean(values.get(`s.${s.id}.buffer`)) ? number(`s.${s.id}.buffer`) : 0, ...money }];
+  });
   const known = new Set(site.content.services.map((s) => s.id));
 
   const taken = new Set(current.people.map((p) => p.id));
@@ -149,7 +160,8 @@ function read(values: Values, current: Booking, site: SiteConfig): Read {
   }
 
   const policy = text(localised(values, "policy", current.policy, site), 2000, "The cancellation policy");
-  const result = bookingSchema.safeParse({ mode: values.get("mode"), ...rules, policy, services, people, closed });
+  const holdMinutes = values.has("holdMinutes") ? number("holdMinutes") : current.holdMinutes;
+  const result = bookingSchema.safeParse({ mode: values.get("mode"), ...rules, holdMinutes, policy, services, people, closed });
   if (!result.success) errors.push(...explain(result.error, { services, people: people as Booking["people"] }, site));
   return errors.length || !result.success ? { errors: [...new Set(errors)] } : { setup: result.data, errors: [] };
 }
@@ -160,7 +172,12 @@ function explain(error: ZodError, sent: { services: { service: string }[]; peopl
   const person = (id: string) => word(sent.people.find((p) => p.id === id)?.name) || "a person";
   return error.issues.map((issue) => {
     const [part, index] = issue.path;
-    if (part === "services") return `${word(site.content.services.find((s) => s.id === sent.services[Number(index)]?.service)?.name)}: the length must be 5 to 480 minutes and the gap 0 to 240`;
+    if (part === "services") {
+      const name = word(site.content.services.find((s) => s.id === sent.services[Number(index)]?.service)?.name);
+      if (/advance|price/.test(issue.message)) return `${name}: ${issue.message}`;
+      return `${name}: the length must be 5 to 480 minutes and the gap 0 to 240; price and advance are whole numbers`;
+    }
+    if (part === "holdMinutes") return "The time a visit is held while the advance is paid: a whole number from 15 to 60";
     if (part === "people") return `${word(sent.people[Number(index)]?.name) || "A person"}: check the working times`;
     if (part === "closed") return "A closed period has a wrong date";
     const rule = RULES.find(([key]) => key === part);
@@ -177,6 +194,7 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
   const today = clockNow(app).date;
   const misplaced = await outOfPlace(app, setup, today);
   const locales = site.locales.list;
+  const paying = !!payerOf(app.modules);
   const word = (value: LText) => pick(value, site.locales.default, site.locales.default);
   const named = (label: string, locale: string) => (locales.length > 1 ? `${label} (${LOCALE_NAMES[locale] ?? locale})` : label);
   const people = count(values, "people", MAX_BOOKING_PEOPLE);
@@ -220,6 +238,12 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
                 <input type="number" name={key} required min={min} max={max} defaultValue={values.get(key) ?? ""} />
               </label>
             ))}
+            {paying ? (
+              <label>
+                Time a visit is held while the advance is paid (minutes)
+                <input type="number" name="holdMinutes" required min={15} max={60} defaultValue={values.get("holdMinutes") ?? ""} />
+              </label>
+            ) : null}
             <div className={locales.length > 1 ? "pair" : undefined}>
               {locales.map((l) => (
                 <label key={l} lang={l}>
@@ -247,6 +271,22 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
                     Gap after (minutes)
                     <input type="number" name={`s.${s.id}.buffer`} min={0} max={240} defaultValue={values.get(`s.${s.id}.buffer`) ?? ""} />
                   </label>
+                  {paying ? (
+                    <div className="money">
+                      <label>
+                        Price (₹, to work out a percentage)
+                        <input type="number" name={`s.${s.id}.price`} min={0} max={10000000} defaultValue={values.get(`s.${s.id}.price`) ?? ""} />
+                      </label>
+                      <label>
+                        Advance online (₹)
+                        <input type="number" name={`s.${s.id}.advanceFixed`} min={0} max={10000000} defaultValue={values.get(`s.${s.id}.advanceFixed`) ?? ""} />
+                      </label>
+                      <label>
+                        or advance (% of price)
+                        <input type="number" name={`s.${s.id}.advancePercent`} min={0} max={100} defaultValue={values.get(`s.${s.id}.advancePercent`) ?? ""} />
+                      </label>
+                    </div>
+                  ) : null}
                 </div>
               ))}
             </div>

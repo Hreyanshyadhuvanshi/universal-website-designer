@@ -5,9 +5,10 @@
  */
 import { pick, ui, type UiKey } from "../../../i18n";
 import type { AppContext } from "../../app";
-import type { Notice, NoticeKind, NoticeSource } from "../../contract";
+import { type Notice, type NoticeKind, type NoticeSource, payerOf } from "../../contract";
 import { addDays } from "../../dates";
 import { digest, newToken } from "../../security";
+import { formatMoney } from "../../dates";
 import { formatDate, formatTime } from "./format";
 import { moment, wallClock } from "./slots";
 import { type BookingRow, clockNow, loadSetup, OPEN } from "./store";
@@ -18,6 +19,7 @@ const visitor = (id: string, label: string, whatsapp: boolean, name: string, en:
 const business = (id: string, label: string, name: string, en: string, hi: string): NoticeKind => ({ id, label, audience: "business", defaults: { email: true, whatsapp: false }, template: { name, body: { en, hi } } });
 
 const KINDS: NoticeKind[] = [
+  visitor("payment-due", "Advance payment is due to keep the time", false, "booking_payment_due", "Hello, your time at {{1}} is held until you pay the advance: {{2}} on {{3}} at {{4}}. Please open the link in our email to pay.", "नमस्ते, {{1}} में आपका समय अग्रिम भुगतान तक रोका गया है: {{2}}, {{3}}, {{4}}। भुगतान के लिए हमारे email का link खोलें।"),
   visitor("received", "Booking received, not yet confirmed", false, "booking_received", "Hello, we received your booking at {{1}}: {{2}} on {{3}} at {{4}}. We will tell you when it is confirmed.", "नमस्ते, {{1}} में आपकी बुकिंग मिल गई है: {{2}}, {{3}}, {{4}}। पक्का होने पर हम बताएँगे।"),
   visitor("confirmed", "Appointment confirmed", true, "booking_confirmed", "Hello, your appointment at {{1}} is confirmed: {{2}} on {{3}} at {{4}}. If you cannot come, please tell us.", "नमस्ते, {{1}} में आपका अपॉइंटमेंट पक्का है: {{2}}, {{3}}, {{4}}। न आ सकें तो कृपया बताएँ।"),
   visitor("moved", "Appointment moved", true, "booking_moved", "Hello, your appointment at {{1}} has a new time: {{2}} on {{3}} at {{4}}. Please contact us if this does not suit you.", "नमस्ते, {{1}} में आपके अपॉइंटमेंट का समय बदला है: {{2}}, {{3}}, {{4}}। समय ठीक न हो तो हमसे संपर्क करें।"),
@@ -28,6 +30,7 @@ const KINDS: NoticeKind[] = [
 ];
 
 const WORDS: Record<string, { subject: UiKey; text: UiKey }> = {
+  "payment-due": { subject: "msgPaymentDueTitle", text: "msgPaymentDue" },
   received: { subject: "bookPendingTitle", text: "msgReceived" },
   confirmed: { subject: "bookConfirmedTitle", text: "msgConfirmed" },
   moved: { subject: "msgMovedTitle", text: "msgMoved" },
@@ -35,14 +38,17 @@ const WORDS: Record<string, { subject: UiKey; text: UiKey }> = {
   reminder: { subject: "msgReminderTitle", text: "msgReminder" },
 };
 
-const linkOf = (row: BookingRow) => ({ label: `${row.name}, ${formatDate(row.date)} ${formatTime(row.start)}`, path: `/admin/appointment-bookings/${row.id}` });
+export const linkOf = (row: BookingRow) => ({ label: `${row.name}, ${formatDate(row.date)} ${formatTime(row.start)}`, path: `/admin/appointment-bookings/${row.id}` });
 
 const find = (app: AppContext, id: number) => app.db.get<BookingRow>("SELECT * FROM bookings WHERE id = ?", id);
 
 /** Whether a message of this kind still says something true about the booking. */
 function applies(kind: string, row: BookingRow, over: boolean): boolean {
-  if (kind === "visitor-cancelled") return row.status === "cancelled";
+  // Cancelling a time that was only held for a payment is not news to anybody.
+  if (kind === "visitor-cancelled") return row.status === "cancelled" && (row.pay === "" || row.pay === "paid");
   if (over) return false;
+  if (kind === "payment-due") return row.status === "pending" && row.pay === "due";
+  if (row.pay === "due" && kind !== "cancelled") return false;
   if (kind === "received") return row.status === "pending";
   if (kind === "confirmed" || kind === "reminder") return row.status === "confirmed";
   if (kind === "cancelled") return row.status === "cancelled" || row.status === "declined";
@@ -71,6 +77,7 @@ async function compose(app: AppContext, kind: string, ref: number, channel: "ema
   const time = formatTime(row.start, locale);
   const about = linkOf(row);
   const origin = app.config.publicOrigin;
+  const payer = payerOf(app.modules);
 
   if (!forVisitor) {
     const lines = [known.label, "", `Name: ${row.name}`, `Phone: ${row.phone}`, `Service: ${service}`, `With: ${person}`, `When: ${date}, ${time} (${row.minutes} minutes)`, `Status: ${row.status === "pending" ? "waiting for confirmation" : row.status}`];
@@ -79,7 +86,11 @@ async function compose(app: AppContext, kind: string, ref: number, channel: "ema
   }
 
   const words = WORDS[kind] as (typeof WORDS)[string];
-  const lines = [ui(locale, words.text), ...(kind === "moved" && row.status === "pending" ? [ui(locale, "msgNotYet")] : []), "", `${ui(locale, "bookService")}: ${service}`, `${ui(locale, "bookPerson")}: ${person}`, `${ui(locale, "bookWhen")}: ${date}, ${time} · ${row.minutes} ${ui(locale, "bookMinutes")}`, ""];
+  const lines = [ui(locale, words.text), ...(kind === "moved" && row.status === "pending" ? [ui(locale, "msgNotYet")] : []), "", `${ui(locale, "bookService")}: ${service}`, `${ui(locale, "bookPerson")}: ${person}`, `${ui(locale, "bookWhen")}: ${date}, ${time} · ${row.minutes} ${ui(locale, "bookMinutes")}`];
+  const money = formatMoney(row.pay_amount, payer?.currency(app) ?? "INR", locale);
+  if (row.pay === "paid" && row.pay_amount) lines.push(`${ui(locale, "bookPayPaid")}: ${money}`);
+  if (kind === "payment-due") lines.push(`${ui(locale, "bookAdvance")}: ${money}`);
+  lines.push("");
   if (site.business.phone) lines.push(`${ui(locale, "msgQuestions")} ${site.business.phone}`);
   lines.push(site.business.name);
   return {

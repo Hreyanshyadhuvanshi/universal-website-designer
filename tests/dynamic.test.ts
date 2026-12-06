@@ -13,7 +13,7 @@ import { runModuleTests } from "@uwe/quality-engine/dynamic";
 import { moduleContractSchema, routeSpecSchema } from "@uwe/site-kit/server/contract";
 import { listMigrations } from "@uwe/site-kit/server/migrate";
 import { serverModules } from "@uwe/site-kit/server/modules/index";
-import { parseSite } from "@uwe/site-kit/schema";
+import { bookingSchema, parseSite } from "@uwe/site-kit/schema";
 import { unzipSync } from "fflate";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fullInput, tempData } from "./helpers";
@@ -52,6 +52,28 @@ describe("module contract", () => {
     expect(() => routeSpecSchema.parse({ ...route, method: "POST", access: "public", csrf: "none" })).toThrow(/CSRF/);
     expect(() => routeSpecSchema.parse({ ...route, method: "POST", access: "signed-in", csrf: "origin" })).toThrow(/session token/);
     expect(() => routeSpecSchema.parse({ ...route, method: "GET", access: "public", csrf: "origin" })).toThrow(/may not change/);
+  });
+
+  it("lets only a public route take a signed call from another service", () => {
+    const route = { path: "/payments/x/webhook", description: "x" };
+    expect(() => routeSpecSchema.parse({ ...route, method: "POST", access: "public", csrf: "signed" })).not.toThrow();
+    expect(() => routeSpecSchema.parse({ ...route, method: "POST", access: "payments.read", csrf: "signed" })).toThrow(/public/);
+    expect(() => routeSpecSchema.parse({ ...route, method: "GET", access: "public", csrf: "signed" })).toThrow(/may not change/);
+    const signed = Object.values(serverModules).flatMap((m) => m.routes.filter((r) => r.csrf === "signed").map((r) => `${m.id} ${r.method} ${r.path}`));
+    expect(signed).toEqual(["payments POST /payments/razorpay/webhook"]);
+  });
+
+  it("refuses an advance that cannot be worked out", () => {
+    const offer = { service: "cut", minutes: 30 };
+    const parse = (extra: object) => bookingSchema.safeParse({ services: [{ ...offer, ...extra }] });
+    expect(parse({}).success).toBe(true);
+    expect(parse({ price: 1000, advancePercent: 20 }).success).toBe(true);
+    expect(parse({ advanceFixed: 300 }).success).toBe(true);
+    expect(parse({ price: 1000, advanceFixed: 300, advancePercent: 20 }).success).toBe(false);
+    expect(parse({ advancePercent: 20 }).success).toBe(false);
+    expect(parse({ price: 200, advanceFixed: 300 }).success).toBe(false);
+    expect(bookingSchema.parse({}).holdMinutes).toBe(20);
+    expect(bookingSchema.safeParse({ holdMinutes: 10 }).success).toBe(false);
   });
 
   it("protects every admin route", () => {
@@ -743,6 +765,7 @@ describe("appointment booking", () => {
     const { id, site } = await make();
     expect(site.server?.modules).toContain("appointment-booking");
     expect(site.server?.modules).toContain("notifications");
+    expect(site.server?.modules).toContain("payments");
     expect(site.server?.modules).not.toContain("appointment-requests");
     expect(sections(site)).toContain("booking");
     expect(sections(site)).not.toContain("appointment");

@@ -95,7 +95,7 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
   // Random, used only inside the temporary verification folder.
   const secret = randomBytes(18).toString("base64url");
   // Nothing may leave the computer during verification, whatever is set on it.
-  const env: NodeJS.ProcessEnv = { ...baseEnv, DATABASE_FILE: database, PORT: "0", HOST: "127.0.0.1", PUBLIC_ORIGIN: "", SMTP_HOST: "", WHATSAPP_TOKEN: "", WHATSAPP_PHONE_NUMBER_ID: "" };
+  const env: NodeJS.ProcessEnv = { ...baseEnv, DATABASE_FILE: database, PORT: "0", HOST: "127.0.0.1", PUBLIC_ORIGIN: "", SMTP_HOST: "", WHATSAPP_TOKEN: "", WHATSAPP_PHONE_NUMBER_ID: "", RAZORPAY_KEY_ID: "", RAZORPAY_KEY_SECRET: "", RAZORPAY_WEBHOOK_SECRET: "" };
   const done: string[] = [];
   let server: ChildProcess | undefined;
   try {
@@ -224,6 +224,12 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
       if (page.includes('value="confirmed"')) expect((await get(`${booking}/status`, { _csrf: csrfOf(page), status: "confirmed" })).status === 303, "the booking must be confirmable");
       expect((await get("/admin/messages")).body.includes('href="https://wa.me/'), "a WhatsApp message must wait to be sent");
       done.push("message waiting for WhatsApp");
+    }
+    if (site.server.modules.includes("payments")) {
+      expect((await get("/admin/payments")).body.includes("Not set up"), "the payments screen must say that no payment account is set up");
+      // The notice address of the payment service is closed until its secret is set.
+      expect((await get("/payments/razorpay/webhook", {})).status === 404, "the notice address must stay closed until its secret is set");
+      done.push("payments screen");
     }
 
     const city = `Verified ${randomBytes(4).toString("hex")}`;

@@ -404,6 +404,13 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
           await inspect("message-settings", device === "mobile");
           done.push(`${device}: WhatsApp message waiting, marked as sent, message settings saved`);
         }
+        if (ids.includes("payments")) {
+          // No payment account is set up here, so booking stays free and the screen says so.
+          await page.goto(`${url}/admin/payments`);
+          if (!(await page.locator("main").textContent())?.includes("Not set up")) throw new Error("the payments screen does not say that payments are not set up");
+          await inspect("payments", device === "mobile");
+          done.push(`${device}: payments screen opened`);
+        }
         await page.goto(`${url}/admin/booking-setup`);
         await submit('main form[action="/admin/booking-setup"] button[type="submit"]');
         await page.waitForURL(/saved=1/);
