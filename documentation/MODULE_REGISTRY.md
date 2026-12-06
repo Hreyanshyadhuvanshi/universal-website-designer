@@ -18,6 +18,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | notifications | available | 5 | yes | customer-accounts | messages, message_settings |
 | payments | available | 6 | yes | customer-accounts | payments, payment_events |
 | appointment-booking | available | 5 | yes | customer-accounts, notifications, payments | booking_setup, bookings, booking_events, booking_links |
+| class-seats | available | 5 | yes | customer-accounts, notifications, payments | seat_setup, seat_bookings, seat_events, seat_links |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
@@ -466,6 +467,45 @@ Migrations: 0001_booking.sql, 0002_messages.sql, 0003_payments.sql.
 | BOOKING_TOTAL_PER_HOUR | 200 | Most bookings accepted from everyone in an hour. |
 | BOOKING_MAX_PER_PHONE | 3 | Most open appointments one phone number may hold at a time through the website. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone of the business: working times and booked times are read in it. |
+
+### class-seats 1.0.0
+
+Visitors book seats in the classes of the timetable: they choose a day, a class and how many seats, and view or cancel the booking through a private link. A class is held every week on set days or once on one day, has a number of seats, and can never be sold beyond them (the seats are counted by the statement that writes the booking). Staff see each day's classes with who is coming, confirm, move, mark attended or cancel, and add bookings taken by phone. The owner sets classes, seats, prices, holidays and the cancellation policy. Staff approval or instant confirmation. With the notifications module it sends messages and reminders; with the payments module a class can ask for an advance for each seat first (the seats are held while it is paid, kept when the payment service confirms it, and released if not). No waiting list, passes or memberships, repeating bookings or calendar connection.
+
+Migrations: 0001_seats.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| GET | /seats | public | none | Choose a day and a class, then take seats |
+| POST | /seats/book | public | origin | Book seats in a class |
+| GET | /seats/mine | public | none | One booking, through its private address |
+| POST | /seats/cancel | public | origin | Cancel a booking through its private address |
+| GET | /admin/class-seats | seats.read | none | List of class bookings |
+| GET | /admin/class-seats/sessions | seats.read | none | The classes of one day with their seats and who is coming |
+| GET | /admin/class-seats/new | seats.update | none | Form to add a class booking |
+| POST | /admin/class-seats/new | seats.update | session | Add a class booking taken by staff |
+| GET | /admin/class-seats/:id | seats.read | none | One class booking and its history |
+| POST | /admin/class-seats/:id/status | seats.update | session | Confirm, decline, mark attended, cancel or restore |
+| POST | /admin/class-seats/:id/move | seats.update | session | Move to another class or day |
+| POST | /admin/class-seats/:id/note | seats.update | session | Save the private note |
+| POST | /admin/class-seats/:id/delete | seats.delete | session | Delete a class booking |
+| GET | /admin/class-seat-setup | seats.setup | none | Class times, seats, prices and holidays |
+| POST | /admin/class-seat-setup | seats.setup | session | Save the class settings |
+| POST | /admin/class-seat-setup/reset | seats.setup | session | Return to the delivered class settings |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| seats.read | owner, manager, employee | See class bookings and who is coming |
+| seats.update | owner, manager, employee | Add, confirm, move, mark attended or cancel class bookings |
+| seats.setup | owner, manager | Set classes, seats, prices, holidays and booking rules |
+| seats.delete | owner | Delete class bookings permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| SEATS_LIMIT_PER_HOUR | 5 | Most class bookings accepted from one network address in an hour. |
+| SEATS_TOTAL_PER_HOUR | 200 | Most class bookings accepted from everyone in an hour. |
+| SEATS_MAX_PER_PHONE | 3 | Most open class bookings one phone number may hold at a time through the website. |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone of the business: class times are read in it. |
 
 ### content-editing 1.0.0
 
