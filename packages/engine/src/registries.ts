@@ -88,6 +88,8 @@ export const packSchema = z.object({
   seats: z.boolean().default(false),
   /** True when the pack's table request can book tables on a dynamic website (the table-bookings module) */
   tables: z.boolean().default(false),
+  /** True when the pack's stay request can book rooms by the night on a dynamic website (the room-bookings module) */
+  rooms: z.boolean().default(false),
 });
 export type Pack = z.infer<typeof packSchema>;
 

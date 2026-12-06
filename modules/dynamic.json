@@ -318,6 +318,28 @@
     "documentation": "Visitors book a table: they say how many guests, choose a day and a time, and view or cancel the booking through a private link. The smallest free table that holds the party is kept for the length of a stay, and a table can never be given to two parties at once (the table is taken by the statement that writes the booking). Staff see the plan of each day with the guests expected, confirm, move, mark arrived or cancel, and add bookings taken by phone. The owner sets the tables (seats and how many of each), booking times for each weekday, the length of a stay, closed days and the cancellation policy. Staff approval or instant confirmation. With the notifications module it sends messages and reminders; with the payments module an advance for the booking, or for each guest, can be asked first (the table is held while it is paid, kept when the payment service confirms it, and released if not). No waiting list, table layout or joining of tables, repeating bookings, or calendar connection."
   },
   {
+    "id": "room-bookings",
+    "name": "Room bookings",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 5,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts",
+      "notifications",
+      "payments"
+    ],
+    "components": [
+      "travelrequest"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/room-bookings/rooms.test.ts"
+    ],
+    "documentation": "Visitors book a room for a number of nights: they choose check-in and check-out dates and the number of guests, pick one of the kinds of room that are free for those nights (with the price of a night and of the stay when the business entered a price), and view or cancel the booking through a private link. A room is kept from the night of check-in up to the morning of check-out and can never be given to two stays whose nights overlap (the room is taken by the statement that writes the booking); two stays can follow each other in the same room on the same day. Staff see the arrivals, guests staying and departures of each day with the rooms free, confirm, move, mark stayed or cancel, and add bookings taken by phone. The owner sets the kinds of room (guests, how many, price of a night), the notice, the fewest and most nights, check-in and check-out times, closed nights for all rooms or one kind, and the cancellation policy. Staff approval or instant confirmation. With the notifications module it sends messages and reminders; with the payments module a kind of room can ask for an advance first, as an amount or a percentage of the price of the stay (the room is held while it is paid, kept when the payment service confirms it, and released if not). One booking holds one room. No channel manager or connection to booking websites, calendar connection, seasonal prices, taxes, meals or extras, waiting list, joining of rooms, repeating bookings or refunds."
+  },
+  {
     "id": "content-editing",
     "name": "Basic content editing",
     "version": "1.0.0",

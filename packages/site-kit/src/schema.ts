@@ -369,6 +369,62 @@ export const tablesSchema = tablesBase.superRefine((tables, ctx) => {
 export type Tables = z.infer<typeof tablesSchema>;
 export type TableKind = z.infer<typeof tableKindSchema>;
 
+export const ROOM_MODES = BOOKING_MODES;
+export const MAX_ROOM_TYPES = 20;
+/** A kind of room, such as "Deluxe room": how many guests it holds, how many such rooms there are, and the price of a night */
+export const roomTypeBase = z.object({
+  id: idSchema,
+  name: textSchema,
+  /** Most guests one such room holds */
+  guests: z.number().int().min(1).max(20),
+  /** How many such rooms there are */
+  count: z.number().int().min(1).max(200).default(1),
+  /** Whole rupees for one night; 0 means no price is shown and no percentage can be worked out */
+  price: z.number().int().min(0).max(10_000_000).default(0),
+  /** Whole rupees to pay in advance for the booking, or a percentage of the price of the whole stay; never both */
+  advanceFixed: z.number().int().min(0).max(10_000_000).default(0),
+  advancePercent: z.number().int().min(0).max(100).default(0),
+});
+export const roomTypeRules = (room: { price: number; advanceFixed: number; advancePercent: number }, ctx: z.RefinementCtx) => {
+  const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+  if (room.advanceFixed > 0 && room.advancePercent > 0) fail("give an advance either as an amount or as a percentage, not both");
+  if (room.advancePercent > 0 && room.price < 1) fail("an advance as a percentage needs the price of a night");
+};
+export const roomTypeSchema = roomTypeBase.superRefine(roomTypeRules);
+/** Nights a room is not offered: every room, or one kind of room */
+export const roomClosedSchema = z.object({ from: calendarDaySchema, to: calendarDaySchema, room: z.string().default(""), note: z.string().max(200).default("") });
+export const roomsBase = z.object({
+  /** approval: a room is held until staff confirm it. instant: it is confirmed at once. */
+  mode: z.enum(ROOM_MODES).default("approval"),
+  /** The first night that can be booked online is this many days from today (0 is tonight) */
+  noticeDays: z.number().int().min(0).max(30).default(1),
+  /** A visitor can cancel online until this many days before the first night (0 is until that day) */
+  cancelDays: z.number().int().min(0).max(60).default(2),
+  /** How far ahead the first night can be */
+  daysAhead: z.number().int().min(1).max(365).default(180),
+  minNights: z.number().int().min(1).max(30).default(1),
+  maxNights: z.number().int().min(1).max(60).default(14),
+  policy: textSchema.default(""),
+  /** When guests may arrive and must leave, in the business's own words; shown only when given */
+  checkInTime: textSchema.default(""),
+  checkOutTime: textSchema.default(""),
+  holdMinutes: z.number().int().min(15).max(60).default(20),
+  rooms: z.array(roomTypeBase.superRefine(roomTypeRules)).max(MAX_ROOM_TYPES).default([]),
+  closed: z.array(roomClosedSchema).max(200).default([]),
+});
+export const roomsSchema = roomsBase.superRefine((rooms, ctx) => {
+  const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+  const ids = rooms.rooms.map((r) => r.id);
+  if (new Set(ids).size !== ids.length) fail("two kinds of room have the same id");
+  if (rooms.maxNights < rooms.minNights) fail("the most nights cannot be fewer than the fewest");
+  for (const closed of rooms.closed) {
+    if (closed.to < closed.from) fail("a closed period must not end before it starts");
+    if (closed.room && !ids.includes(closed.room)) fail(`a closed period names a room that is not listed: ${closed.room}`);
+  }
+});
+export type Rooms = z.infer<typeof roomsSchema>;
+export type RoomType = z.infer<typeof roomTypeBase>;
+
 export const contentSchema = z.object({
   services: z.array(serviceSchema).default([]),
   products: z.array(productSchema).default([]),
@@ -468,7 +524,7 @@ export const pageSchema = z.object({
 export type Page = z.infer<typeof pageSchema>;
 
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "event-enquiry", "book", "pay", "seats", "tables", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "event-enquiry", "book", "pay", "seats", "tables", "rooms", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -497,6 +553,7 @@ export const siteSchema = z
     seats: seatsSchema.optional(),
     /** Present only on websites that book restaurant tables. The owner can change it in the admin area. */
     tables: tablesSchema.optional(),
+    rooms: roomsSchema.optional(),
     pages: z.array(pageSchema).min(1),
   })
   .superRefine((site, ctx) => {
@@ -560,6 +617,9 @@ export const siteSchema = z
       }
       if (site.server.modules.includes("table-bookings") && !site.pages.some((p) => p.sections.some((s) => s.type === "foodrequest" && s.variant === "table"))) {
         fail("table booking needs a page with a table request section");
+      }
+      if (site.server.modules.includes("room-bookings") && !site.pages.some((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === "stay"))) {
+        fail("room booking needs a page with a stay request section");
       }
       if (site.server.modules.includes("appointment-booking") && !site.pages.some((p) => p.sections.some((s) => s.type === "booking"))) {
         fail("appointment booking needs a page with a booking section");

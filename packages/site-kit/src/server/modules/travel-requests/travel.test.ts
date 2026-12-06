@@ -24,6 +24,7 @@ beforeEach(async () => {
 const language: string = siteConfig().locales.default;
 const offered = travelKinds(siteConfig());
 const kind = offered[0] as TravelKind;
+const booksRooms = !!siteConfig().server?.modules.includes("room-bookings") && (siteConfig().rooms?.rooms.length ?? 0) > 0;
 const base = { name: "Test Visitor", phone: "+91 00000 00000", email: "", choice: "", date: "2026-12-10", consent: "yes", locale: language, company_url: "", note: "First line\r\nsecond line" };
 const FORMS: Record<TravelKind, Record<string, string>> = {
   stay: { ...base, kind: "stay", endDate: "2026-12-13", people: "2", children: "1", rooms: "1" },
@@ -70,6 +71,11 @@ describe("public form", () => {
     for (const wanted of offered) {
       const page = await site.browser().send(pageOf(wanted));
       assert.equal(page.status, 200);
+      // Where rooms are booked on their own pages, the stay section leads there instead of holding a form.
+      if (wanted === "stay" && booksRooms) {
+        assert.match(page.body, /<form class="roomlink" action="(\.\.\/)*rooms" method="get">/);
+        continue;
+      }
       assert.match(page.body, /<form action="(\.\.\/)*travel-request" method="post">/);
       assert.ok(page.body.includes(ui(language, ({ stay: "travelStayNote", tour: "travelTourNote", ride: "travelRideNote" } as const)[wanted])));
       assert.ok(!/name="(aadhaar|passport|idproof|card|dob)/i.test(page.body));

@@ -6,6 +6,7 @@
   "dynamicModules": [
     "travel-requests"
   ],
+  "rooms": true,
   "cta": {
     "label": {
       "en": "Booking request",

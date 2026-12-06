@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { api, readUpload } from "./api";
-import { type BookingText, formatBooking, formatSeats, formatTables, formatList, formatMenu, fromText, type ListKey, listReplaced, parseBooking, parseList, parseMenu, parseSeats, parseTables, type SeatsText, type TablesText, toText } from "./form";
+import { type BookingText, formatBooking, formatSeats, formatTables, formatRooms, formatList, formatMenu, fromText, type ListKey, listReplaced, parseBooking, parseList, parseMenu, parseRooms, parseSeats, parseTables, type RoomsText, type SeatsText, type TablesText, toText } from "./form";
 
 const LIST_FIELDS: [ListKey, string, string][] = [
   ["services", "Services", "Name | short summary | price | duration | image file | price list heading (such as Hair) | how many it is for (rooms, cars) | included point; next point | document to keep ready; next document"],
@@ -31,6 +31,17 @@ const TABLE_FIELDS: [keyof TablesText, string, string][] = [
   ["hours", "When tables can be booked", "days (Mon-Sun or Mon, Wed) | first-latest arrival, e.g. 12:00-14:30, 19:00-21:30 (up to two ranges)"],
   ["closed", "Days with no bookings", "first day (2026-12-25) | last day (empty: one day) | note for staff"],
 ];
+const ROOM_FIELDS: [keyof RoomsText, string, string][] = [
+  ["rooms", "Kinds of room", "Name | guests one room holds | how many such rooms | price of a night in rupees | advance (rupees, or 50% of the stay)"],
+  ["closed", "Nights with no bookings", "first night (2026-12-25) | last night (empty: one night) | kind of room (empty: all rooms) | note for staff"],
+];
+const ROOM_RULES = [
+  ["noticeDays", "Earliest check-in, days from today (0 is today)", 1],
+  ["cancelDays", "Online cancelling ends this many days before check-in", 2],
+  ["daysAhead", "Days ahead that can be booked", 180],
+  ["minNights", "Fewest nights in one booking", 1],
+  ["maxNights", "Most nights in one booking", 14],
+] as const;
 const TABLE_RULES = [
   ["stayMinutes", "How long a party keeps its table (minutes)", 90],
   ["stepMinutes", "Offer a time every (minutes)", 30],
@@ -66,6 +77,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
   const [bookingText, setBookingText] = useState<BookingText>(() => formatBooking(initial?.booking));
   const [seatsText, setSeatsText] = useState<SeatsText>(() => formatSeats(initial?.seats));
   const [tablesText, setTablesText] = useState<TablesText>(() => formatTables(initial?.tables));
+  const [roomsText, setRoomsText] = useState<RoomsText>(() => formatRooms(initial?.rooms));
   const [files, setFiles] = useState<Record<string, File[]>>({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -80,6 +92,8 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
   const setSeatRule = (key: string, value: unknown) => set("seats", { ...data.seats, [key]: value });
   const canTable = Boolean(pack?.tables) && data.mode === "dynamic";
   const setTableRule = (key: string, value: unknown) => set("tables", { ...data.tables, [key]: value });
+  const canRoom = Boolean(pack?.rooms) && data.mode === "dynamic";
+  const setRoomRule = (key: string, value: unknown) => set("rooms", { ...data.rooms, [key]: value });
   const templates = [...registry.templates].sort((a: any, b: any) => rank(a.id) - rank(b.id));
   function rank(id: string) {
     const i = industry?.templates.indexOf(id) ?? -1;
@@ -117,6 +131,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
       if (json.booking) setBookingText(formatBooking(json.booking));
       if (json.seats) setSeatsText(formatSeats(json.seats));
       if (json.tables) setTablesText(formatTables(json.tables));
+      if (json.rooms) setRoomsText(formatRooms(json.rooms));
       setError("");
     } catch (e) {
       setError(`Could not read JSON: ${(e as Error).message}`);
@@ -142,6 +157,10 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
       if (canTable) {
         const tables = { ...data.tables, ...parseTables(tablesText), policy: toText(fromText(data.tables?.policy)) };
         if (data.tables || tables.tables.length || tables.hours.length || tables.closed.length) input.tables = tables;
+      }
+      if (canRoom) {
+        const rooms = { ...data.rooms, ...parseRooms(roomsText), policy: toText(fromText(data.rooms?.policy)), checkInTime: toText(fromText(data.rooms?.checkInTime)), checkOutTime: toText(fromText(data.rooms?.checkOutTime)) };
+        if (data.rooms || rooms.rooms.length || rooms.closed.length) input.rooms = rooms;
       }
       const uploads = [];
       for (const [key, selected] of Object.entries(files)) {
@@ -395,6 +414,43 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
           <label className="wide">
             Cancellation policy, in the customer's own words (optional)
             <textarea rows={2} value={fromText(data.tables?.policy)} onChange={(e) => setTableRule("policy", e.target.value)} />
+          </label>
+        </fieldset>
+      ) : null}
+      {canRoom ? (
+        <fieldset>
+          <legend>10. Room bookings (optional)</legend>
+          <p className="hint wide">Visitors can book a room by the night when at least one kind of room is listed here. The rooms, guests and prices must come from the customer; a price is optional. Without it the stay section stays a request form. The owner can change all of this in the admin area.</p>
+          {ROOM_FIELDS.map(([key, label, format]) => (
+            <label className="wide" key={key}>
+              {label} <small>{format}</small>
+              <textarea rows={3} value={roomsText[key]} onChange={(e) => setRoomsText((t) => ({ ...t, [key]: e.target.value }))} />
+            </label>
+          ))}
+          <label>
+            When somebody books
+            <select value={data.rooms?.mode ?? "approval"} onChange={(e) => setRoomRule("mode", e.target.value)}>
+              <option value="approval">Staff confirm each booking</option>
+              <option value="instant">Confirmed at once</option>
+            </select>
+          </label>
+          {ROOM_RULES.map(([key, label, usual]) => (
+            <label key={key}>
+              {label}
+              <input type="number" min={0} value={data.rooms?.[key] ?? usual} onChange={(e) => setRoomRule(key, e.target.value === "" ? undefined : Number(e.target.value))} />
+            </label>
+          ))}
+          <label>
+            Check-in time, in the customer's words (optional)
+            <input value={fromText(data.rooms?.checkInTime)} onChange={(e) => setRoomRule("checkInTime", e.target.value)} />
+          </label>
+          <label>
+            Check-out time, in the customer's words (optional)
+            <input value={fromText(data.rooms?.checkOutTime)} onChange={(e) => setRoomRule("checkOutTime", e.target.value)} />
+          </label>
+          <label className="wide">
+            Cancellation policy, in the customer's own words (optional)
+            <textarea rows={2} value={fromText(data.rooms?.policy)} onChange={(e) => setRoomRule("policy", e.target.value)} />
           </label>
         </fieldset>
       ) : null}

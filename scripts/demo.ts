@@ -1,7 +1,7 @@
 /**
  * End-to-end demonstration with a clearly fictional business:
  * create → generate → quality check → draft export → independent verification,
- * once as a static website, once as a dynamic one, once as a clinic, a gym, a restaurant, a coaching institute, a hotel, a property agency, a saree shop, a firm of accountants, an electrician, a photographer and a salon that takes bookings.
+ * once as a static website, once as a dynamic one, once as a clinic, a gym, a restaurant, a coaching institute, a hotel, a property agency, a saree shop, a firm of accountants, an electrician, a photographer, a salon that takes bookings, a gym that sells class seats, a restaurant that books tables and a hotel that books rooms.
  * All exports stay drafts because only a person may approve a website.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -236,7 +236,7 @@ const educationReady = await deliver("Demo customer (fictional, coaching)", {
   faqs: [{ q: L("Is this a real institute?", "क्या यह असली संस्थान है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
 });
 console.log("Hotel website (stay pack: rooms, booking requests)");
-const stayReady = await deliver("Demo customer (fictional, hotel)", {
+const stayData = {
   ...input,
   mode: "dynamic",
   businessName: "Sample Pahadi Stay",
@@ -255,7 +255,8 @@ const stayReady = await deliver("Demo customer (fictional, hotel)", {
   team: [{ name: L("Sample Host", "नमूना मेज़बान"), role: L("Sample role", "नमूना पद") }],
   highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
   faqs: [{ q: L("Is this a real hotel?", "क्या यह असली होटल है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
-});
+};
+const stayReady = await deliver("Demo customer (fictional, hotel)", stayData);
 console.log("Property website (property pack: list that narrows, property pages, site visit requests)");
 const propertyReady = await deliver("Demo customer (fictional, property)", {
   ...input,
@@ -450,4 +451,25 @@ const tablesReady = await deliver("Demo customer (fictional, restaurant with tab
     closed: [],
   },
 });
-if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady || !tradesReady || !creativeReady || !bookingReady || !seatsReady || !tablesReady) process.exitCode = 2;
+console.log("Hotel website (room bookings: dates and guests, a room kept for the nights, with a private link and the rooms of each day for staff)");
+const roomsReady = await deliver("Demo customer (fictional, hotel with room bookings)", {
+  ...stayData,
+  businessName: "Sample Pahadi Rooms",
+  tagline: L("A fictional hotel that books rooms", "कमरे बुक करने वाला एक काल्पनिक होटल"),
+  description: L(
+    "Sample Pahadi Rooms is a fictional hotel used to demonstrate room bookings. Its rooms and prices are made-up samples.",
+    "सैंपल पहाड़ी रूम्स कमरे की बुकिंग दिखाने के लिए बनाया गया एक काल्पनिक होटल है। इसके कमरे और कीमतें नमूना हैं।",
+  ),
+  rooms: {
+    policy: L("Sample policy: replace with the hotel's own words.", "नमूना नीति: इसकी जगह होटल के अपने शब्द लिखें।"),
+    mode: "approval",
+    checkInTime: L("Sample check-in time", "नमूना चेक-इन समय"),
+    checkOutTime: L("Sample check-out time", "नमूना चेक-आउट समय"),
+    rooms: [
+      { name: L("Sample double room", "नमूना डबल कमरा"), guests: 2, count: 3, price: 0, advanceFixed: 0, advancePercent: 0 },
+      { name: L("Sample family room", "नमूना फ़ैमिली कमरा"), guests: 4, count: 1, price: 0, advanceFixed: 0, advancePercent: 0 },
+    ],
+    closed: [],
+  },
+});
+if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady || !tradesReady || !creativeReady || !bookingReady || !seatsReady || !tablesReady || !roomsReady) process.exitCode = 2;

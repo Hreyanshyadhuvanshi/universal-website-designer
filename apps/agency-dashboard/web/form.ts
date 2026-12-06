@@ -284,6 +284,50 @@ export function formatTables(tables: any): TablesText {
   return { tables: kinds, hours, closed };
 }
 
+/** The two room boxes of the wizard, as typed. */
+export interface RoomsText {
+  rooms: string;
+  closed: string;
+}
+
+const roomNumber = (cell: string, what: string, line: string, empty?: number): number => {
+  const value = Number(cell.replace(/^₹\s*/, "").replace(/,/g, ""));
+  if (!cell && empty !== undefined) return empty;
+  if (!cell || !Number.isInteger(value)) throw new Error(`Rooms: give ${what} as a whole number in "${line}"`);
+  return value;
+};
+
+/** One kind of room a line: name | guests one room holds | how many such rooms | price of a night | advance (rupees, or a percentage) */
+export function parseRooms(text: RoomsText): { rooms: any[]; closed: any[] } {
+  const rooms = rows(text.rooms).map((cells) => {
+    const [name = "", guests = "", count = "", price = "", advance = ""] = cells;
+    const line = cells.join(" | ");
+    if (!name) throw new Error(`Rooms: a name is missing in "${line}"`);
+    return {
+      name: toText(name),
+      guests: roomNumber(guests, "the guests one room holds", line),
+      count: roomNumber(count, "how many such rooms there are", line, 1),
+      price: roomNumber(price, "the price of a night", line, 0),
+      advanceFixed: advance.endsWith("%") ? 0 : roomNumber(advance, "the advance", line, 0),
+      advancePercent: advance.endsWith("%") ? roomNumber(advance.slice(0, -1).trim(), "the advance percentage", line) : 0,
+    };
+  });
+  const closed = rows(text.closed).map(([from = "", to = "", room = "", note = ""]) => ({ from, to: to || from, room: firstWording(room), note }));
+  return { rooms, closed };
+}
+
+export function formatRooms(rooms: any): RoomsText {
+  const kinds = (rooms?.rooms ?? [])
+    .map((r: any) => {
+      const advance = r.advancePercent ? `${r.advancePercent}%` : r.advanceFixed || "";
+      return [fromText(r.name), r.guests, r.count, r.price || "", advance].join(" | ").replace(/( \| )+$/, "");
+    })
+    .join("\n");
+  const names = new Map<string, string>((rooms?.rooms ?? []).map((r: any) => [r.id, fromText(r.name)]));
+  const closed = (rooms?.closed ?? []).map((c: any) => [c.from, c.to === c.from ? "" : c.to, names.get(c.room) ?? c.room, c.note].join(" | ").replace(/( \| )+$/, "")).join("\n");
+  return { rooms: kinds, closed };
+}
+
 /** [0,1,2,5] (Monday first) becomes "Mon-Wed, Sat" */
 function dayList(days: number[]): string {
   const runs: number[][] = [];

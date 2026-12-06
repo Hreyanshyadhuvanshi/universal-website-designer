@@ -9,7 +9,26 @@ import { pick } from "../i18n";
 import { DirectContact, Head, requestCss, sectionClass } from "../parts";
 import type { LText, SiteConfig } from "../schema";
 
-const css = requestCss(".travelrequest");
+const css = `
+${requestCss(".travelrequest")}
+.travelrequest .roomlink{display:grid;gap:1rem;justify-items:start}
+.travelrequest .roomlink p{margin:0}
+${requestCss(".roombox")}
+.roombox h1{font-size:clamp(1.9rem,4vw,2.75rem);margin:0 0 1.25rem}
+.roombox .flow{display:grid;gap:1.5rem;max-width:44rem}
+.roombox fieldset{border:0;margin:0;padding:0;min-width:0}
+.roombox legend{padding:0;margin-bottom:.6rem;font-weight:700}
+.roombox .classes{display:grid;gap:.6rem}
+.roombox .classes label{position:relative;display:block;font-weight:400}
+.roombox .classes input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.roombox .classes .card{display:grid;gap:.2rem;padding:.8rem 1rem;border:1px solid var(--muted);border-radius:var(--radius);background:var(--bg)}
+.roombox .classes input:checked+.card{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
+.roombox .classes input:focus-visible+.card{outline:3px solid var(--link);outline-offset:3px}
+.roombox dl{display:grid;gap:.8rem;margin:0}
+.roombox dt{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.roombox dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.roombox .policy{white-space:pre-line}
+`;
 
 export const TRAVEL_KINDS = ["stay", "tour", "ride"] as const;
 export type TravelKind = (typeof TRAVEL_KINDS)[number];
@@ -71,6 +90,9 @@ export function travelChoices(site: SiteConfig): { value: string; name: LText }[
 }
 
 export const storesTravel = (ctx: RenderContext) => !!ctx.site.server?.modules.includes("travel-requests");
+
+/** True when rooms are booked on the room-booking pages (the room-bookings module) instead of being asked for. */
+export const booksRooms = (ctx: RenderContext) => !!ctx.site.server?.modules.includes("room-bookings") && (ctx.site.rooms?.rooms.length ?? 0) > 0;
 
 export function TravelForm({ ctx, kind, values, errors, dates }: { ctx: RenderContext; kind: TravelKind; values?: TravelValues; errors?: TravelErrors; dates?: { min: string; max: string } }) {
   const words = WORDS[kind];
@@ -193,7 +215,8 @@ export const section: SectionDef = {
           <Head ctx={ctx} section={s} />
           <div className="cols">
             <div className="notes">
-              <p>{ctx.ui(WORDS[kind].note)}</p>
+              {/* The note says "this is a request, nothing is paid"; rooms are booked on their own pages, which say what applies. */}
+              {kind === "stay" && booksRooms(ctx) ? null : <p>{ctx.ui(WORDS[kind].note)}</p>}
               {hours.length ? (
                 <div>
                   <p className="eyebrow">{ctx.ui("hours")}</p>
@@ -205,7 +228,22 @@ export const section: SectionDef = {
                 </div>
               ) : null}
             </div>
-            <div className="box">{storesTravel(ctx) ? <TravelForm ctx={ctx} kind={kind} /> : <DirectContact ctx={ctx} message={ctx.ui(WORDS[kind].whatsapp)} />}</div>
+            <div className="box">
+              {kind === "stay" && booksRooms(ctx) ? (
+                /* Leads to the room booking pages; a button of a form, because the server answers that address, not a file. */
+                <form className="roomlink" action={ctx.pathUrl("rooms")} method="get">
+                  <p>{ctx.ui("roomsIntro")}</p>
+                  <input type="hidden" name="lang" value={ctx.locale} />
+                  <button className="btn btn-solid" type="submit">
+                    {ctx.ui("roomsBook")}
+                  </button>
+                </form>
+              ) : storesTravel(ctx) ? (
+                <TravelForm ctx={ctx} kind={kind} />
+              ) : (
+                <DirectContact ctx={ctx} message={ctx.ui(WORDS[kind].whatsapp)} />
+              )}
+            </div>
           </div>
         </div>
       </section>

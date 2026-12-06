@@ -95,7 +95,9 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
     // Where tables are booked on their own pages, the table section is a button, not a request form.
     const tableBooking = ids.includes("table-bookings") && (site.tables?.tables.length ?? 0) > 0;
     const kinds = ids.includes("food-requests") ? (["table", "order"] as const).filter((k) => !(k === "table" && tableBooking) && site.pages.some((p) => p.sections.some((s) => s.type === "foodrequest" && s.variant === k))) : [];
-    const trips = ids.includes("travel-requests") ? (["stay", "tour", "ride"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === k))) : [];
+    // Where rooms are booked on their own pages, the stay section is a button, not a request form.
+    const roomBooking = ids.includes("room-bookings") && (site.rooms?.rooms.length ?? 0) > 0;
+    const trips = ids.includes("travel-requests") ? (["stay", "tour", "ride"] as const).filter((k) => !(k === "stay" && roomBooking) && site.pages.some((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === k))) : [];
     const enquiryKinds = ids.includes("event-enquiries") ? (["event", "project"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "eventenquiry" && s.variant === k))) : [];
     const jobKinds = ids.includes("service-requests") ? (["job", "move"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "servicerequest" && s.variant === k))) : [];
     for (const [device, viewport] of [["desktop", VIEWPORTS.desktop], ["mobile", VIEWPORTS.mobile]] as const) {
@@ -211,6 +213,38 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await submit(`${form} button[type="submit"]`);
         await page.waitForURL(/\/tables\/mine\?key=/);
         await inspect("tables-mine");
+      }
+
+      const roomAsking = site.pages.find((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === "stay"));
+      if (roomBooking && roomAsking && site.rooms) {
+        const form = 'form[action$="/rooms/book"]';
+        // Dates a few days ahead, by the clock of the machine running the check: enough notice and a stay the rules accept.
+        // The second device stays right after the first one: the same room, back to back.
+        const nights = Math.max(1, site.rooms.minNights);
+        const stayFrom = new Date(Date.now() + (site.rooms.noticeDays + 3 + (device === "mobile" ? nights : 0)) * 86_400_000);
+        const stayTo = new Date(stayFrom.getTime() + nights * 86_400_000);
+        const day = (d: Date) => d.toISOString().slice(0, 10);
+        await page.goto(`${url}/${roomAsking.slug ? `${roomAsking.slug}/` : ""}`);
+        await submit('.travelrequest-stay form.roomlink button[type="submit"]');
+        await page.waitForURL(/\/rooms\?/);
+        await inspect("rooms-dates");
+        await page.fill('form[action$="/rooms"] [name="checkin"]', day(stayFrom));
+        await page.fill('form[action$="/rooms"] [name="checkout"]', day(stayTo));
+        await submit('form[action$="/rooms"] button[type="submit"]');
+        await page.waitForURL(/checkin=/);
+        await inspect("rooms-choose");
+        await page.locator(`${form} input[name="room"]`).first().check({ force: true });
+        if (await page.locator(`${form} [name="whatsapp"]`).count()) await page.check(`${form} [name="whatsapp"]`);
+        await page.fill(`${form} [name="name"]`, "   ");
+        await page.fill(`${form} [name="phone"]`, "+91 00000 00000");
+        await page.check(`${form} [name="consent"]`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForSelector(".field-error");
+        await inspect("rooms-error");
+        await page.fill(`${form} [name="name"]`, `Quality Check rooms ${device}`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForURL(/\/rooms\/mine\?key=/);
+        await inspect("rooms-mine");
       }
 
       const admission = site.pages.find((p) => p.sections.some((s) => s.type === "admission"));
@@ -516,6 +550,34 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.waitForURL(/saved=1/);
         await inspect("tables-setup", device === "mobile");
         done.push(`${device}: table booked, confirmed and shown in the plan of the day`);
+      }
+      if (roomBooking && roomAsking) {
+        await page.goto(`${url}/admin/room-bookings`);
+        await page.getByRole("link", { name: `Quality Check rooms ${device}` }).click();
+        await page.waitForURL(/\/admin\/room-bookings\/\d+/);
+        const confirm = 'main button[name="status"][value="confirmed"]';
+        if (await page.locator(confirm).count()) {
+          await submit(confirm);
+          await page.waitForURL(/saved=1/);
+        }
+        await page.fill('main [name="note"]', "Fictional note by the quality check.");
+        await submit('main form[action$="/note"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        if ((await page.locator("main .badge").first().textContent()) !== "confirmed") throw new Error("the room booking is not shown as confirmed");
+        await inspect("rooms-booked");
+        const day = await page.locator('main form[action$="/move"] [name="checkin"]').inputValue();
+        await page.goto(`${url}/admin/room-bookings`);
+        await inspect("rooms-list");
+        await page.goto(`${url}/admin/room-bookings/day?date=${day}`);
+        if (!(await page.locator("main").textContent())?.includes(`Quality Check rooms ${device}`)) throw new Error("the room booking is not in the rooms of its first day");
+        await inspect("rooms-day");
+        await page.goto(`${url}/admin/room-bookings/new`);
+        await inspect("rooms-new", device === "mobile");
+        await page.goto(`${url}/admin/room-setup`);
+        await submit('main form[action="/admin/room-setup"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        await inspect("rooms-setup", device === "mobile");
+        done.push(`${device}: room booked, confirmed and shown among the rooms of its first day`);
       }
       for (const kind of kinds) {
         await page.goto(`${url}/admin/requests?view=new&kind=${kind}`);

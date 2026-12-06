@@ -20,12 +20,12 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | appointment-booking | available | 5 | yes | customer-accounts, notifications, payments | booking_setup, bookings, booking_events, booking_links |
 | class-seats | available | 5 | yes | customer-accounts, notifications, payments | seat_setup, seat_bookings, seat_events, seat_links |
 | table-bookings | available | 5 | yes | customer-accounts, notifications, payments | table_setup, table_bookings, table_events, table_links |
+| room-bookings | available | 5 | yes | customer-accounts, notifications, payments | room_setup, room_bookings, room_events, room_links |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
 | custom-forms | planned | 3 |  | enquiry-management | forms, form_entries |
 | staff-management | planned | 5 |  | customer-accounts | staff, availability |
-| hotel-reservations | planned | 10 |  | appointment-booking | rooms, stays |
 | inventory | planned | 6 |  | product-catalogue, customer-accounts | stock |
 | order-management | planned | 6 |  | inventory | orders, order_items |
 | online-payments | planned | 6 |  | order-management | payments |
@@ -545,6 +545,45 @@ Migrations: 0001_tables.sql.
 | TABLES_TOTAL_PER_HOUR | 200 | Most table bookings accepted from everyone in an hour. |
 | TABLES_MAX_PER_PHONE | 3 | Most open table bookings one phone number may hold at a time through the website. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone of the business: booking times are read in it. |
+
+### room-bookings 1.0.0
+
+Visitors book a room for a number of nights: they choose check-in and check-out dates and the number of guests, pick one of the kinds of room that are free for those nights (with the price of a night and of the stay when the business entered a price), and view or cancel the booking through a private link. A room is kept from the night of check-in up to the morning of check-out and can never be given to two stays whose nights overlap (the room is taken by the statement that writes the booking); two stays can follow each other in the same room on the same day. Staff see the arrivals, guests staying and departures of each day with the rooms free, confirm, move, mark stayed or cancel, and add bookings taken by phone. The owner sets the kinds of room (guests, how many, price of a night), the notice, the fewest and most nights, check-in and check-out times, closed nights for all rooms or one kind, and the cancellation policy. Staff approval or instant confirmation. With the notifications module it sends messages and reminders; with the payments module a kind of room can ask for an advance first, as an amount or a percentage of the price of the stay (the room is held while it is paid, kept when the payment service confirms it, and released if not). One booking holds one room. No channel manager or connection to booking websites, calendar connection, seasonal prices, taxes, meals or extras, waiting list, joining of rooms, repeating bookings or refunds.
+
+Migrations: 0001_rooms.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| GET | /rooms | public | none | Choose the dates and the number of guests, then a room |
+| POST | /rooms/book | public | origin | Book a room |
+| GET | /rooms/mine | public | none | One booking, through its private address |
+| POST | /rooms/cancel | public | origin | Cancel a booking through its private address |
+| GET | /admin/room-bookings | rooms.read | none | List of room bookings |
+| GET | /admin/room-bookings/day | rooms.read | none | Arrivals, guests staying, departures and free rooms of one day |
+| GET | /admin/room-bookings/new | rooms.update | none | Form to add a room booking |
+| POST | /admin/room-bookings/new | rooms.update | session | Add a room booking taken by staff |
+| GET | /admin/room-bookings/:id | rooms.read | none | One room booking and its history |
+| POST | /admin/room-bookings/:id/status | rooms.update | session | Confirm, decline, mark stayed, cancel or restore |
+| POST | /admin/room-bookings/:id/move | rooms.update | session | Move to other dates, a different party size or another room type |
+| POST | /admin/room-bookings/:id/note | rooms.update | session | Save the private note |
+| POST | /admin/room-bookings/:id/delete | rooms.delete | session | Delete a room booking |
+| GET | /admin/room-setup | rooms.setup | none | Rooms, prices, advance, rules and closed nights |
+| POST | /admin/room-setup | rooms.setup | session | Save the room settings |
+| POST | /admin/room-setup/reset | rooms.setup | session | Return to the delivered room settings |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| rooms.read | owner, manager, employee | See room bookings and the rooms of a day |
+| rooms.update | owner, manager, employee | Add, confirm, move, mark as stayed or cancel room bookings |
+| rooms.setup | owner, manager | Set rooms, prices, closed nights, the advance and booking rules |
+| rooms.delete | owner | Delete room bookings permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| ROOMS_LIMIT_PER_HOUR | 5 | Most room bookings accepted from one network address in an hour. |
+| ROOMS_TOTAL_PER_HOUR | 200 | Most room bookings accepted from everyone in an hour. |
+| ROOMS_MAX_PER_PHONE | 3 | Most open room bookings one phone number may hold at a time through the website. |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone of the business: dates are read in it. |
 
 ### content-editing 1.0.0
 

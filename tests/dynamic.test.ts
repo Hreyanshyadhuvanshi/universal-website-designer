@@ -957,6 +957,77 @@ describe("table bookings", () => {
   }, 400_000);
 });
 
+describe("room bookings", () => {
+  const rooms = {
+    mode: "approval",
+    rooms: [
+      { name: "Sample double room", guests: 2, count: 3, price: 3000 },
+      { name: "Sample family room", guests: 4, count: 1 },
+    ],
+    closed: [{ from: "2030-01-01", to: "2030-01-02", room: "Sample family room" }],
+  };
+  const make = async (change: object = {}, industryId = "hotel") => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId, templateId: "stay-resort", rooms, ...change });
+    const record = await projects.generate(id);
+    return { id, site: projects.getSite(id), notes: record.generated?.notes.join(" ") ?? "" };
+  };
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+
+  it("books rooms of a hotel by the night instead of asking for them", async () => {
+    const { id, site } = await make();
+    expect(site.server?.modules).toEqual(expect.arrayContaining(["room-bookings", "travel-requests", "notifications", "payments"]));
+    expect(site.rooms).toMatchObject({ mode: "approval", noticeDays: 1, rooms: [{ id: "sample-double-room", guests: 2, count: 3, price: 3000 }, { id: "sample-family-room", guests: 4, count: 1 }], closed: [{ room: "sample-family-room" }] });
+    const page = html(id, "booking");
+    expect(page).toContain('<form class="roomlink" action="../rooms" method="get">');
+    expect(page).not.toContain('action="../travel-request"');
+    expect(html(id, "hi/booking")).toContain("कमरा बुक करें");
+  });
+
+  it("stays out of static websites and other packs, and asks for what is missing", async () => {
+    const fixed = await make({ mode: "static" });
+    expect(fixed.site.server).toBeUndefined();
+    expect(fixed.site.rooms).toBeUndefined();
+    expect(fixed.notes).toMatch(/Rooms were entered but ignored/);
+    const plain = await make({ rooms: undefined });
+    expect(plain.site.server?.modules).not.toContain("room-bookings");
+    expect(html(plain.id, "booking")).toContain('action="../travel-request"');
+    const empty = await make({ rooms: undefined, modules: ["enquiry-management", "room-bookings"] });
+    expect(empty.notes).toMatch(/Room bookings: give at least one kind of room/);
+    // A travel agency and a taxi service keep their requests: only a stay can book rooms.
+    const agency = await make({}, "travel-agency");
+    expect(agency.site.server?.modules).not.toContain("room-bookings");
+    expect(agency.notes).toMatch(/Rooms were entered but ignored/);
+  });
+
+  it("refuses rooms that cannot be booked and rules that make no sense", async () => {
+    await expect(make({ rooms: { ...rooms, rooms: [{ name: "Sample", guests: 0 }] } })).rejects.toThrow();
+    await expect(make({ rooms: { ...rooms, rooms: [{ name: "Sample", guests: 2, advanceFixed: 100, advancePercent: 10, price: 500 }] } })).rejects.toThrow();
+    await expect(make({ rooms: { ...rooms, rooms: [{ name: "Sample", guests: 2, advancePercent: 10 }] } })).rejects.toThrow();
+    await expect(make({ rooms: { ...rooms, minNights: 5, maxNights: 2 } })).rejects.toThrow();
+    await expect(make({ rooms: { ...rooms, closed: [{ from: "2030-02-01", to: "2030-01-01" }] } })).rejects.toThrow();
+    await expect(make({ rooms: { ...rooms, closed: [{ from: "2030-01-01", to: "2030-01-02", room: "A room that is not listed" }] } })).rejects.toThrow(/no kind of room called/);
+  });
+
+  it("runs the shipped server tests of a website that books rooms", async () => {
+    const { id } = await make();
+    const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+    expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+  }, 300_000);
+
+  it("passes the quality check and works alone after delivery", async () => {
+    const { id } = await make({ languages: ["en"] });
+    const report = await runQc(id);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    expect(report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.detail).toMatch(/room booked, confirmed/);
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    expect(result.verified).toBe(true);
+  }, 400_000);
+});
+
 describe("delivery", () => {
   const zipNames = (file: string) => {
     const zip = unzipSync(readFileSync(file));

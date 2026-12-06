@@ -3,7 +3,7 @@
  * Rule: never invent facts. Missing information stays empty and is shown as a placeholder.
  */
 import { join } from "node:path";
-import { type Booking, bookingSchema, parseSite, type Seats, seatsSchema, SITE_SCHEMA_VERSION, type Tables, tablesSchema, type Asset, type LText, type Link, type Page, type SiteConfig } from "@uwe/site-kit/schema";
+import { type Booking, bookingSchema, parseSite, type Seats, seatsSchema, SITE_SCHEMA_VERSION, type Tables, tablesSchema, type Rooms, roomsSchema, type Asset, type LText, type Link, type Page, type SiteConfig } from "@uwe/site-kit/schema";
 import { withBrandColors } from "@uwe/site-kit/theme";
 import { processImage } from "./assets";
 import { installFonts } from "./fonts";
@@ -35,6 +35,7 @@ function withIds<T extends { name: LText }>(items: T[], prefix: string): (T & { 
 const BOOKING_MODULE = "appointment-booking";
 const SEATS_MODULE = "class-seats";
 const TABLES_MODULE = "table-bookings";
+const ROOMS_MODULE = "room-bookings";
 
 /** Every language's wording of a name, for finding what the customer meant. */
 const spellings = (name: LText) => (typeof name === "string" ? [name] : Object.values(name)).map((n) => n.trim().toLowerCase());
@@ -77,6 +78,22 @@ function seatsOf(input: NonNullable<ProjectInput["seats"]>): Seats {
 function tablesOf(input: NonNullable<ProjectInput["tables"]>): Tables {
   const result = tablesSchema.safeParse({ ...input, tables: withIds(input.tables, "table") });
   if (!result.success) throw new Error(`Table bookings: ${result.error.issues.map((i) => i.message).join("; ")}`);
+  return result.data;
+}
+
+/** The customer names kinds of room; the website refers to them by id, and a closed period names its kind of room. */
+function roomsOf(input: NonNullable<ProjectInput["rooms"]>): Rooms {
+  const kinds = withIds(input.rooms, "room");
+  const result = roomsSchema.safeParse({
+    ...input,
+    rooms: kinds,
+    closed: input.closed.map((c) => {
+      const found = c.room.trim() ? kinds.find((k) => spellings(k.name).includes(c.room.trim().toLowerCase())) : undefined;
+      if (c.room.trim() && !found) throw new Error(`Room bookings: no kind of room called "${c.room}"`);
+      return { ...c, room: found?.id ?? "" };
+    }),
+  });
+  if (!result.success) throw new Error(`Room bookings: ${result.error.issues.map((i) => i.message).join("; ")}`);
   return result.data;
 }
 
@@ -125,11 +142,13 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   const sellsSeats = input.mode === "dynamic" && Boolean(pack?.seats) && hasTimetable && (handChosen ? input.modules.includes(SEATS_MODULE) : Boolean(input.seats?.classes.length));
   const hasTableRequest = pages.some((p) => p.sections.some((s) => s.type === "foodrequest" && s.variant === "table"));
   const sellsTables = input.mode === "dynamic" && Boolean(pack?.tables) && hasTableRequest && (handChosen ? input.modules.includes(TABLES_MODULE) : Boolean(input.tables?.tables.length));
+  const hasStayRequest = pages.some((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === "stay"));
+  const sellsRooms = input.mode === "dynamic" && Boolean(pack?.rooms) && hasStayRequest && (handChosen ? input.modules.includes(ROOMS_MODULE) : Boolean(input.rooms?.rooms.length));
   const requested = [...input.modules];
   if (input.mode === "dynamic") {
     if (input.formEndpoint) throw new Error("A dynamic website receives enquiries itself. Remove the external form address, or use static mode.");
     if (!resolveModules(requested).some((m) => m.server)) {
-      requested.push(...DYNAMIC_DEFAULTS, ...(packInUse?.dynamicModules ?? []), ...(sellsSeats ? [SEATS_MODULE] : []), ...(sellsTables ? [TABLES_MODULE] : []));
+      requested.push(...DYNAMIC_DEFAULTS, ...(packInUse?.dynamicModules ?? []), ...(sellsSeats ? [SEATS_MODULE] : []), ...(sellsTables ? [TABLES_MODULE] : []), ...(sellsRooms ? [ROOMS_MODULE] : []));
       notes.push("Dynamic website: owner sign-in, stored enquiries and basic content editing were added.");
       if (packInUse?.dynamicModules.length) notes.push(`${packInUse.name}: added ${packInUse.dynamicModules.join(", ")}.`);
     }
@@ -143,6 +162,8 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   if (input.seats && !takesSeats) notes.push("Class seats were entered but ignored: selling seats needs a dynamic fitness website with a class timetable, at least one class with its time and seats, and the class-seats module if modules are chosen by hand.");
   const takesTables = serverIds.includes(TABLES_MODULE);
   if (input.tables && !takesTables) notes.push("Tables were entered but ignored: booking tables needs a dynamic dining website with a table request, at least one kind of table, and the table-bookings module if modules are chosen by hand.");
+  const takesRooms = serverIds.includes(ROOMS_MODULE);
+  if (input.rooms && !takesRooms) notes.push("Rooms were entered but ignored: booking rooms needs a dynamic stay website with a booking request, at least one kind of room, and the room-bookings module if modules are chosen by hand.");
   if (serverIds.length && input.mode !== "dynamic") throw new Error(`These modules need a dynamic website: ${serverIds.join(", ")}`);
   const unsupported = modules.filter((m) => !m.modes.includes(input.mode));
   if (unsupported.length) notes.push(`Modules not designed for ${input.mode} websites: ${unsupported.map((m) => m.id).join(", ")}`);
@@ -211,6 +232,9 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   const tables = takesTables && input.tables ? tablesOf(input.tables) : undefined;
   if (takesTables && !(tables?.tables.length && tables.hours.length)) notes.push("Table bookings: give at least one kind of table with its seats and the times of at least one day. Until then the website cannot be delivered.");
 
+  const rooms = takesRooms && input.rooms ? roomsOf(input.rooms) : undefined;
+  if (takesRooms && !rooms?.rooms.length) notes.push("Room bookings: give at least one kind of room with the guests it holds. Until then the website cannot be delivered.");
+
   const site = parseSite({
     schemaVersion: SITE_SCHEMA_VERSION,
     siteId: options.projectId,
@@ -258,6 +282,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
     ...(booking && { booking }),
     ...(seats && { seats }),
     ...(tables && { tables }),
+    ...(rooms && { rooms }),
     assets,
     pages,
   });

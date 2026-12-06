@@ -111,7 +111,7 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
     expect((await get("/no-such-page/")).status === 404, "unknown page must be 404");
     expect((await get("/content/site.json")).status === 404, "project files must not be served");
     expect((await get("/admin")).location === "/admin/login", "admin must ask for sign-in");
-    const site = JSON.parse(readFileSync(join(source, "content", "site.json"), "utf8")) as { server: { modules: string[] }; pages: { sections: { type: string; variant: string }[] }[] };
+    const site = JSON.parse(readFileSync(join(source, "content", "site.json"), "utf8")) as { server: { modules: string[] }; rooms?: { noticeDays: number; minNights: number }; pages: { sections: { type: string; variant: string }[] }[] };
     const modules = site.server.modules;
     // What a visitor sends must reach the matching admin list, before and after a restart.
     const received: { page: string; text: string }[] = [];
@@ -164,6 +164,20 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
       expect(sent.status === 303 && sent.location.startsWith("/tables/mine?key="), `table booking ${sent.status}`);
       expect((await get(sent.location)).body.includes(name), "the private link must show the table booking");
       received.push({ page: "/admin/table-bookings", text: name });
+    }
+    if (modules.includes("room-bookings")) {
+      const nights = Math.max(1, site.rooms?.minNights ?? 1);
+      const day = (ahead: number) => new Date(Date.now() + ahead * 86_400_000).toISOString().slice(0, 10);
+      const checkin = day((site.rooms?.noticeDays ?? 1) + 2);
+      const checkout = day((site.rooms?.noticeDays ?? 1) + 2 + nights);
+      const page = (await get(`/rooms?checkin=${checkin}&checkout=${checkout}&guests=1`)).body;
+      const room = /name="room" value="([^"]+)"/.exec(page)?.[1] ?? "";
+      expect(room !== "", "the room page must offer a free room");
+      const name = `Verification ${randomBytes(4).toString("hex")}`;
+      const sent = await get("/rooms/book", { room, checkin, checkout, guests: "1", name, phone: "+91 00000 00000", email: "", note: "", whatsapp: "yes", consent: "yes", locale: "en", company_url: "" });
+      expect(sent.status === 303 && sent.location.startsWith("/rooms/mine?key="), `room booking ${sent.status}`);
+      expect((await get(sent.location)).body.includes(name), "the private link must show the room booking");
+      received.push({ page: "/admin/room-bookings", text: name });
     }
     if (modules.includes("admission-enquiries")) {
       const student = `Verification ${randomBytes(4).toString("hex")}`;

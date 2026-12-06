@@ -15,6 +15,10 @@ import {
   seatClassRules,
   seatClosedSchema,
   seatsBase,
+  roomClosedSchema,
+  roomsBase,
+  roomTypeBase,
+  roomTypeRules,
   tableKindSchema,
   tableClosedSchema,
   tablesBase,
@@ -85,6 +89,15 @@ const tables = tablesBase
   })
   .strict();
 
+/** Rooms as the customer gives them: the website numbers the kinds of room itself, and a closed period names its room kind. */
+const rooms = roomsBase
+  .omit({ rooms: true, closed: true })
+  .extend({
+    rooms: z.array(roomTypeBase.omit({ id: true }).strict().superRefine(roomTypeRules)).max(20).default([]),
+    closed: z.array(roomClosedSchema).max(200).default([]),
+  })
+  .strict();
+
 export const inputSchema = z
   .object({
     customerName: z.string().trim().min(1, "customer name is required"),
@@ -127,6 +140,8 @@ export const inputSchema = z
     seats: seats.optional(),
     /** Only for dynamic dining websites that book tables for a time and a number of guests */
     tables: tables.optional(),
+    /** Only for dynamic stay websites that book rooms by the night */
+    rooms: rooms.optional(),
     works: z.array(z.object({ name: textSchema, category: text, when: text, location: text, summary: text, description: text, video: webUrlSchema.default(""), image, photos: z.array(fileNameSchema.refine(Boolean, "picture file name is required")).max(MAX_PHOTOS).default([]) })).default([]),
     gallery: z.array(z.object({ image: fileNameSchema.refine(Boolean, "gallery image is required"), caption: text, alt: text })).default([]),
     /** Template page ids to include; empty means all pages of the template. */

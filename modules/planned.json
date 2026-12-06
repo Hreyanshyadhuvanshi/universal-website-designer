@@ -75,24 +75,6 @@
     "documentation": "Not implemented yet."
   },
   {
-    "id": "hotel-reservations",
-    "name": "Hotel reservations",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 10,
-    "modes": [
-      "booking"
-    ],
-    "dependencies": [
-      "appointment-booking"
-    ],
-    "requiredTables": [
-      "rooms",
-      "stays"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
     "id": "inventory",
     "name": "Inventory",
     "version": "0.0.0",

@@ -385,6 +385,34 @@ table_links: digest of a private key sent by email, booking_id (deleted with it)
 
 A table is taken by one statement that inserts only if no open booking of the same table and unit overlaps the stay. No health or payment data is stored. Kept until the owner deletes it.
 
+## room-bookings
+
+### room_setup
+id, created_at, user_id, base (fingerprint of the delivered file's setup when saved), setup (JSON, same shape as `rooms` in the website schema). The last 50 rows are kept; the newest is used.
+
+### room_bookings
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| name, phone, email | TEXT | name and phone required |
+| phone_key | TEXT | last ten digits, for the per-phone limit |
+| check_in, check_out, nights | TEXT, TEXT, INTEGER | the first night and the day the guests leave (that night is not held); nights at least 1 |
+| guests | INTEGER, at least 1 | |
+| room_id, room_name, unit | TEXT, TEXT, INTEGER | the kind of room (as listed when booked), its name then, and which of that kind |
+| status | TEXT | `pending`, `confirmed`, `completed`, `missed`, `declined` or `cancelled`; the first four hold their room |
+| source | TEXT | `website` or `staff` |
+| key_digest | TEXT | SHA-256 of the visitor's private key; unique when set; empty for staff bookings |
+| staff_note, visitor_note | TEXT | both for staff only |
+| locale, whatsapp | TEXT, INTEGER | language and WhatsApp consent |
+| total | INTEGER | the price of the whole stay in paise, 0 when the business gave no price |
+| pay, pay_amount, hold_until | TEXT, INTEGER, INTEGER | as in `bookings`: payment state, the advance for the booking in paise, and when an unpaid hold is released |
+
+### room_links, room_events
+room_links: digest of a private key sent by email, booking_id (deleted with it). room_events: history (booking_id, at, user_id, who, what).
+
+A room is taken by one statement that inserts only if no open booking of the same room and unit has a night in common with the stay (`check_in < new check_out AND check_out > new check_in`), so stays can follow each other on the same day. No health or payment data is stored. Kept until the owner deletes it.
+
 ## notifications
 
 ### messages
