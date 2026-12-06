@@ -19,6 +19,8 @@ import {
   roomsBase,
   roomTypeBase,
   roomTypeRules,
+  storeBase,
+  storeProductSchema,
   tableKindSchema,
   tableClosedSchema,
   tablesBase,
@@ -89,6 +91,14 @@ const tables = tablesBase
   })
   .strict();
 
+/** Products for sale as the customer gives them: each names a product of the catalogue, and the website finds its id. */
+const store = storeBase
+  .omit({ products: true })
+  .extend({
+    products: z.array(storeProductSchema.omit({ id: true }).extend({ product: z.string().min(1).max(200) }).strict()).max(500).default([]),
+  })
+  .strict();
+
 /** Rooms as the customer gives them: the website numbers the kinds of room itself, and a closed period names its room kind. */
 const rooms = roomsBase
   .omit({ rooms: true, closed: true })
@@ -142,6 +152,8 @@ export const inputSchema = z
     tables: tables.optional(),
     /** Only for dynamic stay websites that book rooms by the night */
     rooms: rooms.optional(),
+    /** Only for dynamic retail websites that sell the products of the catalogue online */
+    store: store.optional(),
     works: z.array(z.object({ name: textSchema, category: text, when: text, location: text, summary: text, description: text, video: webUrlSchema.default(""), image, photos: z.array(fileNameSchema.refine(Boolean, "picture file name is required")).max(MAX_PHOTOS).default([]) })).default([]),
     gallery: z.array(z.object({ image: fileNameSchema.refine(Boolean, "gallery image is required"), caption: text, alt: text })).default([]),
     /** Template page ids to include; empty means all pages of the template. */

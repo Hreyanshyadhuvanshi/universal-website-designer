@@ -284,6 +284,32 @@ export function formatTables(tables: any): TablesText {
   return { tables: kinds, hours, closed };
 }
 
+/** The product box of the wizard, as typed. */
+export interface StoreText {
+  products: string;
+}
+
+/** One product for sale a line: name of a product of the list | price in whole rupees | pieces in stock (empty: not counted) */
+export function parseStore(text: StoreText): { products: any[] } {
+  const products = rows(text.products).map((cells) => {
+    const [name = "", price = "", stock = ""] = cells;
+    const line = cells.join(" | ");
+    const whole = (cell: string, what: string) => {
+      const value = Number(cell.replace(/^₹\s*/, "").replace(/,/g, ""));
+      if (!cell || !Number.isInteger(value)) throw new Error(`Online store: give ${what} as a whole number in "${line}"`);
+      return value;
+    };
+    if (!name) throw new Error(`Online store: a product name is missing in "${line}"`);
+    return { product: name, price: whole(price, "the price in rupees"), stock: stock ? whole(stock, "the pieces in stock") : null };
+  });
+  return { products };
+}
+
+export function formatStore(store: any, names: Map<string, string> = new Map()): StoreText {
+  const products = (store?.products ?? []).map((p: any) => [p.product ?? names.get(p.id) ?? p.id, p.price, p.stock ?? ""].join(" | ").replace(/( \| )+$/, "")).join("\n");
+  return { products };
+}
+
 /** The two room boxes of the wizard, as typed. */
 export interface RoomsText {
   rooms: string;

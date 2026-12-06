@@ -1,7 +1,7 @@
 /**
  * End-to-end demonstration with a clearly fictional business:
  * create → generate → quality check → draft export → independent verification,
- * once as a static website, once as a dynamic one, once as a clinic, a gym, a restaurant, a coaching institute, a hotel, a property agency, a saree shop, a firm of accountants, an electrician, a photographer, a salon that takes bookings, a gym that sells class seats, a restaurant that books tables and a hotel that books rooms.
+ * once as a static website, once as a dynamic one, once as a clinic, a gym, a restaurant, a coaching institute, a hotel, a property agency, a saree shop, a firm of accountants, an electrician, a photographer, a salon that takes bookings, a gym that sells class seats, a restaurant that books tables and a hotel that books rooms and a shop that sells online.
  * All exports stay drafts because only a person may approve a website.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -282,7 +282,7 @@ const propertyReady = await deliver("Demo customer (fictional, property)", {
   faqs: [{ q: L("Is this a real agency?", "क्या यह असली एजेंसी है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
 });
 console.log("Shop website (retail pack: catalogue that narrows, product pages, product enquiries)");
-const retailReady = await deliver("Demo customer (fictional, shop)", {
+const retailData = {
   ...input,
   mode: "dynamic",
   businessName: "Sample Rang Sarees",
@@ -304,7 +304,8 @@ const retailReady = await deliver("Demo customer (fictional, shop)", {
   team: [{ name: L("Sample Owner", "नमूना मालिक"), role: L("Sample role", "नमूना पद") }],
   highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
   faqs: [{ q: L("Is this a real shop?", "क्या यह असली दुकान है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
-});
+};
+const retailReady = await deliver("Demo customer (fictional, shop)", retailData);
 console.log("Professional website (professional pack: consultation requests, documents to keep ready)");
 const professionalReady = await deliver("Demo customer (fictional, accountants)", {
   ...input,
@@ -472,4 +473,30 @@ const roomsReady = await deliver("Demo customer (fictional, hotel with room book
     closed: [],
   },
 });
+console.log("Online shop website (online store: cart, stock, delivery or collection, cash on delivery, staff orders)");
+const storeReady = await deliver("Demo customer (fictional, online shop)", {
+  ...retailData,
+  businessName: "Sample Rang Store",
+  tagline: L("A fictional saree shop that sells online", "ऑनलाइन बेचने वाली एक काल्पनिक साड़ी की दुकान"),
+  description: L(
+    "Sample Rang Store is a fictional shop used to demonstrate the online store. Its products, prices and stock are made-up samples.",
+    "सैंपल रंग स्टोर ऑनलाइन दुकान दिखाने के लिए बनाई गई एक काल्पनिक दुकान है। इसके सामान, दाम और स्टॉक नमूने के लिए गढ़े गए हैं।",
+  ),
+  store: {
+    products: [
+      { product: "Sample silk saree", price: 500, stock: 20 },
+      { product: "Sample cotton saree", price: 250, stock: 20 },
+      { product: "Sample printed saree", price: 300, stock: 0 },
+    ],
+    deliveryCharge: 50,
+    freeAbove: 1000,
+    pickup: true,
+    cod: true,
+    online: true,
+    maxQuantity: 5,
+    deliveryTime: L("Sample delivery time: replace with the shop's own words.", "नमूना डिलीवरी समय: इसकी जगह दुकान के अपने शब्द लिखें।"),
+    policy: L("Sample policy: replace with the shop's own delivery and returns terms.", "नमूना नीति: इसकी जगह दुकान की अपनी डिलीवरी और वापसी की शर्तें लिखें।"),
+  },
+});
+if (!storeReady) process.exitCode = 2;
 if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady || !tradesReady || !creativeReady || !bookingReady || !seatsReady || !tablesReady || !roomsReady) process.exitCode = 2;

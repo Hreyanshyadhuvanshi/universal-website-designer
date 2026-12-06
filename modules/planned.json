@@ -75,76 +75,6 @@
     "documentation": "Not implemented yet."
   },
   {
-    "id": "inventory",
-    "name": "Inventory",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 6,
-    "modes": [
-      "ecommerce"
-    ],
-    "dependencies": [
-      "product-catalogue",
-      "customer-accounts"
-    ],
-    "requiredTables": [
-      "stock"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
-    "id": "order-management",
-    "name": "Order management",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 6,
-    "modes": [
-      "ecommerce"
-    ],
-    "dependencies": [
-      "inventory"
-    ],
-    "requiredTables": [
-      "orders",
-      "order_items"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
-    "id": "online-payments",
-    "name": "Online payments",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 6,
-    "modes": [
-      "ecommerce"
-    ],
-    "dependencies": [
-      "order-management"
-    ],
-    "requiredTables": [
-      "payments"
-    ],
-    "documentation": "Not implemented yet for shop orders. Advance payment for bookings is the built module `payments`; payment for shop orders would build on it."
-  },
-  {
-    "id": "shipping",
-    "name": "Shipping",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 6,
-    "modes": [
-      "ecommerce"
-    ],
-    "dependencies": [
-      "order-management"
-    ],
-    "requiredTables": [
-      "shipments"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
     "id": "invoicing",
     "name": "Invoicing",
     "version": "0.0.0",
@@ -154,28 +84,10 @@
       "ecommerce"
     ],
     "dependencies": [
-      "order-management"
+      "online-store"
     ],
     "requiredTables": [
       "invoices"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
-    "id": "ecommerce",
-    "name": "Online store",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 6,
-    "modes": [
-      "ecommerce"
-    ],
-    "dependencies": [
-      "online-payments",
-      "shipping"
-    ],
-    "requiredTables": [
-      "carts"
     ],
     "documentation": "Not implemented yet."
   },
@@ -208,7 +120,7 @@
     ],
     "dependencies": [
       "restaurant-menu",
-      "order-management"
+      "online-store"
     ],
     "requiredTables": [
       "food_orders"
@@ -264,7 +176,7 @@
     ],
     "dependencies": [
       "customer-management",
-      "online-payments"
+      "online-store"
     ],
     "requiredTables": [
       "memberships"

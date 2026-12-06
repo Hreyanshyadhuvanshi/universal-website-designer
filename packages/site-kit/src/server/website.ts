@@ -19,6 +19,13 @@ export interface Website {
   current(): SiteConfig;
   /** Validate and render a configuration, then show it. Nothing changes if it is invalid. */
   publish(site: SiteConfig): void;
+  /**
+   * Changes that follow data outside the configuration, such as the stock of a shop. Each is applied
+   * to every configuration that is shown, so that a later edit of the content does not undo it.
+   */
+  overlays: ((site: SiteConfig) => SiteConfig)[];
+  /** Show the last published configuration again, with the overlays as they are now. */
+  refresh(): void;
   /** Set when saved changes could not be applied and the delivered content is shown instead. */
   problem: string;
   serve(path: string, request: IncomingMessage, response: ServerResponse, headers: Record<string, string>): void;
@@ -29,15 +36,21 @@ export function openWebsite(siteDir: string, registry: Record<string, SectionDef
   const cssFile = join(siteDir, "custom", "custom.css");
   const publicDir = join(siteDir, "public");
   let site = base;
+  let source = base;
   let files = new Map<string, string>();
 
   const website: Website = {
     base,
     registry,
     problem: "",
+    overlays: [],
     current: () => site,
+    refresh() {
+      website.publish(source);
+    },
     publish(next) {
-      const checked = parseSite(next);
+      const checked = parseSite(website.overlays.reduce((shown, overlay) => overlay(shown), next));
+      source = next;
       const customCss = existsSync(cssFile) ? readFileSync(cssFile, "utf8") : "";
       const rendered = renderSite(checked, { registry, customCss, basePath: "/" });
       files = new Map(Object.entries(rendered.files));

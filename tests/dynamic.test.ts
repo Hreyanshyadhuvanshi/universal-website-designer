@@ -1028,6 +1028,79 @@ describe("room bookings", () => {
   }, 400_000);
 });
 
+describe("online store", () => {
+  const store = {
+    products: [
+      { product: "Sample silk saree", price: 500, stock: 20 },
+      { product: "Sample cotton saree", price: 250 },
+    ],
+    deliveryCharge: 50,
+    freeAbove: 1000,
+    pickup: true,
+    cod: true,
+    online: true,
+  };
+  const products = [
+    { name: "Sample silk saree", price: "₹0,000", summary: "Sample.", options: "Red, Blue" },
+    { name: "Sample cotton saree", price: "₹000", summary: "Sample." },
+    { name: "Sample printed saree", price: "₹000", summary: "Sample." },
+  ];
+  const make = async (change: object = {}, industryId = "saree-store") => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId, templateId: "boutique-saree", products, store, ...change });
+    const record = await projects.generate(id);
+    return { id, site: projects.getSite(id), notes: record.generated?.notes.join(" ") ?? "" };
+  };
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+
+  it("sells the products that have a price and keeps the rest as enquiries", async () => {
+    const { id, site } = await make();
+    expect(site.server?.modules).toEqual(expect.arrayContaining(["online-store", "product-enquiries", "notifications", "payments"]));
+    expect(site.store).toMatchObject({ deliveryCharge: 50, freeAbove: 1000, pickup: true, cod: true, maxQuantity: 10, products: [{ id: "sample-silk-saree", price: 500, stock: 20 }, { id: "sample-cotton-saree", price: 250, stock: null }] });
+    expect(html(id, "product/sample-silk-saree")).toContain("<h1>");
+  });
+
+  it("stays out of static websites and other packs, and asks for what is missing", async () => {
+    const fixed = await make({ mode: "static" });
+    expect(fixed.site.server).toBeUndefined();
+    expect(fixed.site.store).toBeUndefined();
+    expect(fixed.notes).toMatch(/Products for sale were entered but ignored/);
+    const plain = await make({ store: undefined });
+    expect(plain.site.server?.modules).not.toContain("online-store");
+    const empty = await make({ store: undefined, modules: ["enquiry-management", "online-store"] });
+    expect(empty.notes).toMatch(/Online store: give at least one product/);
+    const other = await make({}, "restaurant");
+    expect(other.site.server?.modules ?? []).not.toContain("online-store");
+    expect(other.notes).toMatch(/Products for sale were entered but ignored/);
+  });
+
+  it("refuses prices and products that make no sense", async () => {
+    await expect(make({ store: { ...store, products: [{ product: "Sample silk saree", price: 0 }] } })).rejects.toThrow();
+    await expect(make({ store: { ...store, products: [{ product: "Sample silk saree", price: 5.5 }] } })).rejects.toThrow();
+    await expect(make({ store: { ...store, products: [{ product: "A product that is not listed", price: 5 }] } })).rejects.toThrow(/no product called/);
+    await expect(make({ store: { ...store, products: [{ product: "Sample silk saree", price: 5 }, { product: "sample silk saree", price: 6 }] } })).rejects.toThrow();
+    await expect(make({ store: { ...store, cod: false, pickup: false, online: false } })).rejects.toThrow();
+  });
+
+  it("runs the shipped server tests of an online store", async () => {
+    const { id } = await make();
+    const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+    expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+  }, 400_000);
+
+  it("passes the quality check and works alone after delivery", async () => {
+    const { id } = await make({ languages: ["en"] });
+    const report = await runQc(id);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    expect(report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.detail).toMatch(/product ordered, packed and sent/);
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    expect(result.verified).toBe(true);
+  }, 500_000);
+});
+
 describe("delivery", () => {
   const zipNames = (file: string) => {
     const zip = unzipSync(readFileSync(file));

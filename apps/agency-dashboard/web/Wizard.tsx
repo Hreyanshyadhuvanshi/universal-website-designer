@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { api, readUpload } from "./api";
-import { type BookingText, formatBooking, formatSeats, formatTables, formatRooms, formatList, formatMenu, fromText, type ListKey, listReplaced, parseBooking, parseList, parseMenu, parseRooms, parseSeats, parseTables, type RoomsText, type SeatsText, type TablesText, toText } from "./form";
+import { type BookingText, formatBooking, formatSeats, formatTables, formatRooms, formatStore, formatList, formatMenu, fromText, type ListKey, listReplaced, parseBooking, parseList, parseMenu, parseRooms, parseSeats, parseStore, parseTables, type RoomsText, type SeatsText, type StoreText, type TablesText, toText } from "./form";
 
 const LIST_FIELDS: [ListKey, string, string][] = [
   ["services", "Services", "Name | short summary | price | duration | image file | price list heading (such as Hair) | how many it is for (rooms, cars) | included point; next point | document to keep ready; next document"],
@@ -42,6 +42,11 @@ const ROOM_RULES = [
   ["minNights", "Fewest nights in one booking", 1],
   ["maxNights", "Most nights in one booking", 14],
 ] as const;
+const STORE_RULES = [
+  ["deliveryCharge", "Delivery charge in rupees (0: free delivery)", 0],
+  ["freeAbove", "Free delivery from this many rupees (0: never)", 0],
+  ["maxQuantity", "Most pieces of one product in an order", 10],
+] as const;
 const TABLE_RULES = [
   ["stayMinutes", "How long a party keeps its table (minutes)", 90],
   ["stepMinutes", "Offer a time every (minutes)", 30],
@@ -78,6 +83,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
   const [seatsText, setSeatsText] = useState<SeatsText>(() => formatSeats(initial?.seats));
   const [tablesText, setTablesText] = useState<TablesText>(() => formatTables(initial?.tables));
   const [roomsText, setRoomsText] = useState<RoomsText>(() => formatRooms(initial?.rooms));
+  const [storeText, setStoreText] = useState<StoreText>(() => formatStore(initial?.store));
   const [files, setFiles] = useState<Record<string, File[]>>({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -94,6 +100,8 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
   const setTableRule = (key: string, value: unknown) => set("tables", { ...data.tables, [key]: value });
   const canRoom = Boolean(pack?.rooms) && data.mode === "dynamic";
   const setRoomRule = (key: string, value: unknown) => set("rooms", { ...data.rooms, [key]: value });
+  const canStore = Boolean(pack?.store) && data.mode === "dynamic";
+  const setStoreRule = (key: string, value: unknown) => set("store", { ...data.store, [key]: value });
   const templates = [...registry.templates].sort((a: any, b: any) => rank(a.id) - rank(b.id));
   function rank(id: string) {
     const i = industry?.templates.indexOf(id) ?? -1;
@@ -132,6 +140,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
       if (json.seats) setSeatsText(formatSeats(json.seats));
       if (json.tables) setTablesText(formatTables(json.tables));
       if (json.rooms) setRoomsText(formatRooms(json.rooms));
+      if (json.store) setStoreText(formatStore(json.store));
       setError("");
     } catch (e) {
       setError(`Could not read JSON: ${(e as Error).message}`);
@@ -161,6 +170,10 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
       if (canRoom) {
         const rooms = { ...data.rooms, ...parseRooms(roomsText), policy: toText(fromText(data.rooms?.policy)), checkInTime: toText(fromText(data.rooms?.checkInTime)), checkOutTime: toText(fromText(data.rooms?.checkOutTime)) };
         if (data.rooms || rooms.rooms.length || rooms.closed.length) input.rooms = rooms;
+      }
+      if (canStore) {
+        const store = { ...data.store, ...parseStore(storeText), policy: toText(fromText(data.store?.policy)), deliveryTime: toText(fromText(data.store?.deliveryTime)) };
+        if (data.store || store.products.length) input.store = store;
       }
       const uploads = [];
       for (const [key, selected] of Object.entries(files)) {
@@ -451,6 +464,39 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
           <label className="wide">
             Cancellation policy, in the customer's own words (optional)
             <textarea rows={2} value={fromText(data.rooms?.policy)} onChange={(e) => setRoomRule("policy", e.target.value)} />
+          </label>
+        </fieldset>
+      ) : null}
+      {canStore ? (
+        <fieldset>
+          <legend>11. Online store (optional)</legend>
+          <p className="hint wide">Visitors can order products online when at least one product has a price here. List each product exactly as in the product list above; the price is in whole rupees and must come from the customer. Pieces in stock are optional: leave them empty for a product that is not counted. Without prices the website keeps only the product enquiry. The owner can change all of this in the admin area.</p>
+          <label className="wide">
+            Products for sale <small>Name of a product | price in rupees | pieces in stock (optional)</small>
+            <textarea rows={4} value={storeText.products} onChange={(e) => setStoreText({ products: e.target.value })} />
+          </label>
+          {STORE_RULES.map(([key, label, usual]) => (
+            <label key={key}>
+              {label}
+              <input type="number" min={0} value={data.store?.[key] ?? usual} onChange={(e) => setStoreRule(key, e.target.value === "" ? undefined : Number(e.target.value))} />
+            </label>
+          ))}
+          <label>
+            <input type="checkbox" checked={data.store?.cod ?? true} onChange={(e) => setStoreRule("cod", e.target.checked)} /> Customers may pay when the order arrives
+          </label>
+          <label>
+            <input type="checkbox" checked={data.store?.pickup ?? false} onChange={(e) => setStoreRule("pickup", e.target.checked)} /> Customers may collect from the shop and pay there
+          </label>
+          <label>
+            <input type="checkbox" checked={data.store?.online ?? true} onChange={(e) => setStoreRule("online", e.target.checked)} /> Customers may pay online (needs the customer's own Razorpay account)
+          </label>
+          <label>
+            How long delivery takes, in the customer's words (optional)
+            <input value={fromText(data.store?.deliveryTime)} onChange={(e) => setStoreRule("deliveryTime", e.target.value)} />
+          </label>
+          <label className="wide">
+            Delivery, returns and refunds, in the customer's own words (optional)
+            <textarea rows={2} value={fromText(data.store?.policy)} onChange={(e) => setStoreRule("policy", e.target.value)} />
           </label>
         </fieldset>
       ) : null}

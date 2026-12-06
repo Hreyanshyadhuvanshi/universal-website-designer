@@ -1,7 +1,8 @@
 {
   "id": "retail",
   "name": "Retail pack",
-  "description": "A product catalogue that visitors can narrow by category and availability, a page for each product, and a product enquiry. On dynamic websites, enquiries that staff answer. No cart, stock count or payment.",
+  "description": "A product catalogue that visitors can narrow by category and availability, a page for each product, and a product enquiry. On dynamic websites, enquiries that staff answer, and, when the owner enters prices, an online store with a cart, stock count, delivery or collection, cash on delivery and online payment.",
+  "store": true,
   "sectionType": "catalogue",
   "dynamicModules": [
     "product-enquiries"

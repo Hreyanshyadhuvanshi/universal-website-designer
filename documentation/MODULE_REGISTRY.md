@@ -21,22 +21,18 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | class-seats | available | 5 | yes | customer-accounts, notifications, payments | seat_setup, seat_bookings, seat_events, seat_links |
 | table-bookings | available | 5 | yes | customer-accounts, notifications, payments | table_setup, table_bookings, table_events, table_links |
 | room-bookings | available | 5 | yes | customer-accounts, notifications, payments | room_setup, room_bookings, room_events, room_links |
+| online-store | available | 6 | yes | customer-accounts, notifications, payments | store_setup, store_stock, store_seen, store_carts, store_cart_lines, store_orders, store_order_lines, store_links, store_events |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
 | custom-forms | planned | 3 |  | enquiry-management | forms, form_entries |
 | staff-management | planned | 5 |  | customer-accounts | staff, availability |
-| inventory | planned | 6 |  | product-catalogue, customer-accounts | stock |
-| order-management | planned | 6 |  | inventory | orders, order_items |
-| online-payments | planned | 6 |  | order-management | payments |
-| shipping | planned | 6 |  | order-management | shipments |
-| invoicing | planned | 6 |  | order-management | invoices |
-| ecommerce | planned | 6 |  | online-payments, shipping | carts |
+| invoicing | planned | 6 |  | online-store | invoices |
 | quotation-management | planned | 6 |  | enquiry-management, product-catalogue | quotations |
-| food-ordering | planned | 10 |  | restaurant-menu, order-management | food_orders |
+| food-ordering | planned | 10 |  | restaurant-menu, online-store | food_orders |
 | course-management | planned | 10 |  | cms | courses |
 | admissions | planned | 10 |  | course-management, custom-forms | applications |
-| membership | planned | 10 |  | customer-management, online-payments | memberships |
+| membership | planned | 10 |  | customer-management, online-store | memberships |
 | reviews | planned | 10 |  | enquiry-management | reviews |
 | analytics | planned | 10 |  | customer-accounts | events |
 | crm | planned | 10 |  | customer-management | leads |
@@ -584,6 +580,48 @@ Migrations: 0001_rooms.sql.
 | ROOMS_TOTAL_PER_HOUR | 200 | Most room bookings accepted from everyone in an hour. |
 | ROOMS_MAX_PER_PHONE | 3 | Most open room bookings one phone number may hold at a time through the website. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone of the business: dates are read in it. |
+
+### online-store 1.0.0
+
+Visitors put products of the catalogue in a cart (kept by a private cookie), enter their address and choose how to receive and pay, and see or cancel the order through a private link. Prices come from the shop's own settings and the pieces left from its own count, never from the visitor's browser. The pieces are taken from the stock by the statement that takes them only when enough are left, so a piece can never be sold twice; an order takes all its pieces or none; cancelling gives them back once. A product with no pieces left shows as out of stock. Ways to receive and pay, as the business chooses: cash on delivery, collecting and paying at the shop, and, with the payments module and the customer's own Razorpay account, the whole amount online (the pieces are kept while paying and released if not; confirmed only when the payment service itself says it was paid). A flat delivery charge, free from an amount. Staff pack, send (courier and tracking number), deliver, cancel or take back orders, and set the pieces in stock; the owner sets prices, delivery, ways to pay, and the shop's own words on delivery and returns. With the notifications module it sends order messages by email and WhatsApp. No coupons or discounts, GST invoices, variants with their own price or stock, delivery by distance or weight, courier booking or live tracking, wishlist, customer accounts and saved addresses, partial payment, refunds by the website (staff refund in Razorpay), reviews, or analytics.
+
+Migrations: 0001_store.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| GET | /shop/cart | public | none | The visitor's cart |
+| POST | /shop/add | public | origin | Put a product in the cart |
+| POST | /shop/update | public | origin | Change the numbers in the cart |
+| GET | /shop/checkout | public | none | Address, how to receive and pay |
+| POST | /shop/checkout | public | origin | Place the order |
+| GET | /shop/order | public | none | One order, through its private address |
+| POST | /shop/cancel | public | origin | Cancel an order through its private address |
+| GET | /admin/store-orders | shop.read | none | List of orders |
+| GET | /admin/store-orders/:id | shop.read | none | One order and its history |
+| POST | /admin/store-orders/:id/status | shop.update | session | Pack, send, deliver, cancel or take back an order |
+| POST | /admin/store-orders/:id/note | shop.update | session | Save the private note |
+| POST | /admin/store-orders/:id/delete | shop.delete | session | Delete an order |
+| GET | /admin/store-stock | shop.stock | none | Pieces in stock |
+| POST | /admin/store-stock | shop.stock | session | Save the pieces in stock |
+| GET | /admin/store-setup | shop.setup | none | Products for sale, prices, delivery and ways to pay |
+| POST | /admin/store-setup | shop.setup | session | Save the store settings |
+| POST | /admin/store-setup/reset | shop.setup | session | Return to the delivered store settings |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| shop.read | owner, manager, employee | See orders |
+| shop.update | owner, manager, employee | Pack, send, deliver or cancel orders |
+| shop.stock | owner, manager, employee | Set the pieces in stock |
+| shop.setup | owner, manager | Set prices, delivery and ways to pay |
+| shop.delete | owner | Delete orders permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| SHOP_ORDERS_PER_HOUR | 5 | Most orders accepted from one network address in an hour. |
+| SHOP_TOTAL_PER_HOUR | 200 | Most orders accepted from everyone in an hour. |
+| SHOP_MAX_OPEN_PER_PHONE | 5 | Most open orders one phone number may hold at a time through the website. |
+| SHOP_CARTS_PER_HOUR | 20 | Most new carts started from one network address in an hour. |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone of the business: times are read in it. |
 
 ### content-editing 1.0.0
 

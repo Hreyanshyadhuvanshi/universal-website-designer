@@ -8,7 +8,7 @@
 | 3 | Backend, migrations, authentication, customer admin, CMS, enquiries, blog | Foundation done: database, migrations, sign-in, enquiries, basic content editing, verified export. Open: PostgreSQL, blog and page editing, media upload, account screens, notifications |
 | 4 | Visual editor (evaluate Puck first), autosave, undo/redo | Not started |
 | 5 | Appointment booking | Stage 1 done (free times, private link, staff calendar, working times). Stage 2 done (email and WhatsApp messages and reminders; real sending NOT TESTED). Stage 3 done (online advance payment through the customer's own Razorpay account; real Razorpay NOT TESTED). Stage 4a done (class seats for a gym; real payment and messages NOT TESTED). Stage 4b done (restaurant tables; real payment and messages NOT TESTED). Stage 4c done (hotel rooms by the night; real payment and messages NOT TESTED). Stage 4 is complete |
-| 6 | E-commerce, payments, invoices, quotations | Not started |
+| 6 | E-commerce, payments, invoices, quotations | Stage 1 done 2026-12-06: online store (module `online-store`: cart, orders, stock, delivery, cash on delivery, collection and online payment; real Razorpay, email and WhatsApp NOT TESTED). Open: GST invoices, quotations, coupons, variants with their own stock and price, courier booking, customer accounts |
 | 7 | AI automation (optional providers) | Not started |
 | 8 | Delivery automation | Partly done with Phase 2 (QC, screenshots, ZIP, documents, deployment templates, backups) |
 | 9 | Production readiness: security audit, performance, accessibility, recovery | Not started |

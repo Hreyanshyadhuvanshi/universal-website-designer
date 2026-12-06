@@ -312,6 +312,34 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         if (item) await ask(`product/${item.id}/`, ".catalogue-detail", "Quality Check product page", false);
       }
 
+      // Online store: a product is put in the cart, the order is placed on cash on delivery, and the private page shows it.
+      const selling = ids.includes("online-store") ? site.store?.products[0] : undefined;
+      if (selling) {
+        const form = 'form[action$="/shop/checkout"][method="post"]';
+        await page.goto(`${url}/product/${selling.id}/`);
+        await inspect("shop-product");
+        await submit('.shopbox form[action$="/shop/add"] button[type="submit"]');
+        await page.waitForURL(/\/shop\/cart/);
+        await inspect("shop-cart");
+        await submit('form[action$="/shop/checkout"][method="get"] button[type="submit"]');
+        await page.waitForURL(/\/shop\/checkout/);
+        await inspect("shop-checkout");
+        await page.fill(`${form} [name="name"]`, "   ");
+        await page.fill(`${form} [name="phone"]`, "+91 00000 00000");
+        await page.fill(`${form} [name="address"]`, "12 Verification Street");
+        await page.fill(`${form} [name="city"]`, "Verification town");
+        await page.fill(`${form} [name="pincode"]`, "560001");
+        await page.locator(`${form} input[name="method"]`).first().check({ force: true });
+        await page.check(`${form} [name="consent"]`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForSelector(".field-error");
+        await inspect("shop-error");
+        await page.fill(`${form} [name="name"]`, `Quality Check shop ${device}`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForURL(/\/shop\/order\?key=/);
+        await inspect("shop-order");
+      }
+
       const advising = site.pages.find((p) => p.sections.some((s) => s.type === "consultation" && s.variant === "request"));
       if (ids.includes("consultation-requests") && advising) {
         const form = '.consultation-request form[action$="consultation-request"]';
@@ -637,6 +665,30 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.goto(`${url}/admin/product-enquiries`);
         await inspect("product-enquiries");
         done.push(`${device}: product enquiry sent and answered`);
+      }
+
+      if (selling) {
+        await page.goto(`${url}/admin/store-orders`);
+        await inspect("shop-orders");
+        await page.locator("tr", { hasText: `Quality Check shop ${device}` }).locator("a").first().click();
+        await page.waitForURL(/\/admin\/store-orders\/\d+/);
+        await submit('main button[name="action"][value="pack"]');
+        await page.waitForURL(/saved=1/);
+        await page.fill('main [name="note"]', "Fictional note by the quality check.");
+        await submit('main form[action$="/note"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        await page.fill('main [name="tracking"]', "QC0001");
+        await submit('main button[type="submit"]:text("Mark as sent")');
+        await page.waitForURL(/saved=1/);
+        if ((await page.locator("main .badge").first().textContent()) !== "sent") throw new Error("the order is not shown as sent");
+        await inspect("shop-order-sent", device === "mobile");
+        await page.goto(`${url}/admin/store-stock`);
+        await inspect("shop-stock", device === "mobile");
+        await page.goto(`${url}/admin/store-setup`);
+        await submit('main form[action="/admin/store-setup"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        await inspect("shop-setup", device === "mobile");
+        done.push(`${device}: product ordered, packed and sent`);
       }
       if (ids.includes("consultation-requests") && advising) {
         await page.goto(`${url}/admin/consultations?view=new`);

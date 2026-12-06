@@ -1,7 +1,7 @@
 /**
  * A shop's product catalogue: a list that can be narrowed without scripts, a page for each
  * product, and the product enquiry. A dynamic website receives the enquiry itself; every other
- * website offers WhatsApp and a call. Nothing is sold here: no cart, stock count or payment.
+ * website offers WhatsApp and a call. Selling online (cart, stock count, payment) belongs to the online-store module.
  */
 import type { DetailPage, RenderContext, SectionDef } from "../context";
 import type { UiKey } from "../i18n";
@@ -16,6 +16,14 @@ export const MAX_CATEGORIES = 30;
 export const MAX_MESSAGE = 1000;
 
 export const productSlug = (product: Product) => `product/${product.id}`;
+
+/** The choices a business wrote for a product (sizes, colours), one per line or separated by commas */
+export const MAX_OPTIONS = 30;
+export const splitOptions = (text: string): string[] =>
+  [...new Set(text.split(/[\n,;]/).map((part) => part.trim()).filter(Boolean))].filter((part) => part.length <= 60).slice(0, MAX_OPTIONS);
+
+/** The product as the shop sells it now, when the website sells products online and this one is for sale */
+export const sold = (site: SiteConfig, product: Product) => (site.server?.modules.includes("online-store") ? site.store?.products.find((p) => p.id === product.id) : undefined);
 
 const inDefault = (site: SiteConfig, value: Product["name"]) => pick(value, site.locales.default, site.locales.default);
 /** Name and item code as the business reads them, kept with an enquiry so that it stays readable later. */
@@ -180,6 +188,53 @@ function listingUrl(ctx: RenderContext): string {
   return ctx.pageUrl(page?.id ?? "home");
 }
 
+/** Put a product in the cart: choice and number, then the cart page. The server checks everything again. */
+function Buy({ ctx, product }: { ctx: RenderContext; product: Product }) {
+  const entry = sold(ctx.site, product);
+  if (!entry) return null;
+  const choices = splitOptions(ctx.t(product.options));
+  const gone = entry.stock === 0 || product.availability === "out";
+  const most = Math.max(1, ctx.site.store?.maxQuantity ?? 1);
+  return (
+    <div className="shopbox">
+      {gone ? (
+        <p className="tags gone">{ctx.ui("wareOut")}</p>
+      ) : (
+        <form action={ctx.pathUrl("shop/add")} method="post">
+          <input type="hidden" name="product" value={product.id} />
+          <input type="hidden" name="lang" value={ctx.locale} />
+          {choices.length ? (
+            <label>
+              {ctx.ui("shopOption")}
+              <select name="option" required>
+                {choices.map((choice) => (
+                  <option key={choice} value={choice}>
+                    {choice}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <label>
+            {ctx.ui("shopQuantity")}
+            <input type="number" name="quantity" min={1} max={most} defaultValue={1} required />
+          </label>
+          <button className="btn btn-solid" type="submit">
+            {ctx.ui("shopAdd")}
+          </button>
+        </form>
+      )}
+      {/* A form, not a link: the server answers this address, it is not a file of the website. */}
+      <form action={ctx.pathUrl("shop/cart")} method="get">
+        <input type="hidden" name="lang" value={ctx.locale} />
+        <button className="btn btn-ghost" type="submit">
+          {ctx.ui("shopViewCart")}
+        </button>
+      </form>
+    </div>
+  );
+}
+
 function Detail({ ctx, product }: { ctx: RenderContext; product: Product }) {
   const rows: [UiKey, string][] = [
     ["wareCategory", ctx.t(product.category)],
@@ -212,6 +267,7 @@ function Detail({ ctx, product }: { ctx: RenderContext; product: Product }) {
           ) : null}
           <div className="facts">
             {ctx.t(product.price) ? <p className="price">{ctx.t(product.price)}</p> : null}
+            <Buy ctx={ctx} product={product} />
             <Facts ctx={ctx} rows={rows} />
             <p className="muted small">{ctx.ui("wareNote")}</p>
           </div>
@@ -244,6 +300,30 @@ ${detailCss(".catalogue-detail")}
 .catalogue .card>img,.catalogue .card>.tile{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--radius);margin-bottom:.35rem}
 .catalogue .card.is-cutout>img,.catalogue .show.is-cutout>img{object-fit:contain}
 .catalogue .card>.tile{display:grid;place-items:center;background:linear-gradient(145deg,var(--surface),var(--bg));border:1px solid var(--border);font-family:var(--font-heading);font-size:3.5rem;color:var(--link)}
+${requestCss(".shopbox")}
+.shopbox{margin:1rem 0}
+.shopbox form{grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));align-items:end}
+.shopbox p{margin:.5rem 0 0}
+${requestCss(".shop")}
+.shop h1{font-size:clamp(1.9rem,4vw,2.75rem);margin:0 0 1.25rem}
+.shop .flow{display:grid;gap:1.5rem;max-width:48rem}
+.shop fieldset{border:0;margin:0;padding:0;min-width:0}
+.shop legend{padding:0;margin-bottom:.6rem;font-weight:700}
+.shop table{width:100%;border-collapse:collapse}
+.shop th,.shop td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--border);vertical-align:top}
+.shop td.num,.shop th.num{text-align:right;white-space:nowrap}
+.shop .scroll{overflow-x:auto}
+.shop .line input[type=number]{width:5rem}
+.shop .sum{display:grid;gap:.3rem;margin:0}
+.shop .sum div{display:flex;justify-content:space-between;gap:1rem}
+.shop .sum .grand{font-weight:700;font-size:1.15rem;border-top:1px solid var(--border);padding-top:.4rem}
+.shop .ways{display:grid;gap:.6rem}
+.shop .ways label{display:flex;gap:.65rem;align-items:flex-start;font-weight:400}
+.shop .ways input{width:1.25rem;height:1.25rem;flex:none;margin-top:.15rem;padding:0}
+.shop dl{display:grid;gap:.8rem;margin:0}
+.shop dt{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.shop dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.shop .policy{white-space:pre-line}
 .catalogue .card h3{margin:0;font-size:1.2rem}
 .catalogue .card .eyebrow{margin:0}
 .catalogue-detail .show>img{width:100%;max-height:36rem;aspect-ratio:1;object-fit:cover;border-radius:var(--radius);margin-bottom:1.5rem}
@@ -253,7 +333,7 @@ ${detailCss(".catalogue-detail")}
 export const section: SectionDef = {
   type: "catalogue",
   version: "1.0.0",
-  description: "Shop catalogue with a page for each product, a list that can be narrowed, and the product enquiry (no online checkout).",
+  description: "Shop catalogue with a page for each product, a list that can be narrowed, and the product enquiry. With the online store module, a product can be put in a cart.",
   variants: ["list", "featured", "request"],
   css,
   details,

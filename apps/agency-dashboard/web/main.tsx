@@ -19,7 +19,7 @@ const PAGES = [
 const NOT_BUILT = [
   ["Customer admin panel, database, content management", 3],
   ["Visual website editor (drag and drop)", 4],
-  ["E-commerce (shop payments), quotations and invoices", 6],
+  ["Quotations and invoices (GST), coupons and courier booking for the online store", 6],
   ["AI website generator", 7],
   ["Deployment centre", 8],
   ["Agency business management, upgrades, analytics", 10],

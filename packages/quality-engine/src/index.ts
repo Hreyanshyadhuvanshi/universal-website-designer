@@ -97,9 +97,11 @@ export async function runQc(id: string) {
       ? { area: "Functional", name: "Enquiry form delivery", result: "NOT TESTED", critical: false, detail: "Submit a real test enquiry through the customer's form service before launch" }
       : { area: "Functional", name: "External form service", result: "NOT APPLICABLE", critical: false, detail: "no form service configured" },
   );
-  // A website that takes bookings has them checked above; only the shop parts are absent.
-  const commerce = site.server?.modules.includes("appointment-booking") ? "Cart, checkout and payments" : "Booking, cart, checkout and payments";
-  const absent = site.server ? [commerce] : ["Admin login and permissions", "Database migrations", commerce];
+  // Bookings and the shop are checked in the real-browser flow above when the website has them; only what is absent is listed.
+  const modules = site.server?.modules ?? [];
+  const absent = site.server ? [] : ["Admin login and permissions", "Database migrations"];
+  const missing = [modules.includes("appointment-booking") ? "" : "Booking", modules.includes("online-store") ? "" : "Cart, checkout and payments"].filter(Boolean);
+  if (missing.length) absent.push(missing.join(", ").replace(/^Booking, Cart/, "Booking, cart"));
   for (const name of absent) {
     checks.push({ area: "Functional", name, result: "NOT APPLICABLE", critical: false, detail: site.server ? "not part of this website" : "static website" });
   }

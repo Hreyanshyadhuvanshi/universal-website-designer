@@ -385,6 +385,40 @@ table_links: digest of a private key sent by email, booking_id (deleted with it)
 
 A table is taken by one statement that inserts only if no open booking of the same table and unit overlaps the stay. No health or payment data is stored. Kept until the owner deletes it.
 
+## online-store
+
+### store_setup
+id, created_at, user_id, base (fingerprint of the delivered file's setup when saved), setup (JSON, same shape as `store` in the website schema). The newest row is live.
+
+### store_stock, store_seen
+store_stock: product_id (primary key), qty (never below 0), updated_at. A product without a row is not counted (always for sale). store_seen: products whose first count was already taken from the delivered file, so a count the staff stopped is never started again by a restart.
+
+### store_carts, store_cart_lines
+store_carts: id, created_at, updated_at, digest (SHA-256 of the private cookie, unique). store_cart_lines: cart_id, product_id, option (the visitor's choice or empty), qty at least 1; primary key (cart_id, product_id, option); removed with the cart. Carts untouched for 30 days are deleted. No prices are stored in a cart.
+
+### store_orders
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| name, phone, email, address, city, pincode | TEXT | name, phone and address required for delivery |
+| phone_key | TEXT | last ten digits, for the per-phone limit |
+| visitor_note, staff_note | TEXT | for staff only |
+| method | TEXT | `online`, `cod` or `pickup` |
+| status | TEXT | `awaiting` (kept until the online payment arrives), `new`, `packed`, `shipped`, `delivered` (also collected) or `cancelled` |
+| pay | TEXT | empty (nothing paid online), `due`, `paid`, `expired` (released unpaid) or `void` (cancelled before paying) |
+| hold_until | INTEGER | when an unpaid online order is released |
+| subtotal, delivery, total | INTEGER | all in paise |
+| courier, tracking | TEXT | filled when the order is sent; both optional |
+| key_digest | TEXT | SHA-256 of the visitor's private key; unique when set |
+| locale, whatsapp | TEXT, INTEGER | language and WhatsApp consent |
+| holding | INTEGER | 1 while the order's pieces are out of stock; set to 0 by exactly one statement, so pieces are given back once |
+
+### store_order_lines, store_links, store_events
+store_order_lines: order_id, product_id, name, code, option, qty, price of one piece in paise as ordered. store_links: digest of a private key sent by email, order_id. store_events: history (order_id, at, user_id, who, what).
+
+Pieces are taken by `UPDATE store_stock SET qty = qty - ? WHERE product_id = ? AND qty >= ?` for each product, and given back if any product falls short, so a piece cannot be sold twice even by simultaneous orders. Prices are read from the shop's setup when the order is placed, never from the visitor. No card or bank detail is stored; online payments go through the `payments` module's payment link.
+
 ## room-bookings
 
 ### room_setup

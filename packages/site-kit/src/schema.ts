@@ -425,6 +425,44 @@ export const roomsSchema = roomsBase.superRefine((rooms, ctx) => {
 export type Rooms = z.infer<typeof roomsSchema>;
 export type RoomType = z.infer<typeof roomTypeBase>;
 
+export const MAX_STORE_PRODUCTS = 500;
+/** A product the website sells: the price of one, in whole rupees, and how many there are when the business counts them */
+export const storeProductSchema = z.object({
+  /** The id of a product of the catalogue */
+  id: idSchema,
+  price: z.number().int().min(1).max(10_000_000),
+  /** How many there are when the website first starts; null when the business does not count them. Later counts live in the database. */
+  stock: z.number().int().min(0).max(1_000_000).nullable().default(null),
+});
+export const storeBase = z.object({
+    products: z.array(storeProductSchema).max(MAX_STORE_PRODUCTS).default([]),
+    /** Whole rupees added to an order that is delivered; 0 means delivery is free */
+    deliveryCharge: z.number().int().min(0).max(100_000).default(0),
+    /** An order of at least this many whole rupees is delivered free; 0 means never */
+    freeAbove: z.number().int().min(0).max(10_000_000).default(0),
+    /** The visitor may collect the order from the shop instead */
+    pickup: z.boolean().default(false),
+    /** The visitor may pay when the order arrives (or at the shop) */
+    cod: z.boolean().default(true),
+    /** The visitor may pay the whole amount online, when the server has a payment account */
+    online: z.boolean().default(true),
+    /** Most pieces of one product in one order */
+    maxQuantity: z.number().int().min(1).max(100).default(10),
+    /** How long an order is kept while its online payment is made */
+    holdMinutes: z.number().int().min(15).max(60).default(30),
+    /** Shipping, returns and refunds in the business's own words; shown at checkout and on the order page */
+    policy: textSchema.default(""),
+    /** How long delivery takes, in the business's own words; shown only when given */
+    deliveryTime: textSchema.default(""),
+});
+export const storeSchema = storeBase.superRefine((store, ctx) => {
+  const ids = store.products.map((p) => p.id);
+  if (new Set(ids).size !== ids.length) ctx.addIssue({ code: "custom", message: "a product is listed twice for sale" });
+  if (!store.cod && !store.online && !store.pickup) ctx.addIssue({ code: "custom", message: "choose at least one way to pay or collect" });
+});
+export type Store = z.infer<typeof storeSchema>;
+export type StoreProduct = z.infer<typeof storeProductSchema>;
+
 export const contentSchema = z.object({
   services: z.array(serviceSchema).default([]),
   products: z.array(productSchema).default([]),
@@ -524,7 +562,7 @@ export const pageSchema = z.object({
 export type Page = z.infer<typeof pageSchema>;
 
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "event-enquiry", "book", "pay", "seats", "tables", "rooms", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "event-enquiry", "book", "pay", "seats", "tables", "rooms", "shop", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -554,6 +592,8 @@ export const siteSchema = z
     /** Present only on websites that book restaurant tables. The owner can change it in the admin area. */
     tables: tablesSchema.optional(),
     rooms: roomsSchema.optional(),
+    /** Present only on websites that sell products. The owner can change it in the admin area. */
+    store: storeSchema.optional(),
     pages: z.array(pageSchema).min(1),
   })
   .superRefine((site, ctx) => {
@@ -570,6 +610,7 @@ export const siteSchema = z
     unique(site.pages.map((p) => p.slug), "page slug");
     unique(site.content.services.map((s) => s.id), "service id");
     unique(site.content.products.map((s) => s.id), "product id");
+    for (const sold of site.store?.products ?? []) if (!site.content.products.some((p) => p.id === sold.id)) fail(`the store sells a product that is not in the catalogue: ${sold.id}`);
     unique(site.content.properties.map((s) => s.id), "property id");
     unique(site.content.works.map((s) => s.id), "work id");
     for (const p of site.pages) {
@@ -620,6 +661,9 @@ export const siteSchema = z
       }
       if (site.server.modules.includes("room-bookings") && !site.pages.some((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === "stay"))) {
         fail("room booking needs a page with a stay request section");
+      }
+      if (site.server.modules.includes("online-store") && !site.pages.some((p) => p.sections.some((s) => s.type === "catalogue" && s.variant === "list"))) {
+        fail("the online store needs a page with the product list");
       }
       if (site.server.modules.includes("appointment-booking") && !site.pages.some((p) => p.sections.some((s) => s.type === "booking"))) {
         fail("appointment booking needs a page with a booking section");

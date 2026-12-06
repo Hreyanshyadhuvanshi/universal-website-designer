@@ -27,7 +27,7 @@
 | admission | 1.0.0 | standard | Admission enquiry: a stored form on dynamic websites, otherwise WhatsApp and call buttons. |
 | travelrequest | 1.0.0 | stay, tour, ride | Booking, trip or ride request with dates: a stored form on dynamic websites, otherwise WhatsApp and call buttons. |
 | properties | 1.0.0 | list, featured, visit | Properties or projects with a page for each, a list that can be narrowed, and the site visit request. |
-| catalogue | 1.0.0 | list, featured, request | Shop catalogue with a page for each product, a list that can be narrowed, and the product enquiry (no online checkout). |
+| catalogue | 1.0.0 | list, featured, request | Shop catalogue with a page for each product, a list that can be narrowed, and the product enquiry. With the online store module, a product can be put in a cart. |
 | consultation | 1.0.0 | request, checklist | Consultation request, and the documents to keep ready for each service. |
 | serviceareas | 1.0.0 | chips | Areas or localities the business serves. |
 | servicerequest | 1.0.0 | job, move | Service request for a job at an address, or a pick-up request from one address to another. |

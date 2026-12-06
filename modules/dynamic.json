@@ -340,6 +340,28 @@
     "documentation": "Visitors book a room for a number of nights: they choose check-in and check-out dates and the number of guests, pick one of the kinds of room that are free for those nights (with the price of a night and of the stay when the business entered a price), and view or cancel the booking through a private link. A room is kept from the night of check-in up to the morning of check-out and can never be given to two stays whose nights overlap (the room is taken by the statement that writes the booking); two stays can follow each other in the same room on the same day. Staff see the arrivals, guests staying and departures of each day with the rooms free, confirm, move, mark stayed or cancel, and add bookings taken by phone. The owner sets the kinds of room (guests, how many, price of a night), the notice, the fewest and most nights, check-in and check-out times, closed nights for all rooms or one kind, and the cancellation policy. Staff approval or instant confirmation. With the notifications module it sends messages and reminders; with the payments module a kind of room can ask for an advance first, as an amount or a percentage of the price of the stay (the room is held while it is paid, kept when the payment service confirms it, and released if not). One booking holds one room. No channel manager or connection to booking websites, calendar connection, seasonal prices, taxes, meals or extras, waiting list, joining of rooms, repeating bookings or refunds."
   },
   {
+    "id": "online-store",
+    "name": "Online store",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 6,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts",
+      "notifications",
+      "payments"
+    ],
+    "components": [
+      "catalogue"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/online-store/store.test.ts"
+    ],
+    "documentation": "Visitors put products of the catalogue in a cart (kept by a private cookie), enter their address and choose how to receive and pay, and see or cancel the order through a private link. Prices come from the shop's own settings and the pieces left from its own count, never from the visitor's browser. The pieces are taken from the stock by the statement that takes them only when enough are left, so a piece can never be sold twice; an order takes all its pieces or none; cancelling gives them back once. A product with no pieces left shows as out of stock. Ways to receive and pay, as the business chooses: cash on delivery, collecting and paying at the shop, and, with the payments module and the customer's own Razorpay account, the whole amount online (the pieces are kept while paying and released if not; confirmed only when the payment service itself says it was paid). A flat delivery charge, free from an amount. Staff pack, send (courier and tracking number), deliver, cancel or take back orders, and set the pieces in stock; the owner sets prices, delivery, ways to pay, and the shop's own words on delivery and returns. With the notifications module it sends order messages by email and WhatsApp. No coupons or discounts, GST invoices, variants with their own price or stock, delivery by distance or weight, courier booking or live tracking, wishlist, customer accounts and saved addresses, partial payment, refunds by the website (staff refund in Razorpay), reviews, or analytics."
+  },
+  {
     "id": "content-editing",
     "name": "Basic content editing",
     "version": "1.0.0",
