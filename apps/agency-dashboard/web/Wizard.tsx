@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { api, readUpload } from "./api";
-import { type BookingText, formatBooking, formatList, formatMenu, fromText, type ListKey, listReplaced, parseBooking, parseList, parseMenu, toText } from "./form";
+import { type BookingText, formatBooking, formatSeats, formatList, formatMenu, fromText, type ListKey, listReplaced, parseBooking, parseList, parseMenu, parseSeats, type SeatsText, toText } from "./form";
 
 const LIST_FIELDS: [ListKey, string, string][] = [
   ["services", "Services", "Name | short summary | price | duration | image file | price list heading (such as Hair) | how many it is for (rooms, cars) | included point; next point | document to keep ready; next document"],
@@ -22,6 +22,16 @@ const BOOKING_FIELDS: [keyof BookingText, string, string][] = [
   ["people", "Who takes appointments, and when", "Name | days (Mon-Sat or Mon, Wed) | 10:00-13:00, 15:00-18:00 | services; separated (empty: all). Another line with the same name adds other days."],
   ["closed", "Holidays and leave", "first day (2026-12-25) | last day (empty: one day) | person (empty: whole business) | note for staff"],
 ];
+const SEAT_FIELDS: [keyof SeatsText, string, string][] = [
+  ["classes", "Classes and their seats", "Class name | days (Mon-Fri) or one day (2026-12-25) | start 06:00 | minutes | seats | trainer | price in rupees | advance for each seat (rupees, or 50%)"],
+  ["closed", "Days with no class", "first day (2026-12-25) | last day (empty: one day) | class (empty: all classes) | note for staff"],
+];
+const SEAT_RULES = [
+  ["noticeHours", "Shortest notice (hours)", 1],
+  ["daysAhead", "Days ahead that can be booked", 14],
+  ["cancelHours", "Online cancelling ends this many hours before", 2],
+  ["perBooking", "Most seats in one booking", 4],
+] as const;
 const BOOKING_RULES = [
   ["noticeHours", "Shortest notice (hours)", 2],
   ["daysAhead", "Days ahead that can be booked", 30],
@@ -41,6 +51,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
   const [data, setData] = useState<any>(initial ?? { industryId: "general-business", templateId: "business-modern", languages: ["en"], mode: "static" });
   const [lists, setLists] = useState<Record<string, string>>(() => ({ ...Object.fromEntries(LIST_FIELDS.map(([k]) => [k, formatList(k, initial?.[k])])), menu: formatMenu(initial?.menu) }));
   const [bookingText, setBookingText] = useState<BookingText>(() => formatBooking(initial?.booking));
+  const [seatsText, setSeatsText] = useState<SeatsText>(() => formatSeats(initial?.seats));
   const [files, setFiles] = useState<Record<string, File[]>>({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -51,6 +62,8 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
   const packUses = (type?: string) => pack?.inserts?.some((i: any) => i.sections.some((s: any) => s.type === type)) ?? false;
   const canBook = Boolean(pack?.booking) && data.mode === "dynamic";
   const setRule = (key: string, value: unknown) => set("booking", { ...data.booking, [key]: value });
+  const canSell = Boolean(pack?.seats) && data.mode === "dynamic";
+  const setSeatRule = (key: string, value: unknown) => set("seats", { ...data.seats, [key]: value });
   const templates = [...registry.templates].sort((a: any, b: any) => rank(a.id) - rank(b.id));
   function rank(id: string) {
     const i = industry?.templates.indexOf(id) ?? -1;
@@ -86,6 +99,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
       setData((d: any) => ({ ...d, ...json }));
       setLists((l) => ({ ...l, ...Object.fromEntries(LIST_FIELDS.filter(([k]) => json[k]).map(([k]) => [k, formatList(k, json[k])])), ...(json.menu && { menu: formatMenu(json.menu) }) }));
       if (json.booking) setBookingText(formatBooking(json.booking));
+      if (json.seats) setSeatsText(formatSeats(json.seats));
       setError("");
     } catch (e) {
       setError(`Could not read JSON: ${(e as Error).message}`);
@@ -103,6 +117,10 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
       if (canBook) {
         const booking = { ...data.booking, ...parseBooking(bookingText), policy: toText(fromText(data.booking?.policy)) };
         if (data.booking || booking.services.length || booking.people.length || booking.closed.length) input.booking = booking;
+      }
+      if (canSell) {
+        const seats = { ...data.seats, ...parseSeats(seatsText), policy: toText(fromText(data.seats?.policy)) };
+        if (data.seats || seats.classes.length || seats.closed.length) input.seats = seats;
       }
       const uploads = [];
       for (const [key, selected] of Object.entries(files)) {
@@ -298,6 +316,35 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
           <label className="wide">
             Cancellation policy, in the customer's own words (optional)
             <textarea rows={2} value={fromText(data.booking?.policy)} onChange={(e) => setRule("policy", e.target.value)} />
+          </label>
+        </fieldset>
+      ) : null}
+      {canSell ? (
+        <fieldset>
+          <legend>8. Class seats (optional)</legend>
+          <p className="hint wide">Visitors can book seats of a class when at least one class is listed here. The class names, times, seats and prices must come from the customer. Without it the timetable stays a plain list. The owner can change all of this in the admin area.</p>
+          {SEAT_FIELDS.map(([key, label, format]) => (
+            <label className="wide" key={key}>
+              {label} <small>{format}</small>
+              <textarea rows={3} value={seatsText[key]} onChange={(e) => setSeatsText((t) => ({ ...t, [key]: e.target.value }))} />
+            </label>
+          ))}
+          <label>
+            When somebody books
+            <select value={data.seats?.mode ?? "instant"} onChange={(e) => setSeatRule("mode", e.target.value)}>
+              <option value="instant">Confirmed at once</option>
+              <option value="approval">Staff confirm each booking</option>
+            </select>
+          </label>
+          {SEAT_RULES.map(([key, label, usual]) => (
+            <label key={key}>
+              {label}
+              <input type="number" min={0} value={data.seats?.[key] ?? usual} onChange={(e) => setSeatRule(key, e.target.value === "" ? undefined : Number(e.target.value))} />
+            </label>
+          ))}
+          <label className="wide">
+            Cancellation policy, in the customer's own words (optional)
+            <textarea rows={2} value={fromText(data.seats?.policy)} onChange={(e) => setSeatRule("policy", e.target.value)} />
           </label>
         </fieldset>
       ) : null}

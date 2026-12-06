@@ -821,6 +821,71 @@ describe("appointment booking", () => {
   }, 400_000);
 });
 
+describe("class seats", () => {
+  const classes = [{ day: "Monday", time: "06:00 – 07:00", name: "Sample class", trainer: "Sample Trainer" }];
+  const seats = {
+    mode: "instant",
+    classes: [
+      { name: "Sample morning class", trainer: "Sample Trainer", days: [1, 3, 5], time: "06:00", minutes: 60, seats: 12 },
+      { name: "Sample evening class", days: [2, 4, 6], time: "18:00", minutes: 60, seats: 3, price: 300, advancePercent: 50 },
+    ],
+    closed: [{ from: "2030-01-01", to: "2030-01-01", class: "Sample evening class" }],
+  };
+  const make = async (change: object = {}) => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId: "gym", templateId: "business-modern", classes, seats, ...change });
+    const record = await projects.generate(id);
+    return { id, site: projects.getSite(id), notes: record.generated?.notes.join(" ") ?? "" };
+  };
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+
+  it("sells seats of the classes on a gym's timetable", async () => {
+    const { id, site } = await make();
+    expect(site.server?.modules).toEqual(expect.arrayContaining(["class-seats", "notifications", "payments"]));
+    expect(site.seats).toMatchObject({ mode: "instant", classes: [{ id: "sample-morning-class", seats: 12 }, { id: "sample-evening-class", seats: 3 }], closed: [{ class: "sample-evening-class" }] });
+    expect(html(id, "services")).toContain('action="../seats"');
+    expect(html(id, "hi/services")).toContain("सीट बुक करें");
+  });
+
+  it("stays out of static websites and asks for what is missing", async () => {
+    const fixed = await make({ mode: "static" });
+    expect(fixed.site.server).toBeUndefined();
+    expect(fixed.site.seats).toBeUndefined();
+    expect(fixed.notes).toMatch(/Class seats were entered but ignored/);
+    const plain = await make({ seats: undefined });
+    expect(plain.site.server?.modules).not.toContain("class-seats");
+    expect(html(plain.id, "services")).not.toContain('action="../seats"');
+    const empty = await make({ seats: undefined, modules: ["enquiry-management", "class-seats"] });
+    expect(empty.notes).toMatch(/Class seats: give at least one class/);
+  });
+
+  it("refuses classes that cannot be held and holidays that match nothing", async () => {
+    const one = seats.classes[0] as object;
+    await expect(make({ seats: { ...seats, classes: [{ ...one, days: [] }] } })).rejects.toThrow();
+    await expect(make({ seats: { ...seats, classes: [{ ...one, days: [1], date: "2030-03-04" }] } })).rejects.toThrow();
+    await expect(make({ seats: { ...seats, classes: [{ ...one, seats: 0 }] } })).rejects.toThrow();
+    await expect(make({ seats: { ...seats, closed: [{ from: "2030-01-01", to: "2030-01-01", class: "Nothing" }] } })).rejects.toThrow(/no class called "Nothing"/);
+  });
+
+  it("runs the shipped server tests of a website that sells seats", async () => {
+    const { id } = await make();
+    const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+    expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+  }, 300_000);
+
+  it("passes the quality check and works alone after delivery", async () => {
+    const { id } = await make({ languages: ["en"] });
+    const report = await runQc(id);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    expect(report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.detail).toMatch(/class seats booked, confirmed/);
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    expect(result.verified).toBe(true);
+  }, 400_000);
+});
+
 describe("delivery", () => {
   const zipNames = (file: string) => {
     const zip = unzipSync(readFileSync(file));

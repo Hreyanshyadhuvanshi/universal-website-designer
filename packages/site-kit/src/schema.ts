@@ -260,6 +260,65 @@ export const bookingSchema = bookingRulesSchema
   });
 export type Booking = z.infer<typeof bookingSchema>;
 
+/** Seats in a class or session: the business sets how many, and when it is held. */
+export const SEAT_MODES = BOOKING_MODES;
+export const MAX_SEAT_CLASSES = 60;
+export const seatClassBase = z.object({
+    id: idSchema,
+    name: textSchema,
+    /** Who takes the class, in the business's own words */
+    trainer: textSchema.default(""),
+    /** Days of the week it is held every week (0 is Sunday); empty when it is held once, on `date` */
+    days: z.array(z.number().int().min(0).max(6)).max(7).default([]),
+    /** The one day a single session is held */
+    date: z.union([calendarDaySchema, z.literal("")]).default(""),
+    time: clockSchema,
+    minutes: z.number().int().min(5).max(480),
+    /** How many seats there are in one session */
+    seats: z.number().int().min(1).max(500),
+    price: z.number().int().min(0).max(10_000_000).default(0),
+    advanceFixed: z.number().int().min(0).max(10_000_000).default(0),
+    advancePercent: z.number().int().min(0).max(100).default(0),
+});
+/** The rules a class must keep, for a class with or without its id */
+export const seatClassRules = (entry: { days: number[]; date: string; price: number; advanceFixed: number; advancePercent: number }, ctx: z.RefinementCtx) => {
+  const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+  if (new Set(entry.days).size !== entry.days.length) fail("a day is listed twice");
+  if (entry.days.length && entry.date) fail("a class is held either every week or once, not both");
+  if (!entry.days.length && !entry.date) fail("give the days of the week, or the one day it is held");
+  offerRules(entry, ctx);
+};
+export const seatClassSchema = seatClassBase.superRefine(seatClassRules);
+export const seatClosedSchema = z.object({ from: calendarDaySchema, to: calendarDaySchema, class: z.string().default(""), note: z.string().max(200).default("") });
+/** How seats are booked. Every time, number and price comes from the business. */
+export const seatsBase = z.object({
+  /** approval: a booking is held until staff confirm it. instant: it is confirmed at once. */
+  mode: z.enum(SEAT_MODES).default("instant"),
+  /** How long before a session it can still be booked online */
+  noticeHours: z.number().int().min(0).max(168).default(1),
+  /** How long before a session a visitor can still cancel online */
+  cancelHours: z.number().int().min(0).max(168).default(2),
+  daysAhead: z.number().int().min(1).max(90).default(14),
+  /** Most seats one booking may take */
+  perBooking: z.number().int().min(1).max(20).default(4),
+  policy: textSchema.default(""),
+  holdMinutes: z.number().int().min(15).max(60).default(20),
+  classes: z.array(seatClassSchema).max(MAX_SEAT_CLASSES).default([]),
+  /** Days on which a class (or every class, when empty) is not held */
+  closed: z.array(seatClosedSchema).max(200).default([]),
+});
+export const seatsSchema = seatsBase.superRefine((seats, ctx) => {
+  const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+  const ids = seats.classes.map((c) => c.id);
+  if (new Set(ids).size !== ids.length) fail("two classes have the same id");
+  for (const closed of seats.closed) {
+    if (closed.to < closed.from) fail("a closed period must not end before it starts");
+    if (closed.class && !ids.includes(closed.class)) fail(`a closed period names a class that is not listed: ${closed.class}`);
+  }
+});
+export type Seats = z.infer<typeof seatsSchema>;
+export type SeatClass = z.infer<typeof seatClassSchema>;
+
 export const contentSchema = z.object({
   services: z.array(serviceSchema).default([]),
   products: z.array(productSchema).default([]),
@@ -359,7 +418,7 @@ export const pageSchema = z.object({
 export type Page = z.infer<typeof pageSchema>;
 
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "event-enquiry", "book", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "event-enquiry", "book", "pay", "seats", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -384,6 +443,8 @@ export const siteSchema = z
     server: z.object({ modules: z.array(idSchema).min(1) }).optional(),
     /** Present only on websites that take bookings. The owner can change it in the admin area. */
     booking: bookingSchema.optional(),
+    /** Present only on websites that sell seats in classes. The owner can change it in the admin area. */
+    seats: seatsSchema.optional(),
     pages: z.array(pageSchema).min(1),
   })
   .superRefine((site, ctx) => {
@@ -441,6 +502,9 @@ export const siteSchema = z
       }
       if (site.server.modules.includes("event-enquiries") && !site.pages.some((p) => p.sections.some((s) => s.type === "eventenquiry"))) {
         fail("event and project enquiries need a page with an enquiry form");
+      }
+      if (site.server.modules.includes("class-seats") && !site.pages.some((p) => p.sections.some((s) => s.type === "timetable"))) {
+        fail("class seats need a page with a class timetable");
       }
       if (site.server.modules.includes("appointment-booking") && !site.pages.some((p) => p.sections.some((s) => s.type === "booking"))) {
         fail("appointment booking needs a page with a booking section");

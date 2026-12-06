@@ -152,7 +152,7 @@ const clinicReady = await deliver("Demo customer (fictional, clinic)", {
   faqs: [{ q: L("Is this a real clinic?", "क्या यह असली क्लिनिक है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
 });
 console.log("Fitness website (fitness pack: plans, class timetable, appointment requests)");
-const fitnessReady = await deliver("Demo customer (fictional, fitness)", {
+const fitnessData = {
   ...input,
   mode: "dynamic",
   businessName: "Sample Kadam Fitness",
@@ -179,7 +179,8 @@ const fitnessReady = await deliver("Demo customer (fictional, fitness)", {
   ],
   highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
   faqs: [{ q: L("Is this a real gym?", "क्या यह असली जिम है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
-});
+};
+const fitnessReady = await deliver("Demo customer (fictional, fitness)", fitnessData);
 console.log("Restaurant website (dining pack: menu with food marks, table and party-order requests)");
 const diningReady = await deliver("Demo customer (fictional, restaurant)", {
   ...input,
@@ -406,4 +407,23 @@ const bookingReady = await deliver("Demo customer (fictional, salon with booking
     closed: [],
   },
 });
-if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady || !tradesReady || !creativeReady || !bookingReady) process.exitCode = 2;
+console.log("Gym website (class seats: a class timetable that sells seats, with a private link and a register for staff)");
+const seatsReady = await deliver("Demo customer (fictional, gym with class seats)", {
+  ...fitnessData,
+  businessName: "Sample Dum Fitness",
+  tagline: L("A fictional gym that sells class seats", "कक्षा की सीटें बेचने वाला एक काल्पनिक जिम"),
+  description: L(
+    "Sample Dum Fitness is a fictional gym used to demonstrate class seats. Its classes, seats and times are made-up samples.",
+    "सैंपल दम फ़िटनेस कक्षा की सीटें दिखाने के लिए बनाया गया एक काल्पनिक जिम है। इसकी क्लास, सीटें और समय नमूना हैं।",
+  ),
+  seats: {
+    policy: L("Sample policy: replace with the gym's own words.", "नमूना नीति: इसकी जगह जिम के अपने शब्द लिखें।"),
+    mode: "instant",
+    classes: [
+      { name: L("Sample morning class", "नमूना सुबह की क्लास"), trainer: L("Sample Trainer", "नमूना ट्रेनर"), days: [1, 3, 5], time: "06:00", minutes: 60, seats: 12 },
+      { name: L("Sample evening class", "नमूना शाम की क्लास"), trainer: L("Sample Trainer", "नमूना ट्रेनर"), days: [2, 4, 6], time: "18:00", minutes: 60, seats: 3 },
+    ],
+    closed: [],
+  },
+});
+if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady || !tradesReady || !creativeReady || !bookingReady || !seatsReady) process.exitCode = 2;

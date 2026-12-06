@@ -84,6 +84,8 @@ export const packSchema = z.object({
     .default([]),
   /** What a dynamic website gets instead when it takes bookings: the section and server modules in place of the request ones */
   booking: z.object({ sectionType: z.string(), dynamicModules: z.array(z.string()).min(1), retitle: z.record(z.string(), textSchema).default({}) }).strict().optional(),
+  /** True when the pack's class timetable can sell seats on a dynamic website (the class-seats module) */
+  seats: z.boolean().default(false),
 });
 export type Pack = z.infer<typeof packSchema>;
 

@@ -3,6 +3,7 @@ import type { ServerModule } from "../contract";
 import { appointmentBooking } from "./appointment-booking";
 import { admissionEnquiries } from "./admission-enquiries";
 import { appointmentRequests } from "./appointment-requests";
+import { classSeats } from "./class-seats";
 import { consultationRequests } from "./consultation-requests";
 import { contentEditing } from "./content-editing";
 import { customerAccounts } from "./customer-accounts";
@@ -16,4 +17,4 @@ import { serviceRequests } from "./service-requests";
 import { siteVisits } from "./site-visits";
 import { travelRequests } from "./travel-requests";
 
-export const serverModules: Record<string, ServerModule> = Object.fromEntries([customerAccounts, enquiryManagement, appointmentRequests, foodRequests, admissionEnquiries, travelRequests, siteVisits, productEnquiries, consultationRequests, serviceRequests, eventEnquiries, notifications, payments, appointmentBooking, contentEditing].map((m) => [m.id, m]));
+export const serverModules: Record<string, ServerModule> = Object.fromEntries([customerAccounts, enquiryManagement, appointmentRequests, foodRequests, admissionEnquiries, travelRequests, siteVisits, productEnquiries, consultationRequests, serviceRequests, eventEnquiries, notifications, payments, appointmentBooking, classSeats, contentEditing].map((m) => [m.id, m]));

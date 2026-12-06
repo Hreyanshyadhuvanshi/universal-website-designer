@@ -8,7 +8,7 @@ import { scanTree } from "@uwe/quality-engine/scan";
 import { parseSite } from "@uwe/site-kit/schema";
 import { contrastRatio, withBrandColors } from "@uwe/site-kit/theme";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { formatBooking, formatList, formatMenu, fromText, listReplaced, parseBooking, parseList, parseMenu } from "../apps/agency-dashboard/web/form";
+import { formatBooking, formatList, formatMenu, fromText, listReplaced, parseBooking, parseList, parseMenu, parseSeats, formatSeats } from "../apps/agency-dashboard/web/form";
 import { fullInput, minimalInput, tempData } from "./helpers";
 
 let data: ReturnType<typeof tempData>;
@@ -200,6 +200,22 @@ describe("imports and scans", () => {
     for (const people of ["Sample | Funday | 10:00-11:00", "Sample | Mon | morning", "Sample | Mon", "| Mon | 10:00-11:00"]) expect(() => parseBooking({ services: "", people, closed: "" }), people).toThrow(/Booking/);
     expect(() => parseBooking({ services: "Sample cut", people: "", closed: "" })).toThrow(/length/);
     expect(() => parseInput({ ...fullInput, booking: { people: [{ name: "Sample", hours: [{ day: 9, from: "10:00", to: "11:00" }] }] } })).toThrow(/day/);
+  });
+
+  it("takes class seats from the wizard boxes", () => {
+    const typed = parseSeats({
+      classes: "Sample morning class // नमूना सुबह की क्लास | Mon-Fri | 6:00 | 60 | 12 | Sample Trainer | 300 | 50%\nSample workshop | 2030-03-04 | 17.30 | 90 | 20 | | 500 | 100",
+      closed: "2030-01-01 | | Sample workshop | Sample note\n2030-01-26 | 2030-01-27",
+    });
+    expect(typed.classes[0]).toMatchObject({ name: { en: "Sample morning class", hi: "नमूना सुबह की क्लास" }, days: [1, 2, 3, 4, 5], date: "", time: "06:00", minutes: 60, seats: 12, price: 300, advancePercent: 50, advanceFixed: 0 });
+    expect(typed.classes[1]).toMatchObject({ days: [], date: "2030-03-04", time: "17:30", advanceFixed: 100, advancePercent: 0 });
+    expect(typed.closed[0]).toEqual({ from: "2030-01-01", to: "2030-01-01", class: "Sample workshop", note: "Sample note" });
+    const again = parseSeats(formatSeats(typed));
+    expect(again).toEqual(typed);
+    expect(parseInput({ ...fullInput, seats: typed }).seats).toMatchObject({ mode: "instant", perBooking: 4 });
+    for (const classes of ["| Mon | 06:00 | 60 | 10", "Sample | Funday | 06:00 | 60 | 10", "Sample | Mon | morning | 60 | 10", "Sample | Mon | 06:00 | 60", "Sample | Mon | 06:00 | 60 | many"]) expect(() => parseSeats({ classes, closed: "" }), classes).toThrow(/Class seats|Booking/);
+    expect(() => parseInput({ ...fullInput, seats: { ...typed, classes: [{ ...typed.classes[0], seats: 0 }] } })).toThrow();
+    expect(() => parseInput({ ...fullInput, seats: { ...typed, classes: [{ ...typed.classes[0], days: [], date: "" }] } })).toThrow();
   });
 
   it("takes the areas a business serves from the wizard box", () => {

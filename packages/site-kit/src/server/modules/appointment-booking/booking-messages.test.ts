@@ -10,11 +10,11 @@ import { pick, ui } from "../../../i18n";
 import { bookingSchema } from "../../../schema";
 import { loadConfig } from "../../config";
 import { hasModule, modulesOfSite, password, siteConfig, siteRoot, startTestServer, type TestServer } from "../../testing/harness";
-import { formatDate, formatTime } from "../appointment-booking/format";
-import { fileSetup, fingerprint } from "../appointment-booking/store";
-import { drain, type MessageRow, work } from "./queue";
-import { mailServer, whatsappAccount } from "./settings";
-import { composeMail } from "./smtp";
+import { formatDate, formatTime } from "./format";
+import { fileSetup, fingerprint } from "./store";
+import { drain, type MessageRow, work } from "../notifications/queue";
+import { mailServer, whatsappAccount } from "../notifications/settings";
+import { composeMail } from "../notifications/smtp";
 
 const site = siteConfig();
 const language: string = site.locales.default;

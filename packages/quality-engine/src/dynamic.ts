@@ -169,6 +169,27 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await inspect("booking-mine");
       }
 
+      const timetable = site.pages.find((p) => p.sections.some((s) => s.type === "timetable"));
+      if (ids.includes("class-seats") && timetable) {
+        const form = 'form[action$="/seats/book"]';
+        await page.goto(`${url}/${timetable.slug ? `${timetable.slug}/` : ""}`);
+        await submit('.timetable form.seatlink button[type="submit"]');
+        await page.waitForURL(/\/seats\?/);
+        await inspect("seats-day");
+        await page.locator(`${form} input[name="class"]:not([disabled])`).first().check({ force: true });
+        if (await page.locator(`${form} [name="whatsapp"]`).count()) await page.check(`${form} [name="whatsapp"]`);
+        await page.fill(`${form} [name="name"]`, "   ");
+        await page.fill(`${form} [name="phone"]`, "+91 00000 00000");
+        await page.check(`${form} [name="consent"]`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForSelector(".field-error");
+        await inspect("seats-error");
+        await page.fill(`${form} [name="name"]`, `Quality Check seats ${device}`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForURL(/\/seats\/mine\?key=/);
+        await inspect("seats-mine");
+      }
+
       const admission = site.pages.find((p) => p.sections.some((s) => s.type === "admission"));
       if (ids.includes("admission-enquiries") && admission) {
         const form = ".admission form";
@@ -416,6 +437,34 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.waitForURL(/saved=1/);
         await inspect("booking-setup", device === "mobile");
         done.push(`${device}: appointment booked, confirmed and shown in the calendar`);
+      }
+      if (ids.includes("class-seats") && timetable) {
+        await page.goto(`${url}/admin/class-seats`);
+        await page.getByRole("link", { name: `Quality Check seats ${device}` }).click();
+        await page.waitForURL(/\/admin\/class-seats\/\d+/);
+        const confirm = 'main button[name="status"][value="confirmed"]';
+        if (await page.locator(confirm).count()) {
+          await submit(confirm);
+          await page.waitForURL(/saved=1/);
+        }
+        await page.fill('main [name="note"]', "Fictional note by the quality check.");
+        await submit('main form[action$="/note"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        if ((await page.locator("main .badge").first().textContent()) !== "confirmed") throw new Error("the class booking is not shown as confirmed");
+        await inspect("seats-booked");
+        const day = await page.locator('main form[action$="/move"] [name="date"]').inputValue();
+        await page.goto(`${url}/admin/class-seats`);
+        await inspect("seats-list");
+        await page.goto(`${url}/admin/class-seats/sessions?date=${day}`);
+        if (!(await page.locator("main").textContent())?.includes(`Quality Check seats ${device}`)) throw new Error("the class booking is not in the day's register");
+        await inspect("seats-register");
+        await page.goto(`${url}/admin/class-seats/new`);
+        await inspect("seats-new", device === "mobile");
+        await page.goto(`${url}/admin/class-seat-setup`);
+        await submit('main form[action="/admin/class-seat-setup"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        await inspect("seats-setup", device === "mobile");
+        done.push(`${device}: class seats booked, confirmed and shown in the day's register`);
       }
       for (const kind of kinds) {
         await page.goto(`${url}/admin/requests?view=new&kind=${kind}`);

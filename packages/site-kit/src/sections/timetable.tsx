@@ -1,6 +1,6 @@
 /** A weekly class timetable, grouped by the day as the business writes it. */
 import type { SectionDef } from "../context";
-import { Actions, Head, sectionClass } from "../parts";
+import { Actions, Head, requestCss, sectionClass } from "../parts";
 import type { SiteConfig } from "../schema";
 
 const css = `
@@ -14,6 +14,30 @@ const css = `
 .timetable .name{font-weight:700;overflow-wrap:anywhere}
 .timetable .who{font-size:.92rem;color:var(--muted)}
 .timetable .actions{justify-content:center}
+.timetable .seatlink{display:flex;justify-content:center;margin-top:1.5rem}
+${requestCss(".seatbox")}
+.seatbox h1{font-size:clamp(1.9rem,4vw,2.75rem);margin:0 0 1.25rem}
+.seatbox .flow{display:grid;gap:1.5rem;max-width:44rem}
+.seatbox .daylist{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;margin:0;padding:0}
+.seatbox .daylist a{display:flex;align-items:center;min-height:2.75rem;padding:.35rem 1rem;border:1px solid var(--muted);border-radius:var(--radius-button);color:var(--text);font-weight:600;text-decoration:none}
+.seatbox .daylist a[aria-current]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.seatbox fieldset{border:0;margin:0;padding:0;min-width:0}
+.seatbox legend{padding:0;margin-bottom:.6rem;font-weight:700}
+.seatbox .classes{display:grid;gap:.6rem}
+.seatbox .classes label{position:relative;display:block;font-weight:400}
+.seatbox .classes input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.seatbox .classes .card{display:grid;gap:.15rem;padding:.8rem 1rem;border:1px solid var(--muted);border-radius:var(--radius);background:var(--bg)}
+.seatbox .classes input:checked+.card{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
+.seatbox .classes input:focus-visible+.card{outline:3px solid var(--link);outline-offset:3px}
+.seatbox .classes input:disabled{cursor:not-allowed}
+.seatbox .classes input:disabled+.card{opacity:.55}
+.seatbox .card .time{font-weight:700;color:var(--link);font-size:.92rem}
+.seatbox .card .name{font-weight:700;overflow-wrap:anywhere}
+.seatbox .card .who,.seatbox .card .left{font-size:.9rem;color:var(--muted)}
+.seatbox dl{display:grid;gap:.8rem;margin:0}
+.seatbox dt{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.seatbox dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.seatbox .policy{white-space:pre-line}
 `;
 
 type Class = SiteConfig["content"]["classes"][number];
@@ -52,6 +76,15 @@ export const section: SectionDef = {
             ))}
           </div>
           <Actions ctx={ctx} section={s} />
+          {/* Leads to the seat booking pages; a button of a form, because the server answers that address, not a file. */}
+          {ctx.site.server?.modules.includes("class-seats") && (ctx.site.seats?.classes.length ?? 0) > 0 ? (
+            <form className="seatlink" action={ctx.pathUrl("seats")} method="get">
+              <input type="hidden" name="lang" value={ctx.locale} />
+              <button className="btn btn-solid" type="submit">
+                {ctx.ui("seatsBook")}
+              </button>
+            </form>
+          ) : null}
         </div>
       </section>
     );

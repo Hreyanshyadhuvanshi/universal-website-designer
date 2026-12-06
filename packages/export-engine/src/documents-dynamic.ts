@@ -26,6 +26,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     ...(has("enquiry-management") ? ["- Enquiry form on the contact page; enquiries are stored and listed in the admin area"] : []),
     ...(has("appointment-requests") ? ["- Appointment requests: visitors ask for a date and part of the day; staff confirm a time in the admin area"] : []),
     ...(has("appointment-booking") ? ["- Appointment booking: visitors take one of the free times and view or cancel it through a private link; staff run a list and a day and week calendar; working times, holidays and rules are set in the admin area"] : []),
+    ...(has("class-seats") ? ["- Class seats: visitors choose a class and a day and take one or more of its seats, which are counted so a class is never sold beyond its seats; staff see each day's register, add bookings made by phone and move or cancel them"] : []),
     ...(payments ? ["- Advance payment for a booking through the business's own Razorpay account: the visitor pays on Razorpay's page (no card or bank detail reaches this website), the time is held while paying and kept only when Razorpay confirms the payment"] : []),
     ...(messages ? ["- Messages about bookings: by email through the business's own mail account, and by WhatsApp either by hand from a waiting list or automatically through Meta's official service (charged by Meta); reminders, retries and a log"] : []),
     ...(has("food-requests") ? ["- Table and order requests: visitors send them through the website; staff confirm or decline in the admin area"] : []),
@@ -137,6 +138,18 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             "",
           ]
         : []),
+      ...(has("class-seats")
+        ? [
+            "## Class seats",
+            "",
+            "**Class times** (owner and manager): list each class with its trainer, the weekdays it is held (or one single day), its start time, length and **number of seats**; enter days when classes are not held (a holiday may close one class or all); choose whether staff confirm each booking or it is confirmed at once; set how much notice you need, how far ahead visitors may book, how many seats one booking may take, until when they may cancel online, and your cancellation policy. Saving changes what visitors can book at once. If you lower the seats or stop a class on a day that is already booked, those bookings are listed for you; nothing is cancelled by itself.",
+            "",
+            "**Class bookings**: **waiting** shows what you still have to confirm. A booking holds its seats even before you confirm it. Open it to **Confirm**, **Decline**, **Cancel**, move it to another class or day if the seats fit there, and after the class mark it **completed** or **Did not come**. **Classes of a day** is the register: who is coming to each class and how many seats are taken. **Add a booking** is for people who phone or walk in; it never goes past the seats of the class.",
+            "",
+            `The visitor gets a private link when booking; that link${messages ? " and the messages sent by email or WhatsApp" : ""} show the booking, and none can be looked up in the admin area. ${payments ? "A class can ask for an advance for each seat; it is paid and held as described under Advance payments. " : ""}Bookings made by staff take no advance. Do not write health information anywhere in the admin area. Delete bookings you no longer need.`,
+            "",
+          ]
+        : []),
       ...(messages
         ? [
             "## Messages",
@@ -158,6 +171,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             "## Advance payments",
             "",
             "A service can ask for an advance before its time is kept. Under **Booking times** (owner and manager) give a service its **price** and either an **advance in rupees** or a **percentage** of the price (not both), and choose how many minutes a time is held while the visitor pays. A service with no advance books as before. Until the account below is set up, no advance is asked for.",
+            ...(has("class-seats") ? ["", "A class asks for its advance **for each seat**: under **Class times** give the class a price and an advance in rupees or a percentage; two seats pay twice the advance. Seats are held while the visitor pays and given back if the advance is not paid in time."] : []),
             "",
             "**What the visitor sees:** after choosing a time the visitor goes to Razorpay's own page and pays there; this website never sees a card, bank or UPI detail. The time is held while they pay. It is confirmed (or, with staff approval, waits for staff) only when Razorpay itself confirms the payment; what the visitor's browser says is never trusted. If the advance is not paid in time the time is given back automatically, and nobody is sent a message about it.",
             "",
@@ -292,8 +306,9 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "# Known limitations",
       "",
       ...(has("appointment-requests") ? ["- Appointments are requests confirmed by staff: no fixed time slots, doctor calendars, holiday list, automatic confirmation or reminders."] : []),
-      ...(messages ? ["- Messages are sent for appointment bookings only; other forms send none. No SMS or marketing messages, no delivery or reading receipts, and replies are not collected by the website. Email addresses and phone numbers are not verified. WhatsApp templates exist for English and Hindi wording and must be approved by WhatsApp."] : []),
+      ...(messages ? ["- Messages are sent for appointment and class bookings only; other forms send none. No SMS or marketing messages, no delivery or reading receipts, and replies are not collected by the website. Email addresses and phone numbers are not verified. WhatsApp templates exist for English and Hindi wording and must be approved by WhatsApp."] : []),
       ...(has("appointment-booking") ? [`- Appointment booking: no ${messages ? "SMS," : "automatic SMS, WhatsApp or email, reminders,"} ${payments ? "refunds or deposits kept by the website, other payment services," : "payment or deposit,"} group or repeating appointments, waiting list or calendar connection (such as Google Calendar). The phone number is not verified, so a made-up booking is possible; limits per number and per network only slow this down. A visitor can cancel but not move an appointment online. Only services can be booked, not packages. All times are the business's own clock; in a time zone with daylight saving, check the days the clocks change.`] : []),
+      ...(has("class-seats") ? [`- Class seats: ${payments ? "an advance is asked per seat but refunds are made by hand," : "no payment or deposit,"} no waiting list, passes or memberships, repeating bookings, trainer calendars or calendar connection. Seats are counted per class and day only; the room and the trainer are not checked. The phone number is not verified, so a made-up booking is possible; limits per number and per network only slow this down. A visitor can cancel but not move a booking online. All times are the business's own clock.`] : []),
       ...(has("food-requests") ? ["- Tables and orders are requests confirmed by staff: no seat or stock count, shopping cart, delivery address, order tracking or automatic confirmation."] : []),
       ...(has("travel-requests") ? ["- Booking requests only: no live availability, room, seat or vehicle inventory, fare or tariff calculation, channel manager, identity documents, cancellations by the visitor or reminders."] : []),
       ...(has("site-visits") ? ["- Site visits are requests confirmed by staff: no fixed slots, automatic confirmation, reminders, map, price search, booking amount, loan calculator or listing upload by outsiders. One picture per property."] : []),
@@ -302,7 +317,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(has("event-enquiries") ? ["- Event and project enquiries only: no availability calendar for visitors, automatic booking, reminders, quotation, contract, invoice, deposit or payment, file upload, client galleries or downloads. Held and booked days that overlap are listed, not blocked."] : []),
       ...(has("service-requests") ? ["- Service requests are followed by staff only: no customer-side status, automatic confirmation or reminders, staff app or sign-off, price estimate, invoice, payment, map, route planning, shipment tracking or photo upload. Listed areas are not checked against the address."] : []),
       ...(has("admission-enquiries") ? ["- Admission enquiries only: no application form, document upload, seat or fee management, student accounts or reminders."] : []),
-      has("appointment-requests") || has("appointment-booking") || has("food-requests") || has("admission-enquiries") || has("travel-requests") || has("site-visits") || has("product-enquiries") || has("consultation-requests") || has("service-requests") || has("event-enquiries") ? "- No online payment." : "- No online booking, shopping cart or payments.",
+      has("appointment-requests") || has("appointment-booking") || has("class-seats") || has("food-requests") || has("admission-enquiries") || has("travel-requests") || has("site-visits") || has("product-enquiries") || has("consultation-requests") || has("service-requests") || has("event-enquiries") ? "- No online payment." : "- No online booking, shopping cart or payments.",
       messages ? "- Forms other than appointment booking send no notification; look in the admin area regularly." : "- No email or message notification when something arrives; look in the admin area regularly.",
       "- No password reset by email and no two-step sign-in; accounts are managed with commands on the server.",
       "- Pictures, page layout and design cannot be edited in the admin area. The admin area is in English only.",
@@ -324,6 +339,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "- [ ] Test enquiry sent and seen in the admin area",
       ...(has("appointment-requests") ? ["- [ ] Test appointment requested and confirmed; staff know that confirmations are not sent automatically", clinic ? "- [ ] Doctors' qualifications, registration numbers and timings confirmed by the customer" : "- [ ] Staff names, timings, services, prices, plans and class times confirmed by the customer"] : []),
       ...(has("appointment-booking") ? ["- [ ] Working times, holidays, service lengths and the cancellation policy confirmed by the customer", `- [ ] Test appointment booked on a phone, confirmed, and cancelled through its private link${messages ? "" : "; staff know that nothing is sent automatically"}`, clinic ? "- [ ] Doctors' qualifications, registration numbers and timings confirmed by the customer" : "- [ ] Staff names, services, prices and plans confirmed by the customer"] : []),
+      ...(has("class-seats") ? ["- [ ] Class names, trainers, days, times, number of seats and the cancellation policy confirmed by the customer", `- [ ] Test seats booked on a phone, confirmed, and cancelled through the private link${messages ? "" : "; staff know that nothing is sent automatically"}`] : []),
       ...(payments ? ["- [ ] Advance amounts agreed with the customer; the customer's own Razorpay account verified; a test booking paid with test keys, then a real small payment tried only with the customer's approval", "- [ ] Razorpay fees and the refund rule explained to the customer; staff know the Payments screen and where to refund", "- [ ] The privacy notice and terms mention the online advance payment and Razorpay"] : []),
       ...(messages ? ["- [ ] Message choices and reminder time agreed with the customer; staff know where waiting WhatsApp messages are", "- [ ] If email is used: the customer entered the mail sign-in on the server, the test email arrived (also checked in spam)", "- [ ] If automatic WhatsApp is used: the customer's own Meta account, payment method and approved templates; one real message received on a phone", "- [ ] The privacy notice mentions messages by email and WhatsApp"] : []),
       ...(has("food-requests") ? ["- [ ] Test table or order request sent and confirmed; staff know that confirmations are not sent automatically"] : []),

@@ -180,6 +180,59 @@ export function parseBooking(text: BookingText): { services: any[]; people: any[
   return { services, people, closed };
 }
 
+/** The two class seat boxes of the wizard, as typed. */
+export interface SeatsText {
+  classes: string;
+  closed: string;
+}
+
+const wholeNumber = (cell: string, what: string, line: string, empty?: number): number => {
+  const value = Number(cell.replace(/^₹\s*/, "").replace(/,/g, ""));
+  if (!cell && empty !== undefined) return empty;
+  if (!cell || !Number.isInteger(value)) throw new Error(`Class seats: give ${what} as a whole number in "${line}"`);
+  return value;
+};
+
+/** One class a line: name | days or one date | start | minutes | seats | trainer | price | advance (rupees, or a percentage) */
+export function parseSeats(text: SeatsText): { classes: any[]; closed: any[] } {
+  const classes = rows(text.classes).map((cells) => {
+    const [name = "", when = "", start = "", length = "", seats = "", trainer = "", price = "", advance = ""] = cells;
+    const line = cells.join(" | ");
+    if (!name) throw new Error(`Class seats: a name is missing in "${line}"`);
+    const once = /^\d{4}-\d{2}-\d{2}$/.test(when);
+    try {
+      return {
+        name: toText(name),
+        trainer: toText(trainer),
+        days: once || !when ? [] : [...new Set(daysOf(when, line))],
+        date: once ? when : "",
+        time: clock(start, line),
+        minutes: wholeNumber(length, "the length in minutes", line),
+        seats: wholeNumber(seats, "the number of seats", line),
+        price: wholeNumber(price, "the price", line, 0),
+        advanceFixed: advance.endsWith("%") ? 0 : wholeNumber(advance, "the advance", line, 0),
+        advancePercent: advance.endsWith("%") ? wholeNumber(advance.slice(0, -1).trim(), "the advance percentage", line) : 0,
+      };
+    } catch (error) {
+      throw new Error((error as Error).message.replace(/^Booking:/, "Class seats:"));
+    }
+  });
+  const closed = rows(text.closed).map(([from = "", to = "", className = "", note = ""]) => ({ from, to: to || from, class: firstWording(className), note }));
+  return { classes, closed };
+}
+
+export function formatSeats(seats: any): SeatsText {
+  const classes = (seats?.classes ?? [])
+    .map((c: any) => {
+      const when = c.date || dayList([...(c.days ?? [])].map(position).sort((a: number, b: number) => a - b));
+      const advance = c.advancePercent ? `${c.advancePercent}%` : c.advanceFixed || "";
+      return [fromText(c.name), when, c.time, c.minutes, c.seats, fromText(c.trainer), c.price || "", advance].join(" | ").replace(/( \| )+$/, "");
+    })
+    .join("\n");
+  const closed = (seats?.closed ?? []).map((c: any) => [c.from, c.to === c.from ? "" : c.to, c.class, c.note].join(" | ").replace(/( \| )+$/, "")).join("\n");
+  return { classes, closed };
+}
+
 /** [0,1,2,5] (Monday first) becomes "Mon-Wed, Sat" */
 function dayList(days: number[]): string {
   const runs: number[][] = [];

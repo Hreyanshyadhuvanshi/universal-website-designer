@@ -93,6 +93,7 @@
       ]
     }
   ],
+  "seats": true,
   "booking": {
     "sectionType": "booking",
     "dynamicModules": [

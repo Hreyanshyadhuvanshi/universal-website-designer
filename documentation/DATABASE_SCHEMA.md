@@ -330,6 +330,34 @@ One row per webhook notice (event_id, primary key; received_at) so that a repeat
 
 No card, bank or UPI data and no key is stored anywhere. Kept until the owner deletes it; payment rows are not deleted with a booking.
 
+## class-seats
+
+### seat_setup
+id, created_at, user_id, base (fingerprint of the delivered file's setup when saved), setup (JSON, same shape as `seats` in the website schema). The last 50 rows are kept; the newest is used.
+
+### seat_bookings
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| name, phone, email | TEXT | name and phone required |
+| phone_key | TEXT | last ten digits, for the per-phone limit |
+| class_id, class_name | TEXT | as listed when booked |
+| date, start, minutes | TEXT, INTEGER | day, minutes after midnight, length |
+| seats | INTEGER, at least 1 | how many seats this booking holds |
+| status | TEXT | `pending`, `confirmed`, `completed`, `missed`, `declined` or `cancelled`; the first four hold their seats |
+| source | TEXT | `website` or `staff` |
+| key_digest | TEXT | SHA-256 of the visitor's private key; unique when set; empty for staff bookings |
+| staff_note | TEXT | staff only |
+| locale, whatsapp | TEXT, INTEGER | language and WhatsApp consent |
+| pay, pay_amount, hold_until | TEXT, INTEGER, INTEGER | as in `bookings`: payment state, the advance for all the seats in paise, and when an unpaid hold is released |
+
+### seat_links, seat_events
+seat_links: digest of a private key sent by email, booking_id (deleted with it). seat_events: history (booking_id, at, user_id, who, what).
+
+Seats are taken by one statement that writes only if the seats already held for that class and day plus the seats wanted do not pass the class's seats. No health or payment data is stored. Kept until the owner deletes it.
+
+
 ## notifications
 
 ### messages

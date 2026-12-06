@@ -11,6 +11,10 @@ import {
   bookingHoursSchema,
   bookingOfferBase,
   offerRules,
+  seatClassBase,
+  seatClassRules,
+  seatClosedSchema,
+  seatsBase,
   bookingRulesSchema,
   classSchema,
   highlightSchema,
@@ -60,6 +64,15 @@ const booking = bookingRulesSchema
   })
   .strict();
 
+/** Class seats as the customer gives them: a holiday names its class, not an id. */
+const seats = seatsBase
+  .omit({ classes: true, closed: true })
+  .extend({
+    classes: z.array(seatClassBase.omit({ id: true }).strict().superRefine(seatClassRules)).max(60).default([]),
+    closed: z.array(seatClosedSchema).max(200).default([]),
+  })
+  .strict();
+
 export const inputSchema = z
   .object({
     customerName: z.string().trim().min(1, "customer name is required"),
@@ -98,6 +111,8 @@ export const inputSchema = z
     areas: z.array(areaSchema).default([]),
     /** Only for dynamic clinic, salon and fitness websites that take bookings */
     booking: booking.optional(),
+    /** Only for dynamic fitness websites that sell seats in the classes of the timetable */
+    seats: seats.optional(),
     works: z.array(z.object({ name: textSchema, category: text, when: text, location: text, summary: text, description: text, video: webUrlSchema.default(""), image, photos: z.array(fileNameSchema.refine(Boolean, "picture file name is required")).max(MAX_PHOTOS).default([]) })).default([]),
     gallery: z.array(z.object({ image: fileNameSchema.refine(Boolean, "gallery image is required"), caption: text, alt: text })).default([]),
     /** Template page ids to include; empty means all pages of the template. */

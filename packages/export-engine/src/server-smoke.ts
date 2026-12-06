@@ -143,6 +143,17 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
       expect((await get(sent.location)).body.includes(name), "the private link must show the booking");
       received.push({ page: "/admin/appointment-bookings", text: name });
     }
+    if (modules.includes("class-seats")) {
+      const page = (await get("/seats")).body;
+      const chosen = /name="class" value="([^"]+)"/.exec(page)?.[1] ?? "";
+      const date = /name="date" value="([^"]+)"/.exec(page)?.[1] ?? "";
+      expect(chosen !== "" && date !== "", "the class seat page must offer a class with free seats");
+      const name = `Verification ${randomBytes(4).toString("hex")}`;
+      const sent = await get("/seats/book", { class: chosen, date, count: "1", name, phone: "+91 00000 00000", email: "", whatsapp: "yes", consent: "yes", locale: "en", company_url: "" });
+      expect(sent.status === 303 && sent.location.startsWith("/seats/mine?key="), `class seat booking ${sent.status}`);
+      expect((await get(sent.location)).body.includes(name), "the private link must show the seats");
+      received.push({ page: "/admin/class-seats", text: name });
+    }
     if (modules.includes("admission-enquiries")) {
       const student = `Verification ${randomBytes(4).toString("hex")}`;
       const sent = await get("/admission-enquiry", { student, guardian: "", phone: "+91 00000 00000", email: "", course: "", batch: "", level: "", message: "", consent: "yes", locale: "en", company_url: "" });
