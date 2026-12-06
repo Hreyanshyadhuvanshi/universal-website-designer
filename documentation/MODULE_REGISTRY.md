@@ -19,12 +19,12 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | payments | available | 6 | yes | customer-accounts | payments, payment_events |
 | appointment-booking | available | 5 | yes | customer-accounts, notifications, payments | booking_setup, bookings, booking_events, booking_links |
 | class-seats | available | 5 | yes | customer-accounts, notifications, payments | seat_setup, seat_bookings, seat_events, seat_links |
+| table-bookings | available | 5 | yes | customer-accounts, notifications, payments | table_setup, table_bookings, table_events, table_links |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
 | custom-forms | planned | 3 |  | enquiry-management | forms, form_entries |
 | staff-management | planned | 5 |  | customer-accounts | staff, availability |
-| table-reservations | planned | 10 |  | appointment-booking | tables, reservations |
 | hotel-reservations | planned | 10 |  | appointment-booking | rooms, stays |
 | inventory | planned | 6 |  | product-catalogue, customer-accounts | stock |
 | order-management | planned | 6 |  | inventory | orders, order_items |
@@ -506,6 +506,45 @@ Migrations: 0001_seats.sql.
 | SEATS_TOTAL_PER_HOUR | 200 | Most class bookings accepted from everyone in an hour. |
 | SEATS_MAX_PER_PHONE | 3 | Most open class bookings one phone number may hold at a time through the website. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone of the business: class times are read in it. |
+
+### table-bookings 1.0.0
+
+Visitors book a table: they say how many guests, choose a day and a time, and view or cancel the booking through a private link. The smallest free table that holds the party is kept for the length of a stay, and a table can never be given to two parties at once (the table is taken by the statement that writes the booking). Staff see the plan of each day with the guests expected, confirm, move, mark arrived or cancel, and add bookings taken by phone. The owner sets the tables (seats and how many of each), booking times for each weekday, the length of a stay, closed days and the cancellation policy. Staff approval or instant confirmation. With the notifications module it sends messages and reminders; with the payments module an advance for the booking, or for each guest, can be asked first (the table is held while it is paid, kept when the payment service confirms it, and released if not). No waiting list, table layout or joining of tables, repeating bookings, or calendar connection.
+
+Migrations: 0001_tables.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| GET | /tables | public | none | Say how many guests, choose a day and a time |
+| POST | /tables/book | public | origin | Book a table |
+| GET | /tables/mine | public | none | One booking, through its private address |
+| POST | /tables/cancel | public | origin | Cancel a booking through its private address |
+| GET | /admin/table-bookings | tables.read | none | List of table bookings |
+| GET | /admin/table-bookings/day | tables.read | none | The bookings of one day with the guests expected |
+| GET | /admin/table-bookings/new | tables.update | none | Form to add a table booking |
+| POST | /admin/table-bookings/new | tables.update | session | Add a table booking taken by staff |
+| GET | /admin/table-bookings/:id | tables.read | none | One table booking and its history |
+| POST | /admin/table-bookings/:id/status | tables.update | session | Confirm, decline, mark arrived, cancel or restore |
+| POST | /admin/table-bookings/:id/move | tables.update | session | Move to another day, time or party size |
+| POST | /admin/table-bookings/:id/note | tables.update | session | Save the private note |
+| POST | /admin/table-bookings/:id/delete | tables.delete | session | Delete a table booking |
+| GET | /admin/table-setup | tables.setup | none | Tables, opening times, advance and closed days |
+| POST | /admin/table-setup | tables.setup | session | Save the table settings |
+| POST | /admin/table-setup/reset | tables.setup | session | Return to the delivered table settings |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| tables.read | owner, manager, employee | See table bookings and the plan of a day |
+| tables.update | owner, manager, employee | Add, confirm, move, mark arrived or cancel table bookings |
+| tables.setup | owner, manager | Set tables, opening times, closed days, the advance and booking rules |
+| tables.delete | owner | Delete table bookings permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| TABLES_LIMIT_PER_HOUR | 5 | Most table bookings accepted from one network address in an hour. |
+| TABLES_TOTAL_PER_HOUR | 200 | Most table bookings accepted from everyone in an hour. |
+| TABLES_MAX_PER_PHONE | 3 | Most open table bookings one phone number may hold at a time through the website. |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone of the business: booking times are read in it. |
 
 ### content-editing 1.0.0
 

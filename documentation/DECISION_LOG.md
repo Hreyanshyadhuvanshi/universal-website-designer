@@ -30,6 +30,11 @@
 | 2026-12-06 | The advance is per seat; staff-made bookings take none | a seat is the unit sold; staff bookings are made with the person on the phone and settled there |
 | 2026-12-06 | A website sells seats only when the owner enters classes; only the fitness pack for now (pack flag `seats`) | no website changes without data from the business (rule 3); other packs follow when the owner asks |
 | 2026-12-06 | The server tests of messages and payments moved into the booking folder | they use booking's tables and files; a website with seats and no booking would not compile them in its export |
+| 2026-12-06 | Restaurant tables are a separate module (`table-bookings`), not a widening of `appointment-booking` or `food-requests` | booking's one-person rules and the request module keep their tests; table, party size and overlapping stays are a different rule; modules are copied whole into exports so none imports another |
+| 2026-12-06 | Tables are kinds with seats and a count; a party gets the smallest free table that holds it; one fixed stay for all parties; tables are never joined | simple to enter and explain; no layout drawing; a larger party is asked to call |
+| 2026-12-06 | The table is taken by an `INSERT … WHERE NOT EXISTS` over overlapping stays of the same table, trying candidate tables best fit first | two parties can never hold one table, even at once |
+| 2026-12-06 | A restaurant takes online bookings only when the owner enters tables (pack flag `tables`, dining only); the table section then becomes a button and the order request stays | no website changes without data from the business (rule 3) |
+| 2026-12-06 | The advance for tables is per booking or per guest (not both), from a set number of guests on | a small party seldom needs one; the owner decides |
 | 2026-12-03 | Dynamic mode: small `node:http` server inside `site-kit` that serves the static build plus a few dynamic routes; not Next.js | see evaluation below |
 | 2026-12-03 | Database: built-in `node:sqlite` now; PostgreSQL stays the production target for larger sites and is **not built yet** | no new dependency or system software; one business, one server, one file |
 | 2026-12-03 | Plain SQL migration files per module with our own small runner (checksummed); no ORM | readable by any developer who receives the export |

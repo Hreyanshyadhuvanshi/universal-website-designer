@@ -24,6 +24,7 @@ beforeEach(async () => {
 const language: string = siteConfig().locales.default;
 const kinds = offeredKinds(siteConfig());
 const first = kinds[0] as RequestKind;
+const booksTables = !!siteConfig().server?.modules.includes("table-bookings") && (siteConfig().tables?.tables.length ?? 0) > 0;
 
 const common = { name: "Test Guest", phone: "+91 00000 00000", email: "", date: "2026-12-10", consent: "yes", locale: language, company_url: "" };
 const VALID: Record<RequestKind, Record<string, string>> = {
@@ -62,6 +63,11 @@ describe("public form", () => {
     for (const kind of kinds) {
       const page = await site.browser().send(pathFor(kind));
       assert.equal(page.status, 200);
+      // Where tables are booked on their own pages, the table section leads there instead of holding a form.
+      if (kind === "table" && booksTables) {
+        assert.match(page.body, /<form class="tablelink" action="(\.\.\/)*tables" method="get">/);
+        continue;
+      }
       assert.match(page.body, /<form action="(\.\.\/)*food-request" method="post">/);
       assert.ok(page.body.includes(`name="kind" value="${kind}"`));
       assert.ok(page.body.includes(ui(language, kind === "table" ? "foodTableNote" : "foodOrderNote")));

@@ -92,7 +92,9 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
     const contact = site.pages.find((p) => p.sections.some((s) => s.type === "contact"));
     const message = "Fictional enquiry sent by the quality check.";
     // The kinds of request the website offers, decided by the sections on its pages.
-    const kinds = ids.includes("food-requests") ? (["table", "order"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "foodrequest" && s.variant === k))) : [];
+    // Where tables are booked on their own pages, the table section is a button, not a request form.
+    const tableBooking = ids.includes("table-bookings") && (site.tables?.tables.length ?? 0) > 0;
+    const kinds = ids.includes("food-requests") ? (["table", "order"] as const).filter((k) => !(k === "table" && tableBooking) && site.pages.some((p) => p.sections.some((s) => s.type === "foodrequest" && s.variant === k))) : [];
     const trips = ids.includes("travel-requests") ? (["stay", "tour", "ride"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === k))) : [];
     const enquiryKinds = ids.includes("event-enquiries") ? (["event", "project"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "eventenquiry" && s.variant === k))) : [];
     const jobKinds = ids.includes("service-requests") ? (["job", "move"] as const).filter((k) => site.pages.some((p) => p.sections.some((s) => s.type === "servicerequest" && s.variant === k))) : [];
@@ -188,6 +190,27 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await submit(`${form} button[type="submit"]`);
         await page.waitForURL(/\/seats\/mine\?key=/);
         await inspect("seats-mine");
+      }
+
+      const tableAsking = site.pages.find((p) => p.sections.some((s) => s.type === "foodrequest" && s.variant === "table"));
+      if (tableBooking && tableAsking) {
+        const form = 'form[action$="/tables/book"]';
+        await page.goto(`${url}/${tableAsking.slug ? `${tableAsking.slug}/` : ""}`);
+        await submit('.foodrequest-table form.tablelink button[type="submit"]');
+        await page.waitForURL(/\/tables\?/);
+        await inspect("tables-day");
+        await page.locator(`${form} input[name="time"]`).first().check({ force: true });
+        if (await page.locator(`${form} [name="whatsapp"]`).count()) await page.check(`${form} [name="whatsapp"]`);
+        await page.fill(`${form} [name="name"]`, "   ");
+        await page.fill(`${form} [name="phone"]`, "+91 00000 00000");
+        await page.check(`${form} [name="consent"]`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForSelector(".field-error");
+        await inspect("tables-error");
+        await page.fill(`${form} [name="name"]`, `Quality Check tables ${device}`);
+        await submit(`${form} button[type="submit"]`);
+        await page.waitForURL(/\/tables\/mine\?key=/);
+        await inspect("tables-mine");
       }
 
       const admission = site.pages.find((p) => p.sections.some((s) => s.type === "admission"));
@@ -465,6 +488,34 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.waitForURL(/saved=1/);
         await inspect("seats-setup", device === "mobile");
         done.push(`${device}: class seats booked, confirmed and shown in the day's register`);
+      }
+      if (tableBooking && tableAsking) {
+        await page.goto(`${url}/admin/table-bookings`);
+        await page.getByRole("link", { name: `Quality Check tables ${device}` }).click();
+        await page.waitForURL(/\/admin\/table-bookings\/\d+/);
+        const confirm = 'main button[name="status"][value="confirmed"]';
+        if (await page.locator(confirm).count()) {
+          await submit(confirm);
+          await page.waitForURL(/saved=1/);
+        }
+        await page.fill('main [name="note"]', "Fictional note by the quality check.");
+        await submit('main form[action$="/note"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        if ((await page.locator("main .badge").first().textContent()) !== "confirmed") throw new Error("the table booking is not shown as confirmed");
+        await inspect("tables-booked");
+        const day = await page.locator('main form[action$="/move"] [name="date"]').inputValue();
+        await page.goto(`${url}/admin/table-bookings`);
+        await inspect("tables-list");
+        await page.goto(`${url}/admin/table-bookings/day?date=${day}`);
+        if (!(await page.locator("main").textContent())?.includes(`Quality Check tables ${device}`)) throw new Error("the table booking is not in the plan of the day");
+        await inspect("tables-plan");
+        await page.goto(`${url}/admin/table-bookings/new`);
+        await inspect("tables-new", device === "mobile");
+        await page.goto(`${url}/admin/table-setup`);
+        await submit('main form[action="/admin/table-setup"] button[type="submit"]');
+        await page.waitForURL(/saved=1/);
+        await inspect("tables-setup", device === "mobile");
+        done.push(`${device}: table booked, confirmed and shown in the plan of the day`);
       }
       for (const kind of kinds) {
         await page.goto(`${url}/admin/requests?view=new&kind=${kind}`);

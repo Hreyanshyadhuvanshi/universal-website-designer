@@ -233,6 +233,57 @@ export function formatSeats(seats: any): SeatsText {
   return { classes, closed };
 }
 
+/** The three table boxes of the wizard, as typed. */
+export interface TablesText {
+  tables: string;
+  hours: string;
+  closed: string;
+}
+
+const tableNumber = (cell: string, what: string, line: string, empty?: number): number => {
+  const value = Number(cell);
+  if (!cell && empty !== undefined) return empty;
+  if (!cell || !Number.isInteger(value)) throw new Error(`Tables: give ${what} as a whole number in "${line}"`);
+  return value;
+};
+
+/** Kinds of table a line: name | guests at one table | how many such tables. Times a line: days | first-latest arrival, second range. */
+export function parseTables(text: TablesText): { tables: any[]; hours: any[]; closed: any[] } {
+  const tables = rows(text.tables).map((cells) => {
+    const [name = "", seats = "", count = ""] = cells;
+    const line = cells.join(" | ");
+    if (!name) throw new Error(`Tables: a name is missing in "${line}"`);
+    return { name: toText(name), seats: tableNumber(seats, "the guests at one table", line), count: tableNumber(count, "how many tables there are", line, 1) };
+  });
+  const hours = rows(text.hours).flatMap((cells) => {
+    const [days = "", times = ""] = cells;
+    const line = cells.join(" | ");
+    try {
+      return daysOf(days, line).flatMap((day) => timesOf(times, line).map((range) => ({ day, ...range })));
+    } catch (error) {
+      throw new Error((error as Error).message.replace(/^Booking:/, "Tables:"));
+    }
+  });
+  const closed = rows(text.closed).map(([from = "", to = "", note = ""]) => ({ from, to: to || from, note }));
+  return { tables, hours, closed };
+}
+
+export function formatTables(tables: any): TablesText {
+  const kinds = (tables?.tables ?? []).map((k: any) => [fromText(k.name), k.seats, k.count].join(" | ")).join("\n");
+  const byTimes = new Map<string, number[]>();
+  for (let at = 0; at < 7; at++) {
+    const times = (tables?.hours ?? [])
+      .filter((h: any) => position(h.day) === at)
+      .map((h: any) => `${h.from}-${h.to}`)
+      .sort()
+      .join(", ");
+    if (times) byTimes.set(times, [...(byTimes.get(times) ?? []), at]);
+  }
+  const hours = [...byTimes].map(([times, days]) => [dayList(days), times].join(" | ")).join("\n");
+  const closed = (tables?.closed ?? []).map((c: any) => [c.from, c.to === c.from ? "" : c.to, c.note].join(" | ").replace(/( \| )+$/, "")).join("\n");
+  return { tables: kinds, hours, closed };
+}
+
 /** [0,1,2,5] (Monday first) becomes "Mon-Wed, Sat" */
 function dayList(days: number[]): string {
   const runs: number[][] = [];

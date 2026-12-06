@@ -319,6 +319,56 @@ export const seatsSchema = seatsBase.superRefine((seats, ctx) => {
 export type Seats = z.infer<typeof seatsSchema>;
 export type SeatClass = z.infer<typeof seatClassSchema>;
 
+/** Tables of a restaurant: the business says which tables it has, when they can be booked and how long a party stays. */
+export const TABLE_MODES = BOOKING_MODES;
+export const MAX_TABLE_KINDS = 20;
+export const tableKindSchema = z.object({
+  id: idSchema,
+  name: textSchema,
+  /** How many guests fit at one such table */
+  seats: z.number().int().min(1).max(50),
+  /** How many such tables there are */
+  count: z.number().int().min(1).max(100).default(1),
+});
+export const tableClosedSchema = z.object({ from: calendarDaySchema, to: calendarDaySchema, note: z.string().max(200).default("") });
+export const tablesBase = z.object({
+  mode: z.enum(TABLE_MODES).default("instant"),
+  /** How long a party keeps its table, in minutes */
+  stayMinutes: z.number().int().min(15).max(480).default(90),
+  /** Times are offered every this many minutes */
+  stepMinutes: z.number().int().min(5).max(120).default(30),
+  noticeHours: z.number().int().min(0).max(168).default(2),
+  cancelHours: z.number().int().min(0).max(168).default(2),
+  daysAhead: z.number().int().min(1).max(90).default(30),
+  /** Most guests one booking may have; bigger parties are asked to call */
+  maxGuests: z.number().int().min(1).max(50).default(8),
+  policy: textSchema.default(""),
+  holdMinutes: z.number().int().min(15).max(60).default(20),
+  /** Whole rupees to pay in advance for the booking, or for each guest; never both. 0 means none. */
+  advanceFixed: z.number().int().min(0).max(10_000_000).default(0),
+  advancePerGuest: z.number().int().min(0).max(1_000_000).default(0),
+  /** The advance is asked only from this many guests on */
+  advanceFromGuests: z.number().int().min(1).max(50).default(1),
+  /** When tables can be booked, by weekday (0 is Sunday): the first time and the latest time a party may arrive */
+  hours: z.array(bookingHoursSchema).max(14).default([]),
+  tables: z.array(tableKindSchema).max(MAX_TABLE_KINDS).default([]),
+  closed: z.array(tableClosedSchema).max(200).default([]),
+});
+export const tablesSchema = tablesBase.superRefine((tables, ctx) => {
+  const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+  const ids = tables.tables.map((k) => k.id);
+  if (new Set(ids).size !== ids.length) fail("two kinds of table have the same id");
+  if (tables.advanceFixed > 0 && tables.advancePerGuest > 0) fail("give an advance either for the booking or for each guest, not both");
+  for (let day = 0; day < 7; day++) {
+    const ranges = tables.hours.filter((h) => h.day === day).sort((a, b) => a.from.localeCompare(b.from));
+    if (ranges.length > MAX_RANGES_PER_DAY) fail(`at most ${MAX_RANGES_PER_DAY} booking times on one day`);
+    if (ranges.some((r, i) => r.to < r.from || (i > 0 && r.from <= (ranges[i - 1]?.to ?? "")))) fail("booking times must not end before they start and must not overlap");
+  }
+  for (const closed of tables.closed) if (closed.to < closed.from) fail("a closed period must not end before it starts");
+});
+export type Tables = z.infer<typeof tablesSchema>;
+export type TableKind = z.infer<typeof tableKindSchema>;
+
 export const contentSchema = z.object({
   services: z.array(serviceSchema).default([]),
   products: z.array(productSchema).default([]),
@@ -418,7 +468,7 @@ export const pageSchema = z.object({
 export type Page = z.infer<typeof pageSchema>;
 
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "event-enquiry", "book", "pay", "seats", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "event-enquiry", "book", "pay", "seats", "tables", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -445,6 +495,8 @@ export const siteSchema = z
     booking: bookingSchema.optional(),
     /** Present only on websites that sell seats in classes. The owner can change it in the admin area. */
     seats: seatsSchema.optional(),
+    /** Present only on websites that book restaurant tables. The owner can change it in the admin area. */
+    tables: tablesSchema.optional(),
     pages: z.array(pageSchema).min(1),
   })
   .superRefine((site, ctx) => {
@@ -505,6 +557,9 @@ export const siteSchema = z
       }
       if (site.server.modules.includes("class-seats") && !site.pages.some((p) => p.sections.some((s) => s.type === "timetable"))) {
         fail("class seats need a page with a class timetable");
+      }
+      if (site.server.modules.includes("table-bookings") && !site.pages.some((p) => p.sections.some((s) => s.type === "foodrequest" && s.variant === "table"))) {
+        fail("table booking needs a page with a table request section");
       }
       if (site.server.modules.includes("appointment-booking") && !site.pages.some((p) => p.sections.some((s) => s.type === "booking"))) {
         fail("appointment booking needs a page with a booking section");

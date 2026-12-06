@@ -182,7 +182,7 @@ const fitnessData = {
 };
 const fitnessReady = await deliver("Demo customer (fictional, fitness)", fitnessData);
 console.log("Restaurant website (dining pack: menu with food marks, table and party-order requests)");
-const diningReady = await deliver("Demo customer (fictional, restaurant)", {
+const diningData = {
   ...input,
   mode: "dynamic",
   businessName: "Sample Swad Kitchen",
@@ -208,7 +208,8 @@ const diningReady = await deliver("Demo customer (fictional, restaurant)", {
   team: [{ name: L("Sample Cook", "नमूना रसोइया"), role: L("Sample role", "नमूना पद") }],
   highlights: [{ title: L("Sample point", "नमूना बात"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") }],
   faqs: [{ q: L("Is this a real restaurant?", "क्या यह असली रेस्टोरेंट है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
-});
+};
+const diningReady = await deliver("Demo customer (fictional, restaurant)", diningData);
 console.log("Coaching website (education pack: batches, admission enquiries)");
 const educationReady = await deliver("Demo customer (fictional, coaching)", {
   ...input,
@@ -426,4 +427,27 @@ const seatsReady = await deliver("Demo customer (fictional, gym with class seats
     closed: [],
   },
 });
-if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady || !tradesReady || !creativeReady || !bookingReady || !seatsReady) process.exitCode = 2;
+console.log("Restaurant website (table bookings: a guest count and a time, with a private link and a plan of the day for staff)");
+const tablesReady = await deliver("Demo customer (fictional, restaurant with table bookings)", {
+  ...diningData,
+  businessName: "Sample Swad Tables",
+  tagline: L("A fictional restaurant that books tables", "टेबल बुक करने वाला एक काल्पनिक रेस्टोरेंट"),
+  description: L(
+    "Sample Swad Tables is a fictional restaurant used to demonstrate table bookings. Its tables and times are made-up samples.",
+    "सैंपल स्वाद टेबल्स टेबल बुकिंग दिखाने के लिए बनाया गया एक काल्पनिक रेस्टोरेंट है। इसकी टेबल और समय नमूना हैं।",
+  ),
+  tables: {
+    policy: L("Sample policy: replace with the restaurant's own words.", "नमूना नीति: इसकी जगह रेस्टोरेंट के अपने शब्द लिखें।"),
+    mode: "instant",
+    stayMinutes: 90,
+    stepMinutes: 30,
+    hours: [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, from: "12:00", to: "21:30" })),
+    tables: [
+      { name: L("Sample table for two", "नमूना दो लोगों की टेबल"), seats: 2, count: 2 },
+      { name: L("Sample table for four", "नमूना चार लोगों की टेबल"), seats: 4, count: 3 },
+      { name: L("Sample long table", "नमूना लंबी टेबल"), seats: 8, count: 1 },
+    ],
+    closed: [],
+  },
+});
+if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady || !tradesReady || !creativeReady || !bookingReady || !seatsReady || !tablesReady) process.exitCode = 2;

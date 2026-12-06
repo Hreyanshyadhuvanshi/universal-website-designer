@@ -8,7 +8,7 @@ import { scanTree } from "@uwe/quality-engine/scan";
 import { parseSite } from "@uwe/site-kit/schema";
 import { contrastRatio, withBrandColors } from "@uwe/site-kit/theme";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { formatBooking, formatList, formatMenu, fromText, listReplaced, parseBooking, parseList, parseMenu, parseSeats, formatSeats } from "../apps/agency-dashboard/web/form";
+import { formatBooking, formatList, formatMenu, fromText, listReplaced, parseBooking, parseList, parseMenu, parseSeats, formatSeats, parseTables, formatTables } from "../apps/agency-dashboard/web/form";
 import { fullInput, minimalInput, tempData } from "./helpers";
 
 let data: ReturnType<typeof tempData>;
@@ -35,9 +35,9 @@ describe("registries", () => {
   });
 
   it("resolves module dependencies and refuses unbuilt or circular ones", () => {
-    const ids = resolveModules(["table-reservations"]).map((m) => m.id);
-    expect(ids.indexOf("appointment-booking")).toBeLessThan(ids.indexOf("table-reservations"));
-    expect(() => assertModulesAvailable(resolveModules(["table-reservations"]))).toThrow(/not built yet/);
+    const ids = resolveModules(["hotel-reservations"]).map((m) => m.id);
+    expect(ids.indexOf("appointment-booking")).toBeLessThan(ids.indexOf("hotel-reservations"));
+    expect(() => assertModulesAvailable(resolveModules(["hotel-reservations"]))).toThrow(/not built yet/);
     expect(() => resolveModules(["nope"])).toThrow(/Unknown module/);
     const loop = (id: string, dep: string) => ({ id, dependencies: [dep] }) as ModuleDef;
     expect(() => resolveModules(["a"], [loop("a", "b"), loop("b", "a")])).toThrow(/Circular/);
@@ -216,6 +216,24 @@ describe("imports and scans", () => {
     for (const classes of ["| Mon | 06:00 | 60 | 10", "Sample | Funday | 06:00 | 60 | 10", "Sample | Mon | morning | 60 | 10", "Sample | Mon | 06:00 | 60", "Sample | Mon | 06:00 | 60 | many"]) expect(() => parseSeats({ classes, closed: "" }), classes).toThrow(/Class seats|Booking/);
     expect(() => parseInput({ ...fullInput, seats: { ...typed, classes: [{ ...typed.classes[0], seats: 0 }] } })).toThrow();
     expect(() => parseInput({ ...fullInput, seats: { ...typed, classes: [{ ...typed.classes[0], days: [], date: "" }] } })).toThrow();
+  });
+
+  it("takes tables from the wizard boxes", () => {
+    const typed = parseTables({
+      tables: "Sample table for two // नमूना दो की टेबल | 2 | 4\nSample long table | 8 |",
+      hours: "Mon-Fri | 12:00-14:30, 19:00-21:30\nSat, Sun | 12:00-22:00",
+      closed: "2030-01-01 | | Sample note\n2030-01-26 | 2030-01-27",
+    });
+    expect(typed.tables[0]).toMatchObject({ name: { en: "Sample table for two", hi: "नमूना दो की टेबल" }, seats: 2, count: 4 });
+    expect(typed.tables[1]).toMatchObject({ seats: 8, count: 1 });
+    expect(typed.hours).toHaveLength(12);
+    expect(typed.hours).toContainEqual({ day: 1, from: "19:00", to: "21:30" });
+    expect(typed.closed[0]).toEqual({ from: "2030-01-01", to: "2030-01-01", note: "Sample note" });
+    expect(parseTables(formatTables(typed))).toEqual(typed);
+    expect(parseInput({ ...fullInput, tables: typed }).tables).toMatchObject({ mode: "instant", stayMinutes: 90 });
+    for (const tables of ["| 2 | 1", "Sample | two | 1", "Sample | 2 | many"]) expect(() => parseTables({ tables, hours: "", closed: "" }), tables).toThrow(/Tables/);
+    for (const hours of ["Funday | 12:00-14:00", "Mon | noon-14:00"]) expect(() => parseTables({ tables: "", hours, closed: "" }), hours).toThrow(/Tables/);
+    expect(() => parseInput({ ...fullInput, tables: { ...typed, tables: [{ ...typed.tables[0], seats: 0 }] } })).toThrow();
   });
 
   it("takes the areas a business serves from the wizard box", () => {

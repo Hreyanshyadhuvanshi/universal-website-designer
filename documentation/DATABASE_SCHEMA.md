@@ -358,6 +358,33 @@ seat_links: digest of a private key sent by email, booking_id (deleted with it).
 Seats are taken by one statement that writes only if the seats already held for that class and day plus the seats wanted do not pass the class's seats. No health or payment data is stored. Kept until the owner deletes it.
 
 
+## table-bookings
+
+### table_setup
+id, created_at, user_id, base (fingerprint of the delivered file's setup when saved), setup (JSON, same shape as `tables` in the website schema). The last 50 rows are kept; the newest is used.
+
+### table_bookings
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER, primary key | |
+| created_at, updated_at | INTEGER | |
+| name, phone, email | TEXT | name and phone required |
+| phone_key | TEXT | last ten digits, for the per-phone limit |
+| date, start, minutes, until | TEXT, INTEGER | day, minutes after midnight, the stay, when the party leaves |
+| guests | INTEGER, at least 1 | |
+| table_id, table_name, unit | TEXT, TEXT, INTEGER | the kind of table (as listed when booked), its name then, and which of that kind |
+| status | TEXT | `pending`, `confirmed`, `completed`, `missed`, `declined` or `cancelled`; the first four hold their table |
+| source | TEXT | `website` or `staff` |
+| key_digest | TEXT | SHA-256 of the visitor's private key; unique when set; empty for staff bookings |
+| staff_note, visitor_note | TEXT | both for staff only |
+| locale, whatsapp | TEXT, INTEGER | language and WhatsApp consent |
+| pay, pay_amount, hold_until | TEXT, INTEGER, INTEGER | as in `bookings`: payment state, the advance for the booking in paise, and when an unpaid hold is released |
+
+### table_links, table_events
+table_links: digest of a private key sent by email, booking_id (deleted with it). table_events: history (booking_id, at, user_id, who, what).
+
+A table is taken by one statement that inserts only if no open booking of the same table and unit overlaps the stay. No health or payment data is stored. Kept until the owner deletes it.
+
 ## notifications
 
 ### messages

@@ -16,5 +16,6 @@ import { productEnquiries } from "./product-enquiries";
 import { serviceRequests } from "./service-requests";
 import { siteVisits } from "./site-visits";
 import { travelRequests } from "./travel-requests";
+import { tableBookings } from "./table-bookings";
 
-export const serverModules: Record<string, ServerModule> = Object.fromEntries([customerAccounts, enquiryManagement, appointmentRequests, foodRequests, admissionEnquiries, travelRequests, siteVisits, productEnquiries, consultationRequests, serviceRequests, eventEnquiries, notifications, payments, appointmentBooking, classSeats, contentEditing].map((m) => [m.id, m]));
+export const serverModules: Record<string, ServerModule> = Object.fromEntries([customerAccounts, enquiryManagement, appointmentRequests, foodRequests, admissionEnquiries, travelRequests, siteVisits, productEnquiries, consultationRequests, serviceRequests, eventEnquiries, notifications, payments, appointmentBooking, classSeats, tableBookings, contentEditing].map((m) => [m.id, m]));

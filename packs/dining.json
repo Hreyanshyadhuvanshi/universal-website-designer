@@ -4,6 +4,7 @@
   "description": "Table request and party-order request page, menu with veg and non-veg marks and, on dynamic websites, requests that staff confirm.",
   "sectionType": "foodrequest",
   "dynamicModules": ["food-requests"],
+  "tables": true,
   "cta": { "label": { "en": "Request a table", "hi": "टेबल का अनुरोध" }, "href": "page:reservation" },
   "page": {
     "id": "reservation",

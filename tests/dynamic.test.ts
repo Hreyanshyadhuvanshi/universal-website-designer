@@ -886,6 +886,77 @@ describe("class seats", () => {
   }, 400_000);
 });
 
+describe("table bookings", () => {
+  const tables = {
+    mode: "instant",
+    tables: [
+      { name: "Sample table for two", seats: 2, count: 3 },
+      { name: "Sample long table", seats: 8 },
+    ],
+    hours: [1, 2, 3, 4, 5, 6, 0].map((day) => ({ day, from: "12:00", to: "21:30" })),
+    closed: [{ from: "2030-01-01", to: "2030-01-01" }],
+  };
+  const menu = [{ category: "Starters", items: [{ name: "Sample paneer", price: "₹000", diet: "veg" }] }];
+  const make = async (change: object = {}) => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId: "restaurant", templateId: "table-restaurant", menu, tables, ...change });
+    const record = await projects.generate(id);
+    return { id, site: projects.getSite(id), notes: record.generated?.notes.join(" ") ?? "" };
+  };
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+
+  it("books tables of a restaurant, and keeps the order request", async () => {
+    const { id, site } = await make();
+    expect(site.server?.modules).toEqual(expect.arrayContaining(["table-bookings", "food-requests", "notifications", "payments"]));
+    expect(site.tables).toMatchObject({ mode: "instant", stayMinutes: 90, tables: [{ id: "sample-table-for-two", seats: 2, count: 3 }, { id: "sample-long-table", seats: 8, count: 1 }] });
+    const page = html(id, "reservation");
+    expect(page).toContain('action="../tables"');
+    expect(page).toContain('action="../food-request"');
+    expect(page.match(/action="\.\.\/food-request"/g)?.length).toBe(1);
+    expect(html(id, "hi/reservation")).toContain("टेबल बुक करें");
+  });
+
+  it("stays out of static websites and asks for what is missing", async () => {
+    const fixed = await make({ mode: "static" });
+    expect(fixed.site.server).toBeUndefined();
+    expect(fixed.site.tables).toBeUndefined();
+    expect(fixed.notes).toMatch(/Tables were entered but ignored/);
+    const plain = await make({ tables: undefined });
+    expect(plain.site.server?.modules).not.toContain("table-bookings");
+    expect(html(plain.id, "reservation")).not.toContain('action="../tables"');
+    const empty = await make({ tables: undefined, modules: ["enquiry-management", "table-bookings"] });
+    expect(empty.notes).toMatch(/Table bookings: give at least one kind of table/);
+    const bakery = await make({ industryId: "bakery", templateId: "bakery-cocoa" });
+    expect(bakery.site.server?.modules).not.toContain("table-bookings");
+    expect(bakery.notes).toMatch(/Tables were entered but ignored/);
+  });
+
+  it("refuses tables that cannot be booked and times that make no sense", async () => {
+    await expect(make({ tables: { ...tables, tables: [{ name: "Sample", seats: 0 }] } })).rejects.toThrow();
+    await expect(make({ tables: { ...tables, hours: [{ day: 1, from: "20:00", to: "12:00" }] } })).rejects.toThrow();
+    await expect(make({ tables: { ...tables, advanceFixed: 100, advancePerGuest: 10 } })).rejects.toThrow();
+    await expect(make({ tables: { ...tables, closed: [{ from: "2030-02-01", to: "2030-01-01" }] } })).rejects.toThrow();
+  });
+
+  it("runs the shipped server tests of a website that books tables", async () => {
+    const { id } = await make();
+    const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+    expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+  }, 300_000);
+
+  it("passes the quality check and works alone after delivery", async () => {
+    const { id } = await make({ languages: ["en"] });
+    const report = await runQc(id);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    expect(report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.detail).toMatch(/table booked, confirmed/);
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    expect(result.verified).toBe(true);
+  }, 400_000);
+});
+
 describe("delivery", () => {
   const zipNames = (file: string) => {
     const zip = unzipSync(readFileSync(file));
