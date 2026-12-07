@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 import type { RenderContext } from "../../../context";
-import { pick, type UiKey } from "../../../i18n";
+import { pick, sentenceEnd, type UiKey } from "../../../i18n";
 import { DirectContact } from "../../../parts";
 import { type Booking, emailSchema, phoneSchema, type SiteConfig } from "../../../schema";
 import { bookable } from "../../../sections/booking";
@@ -269,7 +269,7 @@ async function times(app: AppContext, locale: string, choice: Choice, asked: { d
                         {ctx.ui("bookAdvance")}: {formatMoney(advance, payer.currency(app), ctx.locale)}
                       </strong>
                       <br />
-                      {ctx.ui("bookAdvanceNote")} {setup.holdMinutes} {ctx.ui("bookMinutes")}{ctx.locale === "hi" ? "।" : "."}
+                      {ctx.ui("bookAdvanceNote")} {setup.holdMinutes} {ctx.ui("bookMinutes")}{sentenceEnd(ctx.locale)}
                     </p>
                   ) : (
                     <p>{ctx.ui(setup.mode === "instant" ? "bookInstantNote" : "bookApprovalNote")}</p>

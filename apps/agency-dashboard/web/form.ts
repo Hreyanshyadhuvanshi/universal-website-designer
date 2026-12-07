@@ -6,15 +6,31 @@
  */
 export type Text = string | Record<string, string>;
 
+/**
+ * The languages a text "A // B // C" is written in, in that order. English comes first, then Hindi, then the
+ * others as they were chosen. The wizard sets this from the languages of the website.
+ */
+let textLanguages = ["en", "hi"];
+export function setTextLanguages(selected: string[]): void {
+  const order = [...(selected.includes("en") ? ["en"] : []), ...(selected.includes("hi") ? ["hi"] : []), ...selected.filter((l) => l !== "en" && l !== "hi")];
+  textLanguages = order.length >= 2 ? order : ["en", "hi"];
+}
+export const textLanguageOrder = () => textLanguages;
+
 export function toText(value: string): Text {
-  const [en = "", hi] = value.split(/\s\/\/\s/);
-  return hi?.trim() ? { en: en.trim(), hi: hi.trim() } : value.trim();
+  const parts = value.split(/\s\/\/\s/).map((p) => p.trim());
+  const filled = parts.map((p, i) => [textLanguages[i], p] as const).filter(([l, p], i) => l && (p || i === 0));
+  return filled.length > 1 ? Object.fromEntries(filled) : parts[0] ?? "";
 }
 
 export function fromText(value: Text | undefined): string {
   if (!value) return "";
   if (typeof value === "string") return value;
-  return value.hi ? `${value.en ?? ""} // ${value.hi}` : (value.en ?? "");
+  const keys = [...textLanguages, ...Object.keys(value).filter((k) => !textLanguages.includes(k))];
+  return keys
+    .map((k) => value[k] ?? "")
+    .join(" // ")
+    .replace(/( \/\/ )+$/, "");
 }
 
 const rows = (text: string) =>
@@ -23,6 +39,27 @@ const rows = (text: string) =>
     .map((l) => l.trim())
     .filter(Boolean)
     .map((l) => l.split("|").map((c) => c.trim()));
+
+/** Countries and currencies the wizard offers; any other code can be set in input.json */
+export const COUNTRIES: [string, string][] = [
+  ["IN", "India"], ["US", "United States"], ["GB", "United Kingdom"], ["CA", "Canada"], ["AU", "Australia"], ["NZ", "New Zealand"], ["AE", "United Arab Emirates"], ["SA", "Saudi Arabia"], ["QA", "Qatar"],
+  ["SG", "Singapore"], ["MY", "Malaysia"], ["ID", "Indonesia"], ["TH", "Thailand"], ["PH", "Philippines"], ["VN", "Vietnam"], ["JP", "Japan"], ["KR", "South Korea"], ["HK", "Hong Kong"],
+  ["DE", "Germany"], ["FR", "France"], ["ES", "Spain"], ["IT", "Italy"], ["NL", "Netherlands"], ["PT", "Portugal"], ["IE", "Ireland"], ["CH", "Switzerland"], ["SE", "Sweden"], ["PL", "Poland"],
+  ["BR", "Brazil"], ["MX", "Mexico"], ["ZA", "South Africa"], ["NG", "Nigeria"], ["KE", "Kenya"], ["EG", "Egypt"], ["TR", "Turkey"], ["PK", "Pakistan"], ["BD", "Bangladesh"], ["LK", "Sri Lanka"], ["NP", "Nepal"],
+];
+export const CURRENCIES: [string, string][] = [
+  ["INR", "Indian rupee"], ["USD", "US dollar"], ["EUR", "Euro"], ["GBP", "Pound sterling"], ["CAD", "Canadian dollar"], ["AUD", "Australian dollar"], ["NZD", "New Zealand dollar"], ["AED", "UAE dirham"],
+  ["SAR", "Saudi riyal"], ["QAR", "Qatari riyal"], ["SGD", "Singapore dollar"], ["MYR", "Malaysian ringgit"], ["IDR", "Indonesian rupiah"], ["THB", "Thai baht"], ["PHP", "Philippine peso"], ["VND", "Vietnamese dong"],
+  ["JPY", "Japanese yen"], ["KRW", "South Korean won"], ["HKD", "Hong Kong dollar"], ["CHF", "Swiss franc"], ["SEK", "Swedish krona"], ["PLN", "Polish zloty"], ["BRL", "Brazilian real"], ["MXN", "Mexican peso"],
+  ["ZAR", "South African rand"], ["NGN", "Nigerian naira"], ["KES", "Kenyan shilling"], ["EGP", "Egyptian pound"], ["TRY", "Turkish lira"], ["PKR", "Pakistani rupee"], ["BDT", "Bangladeshi taka"], ["LKR", "Sri Lankan rupee"], ["NPR", "Nepalese rupee"],
+];
+
+/** Languages the wizard lists; any other two-letter code can be added. Buttons and messages of the website are in English and Hindi only. */
+export const LANGUAGES: [string, string][] = [
+  ["en", "English"], ["hi", "Hindi"], ["es", "Spanish"], ["fr", "French"], ["de", "German"], ["pt", "Portuguese"], ["it", "Italian"], ["nl", "Dutch"], ["ar", "Arabic"], ["bn", "Bengali"],
+  ["ta", "Tamil"], ["te", "Telugu"], ["mr", "Marathi"], ["gu", "Gujarati"], ["ur", "Urdu"], ["id", "Indonesian"], ["ms", "Malay"], ["th", "Thai"], ["vi", "Vietnamese"], ["ja", "Japanese"],
+  ["ko", "Korean"], ["zh", "Chinese"], ["ru", "Russian"], ["tr", "Turkish"], ["pl", "Polish"], ["sv", "Swedish"],
+];
 
 export const LISTS = {
   services: ["name", "summary", "price", "duration", "image", "category", "capacity", "features", "documents"],
@@ -298,6 +335,14 @@ const storeNumber = (cell: string, what: string, line: string, empty?: number | 
   return value;
 };
 
+/** Money as typed: digits with at most two decimals; a currency sign or code in front is ignored. */
+const storeMoney = (cell: string, what: string, line: string, empty?: number | null): number | null => {
+  if (!cell && empty !== undefined) return empty;
+  const text = cell.replace(/^[^\d.-]+/, "").replace(/,/g, "").trim();
+  if (!/^\d{1,8}(\.\d{1,2})?$/.test(text)) throw new Error(`Online store: give ${what} as an amount with at most two decimals in "${line}"`);
+  return Number(text);
+};
+
 const yesNo = (cell: string, what: string, line: string, empty: boolean): boolean => {
   const word = cell.toLowerCase();
   if (!word) return empty;
@@ -307,16 +352,16 @@ const yesNo = (cell: string, what: string, line: string, empty: boolean): boolea
 };
 
 /**
- * Products for sale, one a line: name of a product of the list | price in whole rupees | pieces in stock (empty: not counted).
+ * Products for sale, one a line: name of a product of the list | price (up to two decimals) | pieces in stock (empty: not counted).
  * Choices, one a line: product | choice as the product lists it | its own price (empty: the product's) | its own pieces (empty: shares the product's).
- * Discount codes, one a line: code | 10% or ₹100 | smallest order | most a percent takes off | first day | last day | orders allowed in all | one order for each phone (yes or no) | on (yes or no).
+ * Discount codes, one a line: code | 10% or an amount | smallest order | most a percent takes off | first day | last day | orders allowed in all | one order for each phone (yes or no) | on (yes or no).
  */
 export function parseStore(text: StoreText): { products: any[]; coupons: any[] } {
   const products: any[] = rows(text.products).map((cells) => {
     const [name = "", price = "", stock = ""] = cells;
     const line = cells.join(" | ");
     if (!name) throw new Error(`Online store: a product name is missing in "${line}"`);
-    return { product: name, price: storeNumber(price, "the price in rupees", line), stock: storeNumber(stock, "the pieces in stock", line, null) };
+    return { product: name, price: storeMoney(price, "the price", line), stock: storeNumber(stock, "the pieces in stock", line, null) };
   });
   for (const cells of rows(text.choices)) {
     const [name = "", option = "", price = "", stock = ""] = cells;
@@ -324,7 +369,7 @@ export function parseStore(text: StoreText): { products: any[]; coupons: any[] }
     const found = products.find((p) => p.product.toLowerCase() === name.toLowerCase());
     if (!found) throw new Error(`Online store: the choice "${line}" names a product that is not in the list of products for sale`);
     if (!option) throw new Error(`Online store: a choice is missing in "${line}"`);
-    const own = storeNumber(price, "the price in rupees", line, null);
+    const own = storeMoney(price, "the price", line, null);
     const pieces = storeNumber(stock, "the pieces in stock", line, null);
     if (own === null && pieces === null) throw new Error(`Online store: give the choice a price or a number of pieces, or leave it out: "${line}"`);
     found.choices = [...(found.choices ?? []), { option, price: own, stock: pieces }];
@@ -337,9 +382,9 @@ export function parseStore(text: StoreText): { products: any[]; coupons: any[] }
     return {
       code,
       kind: percent ? "percent" : "amount",
-      value: storeNumber(percent ? value.replace(/%$/, "").trim() : value, "the discount (like 10% or ₹100)", line),
-      minOrder: storeNumber(minOrder, "the smallest order", line, 0),
-      maxDiscount: storeNumber(maxDiscount, "the most a percent takes off", line, 0),
+      value: percent ? storeNumber(value.replace(/%$/, "").trim(), "the percent", line) : storeMoney(value, "the discount (like 10% or 100)", line),
+      minOrder: storeMoney(minOrder, "the smallest order", line, 0),
+      maxDiscount: storeMoney(maxDiscount, "the most a percent takes off", line, 0),
       from,
       to,
       maxUses: storeNumber(maxUses, "the orders allowed in all", line, 0),

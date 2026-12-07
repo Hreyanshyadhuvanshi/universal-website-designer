@@ -5,13 +5,14 @@ import { pick, ui } from "../../../i18n";
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { messengerOf, payerOf, roleMay, type Route } from "../../contract";
-import { formatMoney, formatMoment, oneLine } from "../../dates";
+import { formatMoment, oneLine } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest } from "../../security";
 import { adminPage, Csrf, Notice } from "../../views";
 import { SOURCE } from "./notices";
 import { payBefore } from "./paying";
-import { cancelOrder, choiceKey, choicesOf, find, history, linesOf, loadSetup, type OrderRow, refreshIfChanged, refreshView, releaseStock, remember, setStatus, type Status, type Stock, stockMap } from "./store";
+import { paise } from "./shop";
+import { cancelOrder, choiceKey, choicesOf, find, history, linesOf, loadSetup, priceText, type OrderRow, refreshIfChanged, refreshView, releaseStock, remember, setStatus, type Status, type Stock, stockMap } from "./store";
 
 const PAGE_SIZE = 25;
 const WORDS: Record<Status, string> = { awaiting: "waiting for payment", new: "new", packed: "packed", shipped: "sent", delivered: "delivered", cancelled: "cancelled" };
@@ -19,7 +20,6 @@ const METHODS = { online: "paid online", cod: "pay on delivery", pickup: "collec
 
 const Badge = ({ status }: { status: Status }) => <span className={`badge badge-${status}`}>{WORDS[status]}</span>;
 
-const currencyOf = (app: AppContext) => payerOf(app.modules)?.currency(app) ?? "INR";
 
 const VIEWS: Record<string, [string, string]> = {
   open: ["WHERE status IN ('new', 'packed')", "id"],
@@ -81,7 +81,7 @@ async function list(request: AppRequest, app: AppContext): Promise<AppResponse> 
                     <td>{r.name}</td>
                     <td>{r.phone}</td>
                     <td>{r.pieces}</td>
-                    <td>{formatMoney(r.total, currencyOf(app))}</td>
+                    <td>{priceText(app, r.total)}</td>
                     <td>{METHODS[r.method]}</td>
                     <td>
                       <Badge status={r.status} />
@@ -124,7 +124,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function payText(app: AppContext, row: OrderRow): string {
-  const money = formatMoney(row.total, currencyOf(app));
+  const money = priceText(app, row.total);
   const zone = app.config.env.DISPLAY_TIME_ZONE ?? "Asia/Kolkata";
   if (row.pay === "due") return `${money}, waiting. The pieces are kept until ${new Intl.DateTimeFormat("en-IN", { timeStyle: "short", timeZone: zone }).format(payBefore(row))}; the order goes ahead when the payment arrives.`;
   if (row.pay === "paid") return `${money} paid online${row.status === "cancelled" ? ". The order is cancelled: decide about a refund under Payments" : ""}`;
@@ -211,8 +211,8 @@ async function show(request: AppRequest, app: AppContext, options: { status?: nu
                   <td>{[l.name, l.code].filter(Boolean).join(" — ")}</td>
                   <td>{l.option}</td>
                   <td>{l.qty}</td>
-                  <td>{formatMoney(l.price, currencyOf(app))}</td>
-                  <td>{formatMoney(l.price * l.qty, currencyOf(app))}</td>
+                  <td>{priceText(app, l.price)}</td>
+                  <td>{priceText(app, l.price * l.qty)}</td>
                 </tr>
               ))}
             </tbody>
@@ -220,18 +220,18 @@ async function show(request: AppRequest, app: AppContext, options: { status?: nu
               {row.discount ? (
                 <tr>
                   <td colSpan={4}>Discount code {row.coupon}</td>
-                  <td>−{formatMoney(row.discount, currencyOf(app))}</td>
+                  <td>−{priceText(app, row.discount)}</td>
                 </tr>
               ) : null}
               <tr>
                 <td colSpan={4}>Delivery</td>
-                <td>{row.delivery ? formatMoney(row.delivery, currencyOf(app)) : "Free"}</td>
+                <td>{row.delivery ? priceText(app, row.delivery) : "Free"}</td>
               </tr>
               <tr>
                 <th colSpan={4} scope="row">
                   Total
                 </th>
-                <th>{formatMoney(row.total, currencyOf(app))}</th>
+                <th>{priceText(app, row.total)}</th>
               </tr>
             </tfoot>
           </table>
@@ -395,7 +395,7 @@ async function stockPage(request: AppRequest, app: AppContext, options: { status
                   const rows = [
                     <tr key={sale.id}>
                       <td>{product ? [label, product.code].filter(Boolean).join(" — ") : sale.id}</td>
-                      <td>{formatMoney(sale.price * 100, currencyOf(app))}</td>
+                      <td>{priceText(app, paise(sale.price))}</td>
                       <td>
                         <input type="number" name={`s.${sale.id}`} min={0} max={1_000_000} defaultValue={shown(`s.${sale.id}`, stock.products.has(sale.id) ? String(stock.products.get(sale.id)) : "")} aria-label={`Pieces of ${label}`} />
                       </td>
@@ -410,7 +410,7 @@ async function stockPage(request: AppRequest, app: AppContext, options: { status
                           <span className="muted">↳ </span>
                           {option}
                         </td>
-                        <td>{formatMoney((own ?? sale.price) * 100, currencyOf(app))}</td>
+                        <td>{priceText(app, paise(own ?? sale.price))}</td>
                         <td>
                           <input type="number" name={name} min={0} max={1_000_000} defaultValue={shown(name, stock.choices.has(choiceKey(sale.id, option)) ? String(stock.choices.get(choiceKey(sale.id, option))) : "")} aria-label={`Pieces of ${label}, ${option}`} />
                         </td>

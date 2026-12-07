@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { projectDir, writeFileAtomic, writeJson } from "@uwe/engine/paths";
 import { buildPreview, getProject, getSite, logEvent, previewDir, saveRecord, siteDir, siteFingerprint } from "@uwe/engine/project";
 import { getIndustry } from "@uwe/engine/registries";
-import { isUntranslated } from "@uwe/site-kit/i18n";
+import { directionOf, hasInterface, isUntranslated, LOCALE_NAMES } from "@uwe/site-kit/i18n";
 import type { SiteConfig } from "@uwe/site-kit/schema";
 import { contrastRatio } from "@uwe/site-kit/theme";
 import { browserChecks } from "./browser";
@@ -73,6 +73,9 @@ export async function runQc(id: string) {
     add("Accessibility", "Theme colour contrast (4.5:1)", pairs.filter(([, a, b]) => contrastRatio(a, b) < 4.5).map(([n, a, b]) => `${n} ${contrastRatio(a, b).toFixed(2)}:1`), true, "passes");
     if (site.locales.list.length > 1) add("Content", "All texts have a translation", untranslated(site), false, "complete");
     else checks.push({ area: "Content", name: "All texts have a translation", result: "NOT APPLICABLE", critical: false, detail: "single language website" });
+    add("Content", "Buttons and form messages exist in every language", site.locales.list.filter((l) => !hasInterface(l)).map((l) => `${LOCALE_NAMES[l] ?? l} (${l}) shows English buttons and messages`), false, "complete");
+    const rtl = site.locales.list.filter((l) => directionOf(l) === "rtl");
+    if (rtl.length) checks.push({ area: "Content", name: "Right-to-left languages look right", result: "NOT TESTED", critical: false, detail: `${rtl.join(", ")}: the page direction is set, but the layout was not checked in this language; look at every page` });
 
     const scan = scanTree(out, { skip: [] });
     add("Security", "No secrets in the built website", scan.secrets.map((f) => `${f.file}: ${f.what}`), true, `${scan.scanned} text files scanned`);

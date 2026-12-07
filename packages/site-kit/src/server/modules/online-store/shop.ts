@@ -4,8 +4,8 @@ import type { Coupon, Store, StoreProduct } from "../../../schema";
 export const METHODS = ["online", "cod", "pickup"] as const;
 export type Method = (typeof METHODS)[number];
 
-/** Whole rupees to paise */
-export const paise = (rupees: number) => rupees * 100;
+/** Money in the website's currency (at most two decimals) to the smallest unit (paise or cents) */
+export const paise = (amount: number) => Math.round(amount * 100);
 
 export const saleOf = (store: Store, id: string): StoreProduct | undefined => store.products.find((p) => p.id === id);
 

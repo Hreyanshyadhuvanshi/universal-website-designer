@@ -3,6 +3,7 @@
  * or cancel the booking through a private address. Plain forms and links, no script.
  */
 import { z } from "zod";
+import { sentenceEnd } from "../../../i18n";
 import type { RenderContext } from "../../../context";
 import type { UiKey } from "../../../i18n";
 import { DirectContact } from "../../../parts";
@@ -236,7 +237,7 @@ async function show(app: AppContext, locale: string, asked: Asked, problem: Prob
                   {advance && payer ? (
                     <p>
                       {ctx.ui("bookAdvance")}: {formatMoney(advance, payer.currency(app), ctx.locale)}. {ctx.ui("bookAdvanceNote")} {setup.holdMinutes} {ctx.ui("bookMinutes")}
-                      {ctx.locale === "hi" ? "।" : "."}
+                      {sentenceEnd(ctx.locale)}
                     </p>
                   ) : (
                     <p>{ctx.ui(setup.mode === "instant" ? "tablesInstantNote" : "tablesApprovalNote")}</p>

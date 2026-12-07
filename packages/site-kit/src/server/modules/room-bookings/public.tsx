@@ -4,6 +4,7 @@
  * Plain forms and links, no script.
  */
 import { z } from "zod";
+import { sentenceEnd } from "../../../i18n";
 import type { RenderContext } from "../../../context";
 import type { UiKey } from "../../../i18n";
 import { DirectContact } from "../../../parts";
@@ -242,7 +243,7 @@ async function show(app: AppContext, locale: string, asked: Asked, problem: Prob
                 {rooms.some(({ kind }) => advance(kind)) ? (
                   <p>
                     {ctx.ui("bookAdvanceNote")} {setup.holdMinutes} {ctx.ui("bookMinutes")}
-                    {ctx.locale === "hi" ? "।" : "."}
+                    {sentenceEnd(ctx.locale)}
                   </p>
                 ) : null}
                 <Details ctx={ctx} setup={setup} />

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — 2026-12-07: International websites: currency, country, postal codes, any language
+
+- Each website has its own **currency** (`business.currency`, ISO code, default INR) and **country** (`business.country`, default IN). Money is written for that country (`$19.99`, `₹12,34,567`, `1.234,50 €`). The wizard has a Country and a Currency box (and its hints name the currency instead of rupees); `input.json` takes `country` and `currency`.
+- The online store takes **prices, delivery, free-delivery and discount amounts with up to two decimals** (19.99). Everything is held in cents or paise, rounded once. The Store setup screen, cart, checkout, order pages, staff pages and messages use the website's currency.
+- The checkout asks for the **postal code of the country** (ZIP code, postcode … ; six digits for India, a looser rule where the country is not listed, none where the country has none). Online payment is offered only when the payment account takes the website's currency (Razorpay is still the only gateway); the Store setup says so when it does not.
+- **Any language**: `languages` takes any two-letter codes (up to 12). The wizard lists 26 and takes any other code; texts are typed `A // B // C` in the order shown. The language name comes from the browser's language data; right-to-left languages get `dir="rtl"`; sentence endings follow the language. The website's own buttons and form messages exist in English and Hindi; in another language each missing text shows in English (the quality check warns, and says right-to-left layout was not checked).
+- New demo CLIENT-0019: a gift shop in the United States (dollars with cents, ZIP code, English and Spanish).
+- Not yet: another payment gateway, translations of the buttons and messages, tax invoices by country, cents in the booking modules. See KNOWN_ISSUES 1za.
+
 ## Unreleased — 2026-12-07: Wizard boxes for choices and discount codes
 
 - The dashboard wizard, box "11. Online store", has two new text boxes: **Choices** (one a line: product | choice as the product lists it | its own price | its own pieces; an empty price or count means the product's) and **Discount codes** (one a line: code | 10% or ₹100 | smallest order | most a percent takes off | first day | last day | orders allowed in all | one order for each phone yes or no | on yes or no; empty cells mean no limit). A choice must name a product in the list and have a price or a count; wrong lines are refused with the line shown.

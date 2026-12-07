@@ -11,13 +11,14 @@ import { canonicalChoice, choiceLabel, productSlug } from "../../../sections/cat
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
 import { messengerOf, PUBLIC, payerOf, type Route } from "../../contract";
+import { postalOk, postalRule } from "../../../regions";
 import { formatMoney, oneLine, today } from "../../dates";
 import { type AppRequest, type AppResponse, cookieName, HttpError, redirect, setCookie } from "../../http";
 import { digest, hit, newToken } from "../../security";
 import { busyPage, visitorPage } from "../../views";
 import { SOURCE } from "./notices";
 import { holdUntil, payBefore, release } from "./paying";
-import { type CouponIssue, couponIssue, couponOf, deliveryOf, discountOf, issueOf, type Issue, type Method, saleOf, subtotalOf, waysOpen } from "./shop";
+import { type CouponIssue, couponIssue, couponOf, deliveryOf, discountOf, issueOf, type Issue, type Method, paise, saleOf, subtotalOf, waysOpen } from "./shop";
 import {
   cancelOrder,
   cartByCookie,
@@ -39,6 +40,8 @@ import {
   setCartCoupon,
   stockMap,
   touchCart,
+  onlineOpen,
+  priceText,
 } from "./store";
 
 const HOUR = 3_600_000;
@@ -64,7 +67,6 @@ export function limits(app: AppContext) {
 export const channelsFor = async (app: AppContext) => (await messengerOf(app.modules)?.offers(app, SOURCE)) ?? { email: false, whatsapp: false };
 
 const language = (site: SiteConfig, asked: string) => (site.locales.list.includes(asked) ? asked : site.locales.default);
-const currencyOf = (app: AppContext) => payerOf(app.modules)?.currency(app) ?? "INR";
 
 function page(app: AppContext, locale: string, title: UiKey, body: (ctx: RenderContext) => React.ReactNode, status = 200, headers?: AppResponse["headers"]): AppResponse {
   return visitorPage(
@@ -144,7 +146,7 @@ export async function resolve(app: AppContext, store: Store, lines: CartLine[]):
     const { left } = leftOf(stock, product.id, option);
     const issue = issueOf(store, sale, left, wanted.get(keyOf(product.id, option)) ?? line.qty) ?? (line.qty > store.maxQuantity ? "many" : null);
     const own = sale.choices.find((c) => c.option === option)?.price;
-    return { product, sale, option, qty: line.qty, price: (own ?? sale.price) * 100, stock: left, issue, stored: line.option };
+    return { product, sale, option, qty: line.qty, price: paise(own ?? sale.price), stock: left, issue, stored: line.option };
   });
   return { lines: out, dropped };
 }
@@ -184,7 +186,7 @@ async function pricing(app: AppContext, setup: Store, lines: Resolved[], code: s
 
 // ---- the cart ----
 
-const Money = ({ app, ctx, paise }: { app: AppContext; ctx: RenderContext; paise: number }) => <>{formatMoney(paise, currencyOf(app), ctx.locale)}</>;
+const Money = ({ app, ctx, paise }: { app: AppContext; ctx: RenderContext; paise: number }) => <>{priceText(app, paise, ctx.locale)}</>;
 
 async function showCart(request: AppRequest, app: AppContext, notice?: "added"): Promise<AppResponse> {
   const site = app.website.current();
@@ -197,7 +199,7 @@ async function showCart(request: AppRequest, app: AppContext, notice?: "added"):
   const asked = request.query.get("coupon");
   const reason: CouponProblem | null = price.problem ?? (isProblem(asked) ? asked : null);
   const blocked = lines.some((l) => l.issue);
-  const payerReady = !!payerOf(app.modules)?.ready(app);
+  const payerReady = onlineOpen(app);
   const ways = waysOpen(setup, payerReady);
   return page(app, locale, "shopCartTitle", (ctx) => (
     <>
@@ -282,7 +284,7 @@ async function showCart(request: AppRequest, app: AppContext, notice?: "added"):
           </dl>
           {reason ? (
             <p className="field-error" role="alert">
-              {ctx.ui(COUPON_MESSAGES[reason]).replace("{amount}", formatMoney((price.coupon?.minOrder ?? 0) * 100, currencyOf(app), ctx.locale))}
+              {ctx.ui(COUPON_MESSAGES[reason]).replace("{amount}", priceText(app, paise(price.coupon?.minOrder ?? 0), ctx.locale))}
             </p>
           ) : null}
           {setup.coupons.some((c) => c.active) || cart?.coupon ? (
@@ -310,8 +312,8 @@ async function showCart(request: AppRequest, app: AppContext, notice?: "added"):
           ) : null}
           {setup.deliveryCharge > 0 ? (
             <p className="muted">
-              {ctx.ui("shopDelivery")}: <Money app={app} ctx={ctx} paise={setup.deliveryCharge * 100} />
-              {setup.freeAbove > 0 ? ` (${ctx.ui("shopFree")}: ≥ ${formatMoney(setup.freeAbove * 100, currencyOf(app), ctx.locale)})` : ""}
+              {ctx.ui("shopDelivery")}: <Money app={app} ctx={ctx} paise={paise(setup.deliveryCharge)} />
+              {setup.freeAbove > 0 ? ` (${ctx.ui("shopFree")}: ≥ ${priceText(app, paise(setup.freeAbove), ctx.locale)})` : ""}
             </p>
           ) : null}
           {ways.length ? (
@@ -452,7 +454,7 @@ async function showCheckout(request: AppRequest, app: AppContext, problem: Probl
   const { setup } = await loadSetup(app);
   const cart = await cartOf(app, request);
   const { lines } = await resolve(app, setup, cart?.lines ?? []);
-  const payerReady = !!payerOf(app.modules)?.ready(app);
+  const payerReady = onlineOpen(app);
   const ways = waysOpen(setup, payerReady);
   if (!lines.length || lines.some((l) => l.issue) || !ways.length) return redirect(`/shop/cart?lang=${locale}`);
   const price = await pricing(app, setup, lines, cart?.coupon ?? "");
@@ -466,13 +468,14 @@ async function showCheckout(request: AppRequest, app: AppContext, problem: Probl
     locale,
     "shopCheckoutTitle",
     (ctx) => {
+      const postal = postalRule(app.website.current().business.country);
       const field = (name: "name" | "phone" | "email" | "city" | "pincode", label: UiKey, props: React.InputHTMLAttributes<HTMLInputElement>) => (
         <label>
           {ctx.ui(label)}
           <input name={name} defaultValue={values?.[name]} aria-invalid={errors?.[name] ? true : undefined} {...props} />
           {errors?.[name] ? (
             <span className="field-error" role="alert">
-              {ctx.ui(MESSAGES[name])}
+              {ctx.ui(name === "pincode" && postal.label === "postal" ? "shopErrPostal" : MESSAGES[name])}
             </span>
           ) : null}
         </label>
@@ -518,7 +521,7 @@ async function showCheckout(request: AppRequest, app: AppContext, problem: Probl
             </label>
             <div className="two">
               {field("city", "shopCity", { maxLength: 60, autoComplete: "address-level2" })}
-              {field("pincode", "shopPincode", { maxLength: 6, inputMode: "numeric", autoComplete: "postal-code" })}
+              {field("pincode", postal.label === "pin" ? "shopPincode" : "shopPostal", { maxLength: postal.maxLength, inputMode: postal.label === "pin" ? "numeric" : "text", autoComplete: "postal-code" })}
             </div>
             <fieldset>
               <legend>{ctx.ui("shopMethod")}</legend>
@@ -528,7 +531,7 @@ async function showCheckout(request: AppRequest, app: AppContext, problem: Probl
                     <input type="radio" name="method" value={m} required defaultChecked={m === chosen} />
                     <span>
                       {ctx.ui(label)} — <Money app={app} ctx={ctx} paise={subtotal - price.discount + delivery(m)} />
-                      {m !== "pickup" && delivery(m) ? ` (${ctx.ui("shopDelivery")}: ${formatMoney(delivery(m), currencyOf(app), ctx.locale)})` : ""}
+                      {m !== "pickup" && delivery(m) ? ` (${ctx.ui("shopDelivery")}: ${priceText(app, delivery(m), ctx.locale)})` : ""}
                     </span>
                   </label>
                 ))}
@@ -603,7 +606,7 @@ async function checkout(request: AppRequest, app: AppContext): Promise<AppRespon
   const read = (name: string, max: number) => (request.form.get(name) ?? "").slice(0, max);
   const { setup } = await loadSetup(app);
   const payer = payerOf(app.modules);
-  const ways = waysOpen(setup, !!payer?.ready(app));
+  const ways = waysOpen(setup, onlineOpen(app));
   const values: Values = { name: read("name", 200), phone: read("phone", 40), email: read("email", 300), address: read("address", 400).replace(/\r\n/g, "\n"), city: read("city", 100), pincode: read("pincode", 12), method: read("method", 10), consent: read("consent", 5), whatsapp: read("whatsapp", 5), note: read("note", 300) };
   const parsed = visitorSchema.safeParse(values);
   const errors: Errors = {};
@@ -614,7 +617,7 @@ async function checkout(request: AppRequest, app: AppContext): Promise<AppRespon
   if (method && method !== "pickup") {
     if (values.address.trim().length < 5 || !noControlsOk(values.address)) errors.address = true;
     if (!values.city.trim()) errors.city = true;
-    if (!/^\d{6}$/.test(values.pincode.trim())) errors.pincode = true;
+    if (!postalOk(app.website.current().business.country, values.pincode)) errors.pincode = true;
   }
   if (!parsed.success || Object.keys(errors).length) return showCheckout(request, app, { values, errors, status: 400 });
   const data = parsed.data;
@@ -799,7 +802,7 @@ async function mine(request: AppRequest, app: AppContext): Promise<AppResponse> 
         <div className="box">
           <p>
             <strong>
-              {ctx.ui("shopTotal")}: {formatMoney(payment.amount, payment.currency, ctx.locale)}
+              {ctx.ui("shopTotal")}: {formatMoney(payment.amount, payment.currency, ctx.locale, app.website.current().business.country)}
             </strong>
             <br />
             {ctx.ui("bookPayBefore")} {new Intl.DateTimeFormat(`${ctx.locale}-IN`, { timeStyle: "short", timeZone: app.config.env.DISPLAY_TIME_ZONE ?? "Asia/Kolkata" }).format(payBefore(row))}

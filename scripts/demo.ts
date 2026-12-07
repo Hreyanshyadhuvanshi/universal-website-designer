@@ -510,5 +510,52 @@ const storeReady = await deliver("Demo customer (fictional, online shop)", {
     policy: L("Sample policy: replace with the shop's own delivery and returns terms.", "नमूना नीति: इसकी जगह दुकान की अपनी डिलीवरी और वापसी की शर्तें लिखें।"),
   },
 });
+console.log("Online shop in the United States (dollars with cents, ZIP code, English and Spanish; buttons stay English in Spanish until a language pack exists)");
+const E = (en: string, es: string) => ({ en, es });
+const usStoreReady = await deliver("Demo customer (fictional, online shop in the United States)", {
+  ...retailData,
+  businessName: "Sample Maple Gifts",
+  industryId: "gift-shop",
+  templateId: "business-modern",
+  languages: ["en", "es"],
+  country: "US",
+  currency: "USD",
+  phone: "+1 415 555 0100",
+  whatsapp: "",
+  address: "100 Sample Street",
+  city: "San Francisco",
+  region: "CA",
+  postalCode: "94105",
+  tagline: E("A fictional gift shop in the United States", "Una tienda de regalos ficticia en Estados Unidos"),
+  description: E(
+    "Sample Maple Gifts is a fictional shop used to demonstrate an online store outside India: prices in dollars with cents, a ZIP code on the address, and two languages.",
+    "Sample Maple Gifts es una tienda ficticia para mostrar una tienda en línea fuera de la India: precios en dólares con centavos, código postal en la dirección y dos idiomas.",
+  ),
+  products: [
+    { name: E("Sample candle", "Vela de muestra"), category: E("Home", "Hogar"), availability: "available", price: E("$0.00", "$0.00"), summary: E("Sample candle for the layout.", "Vela de muestra para el diseño."), options: E("Small, Large", "Pequeña, Grande") },
+    { name: E("Sample mug", "Taza de muestra"), category: E("Home", "Hogar"), availability: "available", price: E("$0.00", "$0.00"), summary: E("Sample mug for the layout.", "Taza de muestra para el diseño.") },
+    { name: E("Sample card", "Tarjeta de muestra"), category: E("Paper", "Papel"), availability: "out", price: E("$0.00", "$0.00"), summary: E("Sample card for the layout.", "Tarjeta de muestra para el diseño.") },
+  ],
+  team: [{ name: E("Sample Owner", "Propietario de muestra"), role: E("Sample role", "Cargo de muestra") }],
+  highlights: [{ title: E("Sample point", "Punto de muestra"), text: E("Replace with a true point.", "Sustituya por un punto real.") }],
+  faqs: [{ q: E("Is this a real shop?", "¿Es una tienda real?"), a: E("No. Everything here is a sample.", "No. Todo aquí es de muestra.") }],
+  store: {
+    products: [
+      { product: "Sample candle", price: 19.99, stock: 12, choices: [{ option: "Large", price: 29.5, stock: 4 }] },
+      { product: "Sample mug", price: 14.25, stock: 30 },
+      { product: "Sample card", price: 4.5, stock: 0 },
+    ],
+    coupons: [{ code: "WELCOME10", kind: "percent", value: 10, minOrder: 25, maxDiscount: 10, maxUses: 100 }],
+    deliveryCharge: 4.5,
+    freeAbove: 75,
+    pickup: true,
+    cod: true,
+    online: false,
+    maxQuantity: 5,
+    deliveryTime: E("Sample delivery time: replace with the shop's own words.", "Plazo de entrega de muestra: sustituya por las palabras de la tienda."),
+    policy: E("Sample policy: replace with the shop's own delivery and returns terms.", "Política de muestra: sustituya por las condiciones de entrega y devolución de la tienda."),
+  },
+});
+if (!usStoreReady) process.exitCode = 2;
 if (!storeReady) process.exitCode = 2;
 if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady || !tradesReady || !creativeReady || !bookingReady || !seatsReady || !tablesReady || !roomsReady) process.exitCode = 2;

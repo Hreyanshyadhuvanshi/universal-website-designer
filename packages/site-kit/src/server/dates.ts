@@ -1,6 +1,7 @@
 /** Calendar days at the business, and the one-line text check shared by the public request forms. */
 import { z } from "zod";
 import type { AppContext } from "./app";
+import { formatPrice } from "../regions";
 import { noControls } from "./security";
 
 const DAY = 86_400_000;
@@ -22,5 +23,5 @@ export const isTime = (value: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
 export const formatDay = (date: string, locale = "en") => new Intl.DateTimeFormat(`${locale}-IN`, { dateStyle: "medium", timeZone: "UTC" }).format(Date.parse(`${date}T00:00:00Z`));
 export const formatMoment = (app: AppContext, at: number) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: app.config.env.DISPLAY_TIME_ZONE }).format(at);
 
-/** An amount held in the smallest unit (paise) as people read it, for example "₹500". */
-export const formatMoney = (amount: number, currency: string, locale = "en") => new Intl.NumberFormat(`${locale}-IN`, { style: "currency", currency, minimumFractionDigits: amount % 100 === 0 ? 0 : 2 }).format(amount / 100);
+/** An amount held in the smallest unit (paise or cents) as people read it, for example "₹500" or "$19.99"; the country decides how the number is written (India when none is given). */
+export const formatMoney = (amount: number, currency: string, locale = "en", country = "IN") => formatPrice(amount / 100, currency, locale, country);

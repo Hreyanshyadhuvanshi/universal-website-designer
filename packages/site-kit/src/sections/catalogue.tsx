@@ -6,6 +6,7 @@
 import type { DetailPage, RenderContext, SectionDef } from "../context";
 import type { UiKey } from "../i18n";
 import { pick } from "../i18n";
+import { formatPrice } from "../regions";
 import { Actions, detailCss, DirectContact, entryUrl, Facts, Finder, Head, Included, listingCss, Picture, Placeholder, requestCss, sectionClass, Shelf } from "../parts";
 import { AVAILABILITY, type Product, type SiteConfig } from "../schema";
 
@@ -43,7 +44,7 @@ export const canonicalChoice = (site: SiteConfig, product: Product, posted: stri
 /** A stored choice (its value) written for a visitor in their language */
 export const choiceLabel = (site: SiteConfig, product: Product | undefined, value: string, locale: string): string => (product ? choiceList(site, product, locale).find((c) => c.value === value)?.label : undefined) ?? value;
 
-const rupees = (locale: string, amount: number) => new Intl.NumberFormat(locale === "hi" ? "hi-IN" : "en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
+const rupees = (site: SiteConfig, locale: string, amount: number) => formatPrice(amount, site.business.currency, locale, site.business.country);
 
 /** The product as the shop sells it now, when the website sells products online and this one is for sale */
 export const sold = (site: SiteConfig, product: Product) => (site.server?.modules.includes("online-store") ? site.store?.products.find((p) => p.id === product.id) : undefined);
@@ -235,7 +236,7 @@ function Buy({ ctx, product }: { ctx: RenderContext; product: Product }) {
               <select name="option" required>
                 {choices.map((choice) => {
                   const price = own(choice.value)?.price ?? entry.price;
-                  const note = out(choice.value) ? ` — ${ctx.ui("wareOut")}` : price !== entry.price ? ` — ${rupees(ctx.locale, price)}` : "";
+                  const note = out(choice.value) ? ` — ${ctx.ui("wareOut")}` : price !== entry.price ? ` — ${rupees(ctx.site, ctx.locale, price)}` : "";
                   return (
                     <option key={choice.value} value={choice.value} disabled={out(choice.value)}>
                       {choice.label}

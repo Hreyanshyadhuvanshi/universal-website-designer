@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { api, readUpload } from "./api";
-import { type BookingText, formatBooking, formatSeats, formatTables, formatRooms, formatStore, formatList, formatMenu, fromText, type ListKey, listReplaced, parseBooking, parseList, parseMenu, parseRooms, parseSeats, parseStore, parseTables, type RoomsText, type SeatsText, type StoreText, type TablesText, toText } from "./form";
+import { type BookingText, formatBooking, formatSeats, formatTables, formatRooms, formatStore, COUNTRIES, CURRENCIES, LANGUAGES, setTextLanguages, textLanguageOrder, formatList, formatMenu, fromText, type ListKey, listReplaced, parseBooking, parseList, parseMenu, parseRooms, parseSeats, parseStore, parseTables, type RoomsText, type SeatsText, type StoreText, type TablesText, toText } from "./form";
 
 const LIST_FIELDS: [ListKey, string, string][] = [
   ["services", "Services", "Name | short summary | price | duration | image file | price list heading (such as Hair) | how many it is for (rooms, cars) | included point; next point | document to keep ready; next document"],
@@ -23,7 +23,7 @@ const BOOKING_FIELDS: [keyof BookingText, string, string][] = [
   ["closed", "Holidays and leave", "first day (2026-12-25) | last day (empty: one day) | person (empty: whole business) | note for staff"],
 ];
 const SEAT_FIELDS: [keyof SeatsText, string, string][] = [
-  ["classes", "Classes and their seats", "Class name | days (Mon-Fri) or one day (2026-12-25) | start 06:00 | minutes | seats | trainer | price in rupees | advance for each seat (rupees, or 50%)"],
+  ["classes", "Classes and their seats", "Class name | days (Mon-Fri) or one day (2026-12-25) | start 06:00 | minutes | seats | trainer | price in {money} | advance for each seat ({money}, or 50%)"],
   ["closed", "Days with no class", "first day (2026-12-25) | last day (empty: one day) | class (empty: all classes) | note for staff"],
 ];
 const TABLE_FIELDS: [keyof TablesText, string, string][] = [
@@ -32,7 +32,7 @@ const TABLE_FIELDS: [keyof TablesText, string, string][] = [
   ["closed", "Days with no bookings", "first day (2026-12-25) | last day (empty: one day) | note for staff"],
 ];
 const ROOM_FIELDS: [keyof RoomsText, string, string][] = [
-  ["rooms", "Kinds of room", "Name | guests one room holds | how many such rooms | price of a night in rupees | advance (rupees, or 50% of the stay)"],
+  ["rooms", "Kinds of room", "Name | guests one room holds | how many such rooms | price of a night in {money} | advance ({money}, or 50% of the stay)"],
   ["closed", "Nights with no bookings", "first night (2026-12-25) | last night (empty: one night) | kind of room (empty: all rooms) | note for staff"],
 ];
 const ROOM_RULES = [
@@ -43,8 +43,8 @@ const ROOM_RULES = [
   ["maxNights", "Most nights in one booking", 14],
 ] as const;
 const STORE_RULES = [
-  ["deliveryCharge", "Delivery charge in rupees (0: free delivery)", 0],
-  ["freeAbove", "Free delivery from this many rupees (0: never)", 0],
+  ["deliveryCharge", "Delivery charge in {money} (0: free delivery)", 0],
+  ["freeAbove", "Free delivery from this much in {money} (0: never)", 0],
   ["maxQuantity", "Most pieces of one product in an order", 10],
 ] as const;
 const TABLE_RULES = [
@@ -88,6 +88,9 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const cur: string = data.currency ?? "INR";
+  const [otherLanguage, setOtherLanguage] = useState("");
+  setTextLanguages(data.languages ?? ["en"]);
   const set = (key: string, value: unknown) => setData((d: any) => ({ ...d, [key]: value }));
   const industry = registry.industries.find((i: any) => i.id === data.industryId);
   const pack = registry.packs?.find((p: any) => p.id === industry?.pack);
@@ -194,7 +197,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
   return (
     <form onSubmit={submit} className="wizard">
       <p className="hint">
-        Only enter facts the customer supplied. Missing details stay as clearly marked placeholders. For two languages write <code>{"English // हिन्दी"}</code>.
+        Only enter facts the customer supplied. Missing details stay as clearly marked placeholders. For more than one language write the texts in the order shown under Website languages, separated by <code>{" // "}</code>.
       </p>
       {!projectId ? (
         <label className="import">
@@ -261,14 +264,37 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
             </select>
           </label>
         ))}
-        <div>
+        <div className="wide">
           <span>Website languages</span>
-          {(["en", "hi"] as const).map((l) => (
+          {LANGUAGES.map(([l, name]) => (
             <label className="check" key={l}>
-              <input type="checkbox" checked={data.languages?.includes(l)} onChange={(e) => set("languages", e.target.checked ? [...(data.languages ?? []), l] : data.languages.filter((x: string) => x !== l))} />
-              {l === "en" ? "English" : "Hindi"}
+              <input type="checkbox" checked={data.languages?.includes(l) ?? false} onChange={(e) => set("languages", e.target.checked ? [...(data.languages ?? []), l] : (data.languages ?? []).filter((x: string) => x !== l))} />
+              {name}
             </label>
           ))}
+          {(data.languages ?? []).filter((l: string) => !LANGUAGES.some(([code]) => code === l)).map((l: string) => (
+            <label className="check" key={l}>
+              <input type="checkbox" checked onChange={() => set("languages", data.languages.filter((x: string) => x !== l))} />
+              Other language: {l}
+            </label>
+          ))}
+          <label>
+            Another language (two-letter code, such as pt or sw)
+            <input
+              maxLength={2}
+              value={otherLanguage}
+              placeholder="pt"
+              onChange={(e) => {
+                const code = e.target.value.toLowerCase().replace(/[^a-z]/g, "");
+                setOtherLanguage(code);
+                if (code.length === 2 && !(data.languages ?? []).includes(code)) {
+                  set("languages", [...(data.languages ?? []), code]);
+                  setOtherLanguage("");
+                }
+              }}
+            />
+          </label>
+          <p className="hint">Texts are written for each language as <code>{textLanguageOrder().slice(0, Math.max(2, data.languages?.length ?? 1)).map((l) => LANGUAGES.find(([code]) => code === l)?.[1] ?? l).join(" // ")}</code>. The website's own buttons and messages exist in English and Hindi only; in any other language they show in English until a language pack is added. Check the pages in each language before delivery.</p>
         </div>
       </fieldset>
       <fieldset>
@@ -278,8 +304,28 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
         {field("email", "Email address", { type: "email" })}
         {textField("address", "Business address")}
         {field("city", "City")}
-        {field("region", "State")}
-        {field("postalCode", "PIN code")}
+        {field("region", "State or region")}
+        {field("postalCode", (data.country ?? "IN") === "IN" ? "PIN code" : "Postal code")}
+        <label>
+          Country
+          <select value={data.country ?? "IN"} onChange={(e) => set("country", e.target.value)}>
+            {COUNTRIES.map(([code, name]) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Currency of prices
+          <select value={data.currency ?? "INR"} onChange={(e) => set("currency", e.target.value)}>
+            {CURRENCIES.map(([code, name]) => (
+              <option key={code} value={code}>
+                {code} — {name}
+              </option>
+            ))}
+          </select>
+        </label>
         {field("mapUrl", "Google Maps link", { type: "url" })}
         {SOCIAL.map((s) => (
           <label key={s}>
@@ -292,7 +338,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
         <legend>4. Content (one item per line)</legend>
         {LIST_FIELDS.filter(([key]) => lists[key] || (!listReplaced(pack, key) && (!PACK_ONLY[key] || packUses(PACK_ONLY[key])))).map(([key, label, format]) => (
           <label className="wide" key={key}>
-            {label} <small>{format}</small>
+            {label} <small>{format.replaceAll("{money}", data.currency ?? "INR")}</small>
             <textarea rows={3} value={lists[key] ?? ""} onChange={(e) => setLists((l) => ({ ...l, [key]: e.target.value }))} />
           </label>
         ))}
@@ -349,7 +395,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
           <p className="hint wide">Visitors can book a free time once at least one person has working times. Enter only what the customer gave you; without it the website keeps the appointment request form. The owner can change all of this in the admin area.</p>
           {BOOKING_FIELDS.map(([key, label, format]) => (
             <label className="wide" key={key}>
-              {label} <small>{format}</small>
+              {label} <small>{format.replaceAll("{money}", data.currency ?? "INR")}</small>
               <textarea rows={3} value={bookingText[key]} onChange={(e) => setBookingText((t) => ({ ...t, [key]: e.target.value }))} />
             </label>
           ))}
@@ -378,7 +424,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
           <p className="hint wide">Visitors can book seats of a class when at least one class is listed here. The class names, times, seats and prices must come from the customer. Without it the timetable stays a plain list. The owner can change all of this in the admin area.</p>
           {SEAT_FIELDS.map(([key, label, format]) => (
             <label className="wide" key={key}>
-              {label} <small>{format}</small>
+              {label} <small>{format.replaceAll("{money}", data.currency ?? "INR")}</small>
               <textarea rows={3} value={seatsText[key]} onChange={(e) => setSeatsText((t) => ({ ...t, [key]: e.target.value }))} />
             </label>
           ))}
@@ -407,7 +453,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
           <p className="hint wide">Visitors can book a table when at least one kind of table and one day's booking times are listed here. The tables, seats and times must come from the customer. Without it the table section stays a request form. The owner can change all of this in the admin area.</p>
           {TABLE_FIELDS.map(([key, label, format]) => (
             <label className="wide" key={key}>
-              {label} <small>{format}</small>
+              {label} <small>{format.replaceAll("{money}", data.currency ?? "INR")}</small>
               <textarea rows={3} value={tablesText[key]} onChange={(e) => setTablesText((t) => ({ ...t, [key]: e.target.value }))} />
             </label>
           ))}
@@ -436,7 +482,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
           <p className="hint wide">Visitors can book a room by the night when at least one kind of room is listed here. The rooms, guests and prices must come from the customer; a price is optional. Without it the stay section stays a request form. The owner can change all of this in the admin area.</p>
           {ROOM_FIELDS.map(([key, label, format]) => (
             <label className="wide" key={key}>
-              {label} <small>{format}</small>
+              {label} <small>{format.replaceAll("{money}", data.currency ?? "INR")}</small>
               <textarea rows={3} value={roomsText[key]} onChange={(e) => setRoomsText((t) => ({ ...t, [key]: e.target.value }))} />
             </label>
           ))}
@@ -470,23 +516,23 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
       {canStore ? (
         <fieldset>
           <legend>11. Online store (optional)</legend>
-          <p className="hint wide">Visitors can order products online when at least one product has a price here. List each product exactly as in the product list above; the price is in whole rupees and must come from the customer. Pieces in stock are optional: leave them empty for a product that is not counted. Without prices the website keeps only the product enquiry. The owner can change all of this in the admin area.</p>
+          <p className="hint wide">Visitors can order products online when at least one product has a price here. List each product exactly as in the product list above; the price is in {cur} (up to two decimals, like 19.99) and must come from the customer. Pieces in stock are optional: leave them empty for a product that is not counted. Without prices the website keeps only the product enquiry. The owner can change all of this in the admin area.</p>
           <label className="wide">
-            Products for sale <small>Name of a product | price in rupees | pieces in stock (optional)</small>
+            Products for sale <small>Name of a product | price in {cur} | pieces in stock (optional)</small>
             <textarea rows={4} value={storeText.products} onChange={(e) => setStoreText({ ...storeText, products: e.target.value })} />
           </label>
           <label className="wide">
-            Choices with their own price or pieces (optional) <small>Product | choice, written as in the product's list of options | price in rupees (empty: the product's) | pieces in stock (empty: shares the product's)</small>
+            Choices with their own price or pieces (optional) <small>Product | choice, written as in the product's list of options | price in {cur} (empty: the product's) | pieces in stock (empty: shares the product's)</small>
             <textarea rows={3} value={storeText.choices} onChange={(e) => setStoreText({ ...storeText, choices: e.target.value })} />
           </label>
           <label className="wide">
-            Discount codes (optional) <small>Code | 10% or ₹100 | smallest order | most a percent takes off | first day (YYYY-MM-DD) | last day | orders allowed in all | one order for each phone (yes or no) | on (yes or no). Empty cells mean no limit; only offer discounts the customer really gives.</small>
+            Discount codes (optional) <small>Code | 10% or an amount in {cur} | smallest order | most a percent takes off | first day (YYYY-MM-DD) | last day | orders allowed in all | one order for each phone (yes or no) | on (yes or no). Empty cells mean no limit; only offer discounts the customer really gives.</small>
             <textarea rows={3} value={storeText.coupons} onChange={(e) => setStoreText({ ...storeText, coupons: e.target.value })} />
           </label>
           {STORE_RULES.map(([key, label, usual]) => (
             <label key={key}>
-              {label}
-              <input type="number" min={0} value={data.store?.[key] ?? usual} onChange={(e) => setStoreRule(key, e.target.value === "" ? undefined : Number(e.target.value))} />
+              {label.replace("{money}", cur)}
+              <input type="number" min={0} step={key === "maxQuantity" ? 1 : 0.01} value={data.store?.[key] ?? usual} onChange={(e) => setStoreRule(key, e.target.value === "" ? undefined : Number(e.target.value))} />
             </label>
           ))}
           <label>

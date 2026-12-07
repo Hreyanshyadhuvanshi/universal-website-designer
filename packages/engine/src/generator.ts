@@ -275,6 +275,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
       region: input.region,
       postalCode: input.postalCode,
       country: input.country,
+      currency: input.currency,
       mapUrl: input.mapUrl,
       hours: input.hours,
       social: input.social,

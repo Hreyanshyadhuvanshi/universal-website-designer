@@ -3,6 +3,7 @@
  * statement that takes them only when enough are left, so the same piece can never be sold twice,
  * and they are given back exactly once, by the statement that clears the order's hold on them.
  */
+import { payerOf } from "../../contract";
 import { pick } from "../../../i18n";
 import { ui } from "../../../i18n";
 import { type Product, type SiteConfig, type Store, storeSchema } from "../../../schema";
@@ -10,7 +11,7 @@ import { choiceLabel, choiceList } from "../../../sections/catalogue";
 import type { AppContext } from "../../app";
 import { formatMoney } from "../../dates";
 import { digest } from "../../security";
-import type { Method } from "./shop";
+import { type Method, paise } from "./shop";
 
 export const STATUSES = ["awaiting", "new", "packed", "shipped", "delivered", "cancelled"] as const;
 export type Status = (typeof STATUSES)[number];
@@ -211,6 +212,26 @@ export async function retakeStock(app: AppContext, order: number): Promise<strin
 // ---- discount codes ----
 
 /** Orders that used a code and still hold it */
+/** Online payment is offered only when the payment service takes the website's own currency in cents or paise */
+export const onlineOpen = (app: AppContext): boolean => {
+  const payer = payerOf(app.modules);
+  if (!payer?.ready(app)) return false;
+  const currency = currencyOf(app);
+  if (payer.currency(app) !== currency) return false;
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits === 2;
+  } catch {
+    return false;
+  }
+};
+
+/** The money of this website, and the amount of the smallest unit written as people read it */
+export const currencyOf = (app: AppContext) => app.website.current().business.currency;
+export const priceText = (app: AppContext, amount: number, locale?: string) => {
+  const { business } = app.website.current();
+  return formatMoney(amount, business.currency, locale, business.country);
+};
+
 export const couponUses = async (app: AppContext, code: string) => (await app.db.get<{ used: number }>("SELECT used FROM store_coupon_use WHERE code = ?", code))?.used ?? 0;
 
 /** Count one use of a code: only while it has uses left, and once for each phone number when the code says so. Returns why not. */
@@ -405,8 +426,8 @@ export function overlay(app: AppContext, site: SiteConfig): SiteConfig {
     const lowest = Math.min(...prices);
     const same = lowest === Math.max(...prices);
     const price: Product["price"] = same
-      ? formatMoney(lowest * 100, "INR", site.locales.default)
-      : Object.fromEntries(site.locales.list.map((l) => [l, ui(l, "shopFromPrice").replace("{price}", formatMoney(lowest * 100, "INR", l))]));
+      ? formatMoney(paise(lowest), site.business.currency, site.locales.default, site.business.country)
+      : Object.fromEntries(site.locales.list.map((l) => [l, ui(l, "shopFromPrice").replace("{price}", formatMoney(paise(lowest), site.business.currency, l, site.business.country))]));
     const gone = (options.length ? options : [""]).every((o) => leftOf(view.stock, sale.id, o).left === 0);
     products.push({ ...p, price, availability: gone ? "out" : p.availability });
   }

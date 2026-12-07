@@ -971,3 +971,80 @@ describe("discount codes on the website", { skip }, () => {
     assert.ok(String(gone.applied?.headers.location).includes("coupon=unknown"));
   });
 });
+
+describe("a store outside India", { skip }, () => {
+  let site: TestServer;
+  // The same shop, sold in the United States in dollars.
+  const abroad = (shown: SiteConfig): SiteConfig => ({ ...shown, business: { ...shown.business, country: "US", currency: "USD" } });
+  before(async () => {
+    site = await startTestServer({ SHOP_ORDERS_PER_HOUR: "1000", SHOP_TOTAL_PER_HOUR: "10000", SHOP_MAX_OPEN_PER_PHONE: "50", SHOP_CARTS_PER_HOUR: "1000" });
+    site.app.website.overlays.unshift(abroad);
+    site.app.website.refresh();
+  });
+  after(async () => {
+    site.app.website.overlays.splice(site.app.website.overlays.indexOf(abroad), 1);
+    await site.close();
+  });
+  const buy = async (quantity = "2", typed = "") => {
+    const browser = site.browser();
+    assert.equal((await browser.send("/shop/add", { form: { product: A, quantity, option: choiceOf(first), lang: language } })).status, 303);
+    if (typed) await browser.send("/shop/coupon", { form: { code: typed, lang: language } });
+    return browser;
+  };
+
+  test("prices have cents, are shown in dollars, and the order keeps them exactly", async () => {
+    await reset(site, { products: [{ id: A, price: 19.99 }, { id: B, price: 1200 }], deliveryCharge: 4.5, freeAbove: 0 });
+    const browser = await buy("3");
+    const cart = (await browser.send(`/shop/cart?lang=${language}`)).body;
+    assert.ok(cart.includes("$19.99") && cart.includes("$59.97") && cart.includes("$4.50"), "dollars and cents");
+    assert.ok(!cart.includes("₹"), "no rupee sign anywhere");
+    const reply = await browser.send("/shop/checkout", { form: { ...valid, pincode: "94105" } });
+    assert.equal(reply.status, 303, reply.body.slice(0, 300));
+    const [order] = await orders(site);
+    assert.deepEqual([order?.subtotal, order?.delivery, order?.total], [5997, 450, 6447]);
+  });
+
+  test("the address asks for the postal code of the country, not a six digit PIN", async () => {
+    await reset(site, { products: [{ id: A, price: 19.99 }] });
+    const browser = await buy("1");
+    const page = (await browser.send(`/shop/checkout?lang=${language}`)).body;
+    assert.ok(page.includes(ui(language, "shopPostal")) && !page.includes(ui(language, "shopPincode")), "a postal code, not a PIN code");
+    for (const pincode of ["560001", "ABC", ""]) {
+      const refused = await browser.send("/shop/checkout", { form: { ...valid, pincode } });
+      assert.equal(refused.status, 400, `"${pincode}" is not a United States ZIP code`);
+      assert.ok(refused.body.includes(ui(language, "shopErrPostal")));
+    }
+    assert.equal((await browser.send("/shop/checkout", { form: { ...valid, pincode: "94105-1234" } })).status, 303);
+  });
+
+  test("a discount in dollars keeps its cents, and a percent is rounded down to a cent", async () => {
+    await reset(site, { products: [{ id: A, price: 19.99 }], coupons: [{ code: "SAVE", kind: "amount", value: 2.5, oncePerPhone: false }, { code: "TEN", kind: "percent", value: 10, oncePerPhone: false }] });
+    const flat = await buy("2", "SAVE");
+    assert.ok((await flat.send(`/shop/cart?lang=${language}`)).body.includes("−$2.50"));
+    assert.equal((await flat.send("/shop/checkout", { form: { ...valid, pincode: "94105" } })).status, 303);
+    const percent = await buy("3", "TEN");
+    assert.equal((await percent.send("/shop/checkout", { form: { ...valid, pincode: "94105", phone: "+1 415 555 0102" } })).status, 303);
+    const rows = await orders(site);
+    assert.deepEqual(rows.map((r) => [r.subtotal, r.discount]), [[3998, 250], [5997, 599]]);
+  });
+
+  test("the owner's screen takes prices with cents, shows the currency and refuses a third decimal", async () => {
+    await reset(site);
+    const staff = await site.signedIn("owner");
+    const screen = (await staff.send("/admin/store-setup")).body;
+    assert.ok(screen.includes("USD") && !screen.includes("rupees"), "the money of the website, not rupees");
+    const token = await staff.field("/admin/store-setup");
+    const version = await staff.field("/admin/store-setup", "version");
+    const form = (change: Record<string, string> = {}) => ({ _csrf: token, version, deliveryCharge: "4.50", freeAbove: "0", maxQuantity: "5", cod: "yes", [`price.${A}`]: "19.99", [`price.${B}`]: "", ...change });
+    assert.equal((await staff.send("/admin/store-setup", { form: form({ [`price.${A}`]: "19.999" }) })).status, 400);
+    assert.equal((await staff.send("/admin/store-setup", { form: form() })).status, 303);
+    const { setup } = await loadSetup(site.app);
+    assert.deepEqual([setup.products[0]?.price, setup.deliveryCharge], [19.99, 4.5]);
+  });
+
+  test("online payment is offered only in the currency of the payment account", async () => {
+    await reset(site, { online: true, cod: true });
+    const page = (await (await buy("1")).send(`/shop/checkout?lang=${language}`)).body;
+    assert.ok(!/value="online"/.test(page), "no payment account here, so nothing online");
+  });
+});

@@ -5,10 +5,12 @@ import { parseInput } from "@uwe/engine/input";
 import * as projects from "@uwe/engine/project";
 import { assertModulesAvailable, componentCatalogue, getPack, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
 import { scanTree } from "@uwe/quality-engine/scan";
-import { parseSite } from "@uwe/site-kit/schema";
+import { directionOf, hasInterface, LOCALE_NAMES, sentenceEnd, ui } from "@uwe/site-kit/i18n";
+import { formatPrice, numberLocale, postalOk, postalRule } from "@uwe/site-kit/regions";
+import { moneyAmount, parseSite } from "@uwe/site-kit/schema";
 import { contrastRatio, withBrandColors } from "@uwe/site-kit/theme";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { formatBooking, formatList, formatMenu, fromText, listReplaced, parseBooking, parseList, parseMenu, parseSeats, formatSeats, parseTables, formatTables, parseRooms, formatRooms, parseStore, formatStore } from "../apps/agency-dashboard/web/form";
+import { formatBooking, formatList, formatMenu, fromText, listReplaced, parseBooking, parseList, parseMenu, parseSeats, formatSeats, parseTables, formatTables, parseRooms, formatRooms, parseStore, formatStore, setTextLanguages, toText } from "../apps/agency-dashboard/web/form";
 import { fullInput, minimalInput, tempData } from "./helpers";
 
 let data: ReturnType<typeof tempData>;
@@ -257,6 +259,53 @@ describe("imports and scans", () => {
     for (const choices of ["Other saree | Red | 600", "Sample silk saree | | 600", "Sample silk saree | Red | |", "Sample silk saree | Red | cheap"]) expect(() => parseStore({ ...wrong, choices }), choices).toThrow(/Online store/);
     for (const coupons of ["| 10%", "SAVE | ten", "SAVE | 10% | | | | | | maybe"]) expect(() => parseStore({ ...wrong, coupons }), coupons).toThrow(/Online store/);
     expect(() => parseInput({ ...fullInput, store: { ...typed, coupons: [{ ...typed.coupons[0], value: 95 }] } })).toThrow();
+  });
+
+  it("writes money and addresses by the country and currency of the website", () => {
+    expect(formatPrice(500, "INR", "en", "IN")).toBe("₹500");
+    expect(formatPrice(1234567, "INR", "en", "IN")).toBe("₹12,34,567");
+    expect(formatPrice(19.99, "USD", "en", "US")).toBe("$19.99");
+    expect(formatPrice(20, "USD", "en", "US")).toBe("$20");
+    expect(formatPrice(1234.5, "EUR", "de", "DE")).toMatch(/1\.234,50/);
+    expect(numberLocale("en", "not a country")).toBe("en");
+    expect(postalRule("IN").label).toBe("pin");
+    expect(postalRule("US").label).toBe("postal");
+    expect(postalOk("IN", "560001")).toBe(true);
+    expect(postalOk("IN", "56000")).toBe(false);
+    expect(postalOk("US", "94105-1234")).toBe(true);
+    expect(postalOk("US", "560001")).toBe(false);
+    expect(postalOk("GB", "SW1A 1AA")).toBe(true);
+    expect(postalOk("CA", "K1A 0B1")).toBe(true);
+    expect(postalOk("DE", "10115")).toBe(true);
+    expect(postalOk("AE", "")).toBe(true);
+    expect(postalOk("US", "")).toBe(false);
+    expect(postalOk("ZZ", "AB-12")).toBe(true);
+    expect(moneyAmount(0.01, 100).safeParse(19.99).success).toBe(true);
+    expect(moneyAmount(0.01, 100).safeParse(19.999).success).toBe(false);
+    const input = parseInput({ ...fullInput, country: "us", currency: "usd", languages: ["en", "es", "ar"] });
+    expect([input.country, input.currency, input.languages]).toEqual(["US", "USD", ["en", "es", "ar"]]);
+    expect(() => parseInput({ ...fullInput, currency: "dollars" })).toThrow();
+    expect(() => parseInput({ ...fullInput, country: "USA" })).toThrow();
+    expect(() => parseInput({ ...fullInput, languages: ["english"] })).toThrow();
+  });
+
+  it("takes any language: names, direction, English buttons until a language pack exists, texts in the chosen order", () => {
+    expect(LOCALE_NAMES.en).toBe("English");
+    expect(LOCALE_NAMES.es).toBe("Español");
+    expect(LOCALE_NAMES.ar).toBeTruthy();
+    expect(hasInterface("hi")).toBe(true);
+    expect(hasInterface("es")).toBe(false);
+    expect(ui("es", "menu")).toBe(ui("en", "menu"));
+    expect(directionOf("ar")).toBe("rtl");
+    expect(directionOf("es")).toBe("ltr");
+    expect(sentenceEnd("hi")).toBe("।");
+    expect(sentenceEnd("es")).toBe(".");
+    setTextLanguages(["es", "en", "hi", "fr"]);
+    expect(toText("Hello // Namaste // Hola")).toEqual({ en: "Hello", hi: "Namaste", es: "Hola" });
+    expect(toText("Hello")).toBe("Hello");
+    expect(fromText({ en: "Hello", hi: "Namaste", es: "Hola" })).toBe("Hello // Namaste // Hola");
+    setTextLanguages(["en"]);
+    expect(toText("Hello // Namaste")).toEqual({ en: "Hello", hi: "Namaste" });
   });
 
   it("takes rooms from the wizard boxes", () => {

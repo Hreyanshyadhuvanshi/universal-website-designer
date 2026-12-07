@@ -56,7 +56,10 @@ export const businessSchema = z.object({
   city: z.string().default(""),
   region: z.string().default(""),
   postalCode: z.string().default(""),
+  /** Two-letter country code of the business; decides the postal code rules and how numbers are written */
   country: z.string().default("IN"),
+  /** Three-letter code of the money the website uses (ISO 4217), such as INR, USD or EUR */
+  currency: z.string().regex(/^[A-Z]{3}$/, "currency is a three letter code such as INR or USD").default("INR"),
   mapUrl: webUrlSchema.default(""),
   hours: z.array(z.object({ days: textSchema, time: textSchema })).default([]),
   social: z.partialRecord(z.enum(["facebook", "instagram", "youtube", "linkedin", "x"]), webUrlSchema).default({}),
@@ -428,18 +431,25 @@ export type RoomType = z.infer<typeof roomTypeBase>;
 export const MAX_STORE_PRODUCTS = 500;
 export const MAX_STORE_CHOICES = 30;
 export const MAX_COUPONS = 50;
+/** An amount in the website's currency with at most two decimals, such as 19.99 */
+export const moneyAmount = (least: number, most: number) =>
+  z
+    .number()
+    .min(least)
+    .max(most)
+    .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, "an amount has at most two decimals");
 const couponDay = z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).default("");
 /** A code the customer types in the cart for a discount on the goods (not on delivery) */
 export const couponBase = z.object({
   code: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{3,20}$/),
   /** percent: a share of the goods; amount: whole rupees off */
   kind: z.enum(["percent", "amount"]),
-  /** percent 1 to 90, or whole rupees */
-  value: z.number().int().min(1).max(10_000_000),
-  /** Whole rupees of goods the order needs; 0 means any */
-  minOrder: z.number().int().min(0).max(10_000_000).default(0),
-  /** Whole rupees; the most a percent discount takes off; 0 means no limit */
-  maxDiscount: z.number().int().min(0).max(10_000_000).default(0),
+  /** percent: 1 to 90 (whole); amount: money in the website's currency */
+  value: moneyAmount(0.01, 10_000_000),
+  /** Money of goods the order needs; 0 means any */
+  minOrder: moneyAmount(0, 10_000_000).default(0),
+  /** Money; the most a percent discount takes off; 0 means no limit */
+  maxDiscount: moneyAmount(0, 10_000_000).default(0),
   /** First and last day it can be used (YYYY-MM-DD, the business's day); empty means no limit */
   from: couponDay,
   to: couponDay,
@@ -450,22 +460,23 @@ export const couponBase = z.object({
   active: z.boolean().default(true),
 });
 export const couponSchema = couponBase.superRefine((c, ctx) => {
+  if (c.kind === "percent" && !Number.isInteger(c.value)) ctx.addIssue({ code: "custom", message: `${c.code}: a percent discount is a whole number` });
   if (c.kind === "percent" && c.value > 90) ctx.addIssue({ code: "custom", message: `${c.code}: a percent discount is from 1 to 90` });
   if (c.from && c.to && c.to < c.from) ctx.addIssue({ code: "custom", message: `${c.code}: the last day is before the first` });
 });
 /** A choice of a product (a size, a colour) that has its own price or its own count. It is named as the business wrote it in the website's first language. */
 export const storeChoiceSchema = z.object({
   option: z.string().trim().min(1).max(60),
-  /** Whole rupees for one piece of this choice; null means the product's price */
-  price: z.number().int().min(1).max(10_000_000).nullable().default(null),
+  /** Money for one piece of this choice; null means the product's price */
+  price: moneyAmount(0.01, 10_000_000).nullable().default(null),
   /** How many there are when the website first starts; null means this choice shares the product's count */
   stock: z.number().int().min(0).max(1_000_000).nullable().default(null),
 });
-/** A product the website sells: the price of one, in whole rupees, and how many there are when the business counts them */
+/** A product the website sells: the price of one, in the website's currency, and how many there are when the business counts them */
 export const storeProductSchema = z.object({
   /** The id of a product of the catalogue */
   id: idSchema,
-  price: z.number().int().min(1).max(10_000_000),
+  price: moneyAmount(0.01, 10_000_000),
   /** How many there are when the website first starts; null when the business does not count them. Later counts live in the database. */
   stock: z.number().int().min(0).max(1_000_000).nullable().default(null),
   /** Choices with their own price or count; the others use the product's */
@@ -475,10 +486,10 @@ export const storeBase = z.object({
     products: z.array(storeProductSchema).max(MAX_STORE_PRODUCTS).default([]),
     /** Discount codes */
     coupons: z.array(couponSchema).max(MAX_COUPONS).default([]),
-    /** Whole rupees added to an order that is delivered; 0 means delivery is free */
-    deliveryCharge: z.number().int().min(0).max(100_000).default(0),
-    /** An order of at least this many whole rupees is delivered free; 0 means never */
-    freeAbove: z.number().int().min(0).max(10_000_000).default(0),
+    /** Money added to an order that is delivered; 0 means delivery is free */
+    deliveryCharge: moneyAmount(0, 100_000).default(0),
+    /** An order of goods worth at least this much is delivered free; 0 means never */
+    freeAbove: moneyAmount(0, 10_000_000).default(0),
     /** The visitor may collect the order from the shop instead */
     pickup: z.boolean().default(false),
     /** The visitor may pay when the order arrives (or at the shop) */

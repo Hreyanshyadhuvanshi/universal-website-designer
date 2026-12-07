@@ -2,6 +2,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { baseCss } from "./base-css";
 import { createContext, pagePath, type RenderContext, type SectionDef } from "./context";
+import { directionOf } from "./i18n";
 import { Footer, Header, WhatsAppFloat } from "./layout";
 import { Included } from "./parts";
 import type { Page, Section, SiteConfig } from "./schema";
@@ -99,7 +100,7 @@ function document_({ ctx, title, description, main, slug, structured, ogImage, y
       <WhatsAppFloat ctx={ctx} />
     </>,
   );
-  return `<!doctype html>\n<html lang="${locale}">\n<head>\n${head}\n</head>\n<body class="backdrop-${site.theme.backdrop}">\n${body}\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="${locale}"${directionOf(locale) === "rtl" ? ' dir="rtl"' : ""}>\n<head>\n${head}\n</head>\n<body class="backdrop-${site.theme.backdrop}">\n${body}\n</body>\n</html>\n`;
 }
 
 function faviconSvg(site: SiteConfig): string {

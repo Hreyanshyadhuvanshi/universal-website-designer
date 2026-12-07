@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 import type { RenderContext } from "../../../context";
-import { pick, type UiKey } from "../../../i18n";
+import { pick, sentenceEnd, type UiKey } from "../../../i18n";
 import { DirectContact } from "../../../parts";
 import { emailSchema, phoneSchema, type SeatClass, type Seats, type SiteConfig } from "../../../schema";
 import type { AppContext } from "../../app";
@@ -230,7 +230,7 @@ async function show(app: AppContext, locale: string, asked: { date: string; afte
               {advance ? (
                 <p>
                   {ctx.ui("bookAdvanceNote")} {setup.holdMinutes} {ctx.ui("bookMinutes")}
-                  {ctx.locale === "hi" ? "।" : "."}
+                  {sentenceEnd(ctx.locale)}
                 </p>
               ) : (
                 <p>{ctx.ui(setup.mode === "instant" ? "seatsInstantNote" : "seatsApprovalNote")}</p>

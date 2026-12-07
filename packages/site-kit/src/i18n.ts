@@ -1,6 +1,27 @@
 import type { LText } from "./schema";
 
-export const LOCALE_NAMES: Record<string, string> = { en: "English", hi: "हिन्दी" };
+const KNOWN_NAMES: Record<string, string> = { en: "English", hi: "हिन्दी" };
+/** The name of a language in that language: written here for English and Hindi, otherwise from the browser's own language data. */
+export const LOCALE_NAMES: Record<string, string> = new Proxy(KNOWN_NAMES, {
+  get(table, code) {
+    if (typeof code !== "string") return undefined;
+    if (table[code]) return table[code];
+    try {
+      const name = new Intl.DisplayNames([code], { type: "language" }).of(code);
+      return name && name !== code ? name.charAt(0).toLocaleUpperCase(code) + name.slice(1) : undefined;
+    } catch {
+      return undefined;
+    }
+  },
+});
+
+/** Languages written from right to left */
+const RIGHT_TO_LEFT = new Set(["ar", "he", "fa", "ur", "ps", "sd", "yi", "dv", "ug"]);
+export const directionOf = (locale: string): "rtl" | "ltr" => (RIGHT_TO_LEFT.has(locale) ? "rtl" : "ltr");
+
+/** The mark that ends a sentence */
+export const sentenceEnd = (locale: string): string => (["hi", "bn", "mr", "ne", "sa"].includes(locale) ? "।" : ["ja", "zh"].includes(locale) ? "。" : ".");
+
 
 const UI = {
   en: {
@@ -462,6 +483,8 @@ const UI = {
     shopPlace: "Place the order",
     shopErrAddress: "Please write the full delivery address.",
     shopErrPin: "Please write a PIN code of six digits.",
+    shopPostal: "Postal code",
+    shopErrPostal: "Please write a valid postal code.",
     shopErrMethod: "Please choose how you want to receive and pay.",
     shopNone: "This shop cannot take orders online right now. Please contact us.",
     shopMany: "There are already several open orders for this phone number. Please contact us.",
@@ -986,6 +1009,8 @@ const UI = {
     shopPlace: "ऑर्डर दें",
     shopErrAddress: "कृपया डिलीवरी का पूरा पता लिखें।",
     shopErrPin: "कृपया छह अंकों का पिन कोड लिखें।",
+    shopPostal: "डाक कोड",
+    shopErrPostal: "कृपया सही डाक कोड लिखें।",
     shopErrMethod: "कृपया चुनें कि सामान कैसे लेना है और भुगतान कैसे करना है।",
     shopNone: "यह दुकान अभी ऑनलाइन ऑर्डर नहीं ले सकती। कृपया हमसे संपर्क करें।",
     shopMany: "इस फ़ोन नंबर के कई ऑर्डर पहले से खुले हैं। कृपया हमसे संपर्क करें।",
@@ -1056,9 +1081,12 @@ const UI = {
 export type UiKey = keyof (typeof UI)["en"];
 
 export function ui(locale: string, key: UiKey): string {
-  const table = (UI as Record<string, Record<UiKey, string>>)[locale] ?? UI.en;
-  return table[key];
+  const table = (UI as Record<string, Partial<Record<UiKey, string>>>)[locale];
+  return table?.[key] ?? UI.en[key];
 }
+
+/** True when the interface texts (buttons, form messages) exist in this language; otherwise English is shown. */
+export const hasInterface = (locale: string): boolean => locale in UI;
 
 /** Resolve localised text, falling back to the default locale and then to any value. */
 export function pick(value: LText | undefined, locale: string, fallback: string): string {

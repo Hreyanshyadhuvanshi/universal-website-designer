@@ -16,8 +16,8 @@ import { choicesOf, couponUses, fingerprint, forgetSetup, loadSetup, refreshView
 const PERMISSION = "shop.setup";
 const FORM_LIMIT = 256 * 1024;
 const RULES = [
-  ["deliveryCharge", "Delivery charge in rupees (0 means delivery is free)", 0, 100_000],
-  ["freeAbove", "Delivery is free for orders of at least this many rupees (0 means never)", 0, 10_000_000],
+  ["deliveryCharge", "Delivery charge in {money} (0 means delivery is free)", 0, 100_000],
+  ["freeAbove", "Delivery is free for orders of goods worth at least this much in {money} (0 means never)", 0, 10_000_000],
   ["maxQuantity", "Most pieces of one product in one order", 1, 100],
 ] as const;
 
@@ -67,7 +67,8 @@ const couponRows = (values: Values) => {
   return Math.min(MAX_COUPONS, last + 1 + 3);
 };
 
-const WHOLE = (text: string, least: number, most: number) => /^\d{1,8}$/.test(text) && Number(text) >= least && Number(text) <= most;
+const NUMBER = (text: string, least: number, most: number, money: boolean) => (money ? /^\d{1,8}(\.\d{1,2})?$/ : /^\d{1,8}$/).test(text) && Number(text) >= least && Number(text) <= most;
+const MONEY_RULE = "an amount with at most two decimals";
 
 function readCoupons(values: Values, errors: string[]): Coupon[] {
   const rows: unknown[] = [];
@@ -75,19 +76,19 @@ function readCoupons(values: Values, errors: string[]): Coupon[] {
     const code = clean(values.get(`coupon.${i}.code`));
     if (!code || values.get(`coupon.${i}.remove`) === "yes") continue;
     const field = (name: string) => clean(values.get(`coupon.${i}.${name}`));
-    const whole = (name: string, label: string, least: number, most: number) => {
+    const whole = (name: string, label: string, least: number, most: number, money = false) => {
       const text = field(name);
       if (!text) return least === 0 ? 0 : Number.NaN;
-      if (WHOLE(text, least, most)) return Number(text);
-      errors.push(`${code.toUpperCase()}: ${label} is a whole number from ${least} to ${most}`);
+      if (NUMBER(text, least, most, money)) return Number(text);
+      errors.push(`${code.toUpperCase()}: ${label} is ${money ? MONEY_RULE : "a whole number"} from ${least} to ${most}`);
       return 0;
     };
     rows.push({
       code,
       kind: field("kind"),
-      value: whole("value", "the discount", 1, 10_000_000),
-      minOrder: whole("minOrder", "the smallest order", 0, 10_000_000),
-      maxDiscount: whole("maxDiscount", "the most it takes off", 0, 10_000_000),
+      value: whole("value", "the discount", field("kind") === "percent" ? 1 : 0.01, field("kind") === "percent" ? 90 : 10_000_000, field("kind") !== "percent"),
+      minOrder: whole("minOrder", "the smallest order", 0, 10_000_000, true),
+      maxDiscount: whole("maxDiscount", "the most it takes off", 0, 10_000_000, true),
       from: field("from"),
       to: field("to"),
       maxUses: whole("maxUses", "the number of orders", 0, 1_000_000),
@@ -122,8 +123,8 @@ function read(values: Values, current: Store, site: SiteConfig, paying: boolean)
     if (!entered) continue;
     const price = Number(entered);
     const name = pick(product.name, site.locales.default, site.locales.default) || product.id;
-    if (!/^\d{1,8}$/.test(entered) || !(price >= 1 && price <= 10_000_000)) {
-      errors.push(`${name}: the price is a whole number of rupees from 1 to 10,000,000`);
+    if (!NUMBER(entered, 0.01, 10_000_000, true)) {
+      errors.push(`${name}: the price is ${MONEY_RULE} from 0.01 to 10,000,000`);
       continue;
     }
     const before = current.products.find((p) => p.id === product.id);
@@ -133,8 +134,8 @@ function read(values: Values, current: Store, site: SiteConfig, paying: boolean)
       let own: number | null = null;
       if (asked) {
         own = Number(asked);
-        if (!/^\d{1,8}$/.test(asked) || !(own >= 1 && own <= 10_000_000)) {
-          errors.push(`${name}, ${option}: the price is a whole number of rupees from 1 to 10,000,000`);
+        if (!NUMBER(asked, 0.01, 10_000_000, true)) {
+          errors.push(`${name}, ${option}: the price is ${MONEY_RULE} from 0.01 to 10,000,000`);
           continue;
         }
       }
@@ -164,7 +165,7 @@ function read(values: Values, current: Store, site: SiteConfig, paying: boolean)
     for (const issue of result.error.issues) {
       const part = issue.path[0];
       const rule = RULES.find(([key]) => key === part);
-      if (rule) errors.push(`${rule[1]}: a whole number from ${rule[2]} to ${rule[3]}`);
+      if (rule) errors.push(`${rule[1].replace("{money}", site.business.currency)}: ${rule[0] === "maxQuantity" ? "a whole number" : MONEY_RULE} from ${rule[2]} to ${rule[3]}`);
       else if (part === "holdMinutes") errors.push("The time an order is kept while paying: a whole number from 15 to 60");
       else if (part === "products") errors.push("A product price is wrong");
       else if (part === "coupons") errors.push(issue.path.length > 2 ? `Discount code ${Number(issue.path[1]) + 1}: ${issue.path[2] === "code" ? "a code is 3 to 20 letters, digits or dashes" : `${String(issue.path[2])} is not valid`}` : issue.message);
@@ -184,6 +185,7 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
   const rows = couponRows(values);
   const used = new Map<string, number>();
   for (const c of setup.coupons) used.set(c.code, await couponUses(app, c.code));
+  const currency = site.business.currency;
   const named = (label: string, locale: string) => (locales.length > 1 ? `${label} (${LOCALE_NAMES[locale] ?? locale})` : label);
   return adminPage(app, request, {
     title: "Store setup",
@@ -193,6 +195,11 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
         {request.query.has("saved") ? <Notice kind="ok">Saved. The store follows these settings now.</Notice> : null}
         {options.errors?.length ? <Notice kind="error">Not saved. {options.errors.slice(0, 8).join(". ")}.</Notice> : null}
         {fileChanged ? <Notice kind="warn">The website file was updated after the store settings were saved here. Your saved version is still used.</Notice> : null}
+        {paying && payerOf(app.modules)?.currency(app) !== currency ? (
+          <Notice kind="warn">
+            Online payment is switched off: the payment account takes {payerOf(app.modules)?.currency(app)}, but this website sells in {currency}. Customers can still pay on delivery or at the shop.
+          </Notice>
+        ) : null}
         {setup.products.length ? null : <Notice kind="warn">Nothing is for sale yet: give a price to at least one product.</Notice>}
         <form method="post" action="/admin/store-setup">
           <Csrf token={session.csrf} />
@@ -201,8 +208,8 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
             <legend>Delivery and ways to pay</legend>
             {RULES.map(([key, label, min, max]) => (
               <label key={key}>
-                {label}
-                <input type="number" name={key} required min={min} max={max} defaultValue={values.get(key) ?? ""} />
+                {label.replace("{money}", currency)}
+                <input type="number" name={key} required min={min} max={max} step={key === "maxQuantity" ? 1 : 0.01} defaultValue={values.get(key) ?? ""} />
               </label>
             ))}
             <label className="check">
@@ -240,13 +247,13 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
           </fieldset>
           <fieldset>
             <legend>Products and prices</legend>
-            <p className="hint">Whole rupees for one piece, as the customer pays. Leave a box empty for a product that is not sold online. A choice (a size or a colour) with an empty box costs what its product costs. Products and choices come from the catalogue; to add one, edit the catalogue first.</p>
+            <p className="hint">The price of one piece in {currency}, as the customer pays (at most two decimals, such as 19.99). Leave a box empty for a product that is not sold online. A choice (a size or a colour) with an empty box costs what its product costs. Products and choices come from the catalogue; to add one, edit the catalogue first.</p>
             <div className="scroll inbox">
               <table>
                 <thead>
                   <tr>
                     <th scope="col">Product</th>
-                    <th scope="col">Price in rupees</th>
+                    <th scope="col">Price in {currency}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -256,7 +263,7 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
                       <tr key={product.id}>
                         <td>{[pick(product.name, site.locales.default, site.locales.default), product.code].filter(Boolean).join(" — ") || product.id}</td>
                         <td>
-                          <input type="number" name={`price.${product.id}`} min={1} max={10_000_000} defaultValue={values.get(`price.${product.id}`) ?? ""} aria-label={`Price of ${label}`} />
+                          <input type="number" name={`price.${product.id}`} min={0.01} step={0.01} max={10_000_000} defaultValue={values.get(`price.${product.id}`) ?? ""} aria-label={`Price of ${label}`} />
                         </td>
                       </tr>,
                       ...choicesOf(site, product).map((option) => (
@@ -266,7 +273,7 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
                             {option}
                           </td>
                           <td>
-                            <input type="number" name={`cprice.${product.id}.${option}`} min={1} max={10_000_000} defaultValue={values.get(`cprice.${product.id}.${option}`) ?? ""} placeholder="same" aria-label={`Price of ${label}, ${option}`} />
+                            <input type="number" name={`cprice.${product.id}.${option}`} min={0.01} step={0.01} max={10_000_000} defaultValue={values.get(`cprice.${product.id}.${option}`) ?? ""} placeholder="same" aria-label={`Price of ${label}, ${option}`} />
                           </td>
                         </tr>
                       )),
@@ -283,10 +290,10 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
               const at = `coupon.${i}.`;
               const code = values.get(`${at}code`) ?? "";
               const fresh = !code;
-              const number = (name: string, label: string, min: number, max: number) => (
+              const number = (name: string, label: string, min: number, max: number, step = 1) => (
                 <label>
                   {label}
-                  <input type="number" name={`${at}${name}`} min={min} max={max} defaultValue={values.get(`${at}${name}`) ?? ""} />
+                  <input type="number" name={`${at}${name}`} min={min} max={max} step={step} defaultValue={values.get(`${at}${name}`) ?? ""} />
                 </label>
               );
               return (
@@ -300,12 +307,12 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
                     Type
                     <select name={`${at}kind`} defaultValue={values.get(`${at}kind`) || "percent"}>
                       <option value="percent">Percent off the goods</option>
-                      <option value="amount">Rupees off the goods</option>
+                      <option value="amount">{currency} off the goods</option>
                     </select>
                   </label>
-                  {number("value", "Discount (percent or rupees)", 1, 10_000_000)}
-                  {number("minOrder", "Smallest order, rupees", 0, 10_000_000)}
-                  {number("maxDiscount", "Most a percent takes off, rupees", 0, 10_000_000)}
+                  {number("value", `Discount (percent, or ${currency} for an amount)`, 0.01, 10_000_000, 0.01)}
+                  {number("minOrder", `Smallest order, ${currency}`, 0, 10_000_000, 0.01)}
+                  {number("maxDiscount", `Most a percent takes off, ${currency}`, 0, 10_000_000, 0.01)}
                   {number("maxUses", "Orders allowed in all", 0, 1_000_000)}
                   <label>
                     First day
