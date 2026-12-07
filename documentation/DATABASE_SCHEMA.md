@@ -393,6 +393,9 @@ id, created_at, user_id, base (fingerprint of the delivered file's setup when sa
 ### store_stock, store_seen
 store_stock: product_id (primary key), qty (never below 0), updated_at. A product without a row is not counted (always for sale). store_seen: products whose first count was already taken from the delivered file, so a count the staff stopped is never started again by a restart.
 
+### store_choice_stock, store_choice_seen
+store_choice_stock: product_id, option (the choice as the first language names it), qty (never below 0), updated_at; primary key (product_id, option). A choice with a row here has a count of its own; a choice without one shares the product's count in `store_stock`. store_choice_seen: choices whose first count was already taken from the delivered file.
+
 ### store_carts, store_cart_lines
 store_carts: id, created_at, updated_at, digest (SHA-256 of the private cookie, unique). store_cart_lines: cart_id, product_id, option (the visitor's choice or empty), qty at least 1; primary key (cart_id, product_id, option); removed with the cart. Carts untouched for 30 days are deleted. No prices are stored in a cart.
 
@@ -415,9 +418,9 @@ store_carts: id, created_at, updated_at, digest (SHA-256 of the private cookie, 
 | holding | INTEGER | 1 while the order's pieces are out of stock; set to 0 by exactly one statement, so pieces are given back once |
 
 ### store_order_lines, store_links, store_events
-store_order_lines: order_id, product_id, name, code, option, qty, price of one piece in paise as ordered. store_links: digest of a private key sent by email, order_id. store_events: history (order_id, at, user_id, who, what).
+store_order_lines: order_id, product_id, name, code, option (the choice as the first language names it), qty, price of one piece in paise as ordered, source (`product`, `choice` or empty: which count the pieces were taken from, so that they go back to the same one; `product` for orders placed before choices had counts). store_links: digest of a private key sent by email, order_id. store_events: history (order_id, at, user_id, who, what).
 
-Pieces are taken by `UPDATE store_stock SET qty = qty - ? WHERE product_id = ? AND qty >= ?` for each product, and given back if any product falls short, so a piece cannot be sold twice even by simultaneous orders. Prices are read from the shop's setup when the order is placed, never from the visitor. No card or bank detail is stored; online payments go through the `payments` module's payment link.
+Pieces are taken by `UPDATE store_stock SET qty = qty - ? WHERE product_id = ? AND qty >= ?` for each product (or the same on `store_choice_stock` for a choice with its own count), and given back if any count falls short, so a piece cannot be sold twice even by simultaneous orders. Prices are read from the shop's setup when the order is placed, never from the visitor. No card or bank detail is stored; online payments go through the `payments` module's payment link.
 
 ## room-bookings
 

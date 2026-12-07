@@ -183,8 +183,9 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
       const product = site.store?.products[0]?.id ?? "";
       expect(product !== "", "the store must sell a product");
       const name = `Verification ${randomBytes(4).toString("hex")}`;
-      // A product with choices needs one: the first choice its page offers is taken.
-      const choice = /name="option"[^>]*>\s*<option value="([^"]*)"/.exec((await get(`/product/${product}/`)).body)?.[1] ?? "";
+      // A product with choices needs one: the first choice its page offers that is not out of stock is taken.
+      const select = /name="option"[\s\S]*?<\/select>/.exec((await get(`/product/${product}/`)).body)?.[0] ?? "";
+      const choice = /<option value="([^"]*)"(?![^>]*disabled)/.exec(select)?.[1] ?? "";
       const added = await get("/shop/add", { product, quantity: "1", option: choice, lang: "en" });
       expect(added.status === 303, `adding to the cart ${added.status}`);
       expect((await get("/shop/cart")).body.includes("/shop/checkout"), "the cart must lead to checkout");

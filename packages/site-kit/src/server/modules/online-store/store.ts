@@ -4,7 +4,9 @@
  * and they are given back exactly once, by the statement that clears the order's hold on them.
  */
 import { pick } from "../../../i18n";
+import { ui } from "../../../i18n";
 import { type Product, type SiteConfig, type Store, storeSchema } from "../../../schema";
+import { choiceLabel, choiceList } from "../../../sections/catalogue";
 import type { AppContext } from "../../app";
 import { formatMoney } from "../../dates";
 import { digest } from "../../security";
@@ -55,6 +57,8 @@ export interface LineRow {
   qty: number;
   /** Paise for one piece */
   price: number;
+  /** Which count the pieces came from: the product's, the choice's own, or none */
+  source: Source;
 }
 
 /** The last ten digits, so that the same phone written two ways counts once. */
@@ -93,51 +97,107 @@ export const forgetSetup = (app: AppContext) => app.db.run("DELETE FROM store_se
 
 // ---- the stock ----
 
-/** Pieces left of every product the business counts */
-export async function stockMap(app: AppContext): Promise<Map<string, number>> {
-  const rows = await app.db.all<{ product_id: string; qty: number }>("SELECT product_id, qty FROM store_stock");
-  return new Map(rows.map((r) => [r.product_id, r.qty]));
+/** Where the pieces of a line come from: the product's count, the choice's own count, or nowhere (not counted) */
+export type Source = "product" | "choice" | "";
+
+export interface Stock {
+  /** Pieces left of every product the business counts */
+  products: Map<string, number>;
+  /** Pieces left of every choice that has a count of its own, by `choiceKey` */
+  choices: Map<string, number>;
 }
 
-/** The first count of a product is taken from the delivered file, once; later counts are the staff's. */
+export const choiceKey = (id: string, option: string) => `${id}\n${option}`;
+
+export async function stockMap(app: AppContext): Promise<Stock> {
+  const products = await app.db.all<{ product_id: string; qty: number }>("SELECT product_id, qty FROM store_stock");
+  const choices = await app.db.all<{ product_id: string; option: string; qty: number }>("SELECT product_id, option, qty FROM store_choice_stock");
+  return { products: new Map(products.map((r) => [r.product_id, r.qty])), choices: new Map(choices.map((r) => [choiceKey(r.product_id, r.option), r.qty])) };
+}
+
+/** The count a piece of this choice is taken from: the choice's own when it has one, else the product's. */
+export const leftOf = (stock: Stock, id: string, option: string): { left: number | null; source: Source } => {
+  const own = stock.choices.get(choiceKey(id, option));
+  if (own !== undefined) return { left: own, source: "choice" };
+  const shared = stock.products.get(id);
+  return shared !== undefined ? { left: shared, source: "product" } : { left: null, source: "" };
+};
+
+/** The first count of a product or a choice is taken from the delivered file, once; later counts are the staff's. */
 export async function seedStock(app: AppContext, setup: Store): Promise<void> {
   for (const sale of setup.products) {
-    if (sale.stock === null) continue;
-    const first = await app.db.run("INSERT OR IGNORE INTO store_seen (product_id) VALUES (?)", sale.id);
-    if (first.changes) await app.db.run("INSERT OR IGNORE INTO store_stock (product_id, qty, updated_at) VALUES (?, ?, ?)", sale.id, sale.stock, app.now());
+    if (sale.stock !== null) {
+      const first = await app.db.run("INSERT OR IGNORE INTO store_seen (product_id) VALUES (?)", sale.id);
+      if (first.changes) await app.db.run("INSERT OR IGNORE INTO store_stock (product_id, qty, updated_at) VALUES (?, ?, ?)", sale.id, sale.stock, app.now());
+    }
+    for (const choice of sale.choices) {
+      if (choice.stock === null) continue;
+      const first = await app.db.run("INSERT OR IGNORE INTO store_choice_seen (product_id, option) VALUES (?, ?)", sale.id, choice.option);
+      if (first.changes) await app.db.run("INSERT OR IGNORE INTO store_choice_stock (product_id, option, qty, updated_at) VALUES (?, ?, ?, ?)", sale.id, choice.option, choice.stock, app.now());
+    }
   }
 }
 
 export interface Take {
   product_id: string;
+  option: string;
   qty: number;
 }
 
-/** Pieces wanted per product, a product in several choices counted once. */
-export const perProduct = (lines: Take[]): Take[] => {
-  const sums = new Map<string, number>();
-  for (const l of lines) sums.set(l.product_id, (sums.get(l.product_id) ?? 0) + l.qty);
-  return [...sums].map(([product_id, qty]) => ({ product_id, qty }));
-};
-
-/** Give pieces back to the products that are counted. */
-export async function putBack(app: AppContext, lines: Take[]): Promise<void> {
-  for (const l of perProduct(lines)) await app.db.run("UPDATE store_stock SET qty = qty + ?, updated_at = ? WHERE product_id = ?", l.qty, app.now(), l.product_id);
+/** A take from one count: a choice by itself, or all the pieces of a product that share its count. */
+interface Pull {
+  source: "product" | "choice";
+  product_id: string;
+  option: string;
+  qty: number;
 }
 
-/** Take pieces out of the stock: all of them, or none. Returns the product that ran short. */
-export async function takeStock(app: AppContext, lines: Take[]): Promise<string | null> {
-  const taken: Take[] = [];
-  for (const l of perProduct(lines)) {
-    const counted = await app.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM store_stock WHERE product_id = ?", l.product_id);
-    if (!counted?.n) continue;
-    const done = await app.db.run("UPDATE store_stock SET qty = qty - ?, updated_at = ? WHERE product_id = ? AND qty >= ?", l.qty, app.now(), l.product_id, l.qty);
+/** What is to be taken from which count; several choices of a product that share its count are taken together. */
+export const pullsOf = (lines: (Take & { source: Source })[]): Pull[] => {
+  const pulls = new Map<string, Pull>();
+  for (const l of lines) {
+    if (l.source === "") continue;
+    const key = l.source === "choice" ? `c|${choiceKey(l.product_id, l.option)}` : `p|${l.product_id}`;
+    const pull = pulls.get(key) ?? { source: l.source, product_id: l.product_id, option: l.source === "choice" ? l.option : "", qty: 0 };
+    pull.qty += l.qty;
+    pulls.set(key, pull);
+  }
+  return [...pulls.values()];
+};
+
+/** Give pieces back to the counts they came from. */
+export async function putBack(app: AppContext, lines: (Take & { source: Source })[]): Promise<void> {
+  for (const p of pullsOf(lines)) {
+    if (p.source === "choice") await app.db.run("UPDATE store_choice_stock SET qty = qty + ?, updated_at = ? WHERE product_id = ? AND option = ?", p.qty, app.now(), p.product_id, p.option);
+    else await app.db.run("UPDATE store_stock SET qty = qty + ?, updated_at = ? WHERE product_id = ?", p.qty, app.now(), p.product_id);
+  }
+}
+
+/** Take pieces out of the stock: all of them, or none. Returns the product that ran short, or where each line's pieces came from. */
+export async function takeStock(app: AppContext, lines: Take[]): Promise<{ short: string } | { sources: Source[] }> {
+  const stock = await stockMap(app);
+  const sources = lines.map((l) => leftOf(stock, l.product_id, l.option).source);
+  const taken: Pull[] = [];
+  for (const p of pullsOf(lines.map((l, i) => ({ ...l, source: sources[i] as Source })))) {
+    const done =
+      p.source === "choice"
+        ? await app.db.run("UPDATE store_choice_stock SET qty = qty - ?, updated_at = ? WHERE product_id = ? AND option = ? AND qty >= ?", p.qty, app.now(), p.product_id, p.option, p.qty)
+        : await app.db.run("UPDATE store_stock SET qty = qty - ?, updated_at = ? WHERE product_id = ? AND qty >= ?", p.qty, app.now(), p.product_id, p.qty);
     if (!done.changes) {
       await putBack(app, taken);
-      return l.product_id;
+      return { short: p.product_id };
     }
-    taken.push(l);
+    taken.push(p);
   }
+  return { sources };
+}
+
+/** Take the pieces of a stored order again (a payment that came after they were released). Returns the product that ran short. */
+export async function retakeStock(app: AppContext, order: number): Promise<string | null> {
+  const lines = await linesOf(app, order);
+  const result = await takeStock(app, lines);
+  if ("short" in result) return result.short;
+  for (const [i, line] of lines.entries()) await app.db.run("UPDATE store_order_lines SET source = ? WHERE id = ?", result.sources[i] ?? "", line.id);
   return null;
 }
 
@@ -181,8 +241,8 @@ export const openForPhone = async (app: AppContext, phone: string) => (await app
 
 /** Take the pieces and write the order. Returns the order, or the product that ran short. */
 export async function placeOrder(app: AppContext, order: NewOrder): Promise<{ id: number } | { short: string }> {
-  const short = await takeStock(app, order.lines);
-  if (short) return { short };
+  const taken = await takeStock(app, order.lines);
+  if ("short" in taken) return taken;
   const now = app.now();
   try {
     const waits = order.holdUntil !== undefined;
@@ -210,10 +270,10 @@ export async function placeOrder(app: AppContext, order: NewOrder): Promise<{ id
       order.locale,
       order.whatsapp ? 1 : 0,
     );
-    for (const l of order.lines) await app.db.run("INSERT INTO store_order_lines (order_id, product_id, name, code, option, qty, price) VALUES (?, ?, ?, ?, ?, ?, ?)", written.lastId, l.product_id, l.name, l.code, l.option, l.qty, l.price);
+    for (const [i, l] of order.lines.entries()) await app.db.run("INSERT INTO store_order_lines (order_id, product_id, name, code, option, qty, price, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", written.lastId, l.product_id, l.name, l.code, l.option, l.qty, l.price, taken.sources[i] ?? "");
     return { id: written.lastId };
   } catch (error) {
-    await putBack(app, order.lines);
+    await putBack(app, order.lines.map((l, i) => ({ ...l, source: taken.sources[i] ?? "" })));
     throw error;
   }
 }
@@ -251,25 +311,52 @@ export const history = (app: AppContext, order: number) => app.db.all<{ at: numb
 
 interface View {
   store: Store;
-  stock: Map<string, number>;
+  stock: Stock;
 }
 const views = new WeakMap<AppContext, View>();
 
-/** The website as visitors see it: prices from the setup, and a product with no pieces left marked as out of stock. */
+/** The choices of a product as the shop names them: the first language's words */
+export const choicesOf = (site: SiteConfig, product: Product): string[] => choiceList(site, product, site.locales.default).map((c) => c.value);
+
+/** The website as visitors see it: prices from the setup, a lower price for the cheapest choice marked "from", and a product with no pieces left marked as out of stock. */
 export function overlay(app: AppContext, site: SiteConfig): SiteConfig {
   const view = views.get(app);
   if (!view || !site.store) return site;
-  const store: Store = { ...view.store, products: view.store.products.map((p) => ({ ...p, stock: view.stock.get(p.id) ?? null })) };
-  const sells = new Map(store.products.map((p) => [p.id, p]));
-  const products: Product[] = site.content.products.map((p) => {
-    const sale = sells.get(p.id);
-    if (!sale) return p;
-    return { ...p, price: formatMoney(sale.price * 100, "INR", site.locales.default), availability: sale.stock === 0 ? "out" : p.availability };
-  });
+  const products: Product[] = [];
+  const store: Store = { ...view.store, products: [] };
+  for (const p of site.content.products) {
+    const sale = view.store.products.find((s) => s.id === p.id);
+    if (!sale) {
+      products.push(p);
+      continue;
+    }
+    const options = choicesOf(site, p);
+    // A choice appears when it has its own price or its own count.
+    const choices = options.flatMap((option) => {
+      const set = sale.choices.find((c) => c.option === option);
+      const count = view.stock.choices.get(choiceKey(sale.id, option));
+      return set || count !== undefined ? [{ option, price: set?.price ?? null, stock: count ?? null }] : [];
+    });
+    store.products.push({ ...sale, stock: view.stock.products.get(sale.id) ?? null, choices });
+    const prices = (options.length ? options : [""]).map((o) => choices.find((c) => c.option === o)?.price ?? sale.price);
+    const lowest = Math.min(...prices);
+    const same = lowest === Math.max(...prices);
+    const price: Product["price"] = same
+      ? formatMoney(lowest * 100, "INR", site.locales.default)
+      : Object.fromEntries(site.locales.list.map((l) => [l, ui(l, "shopFromPrice").replace("{price}", formatMoney(lowest * 100, "INR", l))]));
+    const gone = (options.length ? options : [""]).every((o) => leftOf(view.stock, sale.id, o).left === 0);
+    products.push({ ...p, price, availability: gone ? "out" : p.availability });
+  }
   return { ...site, store, content: { ...site.content, products } };
 }
 
-const soldOut = (stock: Map<string, number>) => [...stock].filter(([, qty]) => qty === 0).map(([id]) => id).sort().join(",");
+/** What the pages tell about the stock: which products and choices are at 0 */
+const soldOut = (stock: Stock) =>
+  [...[...stock.products].map(([id, qty]) => [id, qty] as const), ...[...stock.choices].map(([key, qty]) => [`c|${key}`, qty] as const)]
+    .filter(([, qty]) => qty === 0)
+    .map(([id]) => id)
+    .sort()
+    .join(",");
 
 /** Read the setup and the stock again and show the website with them. */
 export async function refreshView(app: AppContext): Promise<void> {
@@ -288,5 +375,13 @@ export async function refreshIfChanged(app: AppContext): Promise<void> {
   }
   await refreshView(app);
 }
+
+/** A line of an order as a visitor reads it: the product and the choice in their language when the product is still in the catalogue, else as ordered. */
+export const lineText = (site: SiteConfig, line: { product_id: string; name: string; option: string }, locale: string): string => {
+  const product = site.content.products.find((p) => p.id === line.product_id);
+  const name = (product ? pick(product.name, locale, line.name) : "") || line.name;
+  const option = line.option ? choiceLabel(site, product, line.option, locale) : "";
+  return option ? `${name} (${option})` : name;
+};
 
 export const name = (site: SiteConfig, product: Product) => pick(product.name, site.locales.default, site.locales.default);

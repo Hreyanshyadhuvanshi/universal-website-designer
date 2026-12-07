@@ -22,6 +22,29 @@ export const MAX_OPTIONS = 30;
 export const splitOptions = (text: string): string[] =>
   [...new Set(text.split(/[\n,;]/).map((part) => part.trim()).filter(Boolean))].filter((part) => part.length <= 60).slice(0, MAX_OPTIONS);
 
+/**
+ * The choices of a product in one language. The value is the same place in the first language's list, so that
+ * a choice means one thing, with one price and one count, however the visitor reads the page.
+ */
+export function choiceList(site: SiteConfig, product: Product, locale: string): { value: string; label: string }[] {
+  const base = splitOptions(pick(product.options, site.locales.default, site.locales.default));
+  return splitOptions(pick(product.options, locale, site.locales.default)).map((label, i) => ({ value: base[i] ?? label, label }));
+}
+
+/** What a visitor posted as a choice (in any language of the website), as its value; null when it is not one of the choices. */
+export const canonicalChoice = (site: SiteConfig, product: Product, posted: string): string | null => {
+  for (const locale of site.locales.list) {
+    const found = choiceList(site, product, locale).find((c) => c.value === posted || c.label === posted);
+    if (found) return found.value;
+  }
+  return null;
+};
+
+/** A stored choice (its value) written for a visitor in their language */
+export const choiceLabel = (site: SiteConfig, product: Product | undefined, value: string, locale: string): string => (product ? choiceList(site, product, locale).find((c) => c.value === value)?.label : undefined) ?? value;
+
+const rupees = (locale: string, amount: number) => new Intl.NumberFormat(locale === "hi" ? "hi-IN" : "en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
+
 /** The product as the shop sells it now, when the website sells products online and this one is for sale */
 export const sold = (site: SiteConfig, product: Product) => (site.server?.modules.includes("online-store") ? site.store?.products.find((p) => p.id === product.id) : undefined);
 
@@ -192,8 +215,11 @@ function listingUrl(ctx: RenderContext): string {
 function Buy({ ctx, product }: { ctx: RenderContext; product: Product }) {
   const entry = sold(ctx.site, product);
   if (!entry) return null;
-  const choices = splitOptions(ctx.t(product.options));
-  const gone = entry.stock === 0 || product.availability === "out";
+  const choices = choiceList(ctx.site, product, ctx.locale);
+  const own = (value: string) => entry.choices.find((c) => c.option === value);
+  // A choice with its own count is out when that count is 0; the others when the product's count is.
+  const out = (value: string) => (own(value)?.stock ?? entry.stock) === 0;
+  const gone = product.availability === "out" || (choices.length ? choices.every((c) => out(c.value)) : entry.stock === 0);
   const most = Math.max(1, ctx.site.store?.maxQuantity ?? 1);
   return (
     <div className="shopbox">
@@ -207,11 +233,16 @@ function Buy({ ctx, product }: { ctx: RenderContext; product: Product }) {
             <label>
               {ctx.ui("shopOption")}
               <select name="option" required>
-                {choices.map((choice) => (
-                  <option key={choice} value={choice}>
-                    {choice}
-                  </option>
-                ))}
+                {choices.map((choice) => {
+                  const price = own(choice.value)?.price ?? entry.price;
+                  const note = out(choice.value) ? ` — ${ctx.ui("wareOut")}` : price !== entry.price ? ` — ${rupees(ctx.locale, price)}` : "";
+                  return (
+                    <option key={choice.value} value={choice.value} disabled={out(choice.value)}>
+                      {choice.label}
+                      {note}
+                    </option>
+                  );
+                })}
               </select>
             </label>
           ) : null}

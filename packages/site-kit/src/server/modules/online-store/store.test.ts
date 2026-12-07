@@ -7,15 +7,16 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { pick, ui } from "../../../i18n";
-import { storeSchema } from "../../../schema";
-import { splitOptions } from "../../../sections/catalogue";
+import { type SiteConfig, storeSchema } from "../../../schema";
+import { canonicalChoice, choiceLabel, choiceList, splitOptions } from "../../../sections/catalogue";
 import type { AppContext } from "../../app";
+import { formatMoney } from "../../dates";
 import { hasModule, password, siteConfig, startTestServer, type TestServer } from "../../testing/harness";
 import { work as paymentsWork } from "../payments/engine";
 import { fakeRazorpay, KEY_ID } from "../payments/fake-razorpay";
 import { releaseUnpaid } from "./paying";
 import { deliveryOf, issueOf, paise, waysOpen } from "./shop";
-import { fileSetup, fingerprint, type LineRow, type OrderRow, refreshView } from "./store";
+import { fileSetup, fingerprint, type LineRow, loadSetup, type OrderRow, refreshView } from "./store";
 
 // The tests run on every website, so they speak its own main language.
 const language: string = siteConfig().locales.default;
@@ -54,7 +55,7 @@ async function useRules(server: TestServer, change: Record<string, unknown> = {}
 }
 
 async function reset(server: TestServer, change: Record<string, unknown> = {}, stock: Record<string, number> = {}) {
-  for (const table of ["rate_limits", "store_orders", "store_carts", "store_stock", "messages", ...(paying ? ["payments", "payment_events"] : [])]) await server.db.run(`DELETE FROM ${table}`);
+  for (const table of ["rate_limits", "store_orders", "store_carts", "store_stock", "store_choice_stock", "messages", ...(paying ? ["payments", "payment_events"] : [])]) await server.db.run(`DELETE FROM ${table}`);
   for (const [id, qty] of Object.entries(stock)) await server.db.run("INSERT INTO store_stock (product_id, qty, updated_at) VALUES (?, ?, ?)", id, qty, NOW);
   await useRules(server, change);
   server.clock.now = NOW;
@@ -553,5 +554,174 @@ describe("paying for an order online", { skip: skip || (paying ? false : "this w
     assert.equal((await orders(server))[0]?.pay, "void");
     assert.equal(await stockOf(server, A), 3, "the pieces were given back");
     assert.ok((await browser.send(`/shop/cart?lang=${language}`)).body.includes("name=\"q0\""), "the cart is still there to try again");
+  });
+});
+
+describe("choices in two languages", () => {
+  const two = { locales: { default: "en", list: ["en", "hi"] } } as never;
+  const shirt = { id: "shirt", options: { en: "Red, Green", hi: "लाल, हरा" } } as never;
+
+  test("a choice means one thing in every language: it is kept as the first language names it", () => {
+    assert.deepEqual(choiceList(two, shirt, "hi"), [
+      { value: "Red", label: "लाल" },
+      { value: "Green", label: "हरा" },
+    ]);
+    assert.equal(canonicalChoice(two, shirt, "लाल"), "Red", "words of the other language are accepted");
+    assert.equal(canonicalChoice(two, shirt, "Red"), "Red");
+    assert.equal(canonicalChoice(two, shirt, "Pink"), null);
+    assert.equal(choiceLabel(two, shirt, "Green", "hi"), "हरा");
+    assert.equal(choiceLabel(two, shirt, "Green", "en"), "Green");
+    assert.equal(choiceLabel(two, undefined, "Green", "hi"), "Green", "a product that is gone: as ordered");
+  });
+
+  test("a choice may be named with a price and a count of its own, but not twice", () => {
+    const one = (choices: unknown[]) => storeSchema.safeParse({ products: [{ id: "a", price: 5, choices }] }).success;
+    assert.equal(one([{ option: "Red", price: 6 }, { option: "Green" }]), true);
+    assert.equal(one([{ option: "Red" }, { option: "Red" }]), false, "listed twice");
+    assert.equal(one([{ option: "Red", price: 0 }]), false, "a price is a whole number of rupees from 1");
+    assert.equal(one([{ option: "Red", stock: -1 }]), false);
+    assert.equal(one([{ option: "" }]), false);
+  });
+});
+
+describe("choices with a price and a count of their own", { skip }, () => {
+  let site: TestServer;
+  const withChoices = (shown: SiteConfig): SiteConfig => ({ ...shown, content: { ...shown.content, products: shown.content.products.map((p) => (p.id === A ? { ...p, options: "Red, Green, Blue" } : p)) } });
+  before(async () => {
+    site = await startTestServer({ SHOP_ORDERS_PER_HOUR: "1000", SHOP_TOTAL_PER_HOUR: "10000", SHOP_MAX_OPEN_PER_PHONE: "50", SHOP_CARTS_PER_HOUR: "1000" });
+    // The catalogue of this test: A has three choices. Red costs more; Green and Blue cost what A costs.
+    site.app.website.overlays.unshift(withChoices);
+    site.app.website.refresh();
+  });
+  after(async () => {
+    site.app.website.overlays.splice(site.app.website.overlays.indexOf(withChoices), 1);
+    await site.close();
+  });
+
+  /** A costs 500 and has 10 pieces; Red costs 600 and has 2 pieces of its own. */
+  async function begin(red: number | null = 2, product: number | null = 10) {
+    await reset(site, { products: [{ id: A, price: 500, choices: [{ option: "Red", price: 600 }] }, { id: B, price: 1200 }] }, product === null ? {} : { [A]: product });
+    await site.db.run("DELETE FROM store_choice_stock");
+    if (red !== null) await site.db.run("INSERT INTO store_choice_stock (product_id, option, qty, updated_at) VALUES (?, 'Red', ?, ?)", A, red, NOW);
+    await refreshView(site.app);
+  }
+  const redLeft = async () => (await site.db.get<{ qty: number }>("SELECT qty FROM store_choice_stock WHERE product_id = ? AND option = 'Red'", A))?.qty;
+  const buy = async (items: [string, string][], change: Record<string, string> = {}) => {
+    const browser = site.browser();
+    for (const [option, quantity] of items) assert.equal((await browser.send("/shop/add", { form: { product: A, quantity, option, lang: language } })).status, 303);
+    return { browser, reply: await browser.send("/shop/checkout", { form: { ...valid, ...change } }) };
+  };
+  const placed = (reply: { headers: Record<string, unknown> }) => String(reply.headers.location).startsWith("/shop/order");
+
+  test("each choice is priced as the shop says, and the order keeps those prices", async () => {
+    await begin();
+    const { browser, reply } = await buy([["Red", "1"], ["Blue", "2"]]);
+    assert.ok(placed(reply));
+    const [order] = await orders(site);
+    const lines = await linesOf(site, (order as OrderRow).id);
+    assert.deepEqual(lines.map((l) => [l.option, l.price, l.source]), [["Red", 60000, "choice"], ["Blue", 50000, "product"]]);
+    assert.equal((order as OrderRow).subtotal, 60000 + 2 * 50000);
+    assert.ok(browser);
+  });
+
+  test("a choice in the words of another language is the same choice", async () => {
+    await begin();
+    const browser = site.browser();
+    assert.equal((await browser.send("/shop/add", { form: { product: A, quantity: "1", option: "Purple", lang: language } })).status, 400, "not one of the choices");
+    assert.equal((await browser.send("/shop/add", { form: { product: A, quantity: "1", option: "Red", lang: language } })).status, 303);
+    assert.equal((await browser.send("/shop/add", { form: { product: A, quantity: "1", option: "Red", lang: language } })).status, 303);
+    const rows = await site.db.all<{ option: string; qty: number }>("SELECT option, qty FROM store_cart_lines");
+    assert.deepEqual(rows, [{ option: "Red", qty: 2 }], "one line");
+  });
+
+  test("a choice with a count of its own is taken from it; the others share the product's count", async () => {
+    await begin(2, 10);
+    assert.ok(placed((await buy([["Red", "2"]])).reply));
+    assert.equal(await redLeft(), 0);
+    assert.equal(await stockOf(site, A), 10, "the product's pieces are not touched");
+    const gone = await buy([["Red", "1"]], { phone: "+91 00000 00002" });
+    assert.ok(!placed(gone.reply), "no Red is left, though the product still has pieces");
+    assert.ok(String(gone.reply.headers.location).startsWith("/shop/cart"));
+    assert.ok(placed((await buy([["Blue", "3"], ["Green", "2"]], { phone: "+91 00000 00003" })).reply));
+    assert.equal(await stockOf(site, A), 5, "Green and Blue share the product's count");
+    assert.equal((await orders(site)).length, 2);
+  });
+
+  test("a piece of a choice is never sold twice: six buyers for the last Red leave exactly one order", async () => {
+    await begin(1, 10);
+    const carts = await Promise.all(
+      Array.from({ length: 6 }, async () => {
+        const browser = site.browser();
+        await browser.send("/shop/add", { form: { product: A, quantity: "1", option: "Red", lang: language } });
+        return browser;
+      }),
+    );
+    const replies = await Promise.all(carts.map((browser, i) => browser.send("/shop/checkout", { form: { ...valid, phone: `+91 00000 02${String(i).padStart(3, "0")}` } })));
+    assert.equal(replies.filter(placed).length, 1);
+    assert.equal((await orders(site)).length, 1);
+    assert.equal(await redLeft(), 0);
+  });
+
+  test("a cancelled order gives its pieces back to the count they came from, once, even if the staff changed what they count", async () => {
+    await begin(5, 10);
+    const red = await buy([["Red", "2"]]);
+    const redKey = keyOf(red.reply.headers.location as string);
+    const blue = await buy([["Blue", "3"]], { phone: "+91 00000 00004" });
+    const blueKey = keyOf(blue.reply.headers.location as string);
+    assert.equal(await redLeft(), 3);
+    assert.equal(await stockOf(site, A), 7);
+    // The staff stop counting Red while its order is open.
+    await site.db.run("DELETE FROM store_choice_stock");
+    assert.equal((await red.browser.send("/shop/cancel", { form: { key: redKey, confirm: "yes", lang: language } })).status, 303);
+    assert.equal(await stockOf(site, A), 7, "Red's pieces do not go to the product's count");
+    assert.equal(await redLeft(), undefined);
+    assert.equal((await blue.browser.send("/shop/cancel", { form: { key: blueKey, confirm: "yes", lang: language } })).status, 303);
+    assert.equal(await stockOf(site, A), 10, "Blue's pieces go back to the product's count");
+    assert.equal((await blue.browser.send("/shop/cancel", { form: { key: blueKey, confirm: "yes", lang: language } })).status, 409);
+    assert.equal(await stockOf(site, A), 10, "once only");
+  });
+
+  test("the product page shows the lowest price, each choice with its price, and a choice that is out of stock cannot be chosen", async () => {
+    await begin(2, 10);
+    const page = (await site.browser().send(`/product/${A}/`)).body;
+    assert.ok(page.includes(ui(language, "shopFromPrice").replace("{price}", formatMoney(50000, "INR", language))), "from the lowest price");
+    assert.ok(page.includes(`value="Red"`) && page.includes("₹600"), "Red shows its price");
+    assert.ok(!/value="Red"[^>]*disabled/.test(page), "Red is in stock");
+    await site.db.run("UPDATE store_choice_stock SET qty = 0");
+    await refreshView(site.app);
+    const some = (await site.browser().send(`/product/${A}/`)).body;
+    assert.ok(/value="Red"[^>]*disabled/.test(some), "Red is out");
+    assert.ok(!/value="Blue"[^>]*disabled/.test(some) && some.includes(ui(language, "shopAdd")), "the others can still be bought");
+    await site.db.run("UPDATE store_stock SET qty = 0");
+    await refreshView(site.app);
+    const none = (await site.browser().send(`/product/${A}/`)).body;
+    assert.ok(none.includes(ui(language, "wareOut")) && !none.includes(ui(language, "shopAdd")), "every choice is out, so the product is");
+  });
+
+  test("the stock screen counts each choice, and the setup screen prices each choice", async () => {
+    await begin(2, 10);
+    const staff = await site.signedIn("manager");
+    const token = await staff.field("/admin/store-stock");
+    const version = await staff.field("/admin/store-stock", "version");
+    const screen = await staff.send("/admin/store-stock");
+    assert.ok(screen.body.includes(`name="c.${A}.Red"`) && screen.body.includes(`name="c.${A}.Blue"`), "a box for each choice");
+    const form = (change: Record<string, string> = {}) => ({ _csrf: token, version, [`s.${A}`]: "10", [`s.${B}`]: "", [`c.${A}.Red`]: "7", [`c.${A}.Green`]: "", [`c.${A}.Blue`]: "1", ...change });
+    assert.equal((await staff.send("/admin/store-stock", { form: form({ [`c.${A}.Red`]: "x" }) })).status, 400);
+    assert.equal((await staff.send("/admin/store-stock", { form: form() })).status, 303);
+    assert.equal(await redLeft(), 7);
+    const blue = await site.db.get<{ qty: number }>("SELECT qty FROM store_choice_stock WHERE product_id = ? AND option = 'Blue'", A);
+    assert.equal(blue?.qty, 1);
+    assert.equal((await site.db.all("SELECT * FROM store_choice_stock WHERE option = 'Green'")).length, 0, "an empty box shares the product's count");
+
+    const setupToken = await staff.field("/admin/store-setup");
+    const setupVersion = await staff.field("/admin/store-setup", "version");
+    const setup = (change: Record<string, string> = {}) => ({ _csrf: setupToken, version: setupVersion, deliveryCharge: "50", freeAbove: "0", maxQuantity: "5", cod: "yes", [`price.${A}`]: "500", [`price.${B}`]: "", [`cprice.${A}.Red`]: "650", [`cprice.${A}.Green`]: "", ...change });
+    assert.equal((await staff.send("/admin/store-setup", { form: setup({ [`cprice.${A}.Red`]: "0.5" }) })).status, 400, "whole rupees");
+    assert.equal((await staff.send("/admin/store-setup", { form: setup() })).status, 303);
+    const { setup: saved } = await loadSetup(site.app);
+    assert.deepEqual(saved.products.find((p) => p.id === A)?.choices, [{ option: "Red", price: 650, stock: null }]);
+    const { browser, reply } = await buy([["Red", "1"], ["Green", "1"]]);
+    assert.ok(placed(reply) && browser);
+    assert.deepEqual((await linesOf(site, ((await orders(site)).at(-1) as OrderRow).id)).map((l) => l.price), [65000, 50000]);
   });
 });

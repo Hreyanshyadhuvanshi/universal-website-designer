@@ -99,10 +99,14 @@ function roomsOf(input: NonNullable<ProjectInput["rooms"]>): Rooms {
 }
 
 /** The customer names the products that are sold; the website refers to them by id. */
-function storeOf(input: NonNullable<ProjectInput["store"]>, products: SiteConfig["content"]["products"]): Store {
+function storeOf(input: NonNullable<ProjectInput["store"]>, products: SiteConfig["content"]["products"], firstLanguage: string): Store {
   const sold = input.products.map(({ product, ...sale }) => {
     const found = products.find((p) => spellings(p.name).includes(product.trim().toLowerCase()));
     if (!found) throw new Error(`Online store: no product called "${product}"`);
+    // A choice with its own price or count is named as the product's choices are, in the first language.
+    const written = typeof found.options === "string" ? found.options : (found.options?.[firstLanguage] ?? Object.values(found.options ?? {})[0] ?? "");
+    const offered = written.split(/[\n,;]/).map((part) => part.trim());
+    for (const choice of sale.choices ?? []) if (!offered.includes(choice.option.trim())) throw new Error(`Online store: "${product}" has no choice called "${choice.option}"`);
     return { ...sale, id: found.id };
   });
   const result = storeSchema.safeParse({ ...input, products: sold });
@@ -252,7 +256,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   const rooms = takesRooms && input.rooms ? roomsOf(input.rooms) : undefined;
   if (takesRooms && !rooms?.rooms.length) notes.push("Room bookings: give at least one kind of room with the guests it holds. Until then the website cannot be delivered.");
 
-  const store = takesStore && input.store ? storeOf(input.store, products) : undefined;
+  const store = takesStore && input.store ? storeOf(input.store, products, input.languages[0] ?? "en") : undefined;
   if (takesStore && !store?.products.length) notes.push("Online store: give at least one product of the catalogue a price. Until then the website cannot be delivered.");
 
   const site = parseSite({

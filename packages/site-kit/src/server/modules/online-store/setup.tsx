@@ -11,7 +11,7 @@ import { payerOf, type Route } from "../../contract";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { noControls } from "../../security";
 import { adminPage, Csrf, Notice } from "../../views";
-import { fingerprint, forgetSetup, loadSetup, refreshView, saveSetup } from "./store";
+import { choicesOf, fingerprint, forgetSetup, loadSetup, refreshView, saveSetup } from "./store";
 
 const PERMISSION = "shop.setup";
 const FORM_LIMIT = 256 * 1024;
@@ -38,7 +38,10 @@ function valuesOf(setup: Store, site: SiteConfig): Values {
     values.set(`policy.${locale}`, inLanguage(setup.policy, locale, site));
     values.set(`time.${locale}`, inLanguage(setup.deliveryTime, locale, site));
   }
-  for (const p of setup.products) values.set(`price.${p.id}`, String(p.price));
+  for (const p of setup.products) {
+    values.set(`price.${p.id}`, String(p.price));
+    for (const c of p.choices) if (c.price !== null) values.set(`cprice.${p.id}.${c.option}`, String(c.price));
+  }
   return values;
 }
 
@@ -60,7 +63,7 @@ function read(values: Values, current: Store, site: SiteConfig, paying: boolean)
     if (parts.some((p) => p.length > most || !noControls(p))) errors.push(`${label} can be up to ${most} characters of plain text`);
     return value;
   };
-  const products: { id: string; price: number; stock: number | null }[] = [];
+  const products: { id: string; price: number; stock: number | null; choices: { option: string; price: number | null; stock: number | null }[] }[] = [];
   for (const product of site.content.products) {
     const entered = clean(values.get(`price.${product.id}`));
     if (!entered) continue;
@@ -70,7 +73,23 @@ function read(values: Values, current: Store, site: SiteConfig, paying: boolean)
       errors.push(`${name}: the price is a whole number of rupees from 1 to 10,000,000`);
       continue;
     }
-    products.push({ id: product.id, price, stock: current.products.find((p) => p.id === product.id)?.stock ?? null });
+    const before = current.products.find((p) => p.id === product.id);
+    const choices: { option: string; price: number | null; stock: number | null }[] = [];
+    for (const option of choicesOf(site, product)) {
+      const asked = clean(values.get(`cprice.${product.id}.${option}`));
+      let own: number | null = null;
+      if (asked) {
+        own = Number(asked);
+        if (!/^\d{1,8}$/.test(asked) || !(own >= 1 && own <= 10_000_000)) {
+          errors.push(`${name}, ${option}: the price is a whole number of rupees from 1 to 10,000,000`);
+          continue;
+        }
+      }
+      // A choice stays listed when it has its own price, or a first count from the delivered file.
+      const first = before?.choices.find((c) => c.option === option)?.stock ?? null;
+      if (own !== null || first !== null) choices.push({ option, price: own, stock: first });
+    }
+    products.push({ id: product.id, price, stock: before?.stock ?? null, choices });
   }
   if (products.length > MAX_STORE_PRODUCTS) errors.push(`At most ${MAX_STORE_PRODUCTS} products can be sold`);
   // The payment box is on the screen only with a payments module; a box that was not sent keeps what was saved.
@@ -163,7 +182,7 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
           </fieldset>
           <fieldset>
             <legend>Products and prices</legend>
-            <p className="hint">Whole rupees for one piece, as the customer pays. Leave a box empty for a product that is not sold online. Products come from the catalogue; to add one, edit the catalogue first.</p>
+            <p className="hint">Whole rupees for one piece, as the customer pays. Leave a box empty for a product that is not sold online. A choice (a size or a colour) with an empty box costs what its product costs. Products and choices come from the catalogue; to add one, edit the catalogue first.</p>
             <div className="scroll inbox">
               <table>
                 <thead>
@@ -173,14 +192,28 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
                   </tr>
                 </thead>
                 <tbody>
-                  {site.content.products.map((product) => (
-                    <tr key={product.id}>
-                      <td>{[pick(product.name, site.locales.default, site.locales.default), product.code].filter(Boolean).join(" — ") || product.id}</td>
-                      <td>
-                        <input type="number" name={`price.${product.id}`} min={1} max={10_000_000} defaultValue={values.get(`price.${product.id}`) ?? ""} aria-label={`Price of ${pick(product.name, site.locales.default, site.locales.default) || product.id}`} />
-                      </td>
-                    </tr>
-                  ))}
+                  {site.content.products.flatMap((product) => {
+                    const label = pick(product.name, site.locales.default, site.locales.default) || product.id;
+                    return [
+                      <tr key={product.id}>
+                        <td>{[pick(product.name, site.locales.default, site.locales.default), product.code].filter(Boolean).join(" — ") || product.id}</td>
+                        <td>
+                          <input type="number" name={`price.${product.id}`} min={1} max={10_000_000} defaultValue={values.get(`price.${product.id}`) ?? ""} aria-label={`Price of ${label}`} />
+                        </td>
+                      </tr>,
+                      ...choicesOf(site, product).map((option) => (
+                        <tr key={`${product.id}|${option}`}>
+                          <td>
+                            <span className="muted">↳ </span>
+                            {option}
+                          </td>
+                          <td>
+                            <input type="number" name={`cprice.${product.id}.${option}`} min={1} max={10_000_000} defaultValue={values.get(`cprice.${product.id}.${option}`) ?? ""} placeholder="same" aria-label={`Price of ${label}, ${option}`} />
+                          </td>
+                        </tr>
+                      )),
+                    ];
+                  })}
                 </tbody>
               </table>
             </div>

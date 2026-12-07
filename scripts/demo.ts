@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { exportProject } from "@uwe/export-engine";
 import { ENGINE_ROOT, writeJson } from "@uwe/engine/paths";
-import { createProject, generate, listProjects } from "@uwe/engine/project";
+import { createProject, generate, importFiles, listProjects, originalsDir, updateInput } from "@uwe/engine/project";
 import { runQc } from "@uwe/quality-engine";
 
 const demoDir = join(ENGINE_ROOT, "assets", "shared", "demo");
@@ -100,7 +100,8 @@ const input = readJson(file) as Record<string, unknown>;
 
 async function deliver(customerName: string, data: Record<string, unknown>): Promise<boolean> {
   const existing = listProjects().find((p) => p.customerName === customerName && !p.archived);
-  const record = existing ?? createProject({ ...data, customerName }, { importFrom: demoDir });
+  // A demo made before keeps its own input; it is brought up to date so that it shows what the demo now says.
+  const record = existing ? updateInput(existing.id, importFiles({ ...data, customerName }, demoDir, originalsDir(existing.id))) : createProject({ ...data, customerName }, { importFrom: demoDir });
   console.log(`Project: ${record.id}${existing ? " (reused)" : " (created)"} — ${customerName}`);
 
   const generated = await generate(record.id, { overwrite: true });
@@ -296,7 +297,7 @@ const retailData = {
   servicesCsv: undefined,
   services: [],
   products: [
-    { name: L("Sample silk saree", "नमूना रेशमी साड़ी"), category: L("Silk", "रेशम"), availability: "available", price: L("₹0,000", "₹0,000"), summary: L("Sample product.", "नमूना सामान।"), description: L("A made-up saree used to show the layout.", "लेआउट दिखाने के लिए बनाई गई काल्पनिक साड़ी।"), options: L("Sample colours", "नमूना रंग"), code: "SAMPLE-1", features: L("Sample detail one\nSample detail two", "नमूना विवरण एक\nनमूना विवरण दो"), image: "work-3.svg" },
+    { name: L("Sample silk saree", "नमूना रेशमी साड़ी"), category: L("Silk", "रेशम"), availability: "available", price: L("₹0,000", "₹0,000"), summary: L("Sample product.", "नमूना सामान।"), description: L("A made-up saree used to show the layout.", "लेआउट दिखाने के लिए बनाई गई काल्पनिक साड़ी।"), options: L("Sample red, Sample green, Sample blue", "नमूना लाल, नमूना हरा, नमूना नीला"), code: "SAMPLE-1", features: L("Sample detail one\nSample detail two", "नमूना विवरण एक\nनमूना विवरण दो"), image: "work-3.svg" },
     { name: L("Sample wedding saree", "नमूना शादी की साड़ी"), category: L("Silk", "रेशम"), availability: "order", price: L("₹00,000", "₹00,000"), summary: L("Sample product.", "नमूना सामान।"), image: "work-1.svg" },
     { name: L("Sample cotton saree", "नमूना सूती साड़ी"), category: L("Cotton", "सूती"), availability: "available", price: L("₹000", "₹000"), summary: L("Sample product.", "नमूना सामान।"), image: "work-2.svg" },
     { name: L("Sample printed saree", "नमूना छपाई वाली साड़ी"), category: L("Cotton", "सूती"), availability: "out", price: L("₹000", "₹000"), summary: L("Sample product.", "नमूना सामान।") },
@@ -484,7 +485,16 @@ const storeReady = await deliver("Demo customer (fictional, online shop)", {
   ),
   store: {
     products: [
-      { product: "Sample silk saree", price: 500, stock: 20 },
+      {
+        product: "Sample silk saree",
+        price: 500,
+        stock: 20,
+        // The red one costs more and has its own count; the green one is sold out; the blue one is as the saree.
+        choices: [
+          { option: "Sample red", price: 600, stock: 8 },
+          { option: "Sample green", price: null, stock: 0 },
+        ],
+      },
       { product: "Sample cotton saree", price: 250, stock: 20 },
       { product: "Sample printed saree", price: 300, stock: 0 },
     ],

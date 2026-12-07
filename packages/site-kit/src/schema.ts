@@ -426,6 +426,15 @@ export type Rooms = z.infer<typeof roomsSchema>;
 export type RoomType = z.infer<typeof roomTypeBase>;
 
 export const MAX_STORE_PRODUCTS = 500;
+export const MAX_STORE_CHOICES = 30;
+/** A choice of a product (a size, a colour) that has its own price or its own count. It is named as the business wrote it in the website's first language. */
+export const storeChoiceSchema = z.object({
+  option: z.string().trim().min(1).max(60),
+  /** Whole rupees for one piece of this choice; null means the product's price */
+  price: z.number().int().min(1).max(10_000_000).nullable().default(null),
+  /** How many there are when the website first starts; null means this choice shares the product's count */
+  stock: z.number().int().min(0).max(1_000_000).nullable().default(null),
+});
 /** A product the website sells: the price of one, in whole rupees, and how many there are when the business counts them */
 export const storeProductSchema = z.object({
   /** The id of a product of the catalogue */
@@ -433,6 +442,8 @@ export const storeProductSchema = z.object({
   price: z.number().int().min(1).max(10_000_000),
   /** How many there are when the website first starts; null when the business does not count them. Later counts live in the database. */
   stock: z.number().int().min(0).max(1_000_000).nullable().default(null),
+  /** Choices with their own price or count; the others use the product's */
+  choices: z.array(storeChoiceSchema).max(MAX_STORE_CHOICES).default([]),
 });
 export const storeBase = z.object({
     products: z.array(storeProductSchema).max(MAX_STORE_PRODUCTS).default([]),
@@ -458,10 +469,15 @@ export const storeBase = z.object({
 export const storeSchema = storeBase.superRefine((store, ctx) => {
   const ids = store.products.map((p) => p.id);
   if (new Set(ids).size !== ids.length) ctx.addIssue({ code: "custom", message: "a product is listed twice for sale" });
+  for (const product of store.products) {
+    const options = product.choices.map((c) => c.option);
+    if (new Set(options).size !== options.length) ctx.addIssue({ code: "custom", message: `a choice of ${product.id} is listed twice` });
+  }
   if (!store.cod && !store.online && !store.pickup) ctx.addIssue({ code: "custom", message: "choose at least one way to pay or collect" });
 });
 export type Store = z.infer<typeof storeSchema>;
 export type StoreProduct = z.infer<typeof storeProductSchema>;
+export type StoreChoice = z.infer<typeof storeChoiceSchema>;
 
 export const contentSchema = z.object({
   services: z.array(serviceSchema).default([]),

@@ -7,7 +7,7 @@ import type { AppContext } from "../../app";
 import { type Notice, type NoticeKind, type NoticeSource, payerOf } from "../../contract";
 import { formatMoney } from "../../dates";
 import { digest, newToken } from "../../security";
-import { find, linesOf, type OrderRow } from "./store";
+import { find, linesOf, lineText, type OrderRow } from "./store";
 
 export const SOURCE = "online-store";
 
@@ -66,7 +66,7 @@ async function compose(app: AppContext, kind: string, ref: number, channel: "ema
   const origin = app.config.publicOrigin;
   const currency = payerOf(app.modules)?.currency(app) ?? "INR";
   const money = (paise: number) => formatMoney(paise, currency, locale);
-  const items = lines.map((l) => `${l.name}${l.option ? ` (${l.option})` : ""} × ${l.qty}`);
+  const items = lines.map((l) => `${lineText(site, l, locale)} × ${l.qty}`);
   const number = String(row.id);
 
   if (!forVisitor) {

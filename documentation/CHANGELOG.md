@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-06: Online store, stage 2: choices with their own price and count
+
+- A size or a colour (a product's `options`) can now have **its own price** and **its own count** in the store. A choice with a count is taken from it; the others share the product's count. Orders record which count their pieces came from (`store_order_lines.source`), so they go back to the same one when cancelled, released or returned. New tables `store_choice_stock` and `store_choice_seen` (migration `0002_choices.sql`; orders placed before keep the old meaning).
+- A choice is **one choice in every language**: it is kept as the first language names it (same place in the list), the product page, cart, order page and messages show it in the visitor's language, and words posted in another language are accepted.
+- Product page and list: "From ₹…" when choices cost differently; each choice shows its price when it differs; a choice with no pieces left is shown but cannot be chosen; a product whose every choice is out shows as out of stock.
+- Staff: **Stock** has a box for each choice (an empty box shares the product's count); **Store setup** has a price box for each choice (empty means the product's price). `input.json` store products take `choices`; a choice the product does not list is refused. The demo CLIENT-0018 has a red saree at a higher price with its own count, a sold-out green and a blue that shares the saree's count.
+- The dashboard wizard does not take choices yet. Real Razorpay, email and WhatsApp stay NOT TESTED. See KNOWN_ISSUES 1z.
+
 ## Unreleased — 2026-12-06: Online store
 
 - New module `online-store` ("Orders", "Stock", "Store setup") for a shop (retail pack): the product page gets an **Add to cart** form (a choice such as a size when the product lists choices, and a number of pieces); the visitor sees the cart, gives name, phone, address, city and a six-digit pin code, chooses to pay online, on delivery or at the shop, and gets a private order page with status and tracking. Prices and delivery are read only from the shop's setup.

@@ -11,7 +11,7 @@ import { digest } from "../../security";
 import { adminPage, Csrf, Notice } from "../../views";
 import { SOURCE } from "./notices";
 import { payBefore } from "./paying";
-import { cancelOrder, find, history, linesOf, loadSetup, type OrderRow, refreshIfChanged, releaseStock, remember, setStatus, type Status, stockMap } from "./store";
+import { cancelOrder, choiceKey, choicesOf, find, history, linesOf, loadSetup, type OrderRow, refreshIfChanged, refreshView, releaseStock, remember, setStatus, type Status, type Stock, stockMap } from "./store";
 
 const PAGE_SIZE = 25;
 const WORDS: Record<Status, string> = { awaiting: "waiting for payment", new: "new", packed: "packed", shipped: "sent", delivered: "delivered", cancelled: "cancelled" };
@@ -345,7 +345,13 @@ async function note(request: AppRequest, app: AppContext): Promise<AppResponse> 
 // ---- stock ----
 
 /** A fingerprint of the counts, so that a form opened before an order came in does not write over it. */
-const stockVersion = (stock: Map<string, number>) => digest(JSON.stringify([...stock].sort(([a], [b]) => a.localeCompare(b))));
+const stockVersion = (stock: Stock) =>
+  digest(
+    JSON.stringify([
+      [...stock.products].sort(([a], [b]) => a.localeCompare(b)),
+      [...stock.choices].sort(([a], [b]) => a.localeCompare(b)),
+    ]),
+  );
 
 async function stockPage(request: AppRequest, app: AppContext, options: { status?: number; error?: string; values?: URLSearchParams } = {}): Promise<AppResponse> {
   const site = app.website.current();
@@ -353,6 +359,7 @@ async function stockPage(request: AppRequest, app: AppContext, options: { status
   const stock = await stockMap(app);
   const session = request.session!;
   const names = site.content.products;
+  const shown = (name: string, fallback: string) => options.values?.get(name) ?? fallback;
   return adminPage(app, request, {
     title: "Stock",
     status: options.status,
@@ -360,9 +367,9 @@ async function stockPage(request: AppRequest, app: AppContext, options: { status
       <>
         <Tabs current="" />
         {options.error ? <Notice kind="error">{options.error}</Notice> : null}
-        {request.query.has("saved") ? <Notice kind="ok">Saved. A product with no pieces left shows as out of stock on the website.</Notice> : null}
+        {request.query.has("saved") ? <Notice kind="ok">Saved. A product or choice with no pieces left shows as out of stock on the website.</Notice> : null}
         {setup.products.length ? null : <Notice kind="warn">No product is for sale yet. Give prices under Store setup.</Notice>}
-        <p className="hint">Enter the pieces you have. Leave a box empty for a product you do not count: it can always be ordered, up to the most pieces per order. Orders take pieces off by themselves; a cancelled order puts them back.</p>
+        <p className="hint">Enter the pieces you have. Leave a box empty for something you do not count: it can always be ordered, up to the most pieces per order. A choice (a size or a colour) with a number has a count of its own; a choice with an empty box shares the product's count. Orders take pieces off by themselves; a cancelled order puts them back.</p>
         <form method="post" action="/admin/store-stock">
           <Csrf token={session.csrf} />
           <input type="hidden" name="version" value={options.values?.get("version") ?? stockVersion(stock)} />
@@ -370,23 +377,41 @@ async function stockPage(request: AppRequest, app: AppContext, options: { status
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Product</th>
+                  <th scope="col">Product or choice</th>
                   <th scope="col">Price</th>
                   <th scope="col">Pieces in stock</th>
                 </tr>
               </thead>
               <tbody>
-                {setup.products.map((sale) => {
+                {setup.products.flatMap((sale) => {
                   const product = names.find((p) => p.id === sale.id);
-                  return (
+                  const label = product ? pick(product.name, site.locales.default, site.locales.default) : sale.id;
+                  const rows = [
                     <tr key={sale.id}>
-                      <td>{product ? [pick(product.name, site.locales.default, site.locales.default), product.code].filter(Boolean).join(" — ") : sale.id}</td>
+                      <td>{product ? [label, product.code].filter(Boolean).join(" — ") : sale.id}</td>
                       <td>{formatMoney(sale.price * 100, currencyOf(app))}</td>
                       <td>
-                        <input type="number" name={`s.${sale.id}`} min={0} max={1_000_000} defaultValue={options.values?.get(`s.${sale.id}`) ?? (stock.has(sale.id) ? String(stock.get(sale.id)) : "")} aria-label={`Pieces of ${product ? pick(product.name, site.locales.default, site.locales.default) : sale.id}`} />
+                        <input type="number" name={`s.${sale.id}`} min={0} max={1_000_000} defaultValue={shown(`s.${sale.id}`, stock.products.has(sale.id) ? String(stock.products.get(sale.id)) : "")} aria-label={`Pieces of ${label}`} />
                       </td>
-                    </tr>
-                  );
+                    </tr>,
+                  ];
+                  for (const option of product ? choicesOf(site, product) : []) {
+                    const own = sale.choices.find((c) => c.option === option)?.price;
+                    const name = `c.${sale.id}.${option}`;
+                    rows.push(
+                      <tr key={`${sale.id}|${option}`}>
+                        <td>
+                          <span className="muted">↳ </span>
+                          {option}
+                        </td>
+                        <td>{formatMoney((own ?? sale.price) * 100, currencyOf(app))}</td>
+                        <td>
+                          <input type="number" name={name} min={0} max={1_000_000} defaultValue={shown(name, stock.choices.has(choiceKey(sale.id, option)) ? String(stock.choices.get(choiceKey(sale.id, option))) : "")} aria-label={`Pieces of ${label}, ${option}`} />
+                        </td>
+                      </tr>,
+                    );
+                  }
+                  return rows;
                 })}
               </tbody>
             </table>
@@ -399,22 +424,38 @@ async function stockPage(request: AppRequest, app: AppContext, options: { status
 }
 
 async function saveStock(request: AppRequest, app: AppContext): Promise<AppResponse> {
+  const site = app.website.current();
   const { setup } = await loadSetup(app);
   const stock = await stockMap(app);
   if (request.form.get("version") !== stockVersion(stock)) return stockPage(request, app, { status: 409, error: "The stock changed after you opened the form (an order came in or was cancelled). Open the page again.", values: request.form });
-  const writes: [string, number | null][] = [];
+  const writes: { id: string; option: string | null; qty: number | null }[] = [];
+  const wrong = () => stockPage(request, app, { status: 400, error: "Pieces in stock are whole numbers from 0 to 1,000,000.", values: request.form });
+  const read = (name: string): number | null | undefined => {
+    const text = (request.form.get(name) ?? "").trim();
+    if (text === "") return null;
+    return /^\d{1,7}$/.test(text) && Number(text) <= 1_000_000 ? Number(text) : undefined;
+  };
   for (const sale of setup.products) {
-    const text = (request.form.get(`s.${sale.id}`) ?? "").trim();
-    if (text === "") writes.push([sale.id, null]);
-    else if (/^\d{1,7}$/.test(text) && Number(text) <= 1_000_000) writes.push([sale.id, Number(text)]);
-    else return stockPage(request, app, { status: 400, error: "Pieces in stock are whole numbers from 0 to 1,000,000.", values: request.form });
+    const qty = read(`s.${sale.id}`);
+    if (qty === undefined) return wrong();
+    writes.push({ id: sale.id, option: null, qty });
+    const product = site.content.products.find((p) => p.id === sale.id);
+    for (const option of product ? choicesOf(site, product) : []) {
+      const own = read(`c.${sale.id}.${option}`);
+      if (own === undefined) return wrong();
+      writes.push({ id: sale.id, option, qty: own });
+    }
   }
-  for (const [id, qty] of writes) {
-    if (qty === null) await app.db.run("DELETE FROM store_stock WHERE product_id = ?", id);
-    else await app.db.run("INSERT INTO store_stock (product_id, qty, updated_at) VALUES (?, ?, ?) ON CONFLICT (product_id) DO UPDATE SET qty = excluded.qty, updated_at = excluded.updated_at", id, qty, app.now());
+  for (const { id, option, qty } of writes) {
+    if (option === null) {
+      if (qty === null) await app.db.run("DELETE FROM store_stock WHERE product_id = ?", id);
+      else await app.db.run("INSERT INTO store_stock (product_id, qty, updated_at) VALUES (?, ?, ?) ON CONFLICT (product_id) DO UPDATE SET qty = excluded.qty, updated_at = excluded.updated_at", id, qty, app.now());
+    } else if (qty === null) await app.db.run("DELETE FROM store_choice_stock WHERE product_id = ? AND option = ?", id, option);
+    else await app.db.run("INSERT INTO store_choice_stock (product_id, option, qty, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (product_id, option) DO UPDATE SET qty = excluded.qty, updated_at = excluded.updated_at", id, option, qty, app.now());
   }
-  await audit(app.db, request.session!.user.id, "shop.stock", `${writes.length} products`, app.now());
-  await refreshIfChanged(app);
+  await audit(app.db, request.session!.user.id, "shop.stock", `${writes.length} counts`, app.now());
+  // A choice that gets or loses a count of its own changes what a page tells, so the pages are made again.
+  await refreshView(app);
   return redirect("/admin/store-stock?saved=1");
 }
 

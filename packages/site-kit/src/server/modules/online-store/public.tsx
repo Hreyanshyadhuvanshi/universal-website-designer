@@ -7,7 +7,7 @@ import type { RenderContext } from "../../../context";
 import { pick, type UiKey, ui } from "../../../i18n";
 import { DirectContact, entryUrl } from "../../../parts";
 import { emailSchema, phoneSchema, type Product, type SiteConfig, type Store, type StoreProduct } from "../../../schema";
-import { productSlug, splitOptions } from "../../../sections/catalogue";
+import { canonicalChoice, choiceLabel, productSlug } from "../../../sections/catalogue";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
 import { messengerOf, PUBLIC, payerOf, type Route } from "../../contract";
@@ -23,12 +23,15 @@ import {
   cartByCookie,
   cartLines,
   type CartLine,
+  choiceKey,
+  choicesOf,
   find,
+  leftOf,
   linesOf,
+  lineText,
   loadSetup,
   type OrderRow,
   openForPhone,
-  perProduct,
   placeOrder,
   refreshIfChanged,
   remember,
@@ -59,12 +62,6 @@ export function limits(app: AppContext) {
 export const channelsFor = async (app: AppContext) => (await messengerOf(app.modules)?.offers(app, SOURCE)) ?? { email: false, whatsapp: false };
 
 const language = (site: SiteConfig, asked: string) => (site.locales.list.includes(asked) ? asked : site.locales.default);
-/** The name as ordered, shown in the visitor's language when the product is still in the catalogue. */
-const nameInLanguage = (site: SiteConfig, productId: string, ordered: string, locale: string) => {
-  const product = site.content.products.find((p) => p.id === productId);
-  return product ? pick(product.name, locale, ordered) || ordered : ordered;
-};
-
 const currencyOf = (app: AppContext) => payerOf(app.modules)?.currency(app) ?? "INR";
 
 function page(app: AppContext, locale: string, title: UiKey, body: (ctx: RenderContext) => React.ReactNode, status = 200, headers?: AppResponse["headers"]): AppResponse {
@@ -113,30 +110,40 @@ export interface Resolved {
   /** Pieces left when counted */
   stock: number | null;
   issue: Issue | null;
+  /** The choice as the cart holds it, which may be in another language than the shop's first */
+  stored: string;
 }
-
-/** Every choice written for a product in any language, so that a choice made in one language is accepted. */
-const choicesOf = (site: SiteConfig, product: Product): string[] => [...new Set(site.locales.list.flatMap((l) => splitOptions(pick(product.options, l, site.locales.default))))];
 
 /** The cart lines as the shop sells them now: the price and the pieces left are never taken from the visitor. */
 export async function resolve(app: AppContext, store: Store, lines: CartLine[]): Promise<{ lines: Resolved[]; dropped: number }> {
   const site = app.website.current();
   const stock = await stockMap(app);
-  const wanted = new Map(perProduct(lines.map((l) => ({ product_id: l.product_id, qty: l.qty }))).map((l) => [l.product_id, l.qty]));
-  const out: Resolved[] = [];
+  const kept: { line: CartLine; product: Product; sale: StoreProduct; option: string }[] = [];
   let dropped = 0;
   for (const line of lines) {
     const product = site.content.products.find((p) => p.id === line.product_id);
     const sale = saleOf(store, line.product_id);
-    if (!product || !sale) {
+    // A cart made in another language, or before the choices were renamed, may hold the words of that language.
+    const option = product ? (choicesOf(site, product).length ? canonicalChoice(site, product, line.option) : line.option === "" ? "" : null) : null;
+    if (!product || !sale || option === null) {
       dropped++;
       continue;
     }
-    const left = stock.has(product.id) ? (stock.get(product.id) as number) : null;
-    // Several choices of one product share its pieces.
-    const issue = issueOf(store, sale, left, wanted.get(product.id) ?? line.qty) ?? (line.qty > store.maxQuantity ? "many" : null);
-    out.push({ product, sale, option: line.option, qty: line.qty, price: sale.price * 100, stock: left, issue });
+    kept.push({ line, product, sale, option });
   }
+  // Choices that share a product's count are asked from it together; a choice with a count of its own, by itself.
+  const wanted = new Map<string, number>();
+  const keyOf = (id: string, option: string) => {
+    const { source } = leftOf(stock, id, option);
+    return source === "choice" ? choiceKey(id, option) : id;
+  };
+  for (const k of kept) wanted.set(keyOf(k.product.id, k.option), (wanted.get(keyOf(k.product.id, k.option)) ?? 0) + k.line.qty);
+  const out: Resolved[] = kept.map(({ line, product, sale, option }) => {
+    const { left } = leftOf(stock, product.id, option);
+    const issue = issueOf(store, sale, left, wanted.get(keyOf(product.id, option)) ?? line.qty) ?? (line.qty > store.maxQuantity ? "many" : null);
+    const own = sale.choices.find((c) => c.option === option)?.price;
+    return { product, sale, option, qty: line.qty, price: (own ?? sale.price) * 100, stock: left, issue, stored: line.option };
+  });
   return { lines: out, dropped };
 }
 
@@ -196,14 +203,14 @@ async function showCart(request: AppRequest, app: AppContext, notice?: "added"):
                     <tr key={`${l.product.id}|${l.option}`} className="line">
                       <td>
                         <a href={entryUrl(ctx, productSlug(l.product))}>{ctx.t(l.product.name)}</a>
-                        {l.option ? <span className="muted"> ({l.option})</span> : null}
+                        {l.option ? <span className="muted"> ({choiceLabel(ctx.site, l.product, l.option, ctx.locale)})</span> : null}
                         {l.issue ? (
                           <span className="field-error" role="alert">
                             {ctx.ui(ISSUES[l.issue])} {l.issue === "many" ? `${setup.maxQuantity}` : l.stock === null ? "" : `${l.stock}`}
                           </span>
                         ) : null}
                         <input type="hidden" name={`p${i}`} value={l.product.id} />
-                        <input type="hidden" name={`o${i}`} value={l.option} />
+                        <input type="hidden" name={`o${i}`} value={l.stored} />
                       </td>
                       <td className="num">
                         <Money app={app} ctx={ctx} paise={l.price} />
@@ -283,9 +290,10 @@ async function add(request: AppRequest, app: AppContext): Promise<AppResponse> {
   if (!product || !sale) return closedPage(app, locale, "shopNone", 404);
   const quantity = Math.trunc(Number(request.form.get("quantity")));
   if (!(quantity >= 1 && quantity <= setup.maxQuantity)) throw new HttpError(400, "Choose how many");
-  const choices = choicesOf(site, product);
-  const option = (request.form.get("option") ?? "").slice(0, 100);
-  if (choices.length ? !choices.includes(option) : option !== "") throw new HttpError(400, "Choose one of the listed choices");
+  const posted = (request.form.get("option") ?? "").slice(0, 100);
+  // A choice is kept as the first language names it, so that it has one price and one count in every language.
+  const option = choicesOf(site, product).length ? canonicalChoice(site, product, posted) : posted === "" ? "" : null;
+  if (option === null) throw new HttpError(400, "Choose one of the listed choices");
 
   let cart = await cartOf(app, request);
   let cookie: string | undefined;
@@ -387,7 +395,7 @@ async function showCheckout(request: AppRequest, app: AppContext, problem: Probl
               {lines.map((l) => (
                 <li key={`${l.product.id}|${l.option}`}>
                   {ctx.t(l.product.name)}
-                  {l.option ? ` (${l.option})` : ""} × {l.qty} — <Money app={app} ctx={ctx} paise={l.price * l.qty} />
+                  {l.option ? ` (${choiceLabel(ctx.site, l.product, l.option, ctx.locale)})` : ""} × {l.qty} — <Money app={app} ctx={ctx} paise={l.price * l.qty} />
                 </li>
               ))}
             </ul>
@@ -643,8 +651,7 @@ async function mine(request: AppRequest, app: AppContext): Promise<AppResponse> 
             {lines.map((l) => (
               <tr key={l.id}>
                 <td>
-                  {nameInLanguage(site, l.product_id, l.name, ctx.locale)}
-                  {l.option ? ` (${l.option})` : ""} × {l.qty}
+                  {lineText(site, l, ctx.locale)} × {l.qty}
                 </td>
                 <td className="num">
                   <Money app={app} ctx={ctx} paise={l.price * l.qty} />

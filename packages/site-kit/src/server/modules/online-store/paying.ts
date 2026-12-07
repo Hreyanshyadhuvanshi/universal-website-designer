@@ -8,7 +8,7 @@ import type { AppContext } from "../../app";
 import { messengerOf, type PaymentSource, payerOf } from "../../contract";
 import { digest, newToken } from "../../security";
 import { SOURCE } from "./notices";
-import { cancelOrder, find, linesOf, type OrderRow, refreshIfChanged, remember, takeStock } from "./store";
+import { cancelOrder, find, type OrderRow, refreshIfChanged, remember, retakeStock } from "./store";
 
 const MINUTE = 60_000;
 /** Time after the visitor's limit during which a late confirmation is still awaited */
@@ -43,7 +43,7 @@ export const storePayments: PaymentSource = {
     if (row.pay === "paid") return "accepted";
     if (row.status === "cancelled" && row.pay === "expired") {
       // Paid just after the pieces were released: the order is kept if they are still there.
-      if (await takeStock(app, await linesOf(app, row.id))) return "refused";
+      if (await retakeStock(app, row.id)) return "refused";
       const back = await app.db.run("UPDATE store_orders SET status = 'awaiting', holding = 1, updated_at = ? WHERE id = ? AND status = 'cancelled' AND pay = 'expired'", app.now(), row.id);
       if (!back.changes) return "refused";
       row = { ...row, status: "awaiting", pay: "due" };
