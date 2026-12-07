@@ -7,6 +7,7 @@ import { type Booking, bookingSchema, parseSite, type Seats, seatsSchema, SITE_S
 import { withBrandColors } from "@uwe/site-kit/theme";
 import { processImage } from "./assets";
 import { installFonts } from "./fonts";
+import { fillPhrases } from "./phrases";
 import type { ProjectInput } from "./input";
 import { slugify } from "./paths";
 import { asBooking, assertModulesAvailable, AVAILABLE_MODES, getIndustry, getPack, getTemplate, resolveModules, type Template, withPack } from "./registries";
@@ -297,7 +298,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
       works,
     },
     theme,
-    header: { variant: template.header.variant, ...(cta && { cta }) },
+    header: { variant: template.header.variant, ...(cta && { cta: fillPhrases(cta, input.languages) }) },
     footer: template.footer,
     locales: { default: input.languages[0], list: [...new Set(input.languages)] },
     seo: { siteUrl: input.siteUrl, schemaType: industry.schemaType },
@@ -310,7 +311,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
     ...(rooms && { rooms }),
     ...(store && { store }),
     assets,
-    pages,
+    pages: fillPhrases(pages, input.languages),
   });
 
   installFonts(site, publicDir);

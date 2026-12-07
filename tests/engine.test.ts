@@ -1,11 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { importList, parseCsv } from "@uwe/engine/importers";
+import { fillPhrases, PHRASES } from "@uwe/engine/phrases";
 import { parseInput } from "@uwe/engine/input";
 import * as projects from "@uwe/engine/project";
 import { assertModulesAvailable, componentCatalogue, getPack, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
 import { scanTree } from "@uwe/quality-engine/scan";
-import { directionOf, hasInterface, LOCALE_NAMES, sentenceEnd, ui } from "@uwe/site-kit/i18n";
+import { directionOf, hasInterface, interfaceKeys, LOCALE_NAMES, sentenceEnd, ui } from "@uwe/site-kit/i18n";
 import { formatPrice, numberLocale, postalOk, postalRule } from "@uwe/site-kit/regions";
 import { moneyAmount, parseSite } from "@uwe/site-kit/schema";
 import { contrastRatio, withBrandColors } from "@uwe/site-kit/theme";
@@ -294,8 +295,8 @@ describe("imports and scans", () => {
     expect(LOCALE_NAMES.es).toBe("Español");
     expect(LOCALE_NAMES.ar).toBeTruthy();
     expect(hasInterface("hi")).toBe(true);
-    expect(hasInterface("es")).toBe(false);
-    expect(ui("es", "menu")).toBe(ui("en", "menu"));
+    expect(hasInterface("fr")).toBe(false);
+    expect(ui("fr", "menu")).toBe(ui("en", "menu"));
     expect(directionOf("ar")).toBe("rtl");
     expect(directionOf("es")).toBe("ltr");
     expect(sentenceEnd("hi")).toBe("।");
@@ -306,6 +307,28 @@ describe("imports and scans", () => {
     expect(fromText({ en: "Hello", hi: "Namaste", es: "Hola" })).toBe("Hello // Namaste // Hola");
     setTextLanguages(["en"]);
     expect(toText("Hello // Namaste")).toEqual({ en: "Hello", hi: "Namaste" });
+  });
+
+  it("has Spanish buttons and messages for every English one, with the same {placeholders}", () => {
+    expect(hasInterface("es")).toBe(true);
+    expect(interfaceKeys("es").sort()).toEqual(interfaceKeys("en").sort());
+    expect(ui("es", "menu")).toBe("Menú");
+    for (const key of interfaceKeys("en") as Parameters<typeof ui>[1][]) {
+      expect(ui("es", key).trim(), key).not.toBe("");
+      expect(ui("es", key).match(/\{\w+\}/g) ?? [], key).toEqual(ui("en", key).match(/\{\w+\}/g) ?? []);
+    }
+  });
+
+  it("fills Spanish into template texts from ready-made phrases and leaves the rest alone", () => {
+    const page = { title: { en: "Contact us", hi: "संपर्क करें" }, note: { en: "A sentence nobody translated" }, plain: "Contact us", list: [{ en: "Home" }] };
+    const filled = fillPhrases(page, ["en", "es"]);
+    expect(filled.title).toEqual({ en: "Contact us", hi: "संपर्क करें", es: PHRASES.es["Contact us"] });
+    expect(filled.note).toEqual({ en: "A sentence nobody translated" });
+    expect(filled.plain).toBe("Contact us");
+    expect(filled.list[0]).toEqual({ en: "Home", es: "Inicio" });
+    expect(fillPhrases(page, ["en", "hi"])).toBe(page);
+    const own = { en: "Contact us", es: "Escríbanos" };
+    expect(fillPhrases(own, ["es"])).toEqual(own);
   });
 
   it("takes rooms from the wizard boxes", () => {

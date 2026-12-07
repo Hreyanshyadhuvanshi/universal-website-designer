@@ -1,3 +1,4 @@
+import { ES } from "./i18n-es";
 import type { LText } from "./schema";
 
 const KNOWN_NAMES: Record<string, string> = { en: "English", hi: "हिन्दी" };
@@ -1076,6 +1077,7 @@ const UI = {
     registration: "पंजीकरण संख्या",
     timings: "उपलब्ध",
   },
+  es: ES,
 };
 
 export type UiKey = keyof (typeof UI)["en"];
@@ -1087,6 +1089,9 @@ export function ui(locale: string, key: UiKey): string {
 
 /** True when the interface texts (buttons, form messages) exist in this language; otherwise English is shown. */
 export const hasInterface = (locale: string): boolean => locale in UI;
+
+/** The keys of the interface texts written for a language */
+export const interfaceKeys = (locale: string): string[] => Object.keys((UI as Record<string, object>)[locale] ?? {});
 
 /** Resolve localised text, falling back to the default locale and then to any value. */
 export function pick(value: LText | undefined, locale: string, fallback: string): string {
