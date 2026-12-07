@@ -16,6 +16,7 @@ import type { ServerModule } from "@uwe/site-kit/server/contract";
 import { openSqlite } from "@uwe/site-kit/server/db";
 import { migrate } from "@uwe/site-kit/server/migrate";
 import { serverModules } from "@uwe/site-kit/server/modules/index";
+import { postalSample } from "@uwe/site-kit/regions";
 import { registry } from "@uwe/site-kit/sections/index";
 import type { SiteConfig } from "@uwe/site-kit/schema";
 import { launchBrowser, VIEWPORTS } from "./browser";
@@ -326,6 +327,11 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
           await page.fill('form[action$="/shop/coupon"] [name="code"]', code.code);
           await submit('form[action$="/shop/coupon"] button[type="submit"]');
           await page.waitForURL(/\/shop\/cart/);
+          // A code the first product does not qualify for (a minimum order, for example) would send checkout back to the cart: it is taken off.
+          if (await page.locator("main .field-error").count()) {
+            await submit('form[action$="/shop/coupon"] button[name="remove"]');
+            await page.waitForURL(/\/shop\/cart/);
+          }
         }
         await inspect("shop-cart");
         await submit('form[action$="/shop/checkout"][method="get"] button[type="submit"]');
@@ -336,7 +342,7 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await page.fill(`${form} [name="phone"]`, `+91 00000 0000${device === "mobile" ? 1 : 0}`);
         await page.fill(`${form} [name="address"]`, "12 Verification Street");
         await page.fill(`${form} [name="city"]`, "Verification town");
-        await page.fill(`${form} [name="pincode"]`, "560001");
+        await page.fill(`${form} [name="pincode"]`, postalSample(site.business.country));
         await page.locator(`${form} input[name="method"]`).first().check({ force: true });
         await page.check(`${form} [name="consent"]`);
         await submit(`${form} button[type="submit"]`);

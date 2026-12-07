@@ -531,6 +531,7 @@ const usStoreReady = await deliver("Demo customer (fictional, online shop in the
     "Sample Maple Gifts is a fictional shop used to demonstrate an online store outside India: prices in dollars with cents, a ZIP code on the address, and two languages.",
     "Sample Maple Gifts es una tienda ficticia para mostrar una tienda en línea fuera de la India: precios en dólares con centavos, código postal en la dirección y dos idiomas.",
   ),
+  services: [{ name: E("Sample gift wrapping", "Envoltura de regalo de muestra"), summary: E("Sample service.", "Servicio de muestra.") }],
   products: [
     { name: E("Sample candle", "Vela de muestra"), category: E("Home", "Hogar"), availability: "available", price: E("$0.00", "$0.00"), summary: E("Sample candle for the layout.", "Vela de muestra para el diseño."), options: E("Small, Large", "Pequeña, Grande") },
     { name: E("Sample mug", "Taza de muestra"), category: E("Home", "Hogar"), availability: "available", price: E("$0.00", "$0.00"), summary: E("Sample mug for the layout.", "Taza de muestra para el diseño.") },

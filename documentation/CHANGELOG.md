@@ -7,6 +7,7 @@
 - The checkout asks for the **postal code of the country** (ZIP code, postcode … ; six digits for India, a looser rule where the country is not listed, none where the country has none). Online payment is offered only when the payment account takes the website's currency (Razorpay is still the only gateway); the Store setup says so when it does not.
 - **Any language**: `languages` takes any two-letter codes (up to 12). The wizard lists 26 and takes any other code; texts are typed `A // B // C` in the order shown. The language name comes from the browser's language data; right-to-left languages get `dir="rtl"`; sentence endings follow the language. The website's own buttons and form messages exist in English and Hindi; in another language each missing text shows in English (the quality check warns, and says right-to-left layout was not checked).
 - New demo CLIENT-0019: a gift shop in the United States (dollars with cents, ZIP code, English and Spanish).
+- **Fixes after the full run:** the automatic checks (browser flow and server smoke test) now fill the address with a postal code of the website's own country (`postalSample` in `regions.ts`) and take off a discount code that the first product does not qualify for; the online-payment tests give the fake gateway the website's currency; the demo US shop has a sample service.
 - Not yet: another payment gateway, translations of the buttons and messages, tax invoices by country, cents in the booking modules. See KNOWN_ISSUES 1za.
 
 ## Unreleased — 2026-12-07: Wizard boxes for choices and discount codes

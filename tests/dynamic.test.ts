@@ -1078,7 +1078,7 @@ describe("online store", () => {
 
   it("refuses prices and products that make no sense", async () => {
     await expect(make({ store: { ...store, products: [{ product: "Sample silk saree", price: 0 }] } })).rejects.toThrow();
-    await expect(make({ store: { ...store, products: [{ product: "Sample silk saree", price: 5.5 }] } })).rejects.toThrow();
+    await expect(make({ store: { ...store, products: [{ product: "Sample silk saree", price: 5.555 }] } })).rejects.toThrow();
     await expect(make({ store: { ...store, products: [{ product: "A product that is not listed", price: 5 }] } })).rejects.toThrow(/no product called/);
     await expect(make({ store: { ...store, products: [{ product: "Sample silk saree", price: 5 }, { product: "sample silk saree", price: 6 }] } })).rejects.toThrow();
     await expect(make({ store: { ...store, cod: false, pickup: false, online: false } })).rejects.toThrow();

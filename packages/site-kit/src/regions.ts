@@ -67,3 +67,8 @@ export function postalOk(country: string, text: string): boolean {
   if (!value) return !rule.required;
   return rule.pattern.test(value);
 }
+
+/** A made-up postal code the country accepts; the automatic checks use it to fill the address form */
+export function postalSample(country: string): string {
+  return ["560001", "94105", "12345", "SW1A 1AA", "K1A 0B1", "1234 AB", "123-4567", "12-345", "1234-567", "123 45", "A65 F4E2", "1234"].find((code) => postalOk(country, code)) ?? "";
+}

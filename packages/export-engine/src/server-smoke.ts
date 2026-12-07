@@ -7,6 +7,7 @@ import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { join } from "node:path";
+import { postalSample } from "@uwe/site-kit/regions";
 
 const CLI = ["--import", "tsx", "src/kit/server/cli.ts"];
 
@@ -111,7 +112,7 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
     expect((await get("/no-such-page/")).status === 404, "unknown page must be 404");
     expect((await get("/content/site.json")).status === 404, "project files must not be served");
     expect((await get("/admin")).location === "/admin/login", "admin must ask for sign-in");
-    const site = JSON.parse(readFileSync(join(source, "content", "site.json"), "utf8")) as { server: { modules: string[] }; rooms?: { noticeDays: number; minNights: number }; store?: { products: { id: string }[] }; pages: { sections: { type: string; variant: string }[] }[] };
+    const site = JSON.parse(readFileSync(join(source, "content", "site.json"), "utf8")) as { business: { country: string }; server: { modules: string[] }; rooms?: { noticeDays: number; minNights: number }; store?: { products: { id: string }[] }; pages: { sections: { type: string; variant: string }[] }[] };
     const modules = site.server.modules;
     // What a visitor sends must reach the matching admin list, before and after a restart.
     const received: { page: string; text: string }[] = [];
@@ -189,7 +190,7 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
       const added = await get("/shop/add", { product, quantity: "1", option: choice, lang: "en" });
       expect(added.status === 303, `adding to the cart ${added.status}`);
       expect((await get("/shop/cart")).body.includes("/shop/checkout"), "the cart must lead to checkout");
-      const sent = await get("/shop/checkout", { name, phone: "+91 00000 00000", email: "", address: "12 Verification Street", city: "Verification town", pincode: "560001", method: "cod", note: "", consent: "yes", lang: "en", company_url: "" });
+      const sent = await get("/shop/checkout", { name, phone: "+91 00000 00000", email: "", address: "12 Verification Street", city: "Verification town", pincode: postalSample(site.business.country), method: "cod", note: "", consent: "yes", lang: "en", company_url: "" });
       expect(sent.status === 303 && sent.location.startsWith("/shop/order?key="), `order ${sent.status} ${sent.location}`);
       expect((await get(sent.location)).body.includes(name), "the private link must show the order");
       received.push({ page: "/admin/store-orders", text: name });

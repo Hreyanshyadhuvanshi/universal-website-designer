@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { pick, ui } from "../../../i18n";
+import { formatPrice, postalOk } from "../../../regions";
 import { couponSchema, type SiteConfig, storeSchema } from "../../../schema";
 import { canonicalChoice, choiceLabel, choiceList, splitOptions } from "../../../sections/catalogue";
 import type { AppContext } from "../../app";
@@ -20,6 +21,10 @@ import { fileSetup, fingerprint, type LineRow, loadSetup, type OrderRow, refresh
 
 // The tests run on every website, so they speak its own main language.
 const language: string = siteConfig().locales.default;
+const { currency, country } = siteConfig().business;
+/** Money as this website writes it; the tests run on websites of any country */
+const cash = (amount: number) => formatPrice(amount, currency, language, country);
+const postalSample = ["560001", "94105", "12345", "SW1A 1AA", "K1A 0B1", "10115"].find((code) => postalOk(country, code)) ?? "";
 const catalogue = siteConfig().content.products as { id: string; name: unknown; options?: unknown; code?: string }[];
 const skip = hasModule("online-store") ? (catalogue.length >= 2 ? false : "the catalogue has fewer than two products") : "this website has no online store";
 const paying = hasModule("payments");
@@ -61,12 +66,12 @@ async function reset(server: TestServer, change: Record<string, unknown> = {}, s
   server.clock.now = NOW;
 }
 
-const valid = { name: "Test Buyer", phone: "+91 00000 00001", email: "", address: "12 Test Street", city: "Testville", pincode: "560001", method: "cod", note: "", consent: "yes", lang: language, company_url: "" };
+const valid = { name: "Test Buyer", phone: "+91 00000 00001", email: "", address: "12 Test Street", city: "Testville", pincode: postalSample, method: "cod", note: "", consent: "yes", lang: language, company_url: "" };
 const orders = (server: TestServer) => server.db.all<OrderRow>("SELECT * FROM store_orders ORDER BY id");
 const linesOf = (server: TestServer, id: number) => server.db.all<LineRow>("SELECT * FROM store_order_lines WHERE order_id = ? ORDER BY id", id);
 const keyOf = (location = "") => new URL(location, "http://x").searchParams.get("key") ?? "";
 const stockOf = async (server: TestServer, id: string) => (await server.db.get<{ qty: number }>("SELECT qty FROM store_stock WHERE product_id = ?", id))?.qty;
-const money = (rupees: number) => `₹${rupees.toLocaleString("en-IN")}`;
+const money = cash;
 
 describe("the rules of selling", () => {
   test("delivery is charged unless the order is big enough, and collecting is free", () => {
@@ -103,7 +108,8 @@ describe("the rules of selling", () => {
     assert.equal(storeSchema.parse({}).cod, true);
     assert.equal(one({ products: [{ id: "a", price: 0 }] }), false, "a product for sale has a price");
     assert.equal(one({ products: [{ id: "a", price: 5 }, { id: "a", price: 6 }] }), false, "listed twice");
-    assert.equal(one({ products: [{ id: "a", price: 5.5 }] }), false, "whole rupees");
+    assert.equal(one({ products: [{ id: "a", price: 5.555 }] }), false, "at most two decimals");
+    assert.equal(one({ products: [{ id: "a", price: 5.5 }] }), true, "cents are allowed");
     assert.equal(one({ products: [{ id: "a", price: 5, stock: -1 }] }), false);
     assert.equal(one({ cod: false, online: false, pickup: false }), false, "no way to pay or collect");
     assert.equal(one({ maxQuantity: 0 }), false);
@@ -417,7 +423,7 @@ describe("staff and the owner", { skip }, () => {
     const token = await owner.field("/admin/store-setup");
     const version = await owner.field("/admin/store-setup", "version");
     const form = (change: Record<string, string> = {}) => ({ _csrf: token, version, deliveryCharge: "80", freeAbove: "0", maxQuantity: "4", cod: "yes", [`price.${A}`]: "650", [`price.${B}`]: "", ...change });
-    assert.equal((await owner.send("/admin/store-setup", { form: form({ [`price.${A}`]: "0.5" }) })).status, 400, "whole rupees");
+    assert.equal((await owner.send("/admin/store-setup", { form: form({ [`price.${A}`]: "0.555" }) })).status, 400, "at most two decimals");
     assert.equal((await owner.send("/admin/store-setup", { form: form({ cod: "", pickup: "" }) })).status, 400, "a way to pay is needed");
     assert.equal((await owner.send("/admin/store-setup", { form: form({ version: "old" }) })).status, 409);
     assert.equal((await owner.send("/admin/store-setup", { form: form() })).status, 303);
@@ -455,7 +461,7 @@ describe("paying for an order online", { skip: skip || (paying ? false : "this w
 
   before(async () => {
     gateway = await fakeRazorpay(secret);
-    server = await startTestServer({ SHOP_ORDERS_PER_HOUR: "1000", SHOP_TOTAL_PER_HOUR: "10000", SHOP_MAX_OPEN_PER_PHONE: "50", SHOP_CARTS_PER_HOUR: "1000", PUBLIC_ORIGIN: ORIGIN, RAZORPAY_KEY_ID: KEY_ID, RAZORPAY_KEY_SECRET: secret, RAZORPAY_API_URL: gateway.url });
+    server = await startTestServer({ SHOP_ORDERS_PER_HOUR: "1000", SHOP_TOTAL_PER_HOUR: "10000", SHOP_MAX_OPEN_PER_PHONE: "50", SHOP_CARTS_PER_HOUR: "1000", PUBLIC_ORIGIN: ORIGIN, RAZORPAY_KEY_ID: KEY_ID, RAZORPAY_KEY_SECRET: secret, RAZORPAY_API_URL: gateway.url, PAYMENT_CURRENCY: currency });
   });
   after(async () => {
     await server.close();
@@ -716,8 +722,8 @@ describe("choices with a price and a count of their own", { skip }, () => {
   test("the product page shows the lowest price, each choice with its price, and a choice that is out of stock cannot be chosen", async () => {
     await begin(2, 10);
     const page = (await site.browser().send(`/product/${A}/`)).body;
-    assert.ok(page.includes(ui(language, "shopFromPrice").replace("{price}", formatMoney(50000, "INR", language))), "from the lowest price");
-    assert.ok(page.includes(`value="Red"`) && page.includes("₹600"), "Red shows its price");
+    assert.ok(page.includes(ui(language, "shopFromPrice").replace("{price}", formatMoney(50000, currency, language, country))), "from the lowest price");
+    assert.ok(page.includes(`value="Red"`) && page.includes(cash(600)), "Red shows its price");
     assert.ok(!/value="Red"[^>]*disabled/.test(page), "Red is in stock");
     await site.db.run("UPDATE store_choice_stock SET qty = 0");
     await refreshView(site.app);
@@ -748,7 +754,7 @@ describe("choices with a price and a count of their own", { skip }, () => {
     const setupToken = await staff.field("/admin/store-setup");
     const setupVersion = await staff.field("/admin/store-setup", "version");
     const setup = (change: Record<string, string> = {}) => ({ _csrf: setupToken, version: setupVersion, deliveryCharge: "50", freeAbove: "0", maxQuantity: "5", cod: "yes", [`price.${A}`]: "500", [`price.${B}`]: "", [`cprice.${A}.Red`]: "650", [`cprice.${A}.Green`]: "", ...change });
-    assert.equal((await staff.send("/admin/store-setup", { form: setup({ [`cprice.${A}.Red`]: "0.5" }) })).status, 400, "whole rupees");
+    assert.equal((await staff.send("/admin/store-setup", { form: setup({ [`cprice.${A}.Red`]: "0.555" }) })).status, 400, "at most two decimals");
     assert.equal((await staff.send("/admin/store-setup", { form: setup() })).status, 303);
     const { setup: saved } = await loadSetup(site.app);
     assert.deepEqual(saved.products.find((p) => p.id === A)?.choices, [{ option: "Red", price: 650, stock: null }]);
@@ -828,10 +834,10 @@ describe("discount codes on the website", { skip }, () => {
     const { browser, applied } = await cart([[A, "2"]], " welcome10 ");
     assert.equal(applied?.status, 303);
     const page = (await browser.send(`/shop/cart?lang=${language}`)).body;
-    assert.ok(page.includes("WELCOME10") && page.includes(ui(language, "shopDiscount")) && page.includes("−₹100"), page.slice(0, 200));
+    assert.ok(page.includes("WELCOME10") && page.includes(ui(language, "shopDiscount")) && page.includes(`−${cash(100)}`), page.slice(0, 200));
     assert.equal((await browser.send("/shop/coupon", { form: { remove: "yes", lang: language } })).status, 303);
     const after = (await browser.send(`/shop/cart?lang=${language}`)).body;
-    assert.ok(!after.includes("−₹100") && !after.includes("WELCOME10</strong>"));
+    assert.ok(!after.includes(`−${cash(100)}`) && !after.includes("WELCOME10</strong>"));
     const unknown = await browser.send("/shop/coupon", { form: { code: "NOPE", lang: language } });
     assert.ok(String(unknown.headers.location).includes("coupon=unknown"));
     const said = (await browser.send(String(unknown.headers.location))).body;
@@ -844,11 +850,11 @@ describe("discount codes on the website", { skip }, () => {
     assert.ok(String(off.applied?.headers.location).includes("coupon=unknown"));
     await begin();
     const exact = await cart([[A, "1"]]);
-    assert.ok((await exact.browser.send(`/shop/cart?lang=${language}`)).body.includes("−₹50"), "500 is the smallest order, and one piece of A is exactly 500");
+    assert.ok((await exact.browser.send(`/shop/cart?lang=${language}`)).body.includes(`−${cash(50)}`), "500 is the smallest order, and one piece of A is exactly 500");
     await begin([{ ...WELCOME, minOrder: 600 }]);
     const under = await cart([[A, "1"]]);
     const cartPage = (await under.browser.send(`/shop/cart?lang=${language}`)).body;
-    assert.ok(cartPage.includes(ui(language, "shopCouponMinimum").replace("{amount}", "₹600")), "the smallest order is told");
+    assert.ok(cartPage.includes(ui(language, "shopCouponMinimum").replace("{amount}", cash(600))), "the smallest order is told");
     const back = await place(under.browser);
     assert.ok(String(back.headers.location).startsWith("/shop/cart"), "checkout is not open with a code that cannot be used");
     assert.equal((await orders(site)).length, 0);
@@ -863,7 +869,7 @@ describe("discount codes on the website", { skip }, () => {
     assert.deepEqual([order.coupon, order.subtotal, order.discount, order.delivery, order.total], ["WELCOME10", 100000, 10000, 5000, 95000]);
     assert.equal(await usesOf(), 1);
     const page = (await two.browser.send(`${String(reply.headers.location)}&lang=${language}`)).body;
-    assert.ok(page.includes("WELCOME10") && page.includes("−₹100") && page.includes(money(950)));
+    assert.ok(page.includes("WELCOME10") && page.includes(`−${cash(100)}`) && page.includes(money(950)));
     // Goods of 2200 are delivered free, but with 20 percent off they are 1760, and delivery is charged.
     await begin([{ ...WELCOME, value: 20 }]);
     const big = await cart([[A, "2"], [B, "1"]]);
@@ -935,7 +941,7 @@ describe("discount codes on the website", { skip }, () => {
     assert.equal((await change(open.id, "cancel")).status, 303);
     assert.equal(await usesOf(), 1, "only the delivered order still counts");
     const page = await staff.send(`/admin/store-orders/${done.id}`);
-    assert.ok(page.body.includes("WELCOME10") && page.body.includes("₹100"), "the staff see the code and the discount");
+    assert.ok(page.body.includes("WELCOME10") && page.body.includes(cash(100)), "the staff see the code and the discount");
   });
 
   test("the owner's screen shows the codes and their use, saves them, and refuses wrong numbers", async () => {
