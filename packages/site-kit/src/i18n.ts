@@ -1,4 +1,5 @@
 import { ES } from "./i18n-es";
+import { FR } from "./i18n-fr";
 import type { LText } from "./schema";
 
 const KNOWN_NAMES: Record<string, string> = { en: "English", hi: "हिन्दी" };
@@ -1078,6 +1079,7 @@ const UI = {
     timings: "उपलब्ध",
   },
   es: ES,
+  fr: FR,
 };
 
 export type UiKey = keyof (typeof UI)["en"];

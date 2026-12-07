@@ -559,6 +559,56 @@ const usStoreReady = await deliver("Demo customer (fictional, online shop in the
     policy: E("Sample policy: replace with the shop's own delivery and returns terms.", "Política de muestra: sustituya por las condiciones de entrega y devolución de la tienda."),
   },
 });
+const F = (fr: string, en: string) => ({ fr, en });
+console.log("Online shop in France (euros with cents, French postal code, French first and English second; the default language is not English)");
+const frStoreReady = await deliver("Demo customer (fictional, online shop in France)", {
+  ...retailData,
+  businessName: "Exemple Cadeaux Lyon",
+  industryId: "gift-shop",
+  templateId: "business-modern",
+  languages: ["fr", "en"],
+  country: "FR",
+  currency: "EUR",
+  phone: "+33 4 00 00 00 00",
+  whatsapp: "",
+  address: F("10 rue de l'Exemple", "10 rue de l'Exemple"),
+  city: "Lyon",
+  region: "Rhône",
+  postalCode: "69001",
+  hours: [{ days: F("Du lundi au samedi", "Monday to Saturday"), time: "9 h – 18 h" }, { days: F("Dimanche", "Sunday"), time: F("Fermé", "Closed") }],
+  gallery: [1, 2, 3].map((n) => ({ image: `work-${n}.svg`, caption: F(`Image de démonstration ${n}`, `Demonstration artwork ${n}`) })),
+  tagline: F("Une boutique de cadeaux fictive en France", "A fictional gift shop in France"),
+  description: F(
+    "Exemple Cadeaux Lyon est une boutique fictive qui montre une boutique en ligne en France : prix en euros avec centimes, code postal à cinq chiffres et deux langues, le français d'abord.",
+    "Exemple Cadeaux Lyon is a fictional shop that shows an online store in France: prices in euros with cents, a five-digit postal code and two languages, French first.",
+  ),
+  services: [{ name: F("Emballage cadeau d'exemple", "Sample gift wrapping"), summary: F("Service d'exemple.", "Sample service.") }],
+  products: [
+    { name: F("Bougie d'exemple", "Sample candle"), category: F("Maison", "Home"), availability: "available", price: F("0,00 €", "€0.00"), summary: F("Bougie d'exemple pour la mise en page.", "Sample candle for the layout."), options: F("Petite, Grande", "Small, Large") },
+    { name: F("Tasse d'exemple", "Sample mug"), category: F("Maison", "Home"), availability: "available", price: F("0,00 €", "€0.00"), summary: F("Tasse d'exemple pour la mise en page.", "Sample mug for the layout.") },
+    { name: F("Carte d'exemple", "Sample card"), category: F("Papeterie", "Paper"), availability: "out", price: F("0,00 €", "€0.00"), summary: F("Carte d'exemple pour la mise en page.", "Sample card for the layout.") },
+  ],
+  team: [{ name: F("Propriétaire d'exemple", "Sample Owner"), role: F("Poste d'exemple", "Sample role") }],
+  highlights: [{ title: F("Point d'exemple", "Sample point"), text: F("Remplacez par un point véridique.", "Replace with a true point.") }],
+  faqs: [{ q: F("Est-ce une vraie boutique ?", "Is this a real shop?"), a: F("Non. Tout ici est un exemple.", "No. Everything here is a sample.") }],
+  store: {
+    products: [
+      { product: "Bougie d'exemple", price: 19.99, stock: 12, choices: [{ option: "Grande", price: 29.5, stock: 4 }] },
+      { product: "Tasse d'exemple", price: 14.25, stock: 30 },
+      { product: "Carte d'exemple", price: 4.5, stock: 0 },
+    ],
+    coupons: [{ code: "BIENVENUE10", kind: "percent", value: 10, minOrder: 15, maxDiscount: 10, maxUses: 100 }],
+    deliveryCharge: 4.9,
+    freeAbove: 75,
+    pickup: true,
+    cod: true,
+    online: false,
+    maxQuantity: 5,
+    deliveryTime: F("Délai de livraison d'exemple : remplacez par les mots de la boutique.", "Sample delivery time: replace with the shop's own words."),
+    policy: F("Politique d'exemple : remplacez par les conditions de livraison et de retour de la boutique.", "Sample policy: replace with the shop's own delivery and returns terms."),
+  },
+});
 if (!usStoreReady) process.exitCode = 2;
+if (!frStoreReady) process.exitCode = 2;
 if (!storeReady) process.exitCode = 2;
 if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady || !tradesReady || !creativeReady || !bookingReady || !seatsReady || !tablesReady || !roomsReady) process.exitCode = 2;

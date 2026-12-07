@@ -59,7 +59,8 @@ export class Browser {
         let text = "";
         res.setEncoding("utf8");
         res.on("data", (d) => (text += d));
-        res.on("end", () => done({ status: res.statusCode ?? 0, headers: res.headers, body: text }));
+        // The page writes an apostrophe as &#x27;; the tests compare with the plain texts of the language (French has many).
+        res.on("end", () => done({ status: res.statusCode ?? 0, headers: res.headers, body: text.replace(/&#x27;/g, "'") }));
       });
       req.on("error", fail);
       req.end(body);

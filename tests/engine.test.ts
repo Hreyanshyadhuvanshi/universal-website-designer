@@ -295,8 +295,8 @@ describe("imports and scans", () => {
     expect(LOCALE_NAMES.es).toBe("Español");
     expect(LOCALE_NAMES.ar).toBeTruthy();
     expect(hasInterface("hi")).toBe(true);
-    expect(hasInterface("fr")).toBe(false);
-    expect(ui("fr", "menu")).toBe(ui("en", "menu"));
+    expect(hasInterface("de")).toBe(false);
+    expect(ui("de", "menu")).toBe(ui("en", "menu"));
     expect(directionOf("ar")).toBe("rtl");
     expect(directionOf("es")).toBe("ltr");
     expect(sentenceEnd("hi")).toBe("।");
@@ -309,20 +309,32 @@ describe("imports and scans", () => {
     expect(toText("Hello // Namaste")).toEqual({ en: "Hello", hi: "Namaste" });
   });
 
-  it("has Spanish buttons and messages for every English one, with the same {placeholders}", () => {
-    expect(hasInterface("es")).toBe(true);
-    expect(interfaceKeys("es").sort()).toEqual(interfaceKeys("en").sort());
-    expect(ui("es", "menu")).toBe("Menú");
+  it.each([
+    ["es", "Menú"],
+    ["fr", "Menu"],
+  ])("has %s buttons and messages for every English one, with the same {placeholders}", (code, menu) => {
+    expect(hasInterface(code)).toBe(true);
+    expect(interfaceKeys(code).sort()).toEqual(interfaceKeys("en").sort());
+    expect(ui(code, "menu")).toBe(menu);
     for (const key of interfaceKeys("en") as Parameters<typeof ui>[1][]) {
-      expect(ui("es", key).trim(), key).not.toBe("");
-      expect(ui("es", key).match(/\{\w+\}/g) ?? [], key).toEqual(ui("en", key).match(/\{\w+\}/g) ?? []);
+      expect(ui(code, key).trim(), key).not.toBe("");
+      expect(ui(code, key).match(/\{\w+\}/g) ?? [], key).toEqual(ui("en", key).match(/\{\w+\}/g) ?? []);
     }
+  });
+
+  it("writes French with a no-break space before ? ! : ;", () => {
+    for (const key of interfaceKeys("fr") as Parameters<typeof ui>[1][]) expect(ui("fr", key), key).not.toMatch(/ [?!:;]/);
+    for (const text of Object.values(PHRASES.fr as Record<string, string>)) expect(text).not.toMatch(/ [?!:;]/);
+  });
+
+  it("has a Spanish and a French phrase for every ready-made English phrase", () => {
+    expect(Object.keys(PHRASES.fr as object).sort()).toEqual(Object.keys(PHRASES.es as object).sort());
   });
 
   it("fills Spanish into template texts from ready-made phrases and leaves the rest alone", () => {
     const page = { title: { en: "Contact us", hi: "संपर्क करें" }, note: { en: "A sentence nobody translated" }, plain: "Contact us", list: [{ en: "Home" }] };
     const filled = fillPhrases(page, ["en", "es"]);
-    expect(filled.title).toEqual({ en: "Contact us", hi: "संपर्क करें", es: PHRASES.es["Contact us"] });
+    expect(filled.title).toEqual({ en: "Contact us", hi: "संपर्क करें", es: PHRASES.es?.["Contact us"] });
     expect(filled.note).toEqual({ en: "A sentence nobody translated" });
     expect(filled.plain).toBe("Contact us");
     expect(filled.list[0]).toEqual({ en: "Home", es: "Inicio" });

@@ -24,6 +24,11 @@ const language: string = siteConfig().locales.default;
 const { currency, country } = siteConfig().business;
 /** Money as this website writes it; the tests run on websites of any country */
 const cash = (amount: number) => formatPrice(amount, currency, language, country);
+/** The "store outside India" tests read prices as English writes them */
+const abroadLang = siteConfig().locales.list.includes("en") ? "en" : "";
+const say = (key: Parameters<typeof ui>[1]): string => ui(language, key);
+/** Staff screens write money in English */
+const staffCash = (amount: number) => formatPrice(amount, currency, "en", country);
 const postalSample = ["560001", "94105", "12345", "SW1A 1AA", "K1A 0B1", "10115"].find((code) => postalOk(country, code)) ?? "";
 const catalogue = siteConfig().content.products as { id: string; name: unknown; options?: unknown; code?: string }[];
 const skip = hasModule("online-store") ? (catalogue.length >= 2 ? false : "the catalogue has fewer than two products") : "this website has no online store";
@@ -146,14 +151,14 @@ describe("ordering on the website", { skip }, () => {
 
   test("the cart is kept by a private cookie and shows the shop's price, never the visitor's", async () => {
     const browser = site.browser();
-    assert.ok((await browser.send(`/shop/cart?lang=${language}`)).body.includes(ui(language, "shopEmpty")));
+    assert.ok((await browser.send(`/shop/cart?lang=${language}`)).body.includes(say("shopEmpty")));
     const reply = await add(browser, A, "2", { price: "1", total: "1" });
     assert.equal(reply.status, 303);
     assert.ok(String(reply.headers["set-cookie"]).includes("HttpOnly"));
     const cart = await browser.send(`/shop/cart?lang=${language}`);
     assert.ok(cart.body.includes(money(500)) && cart.body.includes(money(1000)), "the price of one and of two");
-    assert.ok(cart.body.includes(`name="q0"`) && cart.body.includes(ui(language, "shopProceed")));
-    assert.ok((await site.browser().send(`/shop/cart?lang=${language}`)).body.includes(ui(language, "shopEmpty")), "another visitor has another cart");
+    assert.ok(cart.body.includes(`name="q0"`) && cart.body.includes(say("shopProceed")));
+    assert.ok((await site.browser().send(`/shop/cart?lang=${language}`)).body.includes(say("shopEmpty")), "another visitor has another cart");
     const [stored] = await site.db.all<{ digest: string }>("SELECT digest FROM store_carts");
     assert.ok(!String(reply.headers["set-cookie"]).includes(stored?.digest ?? "x"), "only a fingerprint of the cookie is stored");
   });
@@ -200,7 +205,7 @@ describe("ordering on the website", { skip }, () => {
     assert.ok(!JSON.stringify(order).includes(key), "the address itself is not stored");
     const mine = await browser.send(`/shop/order?key=${key}&lang=${language}`);
     assert.equal(mine.status, 200);
-    assert.ok(mine.body.includes(ui(language, "shopTitleNew")) && mine.body.includes("Test Buyer") && mine.body.includes(money(1050)) && mine.body.includes("12 Test Street"));
+    assert.ok(mine.body.includes(say("shopTitleNew")) && mine.body.includes("Test Buyer") && mine.body.includes(money(1050)) && mine.body.includes("12 Test Street"));
     assert.ok(mine.body.includes("Test policy"), "the shop's own words about returns");
     assert.ok(!mine.body.includes("Ring the bell"), "the note is for staff");
     assert.equal((await site.browser().send("/shop/order?key=wrong")).status, 404);
@@ -238,7 +243,7 @@ describe("ordering on the website", { skip }, () => {
     await reset(site, {}, { [A]: 2 });
     const browser = await buyer([[A, "3"]]);
     const cart = await browser.send(`/shop/cart?lang=${language}`);
-    assert.ok(cart.body.includes(ui(language, "shopNotEnough")) && !cart.body.includes(ui(language, "shopProceed")));
+    assert.ok(cart.body.includes(say("shopNotEnough")) && !cart.body.includes(say("shopProceed")));
     assert.equal((await checkout(browser)).status, 303);
     assert.equal((await orders(site)).length, 0);
     assert.equal(await stockOf(site, A), 2, "nothing was taken");
@@ -314,16 +319,16 @@ describe("ordering on the website", { skip }, () => {
     const open = await site.browser().send(`/product/${A}/`);
     assert.equal(open.status, 200);
     assert.ok(open.body.includes(money(500)) && open.body.includes("shop/add"), "the shop's price and the add form are there");
-    assert.ok(open.body.includes(ui(language, "shopAdd")));
+    assert.ok(open.body.includes(say("shopAdd")));
     await ordered({}, [[A, "2"]]);
     const sold = await site.browser().send(`/product/${A}/`);
-    assert.ok(sold.body.includes(ui(language, "wareOut")) && !sold.body.includes(ui(language, "shopAdd")), "sold out");
+    assert.ok(sold.body.includes(say("wareOut")) && !sold.body.includes(say("shopAdd")), "sold out");
     const staff = await site.signedIn("manager");
     const token = await staff.field("/admin/store-stock");
     const version = await staff.field("/admin/store-stock", "version");
     assert.equal((await staff.send("/admin/store-stock", { form: { _csrf: token, version, [`s.${A}`]: "5", [`s.${B}`]: "" } })).status, 303);
     assert.equal(await stockOf(site, A), 5);
-    assert.ok((await site.browser().send(`/product/${A}/`)).body.includes(ui(language, "shopAdd")), "back in stock");
+    assert.ok((await site.browser().send(`/product/${A}/`)).body.includes(say("shopAdd")), "back in stock");
   });
 });
 
@@ -351,7 +356,7 @@ describe("staff and the owner", { skip }, () => {
     assert.ok(list.body.includes(`/admin/store-orders/${id}`) && list.body.includes("Test Buyer"));
     for (const view of ["waiting", "shipped", "done", "cancelled", "all"]) assert.equal((await staff.send(`/admin/store-orders?view=${view}`)).status, 200, view);
     const detail = await staff.send(`/admin/store-orders/${id}`);
-    assert.ok(detail.body.includes("12 Test Street") && detail.body.includes(money(1050)));
+    assert.ok(detail.body.includes("12 Test Street") && detail.body.includes(staffCash(1050)));
     const act = (form: Record<string, string>) => staff.send(`/admin/store-orders/${id}/status`, { form: { _csrf: token, ...form } });
     assert.equal((await act({ action: "pack" })).status, 303);
     assert.equal((await act({ action: "pack" })).status, 409, "already packed");
@@ -359,7 +364,7 @@ describe("staff and the owner", { skip }, () => {
     const sent = (await orders(site))[0];
     assert.deepEqual([sent?.status, sent?.courier, sent?.tracking], ["shipped", "Test Couriers", "TC123"]);
     const mine = await browser.send(`/shop/order?key=${key}&lang=${language}`);
-    assert.ok(mine.body.includes(ui(language, "shopTitleShipped")) && mine.body.includes("TC123"));
+    assert.ok(mine.body.includes(say("shopTitleShipped")) && mine.body.includes("TC123"));
     assert.equal((await act({ action: "cancel" })).status, 409, "a sent order is not cancelled, it is returned");
     assert.equal((await act({ action: "deliver" })).status, 303);
     assert.equal((await orders(site))[0]?.status, "delivered");
@@ -430,7 +435,7 @@ describe("staff and the owner", { skip }, () => {
     const page = await site.browser().send(`/product/${A}/`);
     assert.ok(page.body.includes(money(650)), "the new price is on the product page");
     const hidden = await site.browser().send(`/product/${B}/`);
-    assert.ok(!hidden.body.includes(ui(language, "shopAdd")), "a product with no price is not sold online");
+    assert.ok(!hidden.body.includes(say("shopAdd")), "a product with no price is not sold online");
     const { id } = await place();
     assert.equal((await orders(site)).find((o) => o.id === id)?.total, 2 * 65000 + 8000);
     const reset = await owner.send("/admin/store-setup/reset", { form: { _csrf: token, confirm: "yes" } });
@@ -482,7 +487,7 @@ describe("paying for an order online", { skip: skip || (paying ? false : "this w
     assert.deepEqual([holding.status, holding.pay, holding.hold_until], ["awaiting", "due", NOW + 35 * MINUTE]);
     assert.equal(await stockOf(server, A), 1, "two of three pieces are kept");
     const mine = await server.browser().send(`/shop/order?key=${key}&lang=${language}`);
-    assert.ok(mine.body.includes(`href="https://rzp.example/${link.id}"`) && mine.body.includes(money(1050)) && mine.body.includes(ui(language, "shopTitleDue")));
+    assert.ok(mine.body.includes(`href="https://rzp.example/${link.id}"`) && mine.body.includes(money(1050)) && mine.body.includes(say("shopTitleDue")));
     const other = server.browser();
     await other.send("/shop/add", { form: { product: A, quantity: "2", option: choiceOf(first as never), lang: language } });
     assert.ok(String((await other.send("/shop/checkout", { form: { ...valid, method: "online", phone: "+91 00000 00002" } })).headers.location).startsWith("/shop/cart"), "only one piece is left");
@@ -498,7 +503,7 @@ describe("paying for an order online", { skip: skip || (paying ? false : "this w
     assert.deepEqual([kept.status, kept.pay, kept.hold_until], ["new", "paid", 0]);
     assert.notEqual(keyOf(returned.headers.location), key, "a new private address, made now");
     const page = await server.browser().send(`/shop/order?key=${keyOf(returned.headers.location)}&lang=${language}`);
-    assert.ok(page.body.includes(ui(language, "shopPaidOnline")) && !page.body.includes("rzp.example"));
+    assert.ok(page.body.includes(say("shopPaidOnline")) && !page.body.includes("rzp.example"));
     assert.equal(await stockOf(server, A), 1);
   });
 
@@ -722,18 +727,18 @@ describe("choices with a price and a count of their own", { skip }, () => {
   test("the product page shows the lowest price, each choice with its price, and a choice that is out of stock cannot be chosen", async () => {
     await begin(2, 10);
     const page = (await site.browser().send(`/product/${A}/`)).body;
-    assert.ok(page.includes(ui(language, "shopFromPrice").replace("{price}", formatMoney(50000, currency, language, country))), "from the lowest price");
+    assert.ok(page.includes(say("shopFromPrice").replace("{price}", formatMoney(50000, currency, language, country))), "from the lowest price");
     assert.ok(page.includes(`value="Red"`) && page.includes(cash(600)), "Red shows its price");
     assert.ok(!/value="Red"[^>]*disabled/.test(page), "Red is in stock");
     await site.db.run("UPDATE store_choice_stock SET qty = 0");
     await refreshView(site.app);
     const some = (await site.browser().send(`/product/${A}/`)).body;
     assert.ok(/value="Red"[^>]*disabled/.test(some), "Red is out");
-    assert.ok(!/value="Blue"[^>]*disabled/.test(some) && some.includes(ui(language, "shopAdd")), "the others can still be bought");
+    assert.ok(!/value="Blue"[^>]*disabled/.test(some) && some.includes(say("shopAdd")), "the others can still be bought");
     await site.db.run("UPDATE store_stock SET qty = 0");
     await refreshView(site.app);
     const none = (await site.browser().send(`/product/${A}/`)).body;
-    assert.ok(none.includes(ui(language, "wareOut")) && !none.includes(ui(language, "shopAdd")), "every choice is out, so the product is");
+    assert.ok(none.includes(say("wareOut")) && !none.includes(say("shopAdd")), "every choice is out, so the product is");
   });
 
   test("the stock screen counts each choice, and the setup screen prices each choice", async () => {
@@ -834,14 +839,14 @@ describe("discount codes on the website", { skip }, () => {
     const { browser, applied } = await cart([[A, "2"]], " welcome10 ");
     assert.equal(applied?.status, 303);
     const page = (await browser.send(`/shop/cart?lang=${language}`)).body;
-    assert.ok(page.includes("WELCOME10") && page.includes(ui(language, "shopDiscount")) && page.includes(`−${cash(100)}`), page.slice(0, 200));
+    assert.ok(page.includes("WELCOME10") && page.includes(say("shopDiscount")) && page.includes(`−${cash(100)}`), page.slice(0, 200));
     assert.equal((await browser.send("/shop/coupon", { form: { remove: "yes", lang: language } })).status, 303);
     const after = (await browser.send(`/shop/cart?lang=${language}`)).body;
     assert.ok(!after.includes(`−${cash(100)}`) && !after.includes("WELCOME10</strong>"));
     const unknown = await browser.send("/shop/coupon", { form: { code: "NOPE", lang: language } });
     assert.ok(String(unknown.headers.location).includes("coupon=unknown"));
     const said = (await browser.send(String(unknown.headers.location))).body;
-    assert.ok(said.includes(ui(language, "shopCouponUnknown")));
+    assert.ok(said.includes(say("shopCouponUnknown")));
   });
 
   test("a switched-off code looks like one that does not exist, and a cart under the smallest order says so", async () => {
@@ -854,7 +859,7 @@ describe("discount codes on the website", { skip }, () => {
     await begin([{ ...WELCOME, minOrder: 600 }]);
     const under = await cart([[A, "1"]]);
     const cartPage = (await under.browser.send(`/shop/cart?lang=${language}`)).body;
-    assert.ok(cartPage.includes(ui(language, "shopCouponMinimum").replace("{amount}", cash(600))), "the smallest order is told");
+    assert.ok(cartPage.includes(say("shopCouponMinimum").replace("{amount}", cash(600))), "the smallest order is told");
     const back = await place(under.browser);
     assert.ok(String(back.headers.location).startsWith("/shop/cart"), "checkout is not open with a code that cannot be used");
     assert.equal((await orders(site)).length, 0);
@@ -941,7 +946,7 @@ describe("discount codes on the website", { skip }, () => {
     assert.equal((await change(open.id, "cancel")).status, 303);
     assert.equal(await usesOf(), 1, "only the delivered order still counts");
     const page = await staff.send(`/admin/store-orders/${done.id}`);
-    assert.ok(page.body.includes("WELCOME10") && page.body.includes(cash(100)), "the staff see the code and the discount");
+    assert.ok(page.body.includes("WELCOME10") && page.body.includes(staffCash(100)), "the staff see the code and the discount");
   });
 
   test("the owner's screen shows the codes and their use, saves them, and refuses wrong numbers", async () => {
@@ -978,7 +983,7 @@ describe("discount codes on the website", { skip }, () => {
   });
 });
 
-describe("a store outside India", { skip }, () => {
+describe("a store outside India", { skip: skip || (abroadLang ? false : "the website has no English version") }, () => {
   let site: TestServer;
   // The same shop, sold in the United States in dollars.
   const abroad = (shown: SiteConfig): SiteConfig => ({ ...shown, business: { ...shown.business, country: "US", currency: "USD" } });
@@ -993,15 +998,15 @@ describe("a store outside India", { skip }, () => {
   });
   const buy = async (quantity = "2", typed = "") => {
     const browser = site.browser();
-    assert.equal((await browser.send("/shop/add", { form: { product: A, quantity, option: choiceOf(first), lang: language } })).status, 303);
-    if (typed) await browser.send("/shop/coupon", { form: { code: typed, lang: language } });
+    assert.equal((await browser.send("/shop/add", { form: { product: A, quantity, option: choiceOf(first), lang: abroadLang } })).status, 303);
+    if (typed) await browser.send("/shop/coupon", { form: { code: typed, lang: abroadLang } });
     return browser;
   };
 
   test("prices have cents, are shown in dollars, and the order keeps them exactly", async () => {
     await reset(site, { products: [{ id: A, price: 19.99 }, { id: B, price: 1200 }], deliveryCharge: 4.5, freeAbove: 0 });
     const browser = await buy("3");
-    const cart = (await browser.send(`/shop/cart?lang=${language}`)).body;
+    const cart = (await browser.send(`/shop/cart?lang=${abroadLang}`)).body;
     assert.ok(cart.includes("$19.99") && cart.includes("$59.97") && cart.includes("$4.50"), "dollars and cents");
     assert.ok(!cart.includes("₹"), "no rupee sign anywhere");
     const reply = await browser.send("/shop/checkout", { form: { ...valid, pincode: "94105" } });
@@ -1013,20 +1018,20 @@ describe("a store outside India", { skip }, () => {
   test("the address asks for the postal code of the country, not a six digit PIN", async () => {
     await reset(site, { products: [{ id: A, price: 19.99 }] });
     const browser = await buy("1");
-    const page = (await browser.send(`/shop/checkout?lang=${language}`)).body;
-    assert.ok(page.includes(ui(language, "shopPostal")) && !page.includes(ui(language, "shopPincode")), "a postal code, not a PIN code");
+    const page = (await browser.send(`/shop/checkout?lang=${abroadLang}`)).body;
+    assert.ok(page.includes(ui(abroadLang, "shopPostal")) && !page.includes(ui(abroadLang, "shopPincode")), "a postal code, not a PIN code");
     for (const pincode of ["560001", "ABC", ""]) {
-      const refused = await browser.send("/shop/checkout", { form: { ...valid, pincode } });
+      const refused = await browser.send("/shop/checkout", { form: { ...valid, pincode, lang: abroadLang } });
       assert.equal(refused.status, 400, `"${pincode}" is not a United States ZIP code`);
-      assert.ok(refused.body.includes(ui(language, "shopErrPostal")));
+      assert.ok(refused.body.includes(ui(abroadLang, "shopErrPostal")));
     }
-    assert.equal((await browser.send("/shop/checkout", { form: { ...valid, pincode: "94105-1234" } })).status, 303);
+    assert.equal((await browser.send("/shop/checkout", { form: { ...valid, pincode: "94105-1234", lang: abroadLang } })).status, 303);
   });
 
   test("a discount in dollars keeps its cents, and a percent is rounded down to a cent", async () => {
     await reset(site, { products: [{ id: A, price: 19.99 }], coupons: [{ code: "SAVE", kind: "amount", value: 2.5, oncePerPhone: false }, { code: "TEN", kind: "percent", value: 10, oncePerPhone: false }] });
     const flat = await buy("2", "SAVE");
-    assert.ok((await flat.send(`/shop/cart?lang=${language}`)).body.includes("−$2.50"));
+    assert.ok((await flat.send(`/shop/cart?lang=${abroadLang}`)).body.includes("−$2.50"));
     assert.equal((await flat.send("/shop/checkout", { form: { ...valid, pincode: "94105" } })).status, 303);
     const percent = await buy("3", "TEN");
     assert.equal((await percent.send("/shop/checkout", { form: { ...valid, pincode: "94105", phone: "+1 415 555 0102" } })).status, 303);
@@ -1050,7 +1055,7 @@ describe("a store outside India", { skip }, () => {
 
   test("online payment is offered only in the currency of the payment account", async () => {
     await reset(site, { online: true, cod: true });
-    const page = (await (await buy("1")).send(`/shop/checkout?lang=${language}`)).body;
+    const page = (await (await buy("1")).send(`/shop/checkout?lang=${abroadLang}`)).body;
     assert.ok(!/value="online"/.test(page), "no payment account here, so nothing online");
   });
 });
