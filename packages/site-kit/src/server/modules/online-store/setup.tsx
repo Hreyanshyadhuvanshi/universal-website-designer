@@ -4,14 +4,14 @@
  * Saved in the database; content/site.json is not rewritten. Pieces in stock have their own screen.
  */
 import { LOCALE_NAMES, pick } from "../../../i18n";
-import { type LText, MAX_STORE_PRODUCTS, type SiteConfig, type Store, storeSchema } from "../../../schema";
+import { type Coupon, type LText, MAX_COUPONS, MAX_STORE_PRODUCTS, type SiteConfig, type Store, storeSchema } from "../../../schema";
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { payerOf, type Route } from "../../contract";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { noControls } from "../../security";
 import { adminPage, Csrf, Notice } from "../../views";
-import { choicesOf, fingerprint, forgetSetup, loadSetup, refreshView, saveSetup } from "./store";
+import { choicesOf, couponUses, fingerprint, forgetSetup, loadSetup, refreshView, saveSetup } from "./store";
 
 const PERMISSION = "shop.setup";
 const FORM_LIMIT = 256 * 1024;
@@ -42,7 +42,60 @@ function valuesOf(setup: Store, site: SiteConfig): Values {
     values.set(`price.${p.id}`, String(p.price));
     for (const c of p.choices) if (c.price !== null) values.set(`cprice.${p.id}.${c.option}`, String(c.price));
   }
+  setup.coupons.forEach((c, i) => {
+    values.set(`coupon.${i}.code`, c.code);
+    values.set(`coupon.${i}.kind`, c.kind);
+    values.set(`coupon.${i}.value`, String(c.value));
+    values.set(`coupon.${i}.minOrder`, c.minOrder ? String(c.minOrder) : "");
+    values.set(`coupon.${i}.maxDiscount`, c.maxDiscount ? String(c.maxDiscount) : "");
+    values.set(`coupon.${i}.from`, c.from);
+    values.set(`coupon.${i}.to`, c.to);
+    values.set(`coupon.${i}.maxUses`, c.maxUses ? String(c.maxUses) : "");
+    if (c.oncePerPhone) values.set(`coupon.${i}.oncePerPhone`, "yes");
+    if (c.active) values.set(`coupon.${i}.active`, "yes");
+  });
   return values;
+}
+
+/** Rows shown for discount codes: those saved, plus empty ones to add new codes (a row without a code is ignored). */
+const couponRows = (values: Values) => {
+  let last = -1;
+  for (const key of values.keys()) {
+    const m = /^coupon\.(\d+)\.code$/.exec(key);
+    if (m) last = Math.max(last, Number(m[1]));
+  }
+  return Math.min(MAX_COUPONS, last + 1 + 3);
+};
+
+const WHOLE = (text: string, least: number, most: number) => /^\d{1,8}$/.test(text) && Number(text) >= least && Number(text) <= most;
+
+function readCoupons(values: Values, errors: string[]): Coupon[] {
+  const rows: unknown[] = [];
+  for (let i = 0; i < MAX_COUPONS; i++) {
+    const code = clean(values.get(`coupon.${i}.code`));
+    if (!code || values.get(`coupon.${i}.remove`) === "yes") continue;
+    const field = (name: string) => clean(values.get(`coupon.${i}.${name}`));
+    const whole = (name: string, label: string, least: number, most: number) => {
+      const text = field(name);
+      if (!text) return least === 0 ? 0 : Number.NaN;
+      if (WHOLE(text, least, most)) return Number(text);
+      errors.push(`${code.toUpperCase()}: ${label} is a whole number from ${least} to ${most}`);
+      return 0;
+    };
+    rows.push({
+      code,
+      kind: field("kind"),
+      value: whole("value", "the discount", 1, 10_000_000),
+      minOrder: whole("minOrder", "the smallest order", 0, 10_000_000),
+      maxDiscount: whole("maxDiscount", "the most it takes off", 0, 10_000_000),
+      from: field("from"),
+      to: field("to"),
+      maxUses: whole("maxUses", "the number of orders", 0, 1_000_000),
+      oncePerPhone: values.get(`coupon.${i}.oncePerPhone`) === "yes",
+      active: values.get(`coupon.${i}.active`) === "yes",
+    });
+  }
+  return rows as Coupon[];
 }
 
 /** Words in every language of the website; the stored shape is kept when nothing changed. */
@@ -105,6 +158,7 @@ function read(values: Values, current: Store, site: SiteConfig, paying: boolean)
     online: flag("online"),
     policy: text(localised(values, "policy", current.policy, site), 2000, "The delivery and returns text"),
     deliveryTime: text(localised(values, "time", current.deliveryTime, site), 200, "The delivery time"),
+    coupons: readCoupons(values, errors),
   });
   if (!result.success) {
     for (const issue of result.error.issues) {
@@ -113,6 +167,7 @@ function read(values: Values, current: Store, site: SiteConfig, paying: boolean)
       if (rule) errors.push(`${rule[1]}: a whole number from ${rule[2]} to ${rule[3]}`);
       else if (part === "holdMinutes") errors.push("The time an order is kept while paying: a whole number from 15 to 60");
       else if (part === "products") errors.push("A product price is wrong");
+      else if (part === "coupons") errors.push(issue.path.length > 2 ? `Discount code ${Number(issue.path[1]) + 1}: ${issue.path[2] === "code" ? "a code is 3 to 20 letters, digits or dashes" : `${String(issue.path[2])} is not valid`}` : issue.message);
       else errors.push(issue.message.replace(/^./, (first) => first.toUpperCase()));
     }
   }
@@ -126,6 +181,9 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
   const values = options.values ?? valuesOf(setup, site);
   const locales = site.locales.list;
   const paying = !!payerOf(app.modules);
+  const rows = couponRows(values);
+  const used = new Map<string, number>();
+  for (const c of setup.coupons) used.set(c.code, await couponUses(app, c.code));
   const named = (label: string, locale: string) => (locales.length > 1 ? `${label} (${LOCALE_NAMES[locale] ?? locale})` : label);
   return adminPage(app, request, {
     title: "Store setup",
@@ -217,6 +275,60 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
                 </tbody>
               </table>
             </div>
+          </fieldset>
+          <fieldset>
+            <legend>Discount codes</legend>
+            <p className="hint">A customer types a code in the cart. It takes money off the goods, not off delivery, and never the whole bill. Percent is from 1 to 90. Leave a number box empty for no limit. To remove a code, tick Remove this code. Only offer discounts you really give.</p>
+            {Array.from({ length: rows }, (_, i) => {
+              const at = `coupon.${i}.`;
+              const code = values.get(`${at}code`) ?? "";
+              const fresh = !code;
+              const number = (name: string, label: string, min: number, max: number) => (
+                <label>
+                  {label}
+                  <input type="number" name={`${at}${name}`} min={min} max={max} defaultValue={values.get(`${at}${name}`) ?? ""} />
+                </label>
+              );
+              return (
+                <div className="codes" key={at}>
+                  <strong>{code ? `${code} — used ${used.get(code.toUpperCase()) ?? 0} time(s)` : `New code ${i + 1} (leave the code empty to skip)`}</strong>
+                  <label>
+                    Code
+                    <input name={`${at}code`} maxLength={20} defaultValue={code} autoCapitalize="characters" />
+                  </label>
+                  <label>
+                    Type
+                    <select name={`${at}kind`} defaultValue={values.get(`${at}kind`) || "percent"}>
+                      <option value="percent">Percent off the goods</option>
+                      <option value="amount">Rupees off the goods</option>
+                    </select>
+                  </label>
+                  {number("value", "Discount (percent or rupees)", 1, 10_000_000)}
+                  {number("minOrder", "Smallest order, rupees", 0, 10_000_000)}
+                  {number("maxDiscount", "Most a percent takes off, rupees", 0, 10_000_000)}
+                  {number("maxUses", "Orders allowed in all", 0, 1_000_000)}
+                  <label>
+                    First day
+                    <input type="date" name={`${at}from`} defaultValue={values.get(`${at}from`) ?? ""} />
+                  </label>
+                  <label>
+                    Last day
+                    <input type="date" name={`${at}to`} defaultValue={values.get(`${at}to`) ?? ""} />
+                  </label>
+                  <label className="check">
+                    <input type="checkbox" name={`${at}oncePerPhone`} value="yes" defaultChecked={fresh ? true : values.get(`${at}oncePerPhone`) === "yes"} /> One order for each phone number
+                  </label>
+                  <label className="check">
+                    <input type="checkbox" name={`${at}active`} value="yes" defaultChecked={fresh ? true : values.get(`${at}active`) === "yes"} /> On
+                  </label>
+                  {fresh ? null : (
+                    <label className="check">
+                      <input type="checkbox" name={`${at}remove`} value="yes" /> Remove this code
+                    </label>
+                  )}
+                </div>
+              );
+            })}
           </fieldset>
           <p className="hint">Enter only real prices and real promises. Pieces in stock are set under Stock.</p>
           <button type="submit">Save</button>

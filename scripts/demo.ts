@@ -498,6 +498,8 @@ const storeReady = await deliver("Demo customer (fictional, online shop)", {
       { product: "Sample cotton saree", price: 250, stock: 20 },
       { product: "Sample printed saree", price: 300, stock: 0 },
     ],
+    // A sample code: ten percent off orders of 500 rupees or more, up to 200 rupees, one order per phone.
+    coupons: [{ code: "WELCOME10", kind: "percent", value: 10, minOrder: 500, maxDiscount: 200, maxUses: 100 }],
     deliveryCharge: 50,
     freeAbove: 1000,
     pickup: true,

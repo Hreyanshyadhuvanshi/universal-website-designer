@@ -320,12 +320,20 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
         await inspect("shop-product");
         await submit('.shopbox form[action$="/shop/add"] button[type="submit"]');
         await page.waitForURL(/\/shop\/cart/);
+        // A discount code, when the store has one, is tried in the cart.
+        const code = site.store?.coupons.find((c) => c.active);
+        if (code) {
+          await page.fill('form[action$="/shop/coupon"] [name="code"]', code.code);
+          await submit('form[action$="/shop/coupon"] button[type="submit"]');
+          await page.waitForURL(/\/shop\/cart/);
+        }
         await inspect("shop-cart");
         await submit('form[action$="/shop/checkout"][method="get"] button[type="submit"]');
         await page.waitForURL(/\/shop\/checkout/);
         await inspect("shop-checkout");
         await page.fill(`${form} [name="name"]`, "   ");
-        await page.fill(`${form} [name="phone"]`, "+91 00000 00000");
+        // A code that allows one order per phone must see a different phone on each device.
+        await page.fill(`${form} [name="phone"]`, `+91 00000 0000${device === "mobile" ? 1 : 0}`);
         await page.fill(`${form} [name="address"]`, "12 Verification Street");
         await page.fill(`${form} [name="city"]`, "Verification town");
         await page.fill(`${form} [name="pincode"]`, "560001");

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-07: Online store, stage 3: discount codes
+
+- The owner can give **discount codes** under Store setup: a percent (1 to 90) or whole rupees off the goods, with a smallest order, a limit on what a percent takes off, a first and last day, a number of orders allowed in all, and one order for each phone number; each code can be switched off or removed, and the screen shows how many times it was used. At most 50 codes. `input.json` takes `coupons`.
+- The visitor types a code in the cart (`POST /shop/coupon`, 30 tries an hour for each address). The cart, checkout, order page, staff order page and the order messages show the discount. Delivery is free or charged by the goods after the discount; the customer always pays at least one rupee. A code that is switched off looks like one that does not exist.
+- A use is counted when the order takes its pieces, by one statement that succeeds only while uses are left, so simultaneous buyers cannot pass the limit; it is given back (with the phone number) by the same statement that gives the pieces back, so exactly once, and counted again when a late payment revives an order. The online payment asks for the discounted total.
+- Migration `0003_coupons.sql` (tables `store_coupon_use`, `store_coupon_phone`; columns `store_carts.coupon`, `store_orders.coupon`, `store_orders.discount`). Staff setup shows each code as a labelled card (works at phone width).
+- The demo CLIENT-0018 has the sample code WELCOME10; the quality check tries a code in the cart when the store has one. The dashboard wizard does not take codes yet. Real Razorpay, email and WhatsApp stay NOT TESTED. See KNOWN_ISSUES 1z.
+
 ## Unreleased — 2026-12-06: Online store, stage 2: choices with their own price and count
 
 - A size or a colour (a product's `options`) can now have **its own price** and **its own count** in the store. A choice with a count is taken from it; the others share the product's count. Orders record which count their pieces came from (`store_order_lines.source`), so they go back to the same one when cancelled, released or returned. New tables `store_choice_stock` and `store_choice_seen` (migration `0002_choices.sql`; orders placed before keep the old meaning).

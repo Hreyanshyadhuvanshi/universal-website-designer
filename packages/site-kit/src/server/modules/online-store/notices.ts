@@ -70,13 +70,14 @@ async function compose(app: AppContext, kind: string, ref: number, channel: "ema
   const number = String(row.id);
 
   if (!forVisitor) {
-    const text = [known.label, "", `Order: ${number}`, `Name: ${row.name}`, `Phone: ${row.phone}`, ...items, `Total: ${money(row.total)}`, `How: ${row.method === "online" ? "paid online" : row.method === "cod" ? "pay on delivery" : "collect at the shop"}`];
+    const text = [known.label, "", `Order: ${number}`, `Name: ${row.name}`, `Phone: ${row.phone}`, ...items, ...(row.discount ? [`Discount (${row.coupon}): −${money(row.discount)}`] : []), `Total: ${money(row.total)}`, `How: ${row.method === "online" ? "paid online" : row.method === "cod" ? "pay on delivery" : "collect at the shop"}`];
     if (origin) text.push("", `${origin}${about.path}`);
     return { email: "", phone: "", locale, subject: `${known.label}: ${number}`, text: text.join("\n"), values: [number, row.name, row.phone, `${items.length} items, ${money(row.total)}`], about };
   }
 
   const words = WORDS[kind] as (typeof WORDS)[string];
   const body = [ui(locale, words.text), "", `${ui(locale, "shopOrderNo")}: ${number}`, ...items];
+  if (row.discount) body.push(`${ui(locale, "shopDiscount")} (${row.coupon}): −${money(row.discount)}`);
   body.push(`${ui(locale, "shopDelivery")}: ${row.delivery ? money(row.delivery) : ui(locale, "shopFree")}`, `${ui(locale, "shopTotal")}: ${money(row.total)}`);
   const trace = [row.courier && `${ui(locale, "shopCourier")}: ${row.courier}`, row.tracking && `${ui(locale, "shopTracking")}: ${row.tracking}`].filter(Boolean).join(" ");
   if (kind === "shipped" && trace) body.push(trace);

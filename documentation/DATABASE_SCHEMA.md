@@ -397,7 +397,7 @@ store_stock: product_id (primary key), qty (never below 0), updated_at. A produc
 store_choice_stock: product_id, option (the choice as the first language names it), qty (never below 0), updated_at; primary key (product_id, option). A choice with a row here has a count of its own; a choice without one shares the product's count in `store_stock`. store_choice_seen: choices whose first count was already taken from the delivered file.
 
 ### store_carts, store_cart_lines
-store_carts: id, created_at, updated_at, digest (SHA-256 of the private cookie, unique). store_cart_lines: cart_id, product_id, option (the visitor's choice or empty), qty at least 1; primary key (cart_id, product_id, option); removed with the cart. Carts untouched for 30 days are deleted. No prices are stored in a cart.
+store_carts: id, created_at, updated_at, digest (SHA-256 of the private cookie, unique), coupon (the discount code the cart holds, or empty). store_cart_lines: cart_id, product_id, option (the visitor's choice or empty), qty at least 1; primary key (cart_id, product_id, option); removed with the cart. Carts untouched for 30 days are deleted. No prices are stored in a cart.
 
 ### store_orders
 | Column | Type | Notes |
@@ -411,11 +411,15 @@ store_carts: id, created_at, updated_at, digest (SHA-256 of the private cookie, 
 | status | TEXT | `awaiting` (kept until the online payment arrives), `new`, `packed`, `shipped`, `delivered` (also collected) or `cancelled` |
 | pay | TEXT | empty (nothing paid online), `due`, `paid`, `expired` (released unpaid) or `void` (cancelled before paying) |
 | hold_until | INTEGER | when an unpaid online order is released |
-| subtotal, delivery, total | INTEGER | all in paise |
+| subtotal, delivery, total | INTEGER | all in paise; total = subtotal − discount + delivery |
+| coupon, discount | TEXT, INTEGER | the discount code used (empty for none) and the paise it took off the goods |
 | courier, tracking | TEXT | filled when the order is sent; both optional |
 | key_digest | TEXT | SHA-256 of the visitor's private key; unique when set |
 | locale, whatsapp | TEXT, INTEGER | language and WhatsApp consent |
 | holding | INTEGER | 1 while the order's pieces are out of stock; set to 0 by exactly one statement, so pieces are given back once |
+
+### store_coupon_use, store_coupon_phone
+store_coupon_use: code (primary key), used (orders using it, never below 0). store_coupon_phone: code, phone_key (last ten digits); primary key (code, phone_key), which is what allows one order for each phone number. A use is counted by one statement that succeeds only while `used` is below the code's limit; it is given back, with the phone, by the statement that gives the pieces back (`holding` 1 to 0), so it returns exactly once. Both are kept under the name of the code. Added by migration `0003_coupons.sql`.
 
 ### store_order_lines, store_links, store_events
 store_order_lines: order_id, product_id, name, code, option (the choice as the first language names it), qty, price of one piece in paise as ordered, source (`product`, `choice` or empty: which count the pieces were taken from, so that they go back to the same one; `product` for orders placed before choices had counts). store_links: digest of a private key sent by email, order_id. store_events: history (order_id, at, user_id, who, what).

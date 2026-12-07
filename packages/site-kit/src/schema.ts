@@ -427,6 +427,32 @@ export type RoomType = z.infer<typeof roomTypeBase>;
 
 export const MAX_STORE_PRODUCTS = 500;
 export const MAX_STORE_CHOICES = 30;
+export const MAX_COUPONS = 50;
+const couponDay = z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).default("");
+/** A code the customer types in the cart for a discount on the goods (not on delivery) */
+export const couponBase = z.object({
+  code: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{3,20}$/),
+  /** percent: a share of the goods; amount: whole rupees off */
+  kind: z.enum(["percent", "amount"]),
+  /** percent 1 to 90, or whole rupees */
+  value: z.number().int().min(1).max(10_000_000),
+  /** Whole rupees of goods the order needs; 0 means any */
+  minOrder: z.number().int().min(0).max(10_000_000).default(0),
+  /** Whole rupees; the most a percent discount takes off; 0 means no limit */
+  maxDiscount: z.number().int().min(0).max(10_000_000).default(0),
+  /** First and last day it can be used (YYYY-MM-DD, the business's day); empty means no limit */
+  from: couponDay,
+  to: couponDay,
+  /** How many orders may use it in all; 0 means any number */
+  maxUses: z.number().int().min(0).max(1_000_000).default(0),
+  /** One order for each phone number */
+  oncePerPhone: z.boolean().default(true),
+  active: z.boolean().default(true),
+});
+export const couponSchema = couponBase.superRefine((c, ctx) => {
+  if (c.kind === "percent" && c.value > 90) ctx.addIssue({ code: "custom", message: `${c.code}: a percent discount is from 1 to 90` });
+  if (c.from && c.to && c.to < c.from) ctx.addIssue({ code: "custom", message: `${c.code}: the last day is before the first` });
+});
 /** A choice of a product (a size, a colour) that has its own price or its own count. It is named as the business wrote it in the website's first language. */
 export const storeChoiceSchema = z.object({
   option: z.string().trim().min(1).max(60),
@@ -447,6 +473,8 @@ export const storeProductSchema = z.object({
 });
 export const storeBase = z.object({
     products: z.array(storeProductSchema).max(MAX_STORE_PRODUCTS).default([]),
+    /** Discount codes */
+    coupons: z.array(couponSchema).max(MAX_COUPONS).default([]),
     /** Whole rupees added to an order that is delivered; 0 means delivery is free */
     deliveryCharge: z.number().int().min(0).max(100_000).default(0),
     /** An order of at least this many whole rupees is delivered free; 0 means never */
@@ -469,6 +497,8 @@ export const storeBase = z.object({
 export const storeSchema = storeBase.superRefine((store, ctx) => {
   const ids = store.products.map((p) => p.id);
   if (new Set(ids).size !== ids.length) ctx.addIssue({ code: "custom", message: "a product is listed twice for sale" });
+  const codes = store.coupons.map((c) => c.code);
+  if (new Set(codes).size !== codes.length) ctx.addIssue({ code: "custom", message: "a discount code is listed twice" });
   for (const product of store.products) {
     const options = product.choices.map((c) => c.option);
     if (new Set(options).size !== options.length) ctx.addIssue({ code: "custom", message: `a choice of ${product.id} is listed twice` });
@@ -478,6 +508,7 @@ export const storeSchema = storeBase.superRefine((store, ctx) => {
 export type Store = z.infer<typeof storeSchema>;
 export type StoreProduct = z.infer<typeof storeProductSchema>;
 export type StoreChoice = z.infer<typeof storeChoiceSchema>;
+export type Coupon = z.infer<typeof couponSchema>;
 
 export const contentSchema = z.object({
   services: z.array(serviceSchema).default([]),

@@ -217,6 +217,12 @@ async function show(request: AppRequest, app: AppContext, options: { status?: nu
               ))}
             </tbody>
             <tfoot>
+              {row.discount ? (
+                <tr>
+                  <td colSpan={4}>Discount code {row.coupon}</td>
+                  <td>−{formatMoney(row.discount, currencyOf(app))}</td>
+                </tr>
+              ) : null}
               <tr>
                 <td colSpan={4}>Delivery</td>
                 <td>{row.delivery ? formatMoney(row.delivery, currencyOf(app)) : "Free"}</td>

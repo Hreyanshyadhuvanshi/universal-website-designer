@@ -1,5 +1,5 @@
 /** The rules of selling: what a product costs, what delivery costs, and which ways of getting and paying are open. No database and no time. */
-import type { Store, StoreProduct } from "../../../schema";
+import type { Coupon, Store, StoreProduct } from "../../../schema";
 
 export const METHODS = ["online", "cod", "pickup"] as const;
 export type Method = (typeof METHODS)[number];
@@ -36,4 +36,33 @@ export const issueOf = (store: Store, sale: StoreProduct | undefined, stock: num
   if (qty > store.maxQuantity) return "many";
   if (stock !== null && qty > stock) return "short";
   return null;
+};
+
+// ---- discount codes ----
+
+/** Why a code cannot be used on this cart: not a code of the shop (or switched off), not yet, no longer, or the goods are worth too little */
+export type CouponIssue = "unknown" | "early" | "expired" | "minimum";
+
+/** The code as the customer may type it: any case, spaces around */
+export const codeOf = (typed: string) => typed.trim().toUpperCase();
+
+export const couponOf = (store: Store, typed: string): Coupon | undefined => {
+  const code = codeOf(typed);
+  return code ? store.coupons.find((c) => c.code === code && c.active) : undefined;
+};
+
+/** `day` is the business's day, YYYY-MM-DD; `subtotal` is the goods in paise */
+export const couponIssue = (coupon: Coupon | undefined, subtotal: number, day: string): CouponIssue | null => {
+  if (!coupon) return "unknown";
+  if (coupon.from && day < coupon.from) return "early";
+  if (coupon.to && day > coupon.to) return "expired";
+  if (subtotal < paise(coupon.minOrder)) return "minimum";
+  return null;
+};
+
+/** Paise off the goods. Never more than the goods less one rupee, so that something is always paid. */
+export const discountOf = (coupon: Coupon, subtotal: number): number => {
+  const raw = coupon.kind === "percent" ? Math.floor((subtotal * coupon.value) / 100) : paise(coupon.value);
+  const capped = coupon.kind === "percent" && coupon.maxDiscount > 0 ? Math.min(raw, paise(coupon.maxDiscount)) : raw;
+  return Math.max(0, Math.min(capped, subtotal - 100));
 };

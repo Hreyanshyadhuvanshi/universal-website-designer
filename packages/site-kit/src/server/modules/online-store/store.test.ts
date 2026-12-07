@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { pick, ui } from "../../../i18n";
-import { type SiteConfig, storeSchema } from "../../../schema";
+import { couponSchema, type SiteConfig, storeSchema } from "../../../schema";
 import { canonicalChoice, choiceLabel, choiceList, splitOptions } from "../../../sections/catalogue";
 import type { AppContext } from "../../app";
 import { formatMoney } from "../../dates";
@@ -15,7 +15,7 @@ import { hasModule, password, siteConfig, startTestServer, type TestServer } fro
 import { work as paymentsWork } from "../payments/engine";
 import { fakeRazorpay, KEY_ID } from "../payments/fake-razorpay";
 import { releaseUnpaid } from "./paying";
-import { deliveryOf, issueOf, paise, waysOpen } from "./shop";
+import { couponIssue, couponOf, deliveryOf, discountOf, issueOf, paise, waysOpen } from "./shop";
 import { fileSetup, fingerprint, type LineRow, loadSetup, type OrderRow, refreshView } from "./store";
 
 // The tests run on every website, so they speak its own main language.
@@ -55,7 +55,7 @@ async function useRules(server: TestServer, change: Record<string, unknown> = {}
 }
 
 async function reset(server: TestServer, change: Record<string, unknown> = {}, stock: Record<string, number> = {}) {
-  for (const table of ["rate_limits", "store_orders", "store_carts", "store_stock", "store_choice_stock", "messages", ...(paying ? ["payments", "payment_events"] : [])]) await server.db.run(`DELETE FROM ${table}`);
+  for (const table of ["rate_limits", "store_orders", "store_carts", "store_stock", "store_choice_stock", "store_coupon_use", "store_coupon_phone", "messages", ...(paying ? ["payments", "payment_events"] : [])]) await server.db.run(`DELETE FROM ${table}`);
   for (const [id, qty] of Object.entries(stock)) await server.db.run("INSERT INTO store_stock (product_id, qty, updated_at) VALUES (?, ?, ?)", id, qty, NOW);
   await useRules(server, change);
   server.clock.now = NOW;
@@ -508,6 +508,38 @@ describe("paying for an order online", { skip: skip || (paying ? false : "this w
     assert.deepEqual(await server.db.all("SELECT * FROM messages WHERE source = 'online-store'"), []);
   });
 
+  test("a discount code lowers the amount asked for online, is given back when unpaid in time, and kept for a late payment", async () => {
+    const coupons = [{ code: "WELCOME10", kind: "percent", value: 10, minOrder: 500, oncePerPhone: true, maxUses: 1 }];
+    await reset(server, { ...online, coupons }, { [A]: 6 });
+    const uses = async () => (await server.db.get<{ used: number }>("SELECT used FROM store_coupon_use WHERE code = 'WELCOME10'"))?.used ?? 0;
+    const buy = async (phone: string) => {
+      const browser = server.browser();
+      await browser.send("/shop/add", { form: { product: A, quantity: "2", option: choiceOf(first as never), lang: language } });
+      await browser.send("/shop/coupon", { form: { code: "welcome10", lang: language } });
+      const reply = await browser.send("/shop/checkout", { form: { ...valid, method: "online", phone } });
+      return { reply, link: gateway.last(), back: new URL(gateway.last()?.body.callback_url ?? "http://x/?t=").searchParams.get("t") ?? "" };
+    };
+    const one = await buy("+91 00000 00001");
+    assert.equal(one.reply.status, 303, one.reply.body.slice(0, 300));
+    assert.equal(one.link.body.amount, 100000 - 10000 + 5000, "two pieces, less the discount, and the delivery");
+    assert.equal(await uses(), 1);
+    const id = ((await orders(server)).at(-1) as OrderRow).id;
+    assert.equal((await row(id)).discount, 10000);
+    // The only use is held by this order, so nobody else can have the code meanwhile.
+    const blocked = await buy("+91 00000 00002");
+    assert.ok(String(blocked.reply.headers.location).includes("coupon=used"), String(blocked.reply.headers.location));
+    server.clock.now = NOW + 36 * MINUTE;
+    await tick(server.app);
+    assert.equal((await row(id)).status, "cancelled");
+    assert.equal(await uses(), 0, "given back with the pieces");
+    // Paid after that: the pieces are still there, so the order revives and counts the code again.
+    gateway.pay(one.link.id);
+    await server.browser().send(`/pay/return?t=${one.back}`);
+    assert.deepEqual([(await row(id)).status, (await row(id)).pay], ["new", "paid"]);
+    assert.equal(await uses(), 1, "the paid order has its code");
+    assert.equal((await row(id)).total, 95000);
+  });
+
   test("paid just after the pieces were released: kept if they are still there, otherwise a person decides", async () => {
     const first = await order();
     server.clock.now = NOW + 36 * MINUTE;
@@ -723,5 +755,219 @@ describe("choices with a price and a count of their own", { skip }, () => {
     const { browser, reply } = await buy([["Red", "1"], ["Green", "1"]]);
     assert.ok(placed(reply) && browser);
     assert.deepEqual((await linesOf(site, ((await orders(site)).at(-1) as OrderRow).id)).map((l) => l.price), [65000, 50000]);
+  });
+});
+
+describe("the rules of discount codes", () => {
+  const code = (change: Record<string, unknown> = {}) => couponSchema.parse({ code: "welcome10", kind: "percent", value: 10, ...change });
+  const store = () => rules({ coupons: [code(), code({ code: "OFF-100", kind: "amount", value: 100, active: false })] });
+
+  test("a code is found however it is typed, and a switched-off code is not found", () => {
+    assert.equal(couponOf(store(), " welcome10 ")?.code, "WELCOME10");
+    assert.equal(couponOf(store(), "off-100"), undefined, "switched off");
+    assert.equal(couponOf(store(), "nothing"), undefined);
+    assert.equal(couponOf(store(), "  "), undefined);
+  });
+
+  test("a code has its days and its smallest order", () => {
+    const c = code({ from: "2026-12-05", to: "2026-12-10", minOrder: 500 });
+    assert.equal(couponIssue(undefined, 0, "2026-12-06"), "unknown");
+    assert.equal(couponIssue(c, paise(900), "2026-12-04"), "early");
+    assert.equal(couponIssue(c, paise(900), "2026-12-11"), "expired");
+    assert.equal(couponIssue(c, paise(499), "2026-12-06"), "minimum");
+    assert.equal(couponIssue(c, paise(500), "2026-12-05"), null, "the first day counts");
+    assert.equal(couponIssue(c, paise(500), "2026-12-10"), null, "the last day counts");
+  });
+
+  test("the discount is a share or an amount, limited, and never takes the whole bill", () => {
+    assert.equal(discountOf(code(), paise(999)), 9990, "ten percent, rounded down to a paisa");
+    assert.equal(discountOf(code({ value: 15 }), 1999), 299, "rounded down");
+    assert.equal(discountOf(code({ maxDiscount: 60 }), paise(1000)), paise(60), "limited");
+    assert.equal(discountOf(code({ kind: "amount", value: 100, maxDiscount: 10 }), paise(1000)), paise(100), "the limit is for a percent");
+    assert.equal(discountOf(code({ kind: "amount", value: 5000 }), paise(300)), paise(300) - 100, "one rupee is always paid");
+    assert.equal(discountOf(code({ kind: "amount", value: 5000 }), 100), 0);
+  });
+
+  test("the settings refuse a code that makes no sense", () => {
+    const one = (change: Record<string, unknown>) => couponSchema.safeParse({ code: "SAVE5", kind: "percent", value: 5, ...change }).success;
+    assert.equal(one({}), true);
+    assert.equal(one({ code: "ab" }), false, "too short");
+    assert.equal(one({ code: "has space" }), false);
+    assert.equal(one({ value: 0 }), false);
+    assert.equal(one({ value: 95 }), false, "a percent is up to 90");
+    assert.equal(one({ kind: "amount", value: 95 }), true, "rupees are not limited to 90");
+    assert.equal(one({ from: "2026-12-10", to: "2026-12-01" }), false, "ends before it starts");
+    assert.equal(one({ from: "tomorrow" }), false);
+    assert.equal(one({ minOrder: -1 }), false);
+    assert.equal(storeSchema.safeParse({ coupons: [code(), code()] }).success, false, "listed twice");
+  });
+});
+
+describe("discount codes on the website", { skip }, () => {
+  let site: TestServer;
+  before(async () => {
+    site = await startTestServer({ SHOP_ORDERS_PER_HOUR: "1000", SHOP_TOTAL_PER_HOUR: "10000", SHOP_MAX_OPEN_PER_PHONE: "50", SHOP_CARTS_PER_HOUR: "1000" });
+  });
+  after(() => site.close());
+
+  const WELCOME = { code: "WELCOME10", kind: "percent", value: 10, minOrder: 500, maxDiscount: 0, maxUses: 0, oncePerPhone: false };
+  const begin = (coupons: Record<string, unknown>[] = [WELCOME], change: Record<string, unknown> = {}) => reset(site, { coupons, ...change });
+  const usesOf = async (code = "WELCOME10") => (await site.db.get<{ used: number }>("SELECT used FROM store_coupon_use WHERE code = ?", code))?.used ?? 0;
+  const phones = (code = "WELCOME10") => site.db.all<{ phone_key: string }>("SELECT phone_key FROM store_coupon_phone WHERE code = ?", code);
+  async function cart(items: [string, string][], typed = "WELCOME10") {
+    const browser = site.browser();
+    for (const [product, quantity] of items) assert.equal((await browser.send("/shop/add", { form: { product, quantity, option: choiceOf(catalogue.find((p) => p.id === product) ?? first), lang: language } })).status, 303);
+    const applied = typed ? await browser.send("/shop/coupon", { form: { code: typed, lang: language } }) : undefined;
+    return { browser, applied };
+  }
+  const place = (browser: ReturnType<TestServer["browser"]>, change: Record<string, string> = {}) => browser.send("/shop/checkout", { form: { ...valid, ...change } });
+  const placed = (reply: { headers: Record<string, unknown> }) => String(reply.headers.location).startsWith("/shop/order");
+
+  test("a code is held in the cart, shown with its discount, and taken off with one button", async () => {
+    await begin();
+    const { browser, applied } = await cart([[A, "2"]], " welcome10 ");
+    assert.equal(applied?.status, 303);
+    const page = (await browser.send(`/shop/cart?lang=${language}`)).body;
+    assert.ok(page.includes("WELCOME10") && page.includes(ui(language, "shopDiscount")) && page.includes("−₹100"), page.slice(0, 200));
+    assert.equal((await browser.send("/shop/coupon", { form: { remove: "yes", lang: language } })).status, 303);
+    const after = (await browser.send(`/shop/cart?lang=${language}`)).body;
+    assert.ok(!after.includes("−₹100") && !after.includes("WELCOME10</strong>"));
+    const unknown = await browser.send("/shop/coupon", { form: { code: "NOPE", lang: language } });
+    assert.ok(String(unknown.headers.location).includes("coupon=unknown"));
+    const said = (await browser.send(String(unknown.headers.location))).body;
+    assert.ok(said.includes(ui(language, "shopCouponUnknown")));
+  });
+
+  test("a switched-off code looks like one that does not exist, and a cart under the smallest order says so", async () => {
+    await begin([{ ...WELCOME, active: false }]);
+    const off = await cart([[A, "2"]]);
+    assert.ok(String(off.applied?.headers.location).includes("coupon=unknown"));
+    await begin();
+    const exact = await cart([[A, "1"]]);
+    assert.ok((await exact.browser.send(`/shop/cart?lang=${language}`)).body.includes("−₹50"), "500 is the smallest order, and one piece of A is exactly 500");
+    await begin([{ ...WELCOME, minOrder: 600 }]);
+    const under = await cart([[A, "1"]]);
+    const cartPage = (await under.browser.send(`/shop/cart?lang=${language}`)).body;
+    assert.ok(cartPage.includes(ui(language, "shopCouponMinimum").replace("{amount}", "₹600")), "the smallest order is told");
+    const back = await place(under.browser);
+    assert.ok(String(back.headers.location).startsWith("/shop/cart"), "checkout is not open with a code that cannot be used");
+    assert.equal((await orders(site)).length, 0);
+  });
+
+  test("the order keeps the code and the discount; delivery is judged on what is paid for the goods", async () => {
+    await begin();
+    const two = await cart([[A, "2"]]);
+    const reply = await place(two.browser);
+    assert.ok(placed(reply), String(reply.headers.location));
+    const [order] = (await orders(site)) as [OrderRow];
+    assert.deepEqual([order.coupon, order.subtotal, order.discount, order.delivery, order.total], ["WELCOME10", 100000, 10000, 5000, 95000]);
+    assert.equal(await usesOf(), 1);
+    const page = (await two.browser.send(`${String(reply.headers.location)}&lang=${language}`)).body;
+    assert.ok(page.includes("WELCOME10") && page.includes("−₹100") && page.includes(money(950)));
+    // Goods of 2200 are delivered free, but with 20 percent off they are 1760, and delivery is charged.
+    await begin([{ ...WELCOME, value: 20 }]);
+    const big = await cart([[A, "2"], [B, "1"]]);
+    const bigReply = await place(big.browser, { phone: "+91 00000 00002" });
+    assert.ok(placed(bigReply));
+    const bigOrder = (await orders(site)).at(-1) as OrderRow;
+    assert.deepEqual([bigOrder.subtotal, bigOrder.discount, bigOrder.delivery, bigOrder.total], [220000, 44000, 5000, 181000]);
+    await begin();
+    const free = await cart([[A, "2"], [B, "1"]], "");
+    assert.ok(placed(await place(free.browser, { phone: "+91 00000 00003" })));
+    assert.equal(((await orders(site)).at(-1) as OrderRow).delivery, 0, "without the code the same goods are delivered free");
+  });
+
+  test("a code with a limit of orders is never used more often: six buyers for the last use leave one order", async () => {
+    await begin([{ ...WELCOME, maxUses: 1 }]);
+    const buyers = await Promise.all(Array.from({ length: 6 }, () => cart([[A, "2"]])));
+    const replies = await Promise.all(buyers.map(({ browser }, i) => place(browser, { phone: `+91 00000 03${String(i).padStart(3, "0")}` })));
+    assert.equal(replies.filter(placed).length, 1, "one order is placed");
+    assert.equal(await usesOf(), 1);
+    const rows = await orders(site);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]?.discount, 10000);
+    const refused = replies.find((r) => !placed(r));
+    assert.ok(String(refused?.headers.location).startsWith("/shop/cart") && String(refused?.headers.location).includes("coupon=used"));
+  });
+
+  test("a code for one order per phone number is used once for each number, however it is written", async () => {
+    await begin([{ ...WELCOME, oncePerPhone: true }]);
+    assert.ok(placed(await place((await cart([[A, "2"]])).browser, { phone: "+91 98765 43210" })));
+    const again = await place((await cart([[A, "2"]])).browser, { phone: "098765-43210" });
+    assert.ok(String(again.headers.location).includes("coupon=phone"), String(again.headers.location));
+    assert.equal(await usesOf(), 1, "the refused order used nothing");
+    assert.equal((await orders(site)).length, 1);
+    assert.ok(placed(await place((await cart([[A, "2"]])).browser, { phone: "+91 98765 43211" })), "another number may use it");
+    await begin([{ ...WELCOME, oncePerPhone: false }]);
+    assert.ok(placed(await place((await cart([[A, "2"]])).browser, { phone: "+91 98765 43210" })));
+    assert.ok(placed(await place((await cart([[A, "2"]])).browser, { phone: "+91 98765 43210" })), "this code lets one phone use it again");
+    assert.equal(await usesOf(), 2);
+  });
+
+  test("a cancelled order gives its use back once, and the phone number may use the code again", async () => {
+    await begin([{ ...WELCOME, oncePerPhone: true, maxUses: 1 }]);
+    const one = await cart([[A, "2"]]);
+    const reply = await place(one.browser);
+    assert.ok(placed(reply));
+    assert.equal(await usesOf(), 1);
+    assert.equal((await phones()).length, 1);
+    const key = keyOf(reply.headers.location as string);
+    assert.equal((await one.browser.send("/shop/cancel", { form: { key, confirm: "yes", lang: language } })).status, 303);
+    assert.equal(await usesOf(), 0);
+    assert.equal((await phones()).length, 0);
+    assert.equal((await one.browser.send("/shop/cancel", { form: { key, confirm: "yes", lang: language } })).status, 409);
+    assert.equal(await usesOf(), 0, "given back once");
+    assert.ok(placed(await place((await cart([[A, "2"]])).browser)), "the same number and the same last use are free again");
+    assert.equal(await usesOf(), 1);
+  });
+
+  test("a delivered order keeps its use; staff cancelling an open order gives it back", async () => {
+    await begin([{ ...WELCOME, oncePerPhone: true }]);
+    const staff = await site.signedIn("manager");
+    assert.ok(placed(await place((await cart([[A, "2"]])).browser)));
+    assert.ok(placed(await place((await cart([[A, "2"]])).browser, { phone: "+91 00000 00002" })));
+    const [open, done] = (await orders(site)) as [OrderRow, OrderRow];
+    const change = async (id: number, action: string) => {
+      const token = await staff.field(`/admin/store-orders/${id}`);
+      return staff.send(`/admin/store-orders/${id}/status`, { form: { _csrf: token, action } });
+    };
+    for (const action of ["pack", "deliver"]) assert.equal((await change(done.id, action)).status, 303, action);
+    assert.equal((await change(open.id, "cancel")).status, 303);
+    assert.equal(await usesOf(), 1, "only the delivered order still counts");
+    const page = await staff.send(`/admin/store-orders/${done.id}`);
+    assert.ok(page.body.includes("WELCOME10") && page.body.includes("₹100"), "the staff see the code and the discount");
+  });
+
+  test("the owner's screen shows the codes and their use, saves them, and refuses wrong numbers", async () => {
+    await begin();
+    assert.ok(placed(await place((await cart([[A, "2"]])).browser)));
+    const staff = await site.signedIn("owner");
+    const screen = await staff.send("/admin/store-setup");
+    assert.ok(screen.body.includes(`value="WELCOME10"`) && screen.body.includes('name="coupon.0.code"') && screen.body.includes('name="coupon.1.code"'), "the saved code and an empty row");
+    const token = await staff.field("/admin/store-setup");
+    const version = await staff.field("/admin/store-setup", "version");
+    const form = (change: Record<string, string> = {}) => ({ _csrf: token, version, deliveryCharge: "50", freeAbove: "2000", maxQuantity: "5", cod: "yes", pickup: "yes", [`price.${A}`]: "500", [`price.${B}`]: "1200", "coupon.0.code": "welcome10", "coupon.0.kind": "percent", "coupon.0.value": "10", "coupon.0.minOrder": "500", "coupon.0.active": "yes", ...change });
+    assert.equal((await staff.send("/admin/store-setup", { form: form({ "coupon.0.value": "95" }) })).status, 400, "ninety percent at most");
+    assert.equal((await staff.send("/admin/store-setup", { form: form({ "coupon.0.value": "1.5" }) })).status, 400, "whole numbers");
+    assert.equal((await staff.send("/admin/store-setup", { form: form({ "coupon.1.code": "welcome10", "coupon.1.value": "5" }) })).status, 400, "listed twice");
+    assert.equal((await staff.send("/admin/store-setup", { form: form({ "coupon.0.from": "2026-12-10", "coupon.0.to": "2026-12-01" }) })).status, 400);
+    const ok = form({ "coupon.0.maxUses": "20", "coupon.0.oncePerPhone": "yes", "coupon.1.code": "flat-100", "coupon.1.kind": "amount", "coupon.1.value": "100", "coupon.1.active": "yes", "coupon.1.to": "2026-12-31" });
+    assert.equal((await staff.send("/admin/store-setup", { form: ok })).status, 303);
+    const { setup } = await loadSetup(site.app);
+    assert.deepEqual(
+      setup.coupons.map((c) => [c.code, c.kind, c.value, c.minOrder, c.maxUses, c.oncePerPhone, c.to]),
+      [["WELCOME10", "percent", 10, 500, 20, true, ""], ["FLAT-100", "amount", 100, 0, 0, false, "2026-12-31"]],
+    );
+    assert.equal(setup.coupons[1]?.oncePerPhone, false, "a box left unticked is off");
+    const shown = await staff.send("/admin/store-setup");
+    assert.ok(shown.body.includes("WELCOME10 — used 1 time(s)"), "WELCOME10 was used once");
+    // The next visitor can use the new code at once.
+    const fresh = await cart([[A, "2"]], "flat-100");
+    assert.ok(!String(fresh.applied?.headers.location).includes("unknown"));
+    const removal = await staff.field("/admin/store-setup", "version");
+    assert.equal((await staff.send("/admin/store-setup", { form: { ...ok, version: removal, "coupon.1.remove": "yes" } })).status, 303);
+    assert.deepEqual((await loadSetup(site.app)).setup.coupons.map((c) => c.code), ["WELCOME10"]);
+    const gone = await cart([[A, "2"]], "flat-100");
+    assert.ok(String(gone.applied?.headers.location).includes("coupon=unknown"));
   });
 });

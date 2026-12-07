@@ -16,7 +16,7 @@ const DAY = 24 * 3_600_000;
 export const onlineStore: ServerModule = {
   id: "online-store",
   version: "1.0.0",
-  tables: ["store_setup", "store_stock", "store_seen", "store_choice_stock", "store_choice_seen", "store_carts", "store_cart_lines", "store_orders", "store_order_lines", "store_links", "store_events"],
+  tables: ["store_setup", "store_stock", "store_seen", "store_choice_stock", "store_choice_seen", "store_coupon_use", "store_coupon_phone", "store_carts", "store_cart_lines", "store_orders", "store_order_lines", "store_links", "store_events"],
   permissions: [
     { id: "shop.read", description: "See orders", roles: ["owner", "manager", "employee"] },
     { id: "shop.update", description: "Pack, send, deliver or cancel orders", roles: ["owner", "manager", "employee"] },
@@ -31,7 +31,7 @@ export const onlineStore: ServerModule = {
     { name: "SHOP_CARTS_PER_HOUR", description: "Most new carts started from one network address in an hour.", default: "20", requiredInProduction: false, secret: false },
     { name: "DISPLAY_TIME_ZONE", description: "Time zone of the business: times are read in it.", default: "Asia/Kolkata", requiredInProduction: false, secret: false },
   ],
-  migrations: ["0001_store.sql", "0002_choices.sql"],
+  migrations: ["0001_store.sql", "0002_choices.sql", "0003_coupons.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [
     { path: "/admin/store-orders", label: "Orders", permission: "shop.read" },

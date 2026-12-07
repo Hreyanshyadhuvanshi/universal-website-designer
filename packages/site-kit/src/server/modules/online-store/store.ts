@@ -45,6 +45,10 @@ export interface OrderRow {
   whatsapp: number;
   /** 1 while the pieces are taken out of the stock for this order */
   holding: number;
+  /** The discount code used, or empty */
+  coupon: string;
+  /** Paise taken off the goods */
+  discount: number;
 }
 
 export interface LineRow {
@@ -197,8 +201,48 @@ export async function retakeStock(app: AppContext, order: number): Promise<strin
   const lines = await linesOf(app, order);
   const result = await takeStock(app, lines);
   if ("short" in result) return result.short;
+  // The customer paid with the discount: it is honoured even if the code's last uses went meanwhile.
+  const row = await find(app, order);
+  if (row?.coupon) await keepCoupon(app, row.coupon, row.phone);
   for (const [i, line] of lines.entries()) await app.db.run("UPDATE store_order_lines SET source = ? WHERE id = ?", result.sources[i] ?? "", line.id);
   return null;
+}
+
+// ---- discount codes ----
+
+/** Orders that used a code and still hold it */
+export const couponUses = async (app: AppContext, code: string) => (await app.db.get<{ used: number }>("SELECT used FROM store_coupon_use WHERE code = ?", code))?.used ?? 0;
+
+/** Count one use of a code: only while it has uses left, and once for each phone number when the code says so. Returns why not. */
+export async function takeCoupon(app: AppContext, coupon: { code: string; maxUses: number; oncePerPhone: boolean }, phone: string): Promise<"used" | "phone" | null> {
+  if (coupon.oncePerPhone) {
+    try {
+      await app.db.run("INSERT INTO store_coupon_phone (code, phone_key) VALUES (?, ?)", coupon.code, phoneKey(phone));
+    } catch (error) {
+      if (!/UNIQUE|constraint/i.test((error as Error).message)) throw error;
+      return "phone";
+    }
+  }
+  const done =
+    coupon.maxUses > 0
+      ? await app.db.run("INSERT INTO store_coupon_use (code, used) VALUES (?, 1) ON CONFLICT (code) DO UPDATE SET used = used + 1 WHERE used < ?", coupon.code, coupon.maxUses)
+      : await app.db.run("INSERT INTO store_coupon_use (code, used) VALUES (?, 1) ON CONFLICT (code) DO UPDATE SET used = used + 1", coupon.code);
+  if (!done.changes) {
+    if (coupon.oncePerPhone) await app.db.run("DELETE FROM store_coupon_phone WHERE code = ? AND phone_key = ?", coupon.code, phoneKey(phone));
+    return "used";
+  }
+  return null;
+}
+
+/** Count a use without the limit (an order already paid) */
+export async function keepCoupon(app: AppContext, code: string, phone: string): Promise<void> {
+  await app.db.run("INSERT OR IGNORE INTO store_coupon_phone (code, phone_key) VALUES (?, ?)", code, phoneKey(phone));
+  await app.db.run("INSERT INTO store_coupon_use (code, used) VALUES (?, 1) ON CONFLICT (code) DO UPDATE SET used = used + 1", code);
+}
+
+export async function giveCouponBack(app: AppContext, code: string, phone: string): Promise<void> {
+  await app.db.run("UPDATE store_coupon_use SET used = used - 1 WHERE code = ? AND used > 0", code);
+  await app.db.run("DELETE FROM store_coupon_phone WHERE code = ? AND phone_key = ?", code, phoneKey(phone));
 }
 
 // ---- carts ----
@@ -209,7 +253,9 @@ export interface CartLine {
   qty: number;
 }
 
-export const cartByCookie = (app: AppContext, token: string) => (token.length > 20 && token.length < 100 ? app.db.get<{ id: number }>("SELECT id FROM store_carts WHERE digest = ?", digest(token)) : Promise.resolve(undefined));
+export const cartByCookie = (app: AppContext, token: string) => (token.length > 20 && token.length < 100 ? app.db.get<{ id: number; coupon: string }>("SELECT id, coupon FROM store_carts WHERE digest = ?", digest(token)) : Promise.resolve(undefined));
+
+export const setCartCoupon = (app: AppContext, cart: number, code: string) => app.db.run("UPDATE store_carts SET coupon = ?, updated_at = ? WHERE id = ?", code, app.now(), cart);
 
 export const cartLines = (app: AppContext, cart: number) => app.db.all<CartLine>("SELECT product_id, option, qty FROM store_cart_lines WHERE cart_id = ? ORDER BY rowid", cart);
 
@@ -233,6 +279,9 @@ export interface NewOrder {
   delivery: number;
   /** When set the order waits for an online payment until this moment */
   holdUntil?: number;
+  /** A discount code to count as used by this order, and the paise it takes off the goods */
+  coupon?: { code: string; maxUses: number; oncePerPhone: boolean };
+  discount?: number;
   lines: { product_id: string; name: string; code: string; option: string; qty: number; price: number }[];
 }
 
@@ -240,15 +289,24 @@ export interface NewOrder {
 export const openForPhone = async (app: AppContext, phone: string) => (await app.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM store_orders WHERE phone_key = ? AND status IN ('awaiting', 'new', 'packed')", phoneKey(phone)))?.n ?? 0;
 
 /** Take the pieces and write the order. Returns the order, or the product that ran short. */
-export async function placeOrder(app: AppContext, order: NewOrder): Promise<{ id: number } | { short: string }> {
+export async function placeOrder(app: AppContext, order: NewOrder): Promise<{ id: number } | { short: string } | { coupon: "used" | "phone" }> {
   const taken = await takeStock(app, order.lines);
   if ("short" in taken) return taken;
+  const stockBack = () => putBack(app, order.lines.map((l, i) => ({ ...l, source: taken.sources[i] ?? "" })));
+  if (order.coupon) {
+    const refused = await takeCoupon(app, order.coupon, order.phone);
+    if (refused) {
+      await stockBack();
+      return { coupon: refused };
+    }
+  }
   const now = app.now();
+  const discount = order.discount ?? 0;
   try {
     const waits = order.holdUntil !== undefined;
     const written = await app.db.run(
-      `INSERT INTO store_orders (created_at, updated_at, name, phone, phone_key, email, address, city, pincode, visitor_note, method, status, pay, hold_until, subtotal, delivery, total, key_digest, locale, whatsapp)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO store_orders (created_at, updated_at, name, phone, phone_key, email, address, city, pincode, visitor_note, method, status, pay, hold_until, subtotal, delivery, total, key_digest, locale, whatsapp, coupon, discount)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       now,
       now,
       order.name,
@@ -265,15 +323,18 @@ export async function placeOrder(app: AppContext, order: NewOrder): Promise<{ id
       order.holdUntil ?? 0,
       order.subtotal,
       order.delivery,
-      order.subtotal + order.delivery,
+      order.subtotal - discount + order.delivery,
       digest(order.key),
       order.locale,
       order.whatsapp ? 1 : 0,
+      order.coupon?.code ?? "",
+      discount,
     );
     for (const [i, l] of order.lines.entries()) await app.db.run("INSERT INTO store_order_lines (order_id, product_id, name, code, option, qty, price, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", written.lastId, l.product_id, l.name, l.code, l.option, l.qty, l.price, taken.sources[i] ?? "");
     return { id: written.lastId };
   } catch (error) {
-    await putBack(app, order.lines.map((l, i) => ({ ...l, source: taken.sources[i] ?? "" })));
+    await stockBack();
+    if (order.coupon) await giveCouponBack(app, order.coupon.code, order.phone);
     throw error;
   }
 }
@@ -286,6 +347,8 @@ export async function releaseStock(app: AppContext, id: number): Promise<boolean
   const cleared = await app.db.run("UPDATE store_orders SET holding = 0 WHERE id = ? AND holding = 1", id);
   if (!cleared.changes) return false;
   await putBack(app, await linesOf(app, id));
+  const row = await find(app, id);
+  if (row?.coupon) await giveCouponBack(app, row.coupon, row.phone);
   return true;
 }
 

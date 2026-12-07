@@ -6,18 +6,18 @@ import { z } from "zod";
 import type { RenderContext } from "../../../context";
 import { pick, type UiKey, ui } from "../../../i18n";
 import { DirectContact, entryUrl } from "../../../parts";
-import { emailSchema, phoneSchema, type Product, type SiteConfig, type Store, type StoreProduct } from "../../../schema";
+import { type Coupon, emailSchema, phoneSchema, type Product, type SiteConfig, type Store, type StoreProduct } from "../../../schema";
 import { canonicalChoice, choiceLabel, productSlug } from "../../../sections/catalogue";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
 import { messengerOf, PUBLIC, payerOf, type Route } from "../../contract";
-import { formatMoney, oneLine } from "../../dates";
+import { formatMoney, oneLine, today } from "../../dates";
 import { type AppRequest, type AppResponse, cookieName, HttpError, redirect, setCookie } from "../../http";
 import { digest, hit, newToken } from "../../security";
 import { busyPage, visitorPage } from "../../views";
 import { SOURCE } from "./notices";
 import { holdUntil, payBefore, release } from "./paying";
-import { deliveryOf, issueOf, type Issue, type Method, saleOf, subtotalOf, waysOpen } from "./shop";
+import { type CouponIssue, couponIssue, couponOf, deliveryOf, discountOf, issueOf, type Issue, type Method, saleOf, subtotalOf, waysOpen } from "./shop";
 import {
   cancelOrder,
   cartByCookie,
@@ -25,6 +25,7 @@ import {
   type CartLine,
   choiceKey,
   choicesOf,
+  couponUses,
   find,
   leftOf,
   linesOf,
@@ -35,6 +36,7 @@ import {
   placeOrder,
   refreshIfChanged,
   remember,
+  setCartCoupon,
   stockMap,
   touchCart,
 } from "./store";
@@ -149,9 +151,35 @@ export async function resolve(app: AppContext, store: Store, lines: CartLine[]):
 
 const ISSUES: Record<Issue, UiKey> = { gone: "shopGone", short: "shopNotEnough", many: "shopNotEnough" };
 
-async function cartOf(app: AppContext, request: AppRequest): Promise<{ id: number; lines: CartLine[] } | null> {
+async function cartOf(app: AppContext, request: AppRequest): Promise<{ id: number; lines: CartLine[]; coupon: string } | null> {
   const cart = await cartByCookie(app, request.cookies[cookieName(CART_COOKIE, request.secure)] ?? "");
-  return cart ? { id: cart.id, lines: await cartLines(app, cart.id) } : null;
+  return cart ? { id: cart.id, lines: await cartLines(app, cart.id), coupon: cart.coupon } : null;
+}
+
+type CouponProblem = CouponIssue | "used" | "phone";
+const COUPON_MESSAGES: Record<CouponProblem, UiKey> = { unknown: "shopCouponUnknown", early: "shopCouponEarly", expired: "shopCouponExpired", minimum: "shopCouponMinimum", used: "shopCouponUsed", phone: "shopCouponPhone" };
+const isProblem = (value: string | null): value is CouponProblem => value !== null && value in COUPON_MESSAGES;
+
+interface Pricing {
+  /** Paise: the goods */
+  subtotal: number;
+  /** Paise off the goods; 0 when there is no code or it cannot be used */
+  discount: number;
+  /** The code the cart holds, when it is one of the shop's */
+  coupon?: Coupon;
+  /** Why the code cannot be used on this cart */
+  problem: CouponProblem | null;
+}
+
+/** The goods, and the discount of the code the cart holds if it can be used now. */
+async function pricing(app: AppContext, setup: Store, lines: Resolved[], code: string): Promise<Pricing> {
+  const subtotal = subtotalOf(lines);
+  if (!code) return { subtotal, discount: 0, problem: null };
+  const coupon = couponOf(setup, code);
+  const issue = couponIssue(coupon, subtotal, today(app));
+  if (!coupon || issue) return { subtotal, discount: 0, ...(coupon ? { coupon } : {}), problem: issue ?? "unknown" };
+  if (coupon.maxUses > 0 && (await couponUses(app, coupon.code)) >= coupon.maxUses) return { subtotal, discount: 0, coupon, problem: "used" };
+  return { subtotal, discount: discountOf(coupon, subtotal), coupon, problem: null };
 }
 
 // ---- the cart ----
@@ -164,7 +192,10 @@ async function showCart(request: AppRequest, app: AppContext, notice?: "added"):
   const { setup } = await loadSetup(app);
   const cart = await cartOf(app, request);
   const { lines } = await resolve(app, setup, cart?.lines ?? []);
-  const subtotal = subtotalOf(lines);
+  const price = await pricing(app, setup, lines, cart?.coupon ?? "");
+  const subtotal = price.subtotal;
+  const asked = request.query.get("coupon");
+  const reason: CouponProblem | null = price.problem ?? (isProblem(asked) ? asked : null);
   const blocked = lines.some((l) => l.issue);
   const payerReady = !!payerOf(app.modules)?.ready(app);
   const ways = waysOpen(setup, payerReady);
@@ -238,7 +269,45 @@ async function showCart(request: AppRequest, app: AppContext, notice?: "added"):
                 <Money app={app} ctx={ctx} paise={subtotal} />
               </dd>
             </div>
+            {price.discount ? (
+              <div>
+                <dt>
+                  {ctx.ui("shopDiscount")} ({price.coupon?.code})
+                </dt>
+                <dd>
+                  −<Money app={app} ctx={ctx} paise={price.discount} />
+                </dd>
+              </div>
+            ) : null}
           </dl>
+          {reason ? (
+            <p className="field-error" role="alert">
+              {ctx.ui(COUPON_MESSAGES[reason]).replace("{amount}", formatMoney((price.coupon?.minOrder ?? 0) * 100, currencyOf(app), ctx.locale))}
+            </p>
+          ) : null}
+          {setup.coupons.some((c) => c.active) || cart?.coupon ? (
+            <form action={ctx.pathUrl("shop/coupon")} method="post" className="coupon">
+              <input type="hidden" name="lang" value={ctx.locale} />
+              {cart?.coupon ? (
+                <p>
+                  {ctx.ui("shopCouponCode")}: <strong>{cart.coupon}</strong>{" "}
+                  <button className="btn btn-ghost" type="submit" name="remove" value="yes">
+                    {ctx.ui("shopCouponRemove")}
+                  </button>
+                </p>
+              ) : (
+                <>
+                  <label>
+                    {ctx.ui("shopCouponCode")}
+                    <input name="code" maxLength={20} autoComplete="off" />
+                  </label>
+                  <button className="btn btn-ghost" type="submit">
+                    {ctx.ui("shopCouponApply")}
+                  </button>
+                </>
+              )}
+            </form>
+          ) : null}
           {setup.deliveryCharge > 0 ? (
             <p className="muted">
               {ctx.ui("shopDelivery")}: <Money app={app} ctx={ctx} paise={setup.deliveryCharge * 100} />
@@ -300,7 +369,7 @@ async function add(request: AppRequest, app: AppContext): Promise<AppResponse> {
   if (!cart) {
     const fresh = await newCart(app, request);
     if (!fresh) return busyPage(app, locale, 3600);
-    cart = { id: fresh.id, lines: [] };
+    cart = { id: fresh.id, lines: [], coupon: "" };
     cookie = fresh.cookie;
   }
   const known = cart.lines.some((l) => l.product_id === id && l.option === option);
@@ -315,6 +384,26 @@ async function add(request: AppRequest, app: AppContext): Promise<AppResponse> {
   );
   await touchCart(app, cart.id);
   return redirect(`/shop/cart?added=1&lang=${locale}`, cookie ? [cookie] : []);
+}
+
+/** Hold a code in the cart (or let it go). Whether it can be used is judged each time the cart is shown and when the order is placed. */
+async function applyCoupon(request: AppRequest, app: AppContext): Promise<AppResponse> {
+  const site = app.website.current();
+  const locale = language(site, request.form.get("lang") ?? "");
+  const tries = await hit(app.db, `shop-coupon:${digest(request.ip)}`, 30, HOUR, app.now());
+  if (!tries.allowed) return busyPage(app, locale, tries.retryAfter);
+  const cart = await cartOf(app, request);
+  if (!cart) return redirect(`/shop/cart?lang=${locale}`);
+  if (request.form.get("remove") === "yes") {
+    await setCartCoupon(app, cart.id, "");
+    return redirect(`/shop/cart?lang=${locale}`);
+  }
+  const { setup } = await loadSetup(app);
+  const coupon = couponOf(setup, (request.form.get("code") ?? "").slice(0, 40));
+  // A code that is switched off looks like one that does not exist.
+  if (!coupon) return redirect(`/shop/cart?lang=${locale}&coupon=unknown`);
+  await setCartCoupon(app, cart.id, coupon.code);
+  return redirect(`/shop/cart?lang=${locale}`);
 }
 
 async function update(request: AppRequest, app: AppContext): Promise<AppResponse> {
@@ -366,7 +455,9 @@ async function showCheckout(request: AppRequest, app: AppContext, problem: Probl
   const payerReady = !!payerOf(app.modules)?.ready(app);
   const ways = waysOpen(setup, payerReady);
   if (!lines.length || lines.some((l) => l.issue) || !ways.length) return redirect(`/shop/cart?lang=${locale}`);
-  const subtotal = subtotalOf(lines);
+  const price = await pricing(app, setup, lines, cart?.coupon ?? "");
+  if (price.problem) return redirect(`/shop/cart?lang=${locale}&coupon=${price.problem}`);
+  const subtotal = price.subtotal;
   const channels = await channelsFor(app);
   const { values, errors } = problem;
   const chosen = (values?.method as Method | undefined) ?? ways[0];
@@ -387,7 +478,8 @@ async function showCheckout(request: AppRequest, app: AppContext, problem: Probl
         </label>
       );
       const ways_ = ways.map((m) => ({ m, label: ({ online: "shopOnline", cod: "shopCod", pickup: "shopPickup" } as const)[m] }));
-      const delivery = (m: Method) => deliveryOf(setup, subtotal, m);
+      // Delivery is free from an amount of the goods that are paid for, after the discount.
+      const delivery = (m: Method) => deliveryOf(setup, subtotal - price.discount, m);
       return (
         <>
           <div className="box">
@@ -399,6 +491,11 @@ async function showCheckout(request: AppRequest, app: AppContext, problem: Probl
                 </li>
               ))}
             </ul>
+            {price.discount ? (
+              <p>
+                {ctx.ui("shopDiscount")} ({price.coupon?.code}): −<Money app={app} ctx={ctx} paise={price.discount} />
+              </p>
+            ) : null}
             <p>
               <a href={`${ctx.pathUrl("shop/cart")}?lang=${ctx.locale}`}>{ctx.ui("shopCart")}</a>
             </p>
@@ -430,7 +527,7 @@ async function showCheckout(request: AppRequest, app: AppContext, problem: Probl
                   <label key={m}>
                     <input type="radio" name="method" value={m} required defaultChecked={m === chosen} />
                     <span>
-                      {ctx.ui(label)} — <Money app={app} ctx={ctx} paise={subtotal + delivery(m)} />
+                      {ctx.ui(label)} — <Money app={app} ctx={ctx} paise={subtotal - price.discount + delivery(m)} />
                       {m !== "pickup" && delivery(m) ? ` (${ctx.ui("shopDelivery")}: ${formatMoney(delivery(m), currencyOf(app), ctx.locale)})` : ""}
                     </span>
                   </label>
@@ -525,6 +622,8 @@ async function checkout(request: AppRequest, app: AppContext): Promise<AppRespon
   const cart = await cartOf(app, request);
   const { lines } = await resolve(app, setup, cart?.lines ?? []);
   if (!cart || !lines.length || lines.some((l) => l.issue)) return redirect(`/shop/cart?lang=${locale}`);
+  const price = await pricing(app, setup, lines, cart.coupon);
+  if (price.problem) return redirect(`/shop/cart?lang=${locale}&coupon=${price.problem}`);
   if ((await openForPhone(app, data.phone)) >= rules.perPhone) return closedPage(app, locale, "shopMany", 429);
   for (const [bucket, limit] of [[`shop:${visitor}`, rules.perVisitor], ["shop-all", rules.total]] as const) {
     const result = await hit(app.db, bucket, limit, HOUR, now);
@@ -532,8 +631,9 @@ async function checkout(request: AppRequest, app: AppContext): Promise<AppRespon
   }
 
   const key = newToken();
-  const subtotal = subtotalOf(lines);
-  const delivery = deliveryOf(setup, subtotal, data.method);
+  const subtotal = price.subtotal;
+  const discount = price.discount;
+  const delivery = deliveryOf(setup, subtotal - discount, data.method);
   const pickup = data.method === "pickup";
   const until = data.method === "online" ? holdUntil(now, setup.holdMinutes) : undefined;
   const whatsapp = values.whatsapp === "yes" && (await channelsFor(app)).whatsapp;
@@ -551,6 +651,8 @@ async function checkout(request: AppRequest, app: AppContext): Promise<AppRespon
     whatsapp,
     subtotal,
     delivery,
+    discount,
+    ...(price.coupon ? { coupon: { code: price.coupon.code, maxUses: price.coupon.maxUses, oncePerPhone: price.coupon.oncePerPhone } } : {}),
     ...(until !== undefined ? { holdUntil: until } : {}),
     lines: lines.map((l) => ({ product_id: l.product.id, name: pick(l.product.name, site.locales.default, site.locales.default), code: l.product.code, option: l.option, qty: l.qty, price: l.price })),
   });
@@ -558,19 +660,23 @@ async function checkout(request: AppRequest, app: AppContext): Promise<AppRespon
     // The pieces went to somebody else meanwhile: the cart page says which product.
     return redirect(`/shop/cart?lang=${locale}`);
   }
+  // The code's last uses went to somebody else, or this phone number used it already: nothing was ordered.
+  if ("coupon" in placed) return redirect(`/shop/cart?lang=${locale}&coupon=${placed.coupon}`);
   await remember(app, placed.id, "visitor", data.method === "online" ? "ordered on the website; pieces kept while the payment is made" : "ordered on the website");
   await app.db.run("DELETE FROM store_cart_lines WHERE cart_id = ?", cart.id);
+  await setCartCoupon(app, cart.id, "");
   await refreshIfChanged(app);
 
   if (data.method === "online" && payer && until !== undefined) {
     try {
-      await payer.request(app, SOURCE, placed.id, { amount: subtotal + delivery, description: describe(site.business.name, placed.id), customer: { name: data.name, phone: data.phone }, expiresAt: until });
+      await payer.request(app, SOURCE, placed.id, { amount: subtotal - discount + delivery, description: describe(site.business.name, placed.id), customer: { name: data.name, phone: data.phone }, expiresAt: until });
     } catch (error) {
       app.log(`${new Date().toISOString()} store: the payment could not be started: ${(error as Error).message}`);
       const row = await find(app, placed.id);
       if (row) await release(app, row, "void", "the payment could not be started; the pieces were released");
       // The cart was cleared; put the lines back so that the visitor can try again.
       for (const l of lines) await app.db.run("INSERT OR IGNORE INTO store_cart_lines (cart_id, product_id, option, qty) VALUES (?, ?, ?, ?)", cart.id, l.product.id, l.option, l.qty);
+      await setCartCoupon(app, cart.id, price.coupon?.code ?? "");
       return closedPage(app, locale, "shopPayFailed", 502);
     }
     await messengerOf(app.modules)?.announce(app, SOURCE, "payment-due", placed.id);
@@ -668,6 +774,16 @@ async function mine(request: AppRequest, app: AppContext): Promise<AppResponse> 
             <Money app={app} ctx={ctx} paise={row.subtotal} />
           </dd>
         </div>
+        {row.discount ? (
+          <div>
+            <dt>
+              {ctx.ui("shopDiscount")} ({row.coupon})
+            </dt>
+            <dd>
+              −<Money app={app} ctx={ctx} paise={row.discount} />
+            </dd>
+          </div>
+        ) : null}
         <div>
           <dt>{ctx.ui("shopDelivery")}</dt>
           <dd>{row.delivery ? <Money app={app} ctx={ctx} paise={row.delivery} /> : ctx.ui("shopFree")}</dd>
@@ -762,6 +878,7 @@ async function cancel(request: AppRequest, app: AppContext): Promise<AppResponse
 export const publicRoutes: Route[] = [
   { method: "GET", path: "/shop/cart", access: PUBLIC, csrf: "none", description: "The visitor's cart", handler: (request, app) => showCart(request, app, request.query.has("added") ? "added" : undefined) },
   { method: "POST", path: "/shop/add", access: PUBLIC, csrf: "origin", description: "Put a product in the cart", handler: add },
+  { method: "POST", path: "/shop/coupon", access: PUBLIC, csrf: "origin", description: "Hold a discount code in the cart, or remove it", handler: applyCoupon },
   { method: "POST", path: "/shop/update", access: PUBLIC, csrf: "origin", description: "Change the numbers in the cart", handler: update },
   { method: "GET", path: "/shop/checkout", access: PUBLIC, csrf: "none", description: "Address, how to receive and pay", handler: (request, app) => showCheckout(request, app) },
   { method: "POST", path: "/shop/checkout", access: PUBLIC, csrf: "origin", description: "Place the order", handler: checkout },
