@@ -1,12 +1,18 @@
 # Changelog
 
+## Unreleased — 2026-12-07: Wizard boxes for choices and discount codes
+
+- The dashboard wizard, box "11. Online store", has two new text boxes: **Choices** (one a line: product | choice as the product lists it | its own price | its own pieces; an empty price or count means the product's) and **Discount codes** (one a line: code | 10% or ₹100 | smallest order | most a percent takes off | first day | last day | orders allowed in all | one order for each phone yes or no | on yes or no; empty cells mean no limit). A choice must name a product in the list and have a price or a count; wrong lines are refused with the line shown.
+- **Fix:** before this, opening a project that had choices in the wizard and saving it silently dropped them (the wizard rebuilt the products from its one box). Choices and codes now load into their boxes and are saved back.
+- Tests in `tests/engine.test.ts`; also checked in the real dashboard. See KNOWN_ISSUES 1z.
+
 ## Unreleased — 2026-12-07: Online store, stage 3: discount codes
 
 - The owner can give **discount codes** under Store setup: a percent (1 to 90) or whole rupees off the goods, with a smallest order, a limit on what a percent takes off, a first and last day, a number of orders allowed in all, and one order for each phone number; each code can be switched off or removed, and the screen shows how many times it was used. At most 50 codes. `input.json` takes `coupons`.
 - The visitor types a code in the cart (`POST /shop/coupon`, 30 tries an hour for each address). The cart, checkout, order page, staff order page and the order messages show the discount. Delivery is free or charged by the goods after the discount; the customer always pays at least one rupee. A code that is switched off looks like one that does not exist.
 - A use is counted when the order takes its pieces, by one statement that succeeds only while uses are left, so simultaneous buyers cannot pass the limit; it is given back (with the phone number) by the same statement that gives the pieces back, so exactly once, and counted again when a late payment revives an order. The online payment asks for the discounted total.
 - Migration `0003_coupons.sql` (tables `store_coupon_use`, `store_coupon_phone`; columns `store_carts.coupon`, `store_orders.coupon`, `store_orders.discount`). Staff setup shows each code as a labelled card (works at phone width).
-- The demo CLIENT-0018 has the sample code WELCOME10; the quality check tries a code in the cart when the store has one. The dashboard wizard does not take codes yet. Real Razorpay, email and WhatsApp stay NOT TESTED. See KNOWN_ISSUES 1z.
+- The demo CLIENT-0018 has the sample code WELCOME10; the quality check tries a code in the cart when the store has one. The wizard takes codes too (see the next entry). Real Razorpay, email and WhatsApp stay NOT TESTED. See KNOWN_ISSUES 1z.
 
 ## Unreleased — 2026-12-06: Online store, stage 2: choices with their own price and count
 
@@ -14,7 +20,7 @@
 - A choice is **one choice in every language**: it is kept as the first language names it (same place in the list), the product page, cart, order page and messages show it in the visitor's language, and words posted in another language are accepted.
 - Product page and list: "From ₹…" when choices cost differently; each choice shows its price when it differs; a choice with no pieces left is shown but cannot be chosen; a product whose every choice is out shows as out of stock.
 - Staff: **Stock** has a box for each choice (an empty box shares the product's count); **Store setup** has a price box for each choice (empty means the product's price). `input.json` store products take `choices`; a choice the product does not list is refused. The demo CLIENT-0018 has a red saree at a higher price with its own count, a sold-out green and a blue that shares the saree's count.
-- The dashboard wizard does not take choices yet. Real Razorpay, email and WhatsApp stay NOT TESTED. See KNOWN_ISSUES 1z.
+- The dashboard wizard takes choices since 2026-12-07. Real Razorpay, email and WhatsApp stay NOT TESTED. See KNOWN_ISSUES 1z.
 
 ## Unreleased — 2026-12-06: Online store
 

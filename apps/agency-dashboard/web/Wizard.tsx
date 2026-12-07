@@ -173,7 +173,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
       }
       if (canStore) {
         const store = { ...data.store, ...parseStore(storeText), policy: toText(fromText(data.store?.policy)), deliveryTime: toText(fromText(data.store?.deliveryTime)) };
-        if (data.store || store.products.length) input.store = store;
+        if (data.store || store.products.length || store.coupons.length) input.store = store;
       }
       const uploads = [];
       for (const [key, selected] of Object.entries(files)) {
@@ -473,7 +473,15 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
           <p className="hint wide">Visitors can order products online when at least one product has a price here. List each product exactly as in the product list above; the price is in whole rupees and must come from the customer. Pieces in stock are optional: leave them empty for a product that is not counted. Without prices the website keeps only the product enquiry. The owner can change all of this in the admin area.</p>
           <label className="wide">
             Products for sale <small>Name of a product | price in rupees | pieces in stock (optional)</small>
-            <textarea rows={4} value={storeText.products} onChange={(e) => setStoreText({ products: e.target.value })} />
+            <textarea rows={4} value={storeText.products} onChange={(e) => setStoreText({ ...storeText, products: e.target.value })} />
+          </label>
+          <label className="wide">
+            Choices with their own price or pieces (optional) <small>Product | choice, written as in the product's list of options | price in rupees (empty: the product's) | pieces in stock (empty: shares the product's)</small>
+            <textarea rows={3} value={storeText.choices} onChange={(e) => setStoreText({ ...storeText, choices: e.target.value })} />
+          </label>
+          <label className="wide">
+            Discount codes (optional) <small>Code | 10% or ₹100 | smallest order | most a percent takes off | first day (YYYY-MM-DD) | last day | orders allowed in all | one order for each phone (yes or no) | on (yes or no). Empty cells mean no limit; only offer discounts the customer really gives.</small>
+            <textarea rows={3} value={storeText.coupons} onChange={(e) => setStoreText({ ...storeText, coupons: e.target.value })} />
           </label>
           {STORE_RULES.map(([key, label, usual]) => (
             <label key={key}>

@@ -8,7 +8,7 @@ import { scanTree } from "@uwe/quality-engine/scan";
 import { parseSite } from "@uwe/site-kit/schema";
 import { contrastRatio, withBrandColors } from "@uwe/site-kit/theme";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { formatBooking, formatList, formatMenu, fromText, listReplaced, parseBooking, parseList, parseMenu, parseSeats, formatSeats, parseTables, formatTables, parseRooms, formatRooms } from "../apps/agency-dashboard/web/form";
+import { formatBooking, formatList, formatMenu, fromText, listReplaced, parseBooking, parseList, parseMenu, parseSeats, formatSeats, parseTables, formatTables, parseRooms, formatRooms, parseStore, formatStore } from "../apps/agency-dashboard/web/form";
 import { fullInput, minimalInput, tempData } from "./helpers";
 
 let data: ReturnType<typeof tempData>;
@@ -234,6 +234,29 @@ describe("imports and scans", () => {
     for (const tables of ["| 2 | 1", "Sample | two | 1", "Sample | 2 | many"]) expect(() => parseTables({ tables, hours: "", closed: "" }), tables).toThrow(/Tables/);
     for (const hours of ["Funday | 12:00-14:00", "Mon | noon-14:00"]) expect(() => parseTables({ tables: "", hours, closed: "" }), hours).toThrow(/Tables/);
     expect(() => parseInput({ ...fullInput, tables: { ...typed, tables: [{ ...typed.tables[0], seats: 0 }] } })).toThrow();
+  });
+
+  it("takes the online store, its choices and its discount codes from the wizard boxes", () => {
+    const typed = parseStore({
+      products: "Sample silk saree | 500 | 20\nSample cotton saree | ₹1,250",
+      choices: "Sample silk saree | Sample red | 600 | 8\nsample silk saree | Sample green | | 0",
+      coupons: "welcome10 | 10% | 500 | 200 | | | 100\nFLAT-100 | ₹100 | | | 2030-01-01 | 2030-01-31 | | no | no",
+    });
+    expect(typed.products[0]).toEqual({ product: "Sample silk saree", price: 500, stock: 20, choices: [{ option: "Sample red", price: 600, stock: 8 }, { option: "Sample green", price: null, stock: 0 }] });
+    expect(typed.products[1]).toEqual({ product: "Sample cotton saree", price: 1250, stock: null });
+    expect(typed.coupons[0]).toMatchObject({ code: "welcome10", kind: "percent", value: 10, minOrder: 500, maxDiscount: 200, maxUses: 100, oncePerPhone: true, active: true });
+    expect(typed.coupons[1]).toMatchObject({ code: "FLAT-100", kind: "amount", value: 100, from: "2030-01-01", to: "2030-01-31", oncePerPhone: false, active: false });
+    const again = parseStore(formatStore(typed));
+    expect(again).toEqual(typed);
+    // Saving a project in the wizard must not lose what it was given in the file.
+    expect(formatStore({ ...typed, products: typed.products }).choices).toContain("Sample silk saree | Sample red | 600 | 8");
+    const input = parseInput({ ...fullInput, store: { ...typed, deliveryCharge: 50 } });
+    expect(input.store?.coupons).toHaveLength(2);
+    expect(input.store?.products[0]?.choices).toHaveLength(2);
+    const wrong = { products: "Sample silk saree | 500", choices: "", coupons: "" };
+    for (const choices of ["Other saree | Red | 600", "Sample silk saree | | 600", "Sample silk saree | Red | |", "Sample silk saree | Red | cheap"]) expect(() => parseStore({ ...wrong, choices }), choices).toThrow(/Online store/);
+    for (const coupons of ["| 10%", "SAVE | ten", "SAVE | 10% | | | | | | maybe"]) expect(() => parseStore({ ...wrong, coupons }), coupons).toThrow(/Online store/);
+    expect(() => parseInput({ ...fullInput, store: { ...typed, coupons: [{ ...typed.coupons[0], value: 95 }] } })).toThrow();
   });
 
   it("takes rooms from the wizard boxes", () => {

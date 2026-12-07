@@ -284,30 +284,83 @@ export function formatTables(tables: any): TablesText {
   return { tables: kinds, hours, closed };
 }
 
-/** The product box of the wizard, as typed. */
+/** The three store boxes of the wizard, as typed. */
 export interface StoreText {
   products: string;
+  choices: string;
+  coupons: string;
 }
 
-/** One product for sale a line: name of a product of the list | price in whole rupees | pieces in stock (empty: not counted) */
-export function parseStore(text: StoreText): { products: any[] } {
-  const products = rows(text.products).map((cells) => {
+const storeNumber = (cell: string, what: string, line: string, empty?: number | null): number | null => {
+  if (!cell && empty !== undefined) return empty;
+  const value = Number(cell.replace(/^₹\s*/, "").replace(/,/g, ""));
+  if (!cell || !Number.isInteger(value)) throw new Error(`Online store: give ${what} as a whole number in "${line}"`);
+  return value;
+};
+
+const yesNo = (cell: string, what: string, line: string, empty: boolean): boolean => {
+  const word = cell.toLowerCase();
+  if (!word) return empty;
+  if (["yes", "y", "on"].includes(word)) return true;
+  if (["no", "n", "off"].includes(word)) return false;
+  throw new Error(`Online store: write yes or no for ${what} in "${line}"`);
+};
+
+/**
+ * Products for sale, one a line: name of a product of the list | price in whole rupees | pieces in stock (empty: not counted).
+ * Choices, one a line: product | choice as the product lists it | its own price (empty: the product's) | its own pieces (empty: shares the product's).
+ * Discount codes, one a line: code | 10% or ₹100 | smallest order | most a percent takes off | first day | last day | orders allowed in all | one order for each phone (yes or no) | on (yes or no).
+ */
+export function parseStore(text: StoreText): { products: any[]; coupons: any[] } {
+  const products: any[] = rows(text.products).map((cells) => {
     const [name = "", price = "", stock = ""] = cells;
     const line = cells.join(" | ");
-    const whole = (cell: string, what: string) => {
-      const value = Number(cell.replace(/^₹\s*/, "").replace(/,/g, ""));
-      if (!cell || !Number.isInteger(value)) throw new Error(`Online store: give ${what} as a whole number in "${line}"`);
-      return value;
-    };
     if (!name) throw new Error(`Online store: a product name is missing in "${line}"`);
-    return { product: name, price: whole(price, "the price in rupees"), stock: stock ? whole(stock, "the pieces in stock") : null };
+    return { product: name, price: storeNumber(price, "the price in rupees", line), stock: storeNumber(stock, "the pieces in stock", line, null) };
   });
-  return { products };
+  for (const cells of rows(text.choices)) {
+    const [name = "", option = "", price = "", stock = ""] = cells;
+    const line = cells.join(" | ");
+    const found = products.find((p) => p.product.toLowerCase() === name.toLowerCase());
+    if (!found) throw new Error(`Online store: the choice "${line}" names a product that is not in the list of products for sale`);
+    if (!option) throw new Error(`Online store: a choice is missing in "${line}"`);
+    const own = storeNumber(price, "the price in rupees", line, null);
+    const pieces = storeNumber(stock, "the pieces in stock", line, null);
+    if (own === null && pieces === null) throw new Error(`Online store: give the choice a price or a number of pieces, or leave it out: "${line}"`);
+    found.choices = [...(found.choices ?? []), { option, price: own, stock: pieces }];
+  }
+  const coupons = rows(text.coupons).map((cells) => {
+    const [code = "", value = "", minOrder = "", maxDiscount = "", from = "", to = "", maxUses = "", perPhone = "", on = ""] = cells;
+    const line = cells.join(" | ");
+    if (!code) throw new Error(`Online store: a discount code is missing in "${line}"`);
+    const percent = value.trim().endsWith("%");
+    return {
+      code,
+      kind: percent ? "percent" : "amount",
+      value: storeNumber(percent ? value.replace(/%$/, "").trim() : value, "the discount (like 10% or ₹100)", line),
+      minOrder: storeNumber(minOrder, "the smallest order", line, 0),
+      maxDiscount: storeNumber(maxDiscount, "the most a percent takes off", line, 0),
+      from,
+      to,
+      maxUses: storeNumber(maxUses, "the orders allowed in all", line, 0),
+      oncePerPhone: yesNo(perPhone, "one order for each phone", line, true),
+      active: yesNo(on, "on", line, true),
+    };
+  });
+  return { products, coupons };
 }
 
 export function formatStore(store: any, names: Map<string, string> = new Map()): StoreText {
-  const products = (store?.products ?? []).map((p: any) => [p.product ?? names.get(p.id) ?? p.id, p.price, p.stock ?? ""].join(" | ").replace(/( \| )+$/, "")).join("\n");
-  return { products };
+  const trim = (cells: unknown[]) => cells.join(" | ").replace(/( \| )+$/, "");
+  const nameOf = (p: any) => p.product ?? names.get(p.id) ?? p.id;
+  const products = (store?.products ?? []).map((p: any) => trim([nameOf(p), p.price, p.stock ?? ""])).join("\n");
+  const choices = (store?.products ?? [])
+    .flatMap((p: any) => (p.choices ?? []).map((c: any) => trim([nameOf(p), c.option, c.price ?? "", c.stock ?? ""])))
+    .join("\n");
+  const coupons = (store?.coupons ?? [])
+    .map((c: any) => trim([c.code, c.kind === "percent" ? `${c.value}%` : c.value, c.minOrder || "", c.maxDiscount || "", c.from ?? "", c.to ?? "", c.maxUses || "", c.oncePerPhone === false ? "no" : "", c.active === false ? "no" : ""]))
+    .join("\n");
+  return { products, choices, coupons };
 }
 
 /** The two room boxes of the wizard, as typed. */
