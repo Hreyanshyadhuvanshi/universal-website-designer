@@ -96,7 +96,7 @@ export async function serverSmoke(source: string, expectedText: string, baseEnv:
   // Random, used only inside the temporary verification folder.
   const secret = randomBytes(18).toString("base64url");
   // Nothing may leave the computer during verification, whatever is set on it.
-  const env: NodeJS.ProcessEnv = { ...baseEnv, DATABASE_FILE: database, PORT: "0", HOST: "127.0.0.1", PUBLIC_ORIGIN: "", SMTP_HOST: "", WHATSAPP_TOKEN: "", WHATSAPP_PHONE_NUMBER_ID: "", RAZORPAY_KEY_ID: "", RAZORPAY_KEY_SECRET: "", RAZORPAY_WEBHOOK_SECRET: "" };
+  const env: NodeJS.ProcessEnv = { ...baseEnv, DATABASE_FILE: database, PORT: "0", STAFF_LANGUAGE: "en", HOST: "127.0.0.1", PUBLIC_ORIGIN: "", SMTP_HOST: "", WHATSAPP_TOKEN: "", WHATSAPP_PHONE_NUMBER_ID: "", RAZORPAY_KEY_ID: "", RAZORPAY_KEY_SECRET: "", RAZORPAY_WEBHOOK_SECRET: "" };
   const done: string[] = [];
   let server: ChildProcess | undefined;
   try {

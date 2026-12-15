@@ -125,6 +125,27 @@ describe("sign-in", () => {
     assert.equal((await owner.send("/admin")).status, 200, "still signed in after refused requests");
   });
 
+  test("the admin language is chosen with a cookie, only from the known languages, and only back to an admin page", async () => {
+    await clearLimits();
+    const owner = await site.signedIn("owner");
+    const csrf = await owner.field("/admin/password");
+    const choose = (lang: string, back: string) => owner.send("/admin/language", { form: { _csrf: csrf, lang, back } });
+    const english = await choose("en", "/admin/password");
+    assert.equal(english.status, 303);
+    assert.equal(english.headers.location, "/admin/password");
+    assert.match((await owner.send("/admin/password")).body, /Sign out/);
+    const french = await choose("fr", "https://evil.example/admin");
+    assert.equal(french.headers.location, "/admin", "a link to another site is not followed");
+    const page = await owner.send("/admin/password");
+    assert.match(page.body, /<html lang="fr"/);
+    assert.match(page.body, /Se déconnecter/);
+    assert.doesNotMatch(page.body, />Sign out</);
+    assert.equal((await choose("xx", "/admin")).headers.location, "/admin");
+    assert.match((await owner.send("/admin/password")).body, /Se déconnecter/, "an unknown language changes nothing");
+    assert.equal((await owner.send("/admin/language", { form: { _csrf: "wrong", lang: "en", back: "/admin" } })).status, 403);
+    assert.equal((await site.browser().send("/admin/language", { form: { _csrf: csrf, lang: "en", back: "/admin" } })).status, 401, "a request without a session is refused");
+  });
+
   test("signing out ends the session on the server", async () => {
     await clearLimits();
     const owner = await site.signedIn("owner");

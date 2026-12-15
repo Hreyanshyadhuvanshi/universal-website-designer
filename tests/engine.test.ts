@@ -6,6 +6,9 @@ import { parseInput } from "@uwe/engine/input";
 import * as projects from "@uwe/engine/project";
 import { assertModulesAvailable, componentCatalogue, getPack, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
 import { scanTree } from "@uwe/quality-engine/scan";
+import { STAFF_ES } from "@uwe/site-kit/server/staff-es";
+import { STAFF_FR } from "@uwe/site-kit/server/staff-fr";
+import { STAFF_LANGUAGES, staffPhrase, translateStaff } from "@uwe/site-kit/server/staff";
 import { directionOf, hasInterface, interfaceKeys, LOCALE_NAMES, sentenceEnd, ui } from "@uwe/site-kit/i18n";
 import { formatPrice, numberLocale, postalOk, postalRule } from "@uwe/site-kit/regions";
 import { moneyAmount, parseSite } from "@uwe/site-kit/schema";
@@ -341,6 +344,38 @@ describe("imports and scans", () => {
     expect(fillPhrases(page, ["en", "hi"])).toBe(page);
     const own = { en: "Contact us", es: "Escríbanos" };
     expect(fillPhrases(own, ["es"])).toEqual(own);
+  });
+
+  it("translates the admin screens text by text, and leaves names, typed messages and unknown texts alone", () => {
+    expect(STAFF_LANGUAGES).toEqual(["en", "es", "fr"]);
+    const page = `<main><h1>Orders</h1><p class="hint" title="Save">3 found</p><button>Save</button><p>Bougie d&#x27;exemple</p><textarea>Save</textarea><p>Fri, 4 Dec, 10:00 am</p><p>Orders — Sample Shop admin</p><p>A sentence nobody wrote a phrase for.</p><p>Page 2 of 5</p></main>`;
+    expect(translateStaff(page, "en")).toBe(page);
+    const es = translateStaff(page, "es");
+    expect(es).toContain("<h1>Pedidos</h1>");
+    expect(es).toContain('title="Guardar"');
+    expect(es).toContain("3 encontrados");
+    expect(es).toContain("<button>Guardar</button>");
+    expect(es).toContain("Bougie d&#x27;exemple");
+    expect(es).toContain("<textarea>Save</textarea>");
+    expect(es).toContain("vie, 4 dic, 10:00 am");
+    expect(es).toContain("Pedidos — Sample Shop, administración");
+    expect(es).toContain("A sentence nobody wrote a phrase for.");
+    expect(es).toContain("Página 2 de 5");
+    expect(translateStaff(page, "fr")).toContain("Page 2 sur 5");
+    expect(translateStaff(page, "fr")).toContain("ven., 4 déc., 10:00 am");
+    expect(staffPhrase("fr", "Answer * (हिन्दी)")).toBe("Réponse * (hindi)");
+    expect(staffPhrase("de", "Orders")).toBeUndefined();
+  });
+
+  it("has the same phrases in Spanish and French, with the same {1} {2} parts, and no phrase that only repeats the English", () => {
+    expect(Object.keys(STAFF_FR).sort()).toEqual(Object.keys(STAFF_ES).sort());
+    for (const [english, spanish] of Object.entries(STAFF_ES)) {
+      const parts = (text: string) => (text.match(/\{\d+\}/g) ?? []).sort().join();
+      const wanted = Array.from({ length: english.split("{}").length - 1 }, (_, i) => `{${i + 1}}`).join();
+      expect(parts(spanish), english).toBe(wanted);
+      expect(parts(STAFF_FR[english] as string), english).toBe(wanted);
+    }
+    for (const text of Object.values(STAFF_FR)) expect(text).not.toMatch(/ [?!:;]/);
   });
 
   it("takes rooms from the wizard boxes", () => {

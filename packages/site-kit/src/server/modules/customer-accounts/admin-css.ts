@@ -8,6 +8,7 @@ a{color:#14479c}
 .top{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;padding:.8rem 1.25rem;background:#fff;border-bottom:1px solid #d8dbe2}
 .top ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;margin:0;padding:0}
 .top a[aria-current]{font-weight:700}
+.lang{margin-left:auto;display:flex;gap:.25rem;align-items:center}.lang+.who{margin-left:0}
 .who{margin-left:auto;display:flex;gap:.75rem;align-items:center;font-size:.9rem;color:#4a505c}
 main{width:min(100% - 2rem,60rem);margin:1.5rem auto 4rem}
 h1{font-size:1.6rem;line-height:1.25;margin:0 0 1rem}

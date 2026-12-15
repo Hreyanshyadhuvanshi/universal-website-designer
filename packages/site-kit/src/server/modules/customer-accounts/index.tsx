@@ -4,6 +4,7 @@ import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
 import { PUBLIC, roleMay, type ServerModule, SIGNED_IN } from "../../contract";
 import { type AppRequest, type AppResponse, cookieName, redirect, setCookie } from "../../http";
+import { STAFF_COOKIE, STAFF_LANGUAGES } from "../../staff";
 import { digest, hashPassword, hit, newToken, PASSWORD_MAX, PASSWORD_MIN, resetLimit, verifyPassword } from "../../security";
 import { adminPage, Csrf, Notice } from "../../views";
 import { adminCss } from "./admin-css";
@@ -195,5 +196,18 @@ export const customerAccounts: ServerModule = {
       handler: (request, app) => passwordPage(app, request, request.query.has("changed") ? { kind: "ok", text: "Password changed. Other sign-ins of this account were ended." } : undefined),
     },
     { method: "POST", path: "/admin/password", access: SIGNED_IN, csrf: "session", description: "Change own password", handler: changePassword },
+    {
+      method: "POST",
+      path: "/admin/language",
+      access: SIGNED_IN,
+      csrf: "session",
+      description: "Choose the language of the admin screens (kept in a cookie of this browser)",
+      handler(request) {
+        const chosen = request.form.get("lang") ?? "";
+        const back = request.form.get("back") ?? "";
+        const where = /^\/admin(\/[\w./-]*)?$/.test(back) ? back : "/admin";
+        return redirect(where, STAFF_LANGUAGES.includes(chosen) ? [setCookie(STAFF_COOKIE, chosen, request.secure, 365 * 86_400)] : []);
+      },
+    },
   ],
 };

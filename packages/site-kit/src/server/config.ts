@@ -7,6 +7,7 @@ export const CORE_ENV: EnvVarSpec[] = [
   { name: "HOST", description: "Network address the server listens on. Keep 127.0.0.1 behind a reverse proxy on the same machine.", default: "127.0.0.1", requiredInProduction: false, secret: false },
   { name: "PORT", description: "Port the server listens on.", default: "4321", requiredInProduction: false, secret: false },
   { name: "DATABASE_FILE", description: "SQLite database file. It must be on a local disk that survives restarts and is outside the public folders.", default: "data/site.db", requiredInProduction: false, secret: false },
+  { name: "STAFF_LANGUAGE", description: "Language of the admin screens for people who have not chosen one: en, es or fr. Empty means the website's main language when the screens exist in it, otherwise English.", default: "", requiredInProduction: false, secret: false },
   { name: "TRUST_PROXY", description: "Set to 1 only behind your own reverse proxy that appends X-Forwarded-For; used for rate limits.", default: "0", requiredInProduction: false, secret: false },
 ];
 

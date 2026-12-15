@@ -3,7 +3,7 @@
  * ship with each module. SITE_ROOT points at the website; by default the current folder.
  */
 import { randomBytes } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { type IncomingHttpHeaders, request as httpRequest, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,7 +14,19 @@ import { loadConfig } from "../config";
 import type { Role, ServerModule } from "../contract";
 import { type Database, openSqlite } from "../db";
 import { migrate } from "../migrate";
+import { staffProbe } from "../staff";
 import { serverModules } from "../modules/index";
+
+// UWE_STAFF_PROBE=<file>: every admin text that no phrase covers is written to the file (to find what still needs a translation).
+if (process.env.UWE_STAFF_PROBE) {
+  const file = process.env.UWE_STAFF_PROBE;
+  const seen = new Set<string>();
+  staffProbe.seen = (text) => {
+    if (seen.has(text)) return;
+    seen.add(text);
+    appendFileSync(file, `${JSON.stringify(text)}\n`);
+  };
+}
 
 export const siteRoot = process.env.SITE_ROOT ?? process.cwd();
 export const siteConfig = () => JSON.parse(readFileSync(join(siteRoot, "content", "site.json"), "utf8"));
@@ -115,7 +127,7 @@ export async function startTestServer(env: Record<string, string> = {}, options:
 
   const state = { dir, databaseFile, clock } as TestServer;
   const start = async () => {
-    const config = loadConfig({ DATABASE_FILE: databaseFile, PORT: "0", ...env }, modules, siteRoot);
+    const config = loadConfig({ DATABASE_FILE: databaseFile, PORT: "0", STAFF_LANGUAGE: process.env.STAFF_LANGUAGE || "en", ...env }, modules, siteRoot);
     state.db = openSqlite(config.databaseFile);
     await migrate(state.db, modules);
     const created = await createApp({ siteDir: options.siteDir ?? siteRoot, registry, modules, db: state.db, config, now: () => clock.now, log: () => {} });

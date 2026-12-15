@@ -5,6 +5,7 @@ import { Footer, Header } from "../layout";
 import type { AppContext } from "./app";
 import { roleMay } from "./contract";
 import type { AppRequest, AppResponse } from "./http";
+import { STAFF_LANGUAGE_NAMES, STAFF_LANGUAGES, staffLocale, translateStaff } from "./staff";
 
 const htmlResponse = (status: number, markup: string, headers?: AppResponse["headers"]): AppResponse => ({
   status,
@@ -28,8 +29,9 @@ export function adminPage(app: AppContext, request: AppRequest, options: { title
   const { session } = request;
   const business = app.website.current().business.name;
   const links = session ? app.modules.flatMap((m) => m.adminLinks ?? []).filter((l) => roleMay(app.modules, session.user.role, l.permission)) : [];
+  const locale = staffLocale(app, request);
   const markup = renderToStaticMarkup(
-    <html lang="en">
+    <html lang={locale}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -64,6 +66,15 @@ export function adminPage(app: AppContext, request: AppRequest, options: { title
                   </li>
                 </ul>
               </nav>
+              <form method="post" action="/admin/language" className="lang">
+                <Csrf token={session.csrf} />
+                <input type="hidden" name="back" value={request.path} />
+                {STAFF_LANGUAGES.filter((code) => code !== locale).map((code) => (
+                  <button key={code} type="submit" name="lang" value={code} lang={code} className="quiet">
+                    {STAFF_LANGUAGE_NAMES[code]}
+                  </button>
+                ))}
+              </form>
               <form method="post" action="/admin/logout" className="who">
                 <Csrf token={session.csrf} />
                 <span>
@@ -84,7 +95,7 @@ export function adminPage(app: AppContext, request: AppRequest, options: { title
       </body>
     </html>,
   );
-  return htmlResponse(options.status ?? 200, markup, options.headers);
+  return htmlResponse(options.status ?? 200, translateStaff(markup, locale), options.headers);
 }
 
 /** A visitor-facing page produced by the server, using the website's own header, footer and styles. */

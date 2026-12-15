@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-15: Staff screens in Spanish and French
+
+- The **admin screens** now exist in English, Spanish and French. One place does it: `adminPage` passes the finished page through `translateStaff` (`packages/site-kit/src/server/staff.ts`), which replaces each text with its phrase from `staff-es.ts` or `staff-fr.ts` (English text is the key; `{}` stands for a changing part, written `{1}`, `{2}` in the translation; the changing parts are translated too where possible; day and month names in dates follow the language). A text without a phrase stays English, so nothing breaks. Text inside `textarea`, `pre`, `code`, `script` and `style` is never touched; the attributes `title`, `placeholder`, `aria-label` and `alt` are.
+- **Which language:** the signed-in person's cookie (`staff_lang`), else `STAFF_LANGUAGE` in `.env`, else the website's default language when a pack exists, else English. A small language switcher sits in the admin header (`POST /admin/language`, signed in, CSRF-checked, goes back only to an `/admin…` address).
+- 833 phrases for the page frame, sign-in and password screens, lists and statuses, enquiries, appointments, class seats, tables, rooms, store (orders, stock, store setup, discount codes), payments, messages (email and WhatsApp), content editing and business details. Coverage was measured by running every module test of the 20 demo websites with a probe: the texts that stayed English afterwards were only sample customer data.
+- Tests: translation behaviour and phrase-list parity (`tests/engine.test.ts`), the language route and cookie (`accounts.test.ts`). The test harness, the browser flow of the quality check and the server smoke test run admin pages in English (`STAFF_LANGUAGE=en`) unless told otherwise, because they read English texts.
+- Not yet: the owner's messages (email, WhatsApp) in these languages; other languages; native proof-reading.
+
 ## Unreleased — 2026-12-07: International websites: currency, country, postal codes, any language
 
 - Each website has its own **currency** (`business.currency`, ISO code, default INR) and **country** (`business.country`, default IN). Money is written for that country (`$19.99`, `₹12,34,567`, `1.234,50 €`). The wizard has a Country and a Currency box (and its hints name the currency instead of rupees); `input.json` takes `country` and `currency`.

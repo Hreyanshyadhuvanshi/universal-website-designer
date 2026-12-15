@@ -64,6 +64,7 @@ Migrations: 0001_accounts.sql.
 | GET | /admin | signed-in | none | Admin start page |
 | GET | /admin/password | signed-in | none | Password form |
 | POST | /admin/password | signed-in | session | Change own password |
+| POST | /admin/language | signed-in | session | Choose the language of the admin screens (kept in a cookie of this browser) |
 
 | Environment variable | Default | Meaning |
 |---|---|---|
