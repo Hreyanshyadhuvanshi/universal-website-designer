@@ -9,7 +9,8 @@ import { type AppRequest, type AppResponse, HttpError, redirect } from "../../ht
 import { hit } from "../../security";
 import { adminPage, Csrf, Notice } from "../../views";
 import { addressOf, CHANNELS, drain, type MessageRow } from "./queue";
-import { channelsOf, keyOf, kindOf, loadSettings, mailServer, saveSettings, type Settings, settingsSchema, sources, TEMPLATE_NAME, templateOf, whatsappAccount } from "./settings";
+import { channelsOf, composeNotice, keyOf, kindOf, loadSettings, mailServer, saveSettings, type Settings, settingsSchema, sources, TEMPLATE_NAME, templateOf, whatsappAccount } from "./settings";
+import { templateBody } from "./owner";
 import { sendMail } from "./smtp";
 
 const SHOWN = 50;
@@ -43,7 +44,7 @@ async function list(request: AppRequest, app: AppContext): Promise<AppResponse> 
     await Promise.all(
       byHand.map(async (row) => {
         const found = kindOf(app, row.source, row.kind);
-        const notice = await found?.notices.compose(app, row.kind, row.ref, row.channel);
+        const notice = found && (await composeNotice(app, found, row.kind, row.ref, row.channel));
         return found && notice ? [{ row, kind: found.kind, notice, to: addressOf(app, settings, found.kind, notice, row.channel) }] : [];
       }),
     )
@@ -245,7 +246,7 @@ async function settingsPage(request: AppRequest, app: AppContext, options: { sta
                   </label>
                   {(kind.audience === "business" ? [site.locales.default] : site.locales.list).map((locale) => (
                     <p className="words" key={locale} lang={locale}>
-                      {kind.template.body[locale] ?? kind.template.body.en}
+                      {templateBody(kind, locale)}
                     </p>
                   ))}
                 </div>

@@ -6,7 +6,8 @@ import { z } from "zod";
 import { emailSchema, phoneSchema } from "../../../schema";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
-import type { NoticeKind, ServerModule } from "../../contract";
+import type { Notice, NoticeKind, ServerModule } from "../../contract";
+import { ownerNotice } from "./owner";
 import type { MailServer } from "./smtp";
 import type { WhatsAppAccount } from "./whatsapp";
 
@@ -33,6 +34,12 @@ export const kindOf = (app: AppContext, source: string, kind: string) => {
   const found = module?.notices?.kinds.find((k) => k.id === kind);
   return module?.notices && found ? { notices: module.notices, kind: found } : undefined;
 };
+
+/** One message, ready to send: a message to the business has its fixed words in the website's language */
+export async function composeNotice(app: AppContext, found: NonNullable<ReturnType<typeof kindOf>>, kind: string, ref: number, channel: "email" | "whatsapp"): Promise<Notice | null> {
+  const notice = await found.notices.compose(app, kind, ref, channel);
+  return notice && ownerNotice(found.kind, notice);
+}
 
 export async function loadSettings(app: AppContext): Promise<Settings> {
   const row = await app.db.get<{ settings: string }>("SELECT settings FROM message_settings ORDER BY id DESC LIMIT 1");

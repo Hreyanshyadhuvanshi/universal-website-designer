@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-12-15: Messages to the business and WhatsApp wordings in Spanish and French
+
+- A **message to the business** (new booking or order, a visitor's cancellation) was always English. It now gets its fixed words (heading, "Name:", "Phone:", "When:", status, the WhatsApp values) in the website's default language when it is Spanish or French. Done in one place: `composeNotice` (`modules/notifications/settings.ts`) passes each business notice through `ownerNotice` (`notifications/owner.ts`), which uses the phrase tables of the admin screens; a line without a phrase stays English. Visitor messages were already written in the visitor's language and are not touched.
+- The **WhatsApp template wording** shown on the Messages settings page (what must be created and approved in WhatsApp Manager) now exists in Spanish and French for all 35 message kinds (`templateBody`: written wording, else phrase table, else English). It is shown unchanged, in the language it is written for, even when the admin screen is in another language.
+- The message kinds' names in the admin lists are in the phrase tables too (about 90 new phrases; 920 in all). Tests: `tests/engine.test.ts` (business notice in French, template wording, phrase parity with `{{1}}` places ignored).
+- Written by Claude; a native speaker must proof-read it. WhatsApp must approve each wording before automatic sending (NOT TESTED with the real service, as before).
+
 ## Unreleased — 2026-12-15: Staff screens in Spanish and French
 
 - The **admin screens** now exist in English, Spanish and French. One place does it: `adminPage` passes the finished page through `translateStaff` (`packages/site-kit/src/server/staff.ts`), which replaces each text with its phrase from `staff-es.ts` or `staff-fr.ts` (English text is the key; `{}` stands for a changing part, written `{1}`, `{2}` in the translation; the changing parts are translated too where possible; day and month names in dates follow the language). A text without a phrase stays English, so nothing breaks. Text inside `textarea`, `pre`, `code`, `script` and `style` is never touched; the attributes `title`, `placeholder`, `aria-label` and `alt` are.

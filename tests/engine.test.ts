@@ -6,6 +6,8 @@ import { parseInput } from "@uwe/engine/input";
 import * as projects from "@uwe/engine/project";
 import { assertModulesAvailable, componentCatalogue, getPack, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
 import { scanTree } from "@uwe/quality-engine/scan";
+import { ownerNotice, templateBody } from "@uwe/site-kit/server/modules/notifications/owner";
+import type { Notice, NoticeKind } from "@uwe/site-kit/server/contract";
 import { STAFF_ES } from "@uwe/site-kit/server/staff-es";
 import { STAFF_FR } from "@uwe/site-kit/server/staff-fr";
 import { STAFF_LANGUAGES, staffPhrase, translateStaff } from "@uwe/site-kit/server/staff";
@@ -370,12 +372,26 @@ describe("imports and scans", () => {
   it("has the same phrases in Spanish and French, with the same {1} {2} parts, and no phrase that only repeats the English", () => {
     expect(Object.keys(STAFF_FR).sort()).toEqual(Object.keys(STAFF_ES).sort());
     for (const [english, spanish] of Object.entries(STAFF_ES)) {
-      const parts = (text: string) => (text.match(/\{\d+\}/g) ?? []).sort().join();
+      const parts = (text: string) => (text.replace(/\{\{\d+\}\}/g, "").match(/\{\d+\}/g) ?? []).sort().join();
       const wanted = Array.from({ length: english.split("{}").length - 1 }, (_, i) => `{${i + 1}}`).join();
       expect(parts(spanish), english).toBe(wanted);
       expect(parts(STAFF_FR[english] as string), english).toBe(wanted);
     }
     for (const text of Object.values(STAFF_FR)) expect(text).not.toMatch(/ [?!:;]/);
+  });
+
+  it("writes messages to the business, and WhatsApp wordings, in the website's language", () => {
+    const kind: NoticeKind = { id: "new", label: "New booking from the website", audience: "business", defaults: { email: true, whatsapp: false }, template: { name: "business_new_booking", body: { en: "New booking from {{1}}, phone {{2}}: {{3}}, {{4}}. Open the admin area to see it.", hi: "नई बुकिंग" } } };
+    const base: Notice = { email: "", phone: "", locale: "fr", subject: "New booking from the website: 4 déc., 10:00", text: ["New booking from the website", "", "Name: Priya", "Phone: 555", "When: Fri, 4 Dec, 10:00 am (30 minutes)", "Status: waiting for confirmation", "A line nobody translated"].join("\n"), values: ["Priya", "555", "Taille S", "2 items, €10"], about: { label: "x", path: "/admin" } };
+    const fr = ownerNotice(kind, base);
+    expect(fr.subject).toBe("Nouvelle réservation depuis le site: 4 déc., 10:00");
+    expect(fr.text).toBe(["Nouvelle réservation depuis le site", "", "Nom\u00a0: Priya", "Téléphone\u00a0: 555", "Quand\u00a0: ven., 4 déc., 10:00 am (30 minutes)", "Statut\u00a0: en attente de confirmation", "A line nobody translated"].join("\n"));
+    expect(fr.values[3]).toBe("2 articles, €10");
+    expect(ownerNotice(kind, { ...base, locale: "en" })).toEqual({ ...base, locale: "en" });
+    expect(ownerNotice({ ...kind, audience: "visitor" }, base)).toBe(base);
+    expect(templateBody(kind, "es")).toContain("Nueva reserva de {{1}}");
+    expect(templateBody(kind, "hi")).toBe("नई बुकिंग");
+    expect(templateBody(kind, "de")).toContain("New booking from {{1}}");
   });
 
   it("takes rooms from the wizard boxes", () => {

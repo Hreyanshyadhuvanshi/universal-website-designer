@@ -99,6 +99,7 @@ export function staffPhrase(locale: string, text: string): string | undefined {
 }
 
 const SKIPPED = new Set(["style", "script", "textarea", "pre", "code"]);
+// A WhatsApp wording shown in the language it is written for (class "words") stays as it is.
 const ATTRIBUTES = /(\s(?:title|placeholder|aria-label|alt)=")([^"]*)(")/g;
 
 function text(locale: string, raw: string): string {
@@ -125,7 +126,7 @@ export function translateStaff(markup: string, locale: string): string {
       const name = /^<\/?([a-zA-Z][\w-]*)/.exec(part)?.[1]?.toLowerCase() ?? "";
       if (skipping) {
         if (part.startsWith("</") && name === skipping) skipping = "";
-      } else if (!part.startsWith("</") && SKIPPED.has(name) && !part.endsWith("/>")) skipping = name;
+      } else if (!part.startsWith("</") && (SKIPPED.has(name) || part.includes('class="words"')) && !part.endsWith("/>")) skipping = name;
       out += skipping || part.startsWith("</") ? part : part.replace(ATTRIBUTES, (_all, open: string, value: string, close: string) => open + text(locale, value).replace(/"/g, "&quot;") + close);
     } else out += skipping ? part : text(locale, part);
   }

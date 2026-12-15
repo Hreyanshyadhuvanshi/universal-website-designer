@@ -6,7 +6,7 @@ import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
 import type { Notice, NoticeKind } from "../../contract";
 import { digest, hit } from "../../security";
-import { channelsOf, kindOf, loadSettings, mailServer, type Settings, sources, templateOf, whatsappAccount } from "./settings";
+import { channelsOf, composeNotice, kindOf, loadSettings, mailServer, type Settings, sources, templateOf, whatsappAccount } from "./settings";
 import { SendError, sendMail } from "./smtp";
 import { sendWhatsApp } from "./whatsapp";
 
@@ -45,7 +45,7 @@ export function addressOf(app: AppContext, settings: Settings, kind: NoticeKind,
 async function plan(app: AppContext, settings: Settings, source: string, kindId: string, ref: number, once = ""): Promise<void> {
   const found = kindOf(app, source, kindId);
   if (!found) return;
-  const { notices, kind } = found;
+  const { kind } = found;
   for (const channel of CHANNELS) {
     if (!channelsOf(settings, source, kind)[channel]) continue;
     // Without a mail server nothing is collected, so that setting one up later does not
@@ -54,7 +54,7 @@ async function plan(app: AppContext, settings: Settings, source: string, kindId:
     const manual = channel === "whatsapp" && !whatsappAccount(app);
     // Nobody can send the business's own notice to itself by hand.
     if (manual && kind.audience === "business") continue;
-    const notice = await notices.compose(app, kindId, ref, channel);
+    const notice = await composeNotice(app, found, kindId, ref, channel);
     if (!notice || !addressOf(app, settings, kind, notice, channel)) continue;
     const now = app.now();
     await app.db.run(
@@ -93,7 +93,7 @@ async function deliver(app: AppContext, row: MessageRow): Promise<void> {
     const settings = await loadSettings(app);
     const found = kindOf(app, row.source, row.kind);
     if (!found || !channelsOf(settings, row.source, found.kind)[row.channel]) return void (await finish("skipped", "switched off"));
-    const notice = await found.notices.compose(app, row.kind, row.ref, row.channel);
+    const notice = await composeNotice(app, found, row.kind, row.ref, row.channel);
     if (!notice) return void (await finish("skipped", "no longer applies"));
     const to = addressOf(app, settings, found.kind, notice, row.channel);
     if (!to) return void (await finish("skipped", "no address to write to"));
@@ -151,7 +151,8 @@ export async function work(app: AppContext): Promise<void> {
   }
   const byHand = await app.db.all<MessageRow>("SELECT * FROM messages WHERE state = 'waiting' AND manual = 1 ORDER BY updated_at LIMIT ?", AT_ONCE);
   for (const row of byHand) {
-    const notice = await kindOf(app, row.source, row.kind)?.notices.compose(app, row.kind, row.ref, row.channel);
+    const hand = kindOf(app, row.source, row.kind);
+    const notice = hand && (await composeNotice(app, hand, row.kind, row.ref, row.channel));
     if (!notice) await app.db.run("UPDATE messages SET state = 'skipped', note = 'no longer applies', updated_at = ? WHERE id = ? AND state = 'waiting'", app.now(), row.id);
   }
   await app.db.run("DELETE FROM messages WHERE state <> 'waiting' AND updated_at < ?", app.now() - KEEP_DAYS * DAY);
