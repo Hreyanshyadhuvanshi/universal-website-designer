@@ -96,3 +96,6 @@ Own security code has not had an independent audit; that remains Phase 9.
 
 ### Portability
 A dynamic export runs on any VPS, Node host or Docker with a persistent disk. It does not run on static or serverless hosting. No account, service or package of the agency is needed.
+
+### Travel design and the ui-ux-pro-max plugin (2026-12-15)
+The owner compared Voyage (palette and page order from the ui-ux-pro-max plugin) with a plain version made without it, and chose Voyage. Voyage is the default design for the travel-agency industry. The plugin is kept for palette and page-order ideas; its fonts and gradient styles do not fit the engine (eight fixed fonts), so they are not used. Every design is still checked on desktop and mobile and shown to the owner before use.
