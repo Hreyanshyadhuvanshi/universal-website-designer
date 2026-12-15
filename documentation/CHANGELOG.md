@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — 2026-12-15: Travel agency demo with the Voyage design
+
+- New demo CLIENT-0021 (fictional "Sample Safar Journeys", dynamic, `travel-agency` industry, Voyage design, English and Hindi): four tour packages, three highlight points, trip request page. The demo run now makes 20 exports; all 20 "Automated delivery readiness: YES", no FAIL, no WARNING. Pictures are the engine's own abstract sample artwork (no real photographs).
+- Looked at in the browser: home, Tour packages and the trip request form.
+
 ## Unreleased — 2026-12-15: Voyage, a travel-agency design (first trial of the ui-ux-pro-max plugin)
 
 - New template `voyage-trails` ("Voyage"): sky blue and orange, Fraunces headings with Manrope text, pill buttons, soft glow backdrop, pill header. Home: poster opening, story about, showcase tour packages, "Why travel with us" badges, a three-step trip-planning timeline, feature gallery, quote testimonials, two-column questions, panel call to action. It uses only existing section variants (no new components). Listed first for the `travel-agency` industry; `stay-resort` stays available.

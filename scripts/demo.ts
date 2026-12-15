@@ -608,7 +608,35 @@ const frStoreReady = await deliver("Demo customer (fictional, online shop in Fra
     policy: F("Politique d'exemple : remplacez par les conditions de livraison et de retour de la boutique.", "Sample policy: replace with the shop's own delivery and returns terms."),
   },
 });
+console.log("Travel agency website (tours pack, Voyage design: tour packages and trip requests)");
+const travelReady = await deliver("Demo customer (fictional, travel agency)", {
+  ...input,
+  mode: "dynamic",
+  businessName: "Sample Safar Journeys",
+  industryId: "travel-agency",
+  templateId: "voyage-trails",
+  tagline: L("A fictional travel agency for demonstration", "प्रदर्शन के लिए एक काल्पनिक ट्रैवल एजेंसी"),
+  description: L(
+    "Sample Safar Journeys is a fictional travel agency used to demonstrate this website engine. Its tour packages, prices and dates are made-up samples.",
+    "सैंपल सफ़र जर्नीज़ इस वेबसाइट इंजन को दिखाने के लिए बनाई गई एक काल्पनिक ट्रैवल एजेंसी है। इसके टूर पैकेज, कीमतें और तारीख़ें नमूना हैं।",
+  ),
+  servicesCsv: undefined,
+  services: [
+    { name: L("Sample hill tour", "नमूना पहाड़ी टूर"), summary: L("Sample tour package.", "नमूना टूर पैकेज।"), price: "₹00,000", duration: L("0 nights", "0 रातें") },
+    { name: L("Sample beach holiday", "नमूना समुद्र तट की छुट्टी"), summary: L("Sample tour package.", "नमूना टूर पैकेज।"), price: "₹00,000", duration: L("0 nights", "0 रातें") },
+    { name: L("Sample city break", "नमूना शहर की सैर"), summary: L("Sample tour package.", "नमूना टूर पैकेज।"), price: "₹0,000", duration: L("0 nights", "0 रातें") },
+    { name: L("Sample group trip", "नमूना समूह यात्रा"), summary: L("Sample tour package.", "नमूना टूर पैकेज।") },
+  ],
+  team: [{ name: L("Sample Trip Planner", "नमूना यात्रा योजनाकार"), role: L("Sample role", "नमूना पद") }],
+  highlights: [
+    { title: L("Sample point one", "नमूना बात एक"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") },
+    { title: L("Sample point two", "नमूना बात दो"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") },
+    { title: L("Sample point three", "नमूना बात तीन"), text: L("Replace with a true point.", "इसकी जगह सच्ची बात लिखें।") },
+  ],
+  faqs: [{ q: L("Is this a real agency?", "क्या यह असली एजेंसी है?"), a: L("No. Everything here is a sample.", "नहीं। यहाँ सब कुछ नमूना है।") }],
+});
 if (!usStoreReady) process.exitCode = 2;
+if (!travelReady) process.exitCode = 2;
 if (!frStoreReady) process.exitCode = 2;
 if (!storeReady) process.exitCode = 2;
 if (!staticReady || !dynamicReady || !clinicReady || !fitnessReady || !diningReady || !educationReady || !stayReady || !propertyReady || !retailReady || !professionalReady || !tradesReady || !creativeReady || !bookingReady || !seatsReady || !tablesReady || !roomsReady) process.exitCode = 2;
