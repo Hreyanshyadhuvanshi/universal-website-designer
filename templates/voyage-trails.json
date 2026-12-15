@@ -1,0 +1,471 @@
+{
+  "id": "voyage-trails",
+  "name": "Voyage",
+  "version": "1.0.0",
+  "description": "Bright sky-blue and orange design for tour and holiday packages: poster opening, showcase packages and a trip-planning timeline.",
+  "style": "luxury",
+  "supportedIndustries": [
+    "travel-agency"
+  ],
+  "supportedModes": [
+    "static",
+    "dynamic",
+    "catalogue"
+  ],
+  "optionalModules": [
+    "services",
+    "portfolio"
+  ],
+  "theme": {
+    "mode": "light",
+    "colors": {
+      "bg": "#f0f9ff",
+      "surface": "#e8f2f8",
+      "text": "#0c4a6e",
+      "muted": "#475569",
+      "primary": "#0ea5e9",
+      "onPrimary": "#0f172a",
+      "accent": "#ea580c",
+      "border": "#bae6fd"
+    },
+    "fonts": {
+      "heading": "fraunces",
+      "body": "manrope"
+    },
+    "radius": 14,
+    "shadow": "soft",
+    "density": "comfortable",
+    "buttons": "pill",
+    "headingWeight": 600,
+    "headingCase": "none",
+    "backdrop": "glow"
+  },
+  "header": {
+    "variant": "pill",
+    "cta": {
+      "label": {
+        "en": "Contact us",
+        "hi": "संपर्क करें"
+      },
+      "href": "page:contact"
+    }
+  },
+  "footer": {
+    "variant": "columns",
+    "note": ""
+  },
+  "features": {
+    "serviceDetailPages": false
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": "",
+      "navLabel": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "title": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "variant": "poster",
+          "props": {
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "Rooms and services",
+                "hi": "कमरे और सेवाएँ"
+              },
+              "href": "page:services"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "story",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "primary": {
+              "label": {
+                "en": "More about us",
+                "hi": "हमारे बारे में और"
+              },
+              "href": "page:about"
+            },
+            "tone": "default"
+          }
+        },
+        {
+          "id": "offer",
+          "type": "services",
+          "variant": "showcase",
+          "props": {
+            "title": {
+              "en": "Rooms and services",
+              "hi": "कमरे और सेवाएँ"
+            },
+            "limit": 4,
+            "primary": {
+              "label": {
+                "en": "See all",
+                "hi": "सभी देखें"
+              },
+              "href": "page:services"
+            }
+          }
+        },
+        {
+          "id": "why",
+          "type": "highlights",
+          "variant": "badges",
+          "props": {
+            "title": {
+              "en": "Why travel with us",
+              "hi": "हमारे साथ यात्रा क्यों"
+            }
+          }
+        },
+        {
+          "id": "steps",
+          "type": "steps",
+          "variant": "timeline",
+          "props": {
+            "title": {
+              "en": "How to get started",
+              "hi": "शुरुआत कैसे करें"
+            },
+            "items": [
+              {
+                "title": {
+                  "en": "Get in touch",
+                  "hi": "संपर्क करें"
+                },
+                "text": {
+                  "en": "Call, message or visit.",
+                  "hi": "फ़ोन करें, संदेश भेजें या मिलने आएँ।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Share your requirement",
+                  "hi": "अपनी ज़रूरत बताएँ"
+                },
+                "text": {
+                  "en": "Explain what you are looking for.",
+                  "hi": "बताइए कि आपको क्या चाहिए।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Confirm the details",
+                  "hi": "विवरण तय करें"
+                },
+                "text": {
+                  "en": "Agree on timing, scope and price before starting.",
+                  "hi": "शुरू करने से पहले समय, काम और कीमत तय करें।"
+                }
+              }
+            ],
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "variant": "feature",
+          "props": {
+            "title": {
+              "en": "Gallery",
+              "hi": "गैलरी"
+            },
+            "limit": 6
+          }
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "variant": "columns",
+          "props": {
+            "title": {
+              "en": "Common questions",
+              "hi": "आम सवाल"
+            }
+          }
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "variant": "quote",
+          "props": {
+            "title": {
+              "en": "What people say",
+              "hi": "लोग क्या कहते हैं"
+            }
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "panel",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "slug": "about",
+      "navLabel": {
+        "en": "About",
+        "hi": "परिचय"
+      },
+      "title": {
+        "en": "About us",
+        "hi": "हमारे बारे में"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "title": {
+              "en": "About us",
+              "hi": "हमारे बारे में"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "statement",
+          "props": {}
+        },
+        {
+          "id": "highlights",
+          "type": "highlights",
+          "variant": "badges",
+          "props": {}
+        },
+        {
+          "id": "team",
+          "type": "team",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "Our team",
+              "hi": "हमारी टीम"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "card",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "slug": "services",
+      "navLabel": {
+        "en": "Rooms and services",
+        "hi": "कमरे और सेवाएँ"
+      },
+      "title": {
+        "en": "Rooms and services",
+        "hi": "कमरे और सेवाएँ"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Rooms and services",
+              "hi": "कमरे और सेवाएँ"
+            }
+          }
+        },
+        {
+          "id": "offer",
+          "type": "services",
+          "variant": "showcase",
+          "props": {}
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "variant": "accordion",
+          "props": {
+            "title": {
+              "en": "Common questions",
+              "hi": "आम सवाल"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "card",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "slug": "gallery",
+      "navLabel": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "title": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Gallery",
+              "hi": "गैलरी"
+            }
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "variant": "mosaic",
+          "props": {}
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "card",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            }
+          }
+        }
+      ],
+      "requires": "gallery"
+    },
+    {
+      "id": "contact",
+      "slug": "contact",
+      "navLabel": {
+        "en": "Contact",
+        "hi": "संपर्क"
+      },
+      "title": {
+        "en": "Contact us",
+        "hi": "संपर्क करें"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Contact us",
+              "hi": "संपर्क करें"
+            }
+          }
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "variant": "split",
+          "props": {}
+        }
+      ]
+    }
+  ]
+}

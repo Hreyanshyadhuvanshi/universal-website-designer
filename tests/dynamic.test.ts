@@ -365,6 +365,12 @@ describe("hotel and travel packs", () => {
     expect(page).toContain("https://wa.me/");
   });
 
+  it("gives the Voyage design the same trips and tour wording as the other travel design", async () => {
+    const agency = await make("travel-agency", "voyage-trails", { languages: ["en"] });
+    expect(english(agency.site.pages.find((p) => p.id === "services")?.title)).toBe("Tour packages");
+    expect(html(agency.id, "trip")).toContain('name="from"');
+  });
+
   it("leaves other designs' wording alone", async () => {
     const { site } = await make("school", "academy-bright");
     expect(english(site.pages.find((p) => p.id === "services")?.navLabel)).toBe("Courses");

@@ -58,5 +58,6 @@
 | lens-portfolio | portfolio | about/statement, contact/cards, cta/card, faq/accordion, gallery/mosaic, hero/editorial, highlights/grid, pagehead/simple, services/list, team/cards, testimonials/quote |
 | stay-resort | luxury | about/statement, contact/split, cta/card, faq/accordion, gallery/mosaic, hero/cover, highlights/grid, pagehead/center, services/rows, team/cards, testimonials/cards |
 | table-restaurant | hospitality | about/split, contact/split, cta/band, faq/accordion, gallery/grid, hero/cover, highlights/grid, menu/columns, pagehead/center, team/cards, testimonials/cards |
+| voyage-trails | luxury | about/statement, about/story, contact/split, cta/card, cta/panel, faq/accordion, faq/columns, gallery/feature, gallery/mosaic, hero/poster, highlights/badges, pagehead/center, services/showcase, steps/timeline, team/cards, testimonials/quote |
 
 Industries configured: 71.

@@ -19,6 +19,7 @@ const NAMES: Record<string, [string, string]> = {
   "estate-prime": ["Sample Estates", "Homes and plots, shown honestly"],
   "academy-bright": ["Sample Academy", "Learning in small, steady steps"],
   "stay-resort": ["Sample Hill Stay", "Quiet rooms and slow mornings"],
+  "voyage-trails": ["Sample Journeys", "Holidays planned around you"],
   "industry-forge": ["Sample Engineering Works", "Components made to your drawing"],
   "lens-portfolio": ["Sample Frames", "Photographs that keep the day"],
   "fix-pro": ["Sample Home Services", "Repairs done with care"],

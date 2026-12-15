@@ -63,6 +63,7 @@
     "category": "Hospitality and Travel",
     "schemaType": "TravelAgency",
     "templates": [
+      "voyage-trails",
       "stay-resort",
       "business-modern"
     ],

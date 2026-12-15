@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — 2026-12-15: Voyage, a travel-agency design (first trial of the ui-ux-pro-max plugin)
+
+- New template `voyage-trails` ("Voyage"): sky blue and orange, Fraunces headings with Manrope text, pill buttons, soft glow backdrop, pill header. Home: poster opening, story about, showcase tour packages, "Why travel with us" badges, a three-step trip-planning timeline, feature gallery, quote testimonials, two-column questions, panel call to action. It uses only existing section variants (no new components). Listed first for the `travel-agency` industry; `stay-resort` stays available.
+- What the plugin gave: the palette (sky `#0ea5e9`, orange `#ea580c`, background `#f0f9ff`) and the story-shaped page order. What it did not fit: its font pick (a Thai font) is not in the engine's eight fonts, and its "Aurora gradient" style is only approximated by the glow backdrop. Both were left out on purpose; adding fonts needs a licence check.
+- `template-check` on Voyage: 23 pass, 0 warning, 0 fail. Desktop and mobile previews were looked at. Test: `tests/dynamic.test.ts` (travel agency with Voyage gets Tour packages and the trip form).
+
 ## Unreleased — 2026-12-15: Messages to the business and WhatsApp wordings in Spanish and French
 
 - A **message to the business** (new booking or order, a visitor's cancellation) was always English. It now gets its fixed words (heading, "Name:", "Phone:", "When:", status, the WhatsApp values) in the website's default language when it is Spanish or French. Done in one place: `composeNotice` (`modules/notifications/settings.ts`) passes each business notice through `ownerNotice` (`notifications/owner.ts`), which uses the phrase tables of the admin screens; a line without a phrase stays English. Visitor messages were already written in the visitor's language and are not touched.
