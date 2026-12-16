@@ -221,7 +221,7 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
             {paying ? (
               <>
                 <label className="check">
-                  <input type="checkbox" name="online" value="yes" defaultChecked={values.get("online") === "yes"} /> Customers may pay the whole amount online (needs the Razorpay account under Payments)
+                  <input type="checkbox" name="online" value="yes" defaultChecked={values.get("online") === "yes"} /> Customers may pay the whole amount online (needs the payment account under Payments)
                 </label>
                 <label>
                   Time an order is kept while the customer pays online (minutes)

@@ -12,6 +12,7 @@ const SECRET_PATTERNS: [string, RegExp][] = [
   ["Anthropic or OpenAI key", /\bsk-(ant-)?[A-Za-z0-9_-]{24,}\b/],
   ["GitHub token", /\bgh[pousr]_[A-Za-z0-9]{30,}\b/],
   ["Razorpay live key", /\brzp_live_[A-Za-z0-9]{10,}\b/],
+  ["Stripe live key", /\b(sk|rk)_live_[A-Za-z0-9]{10,}\b/],
   ["Slack token", /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/],
   ["hard-coded password", /\b(password|passwd|secret|api[_-]?key)\b\s*[:=]\s*["'][^"'\s]{8,}["']/i],
 ];

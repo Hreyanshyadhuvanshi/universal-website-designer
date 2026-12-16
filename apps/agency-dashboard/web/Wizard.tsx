@@ -542,7 +542,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
             <input type="checkbox" checked={data.store?.pickup ?? false} onChange={(e) => setStoreRule("pickup", e.target.checked)} /> Customers may collect from the shop and pay there
           </label>
           <label>
-            <input type="checkbox" checked={data.store?.online ?? true} onChange={(e) => setStoreRule("online", e.target.checked)} /> Customers may pay online (needs the customer's own Razorpay account)
+            <input type="checkbox" checked={data.store?.online ?? true} onChange={(e) => setStoreRule("online", e.target.checked)} /> Customers may pay online (needs the customer's own payment account: Razorpay or Stripe)
           </label>
           <label>
             How long delivery takes, in the customer's words (optional)

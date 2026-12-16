@@ -6,10 +6,10 @@
 import type { AppContext } from "../../app";
 import type { Payer, PaymentAsk, PaymentSource } from "../../contract";
 import { digest, newToken } from "../../security";
-import { cancelLink, createLink, fetchLink, GatewayError, type Link } from "./razorpay";
+import { cancelLink, createLink, fetchLink, GATEWAY_NAMES } from "./gateways";
 import { account } from "./settings";
+import { GatewayError, type Link } from "./types";
 
-export const GATEWAY = "razorpay";
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -59,7 +59,7 @@ async function request(app: AppContext, source: string, ref: number, ask: Paymen
     phone: ask.customer.phone,
     callbackUrl: `${app.config.publicOrigin}/pay/return?t=${back}`,
     expireBy: Math.ceil(ask.expiresAt / 1000),
-  });
+  }, Math.floor(app.now() / 1000));
   const now = app.now();
   await app.db.run(
     "INSERT INTO payments (created_at, updated_at, source, ref, gateway, reference, gateway_id, url, amount, currency, state, expires_at, return_digest) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'created', ?, ?)",
@@ -67,7 +67,7 @@ async function request(app: AppContext, source: string, ref: number, ask: Paymen
     now,
     source,
     ref,
-    GATEWAY,
+    login.gateway,
     reference,
     link.id,
     link.url,
@@ -91,6 +91,12 @@ export async function settle(app: AppContext, row: PaymentRow): Promise<void> {
   if (row.state !== "created" && row.state !== "lapsed") return;
   const login = account(app);
   if (!login) throw new GatewayError("Online payments are not set up");
+  if (row.gateway !== login.gateway) {
+    // The business changed payment service while this payment was open: only a person can tell what became of it.
+    const was = GATEWAY_NAMES[row.gateway as keyof typeof GATEWAY_NAMES] ?? row.gateway;
+    await app.db.run("UPDATE payments SET state = 'attention', note = ?, updated_at = ? WHERE id = ? AND state IN ('created', 'lapsed')", `Check by hand: asked for through ${was}, but the website now uses ${GATEWAY_NAMES[login.gateway]}`, app.now(), row.id);
+    return;
+  }
   const link = await fetchLink(login, row.gateway_id);
   const problem = mismatch(row, link);
   if (problem) {
@@ -128,7 +134,7 @@ async function cancel(app: AppContext, source: string, ref: number): Promise<voi
   try {
     const row = await find(app, source, ref);
     const login = account(app);
-    if (!row || !login || row.state !== "created") return;
+    if (!row || !login || row.state !== "created" || row.gateway !== login.gateway) return;
     await cancelLink(login, row.gateway_id);
     await app.db.run("UPDATE payments SET state = 'lapsed', updated_at = ? WHERE id = ? AND state = 'created'", app.now(), row.id);
   } catch (error) {
@@ -150,13 +156,20 @@ export const payer: Payer = {
 
 /** Every minute: ask about open payments, finish what was not passed on, forget old notices. */
 export async function work(app: AppContext): Promise<void> {
-  if (!account(app)) return;
+  const login = account(app);
+  if (!login) return;
   const now = app.now();
   const open = await app.db.all<PaymentRow>("SELECT * FROM payments WHERE state = 'created' ORDER BY id LIMIT ?", AT_ONCE);
   for (const row of open) {
     try {
       await settle(app, row);
-      const after = await app.db.get<PaymentRow>("SELECT * FROM payments WHERE id = ?", row.id);
+      let after = await app.db.get<PaymentRow>("SELECT * FROM payments WHERE id = ?", row.id);
+      // Stripe keeps a payment page for at least 30 minutes, longer than a time may be held: stop it at our own time, so that nobody pays for what was given back.
+      if (after?.state === "created" && login.gateway === "stripe" && after.expires_at < now) {
+        await cancelLink(login, after.gateway_id).catch(() => undefined);
+        await settle(app, after);
+        after = await app.db.get<PaymentRow>("SELECT * FROM payments WHERE id = ?", row.id);
+      }
       // The link ended long ago and the provider has not said it was paid: it was not.
       if (after?.state === "created" && after.expires_at + AFTER < now) {
         const ended = await app.db.run("UPDATE payments SET state = 'lapsed', updated_at = ? WHERE id = ? AND state = 'created'", now, row.id);

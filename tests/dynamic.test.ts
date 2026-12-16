@@ -60,7 +60,7 @@ describe("module contract", () => {
     expect(() => routeSpecSchema.parse({ ...route, method: "POST", access: "payments.read", csrf: "signed" })).toThrow(/public/);
     expect(() => routeSpecSchema.parse({ ...route, method: "GET", access: "public", csrf: "signed" })).toThrow(/may not change/);
     const signed = Object.values(serverModules).flatMap((m) => m.routes.filter((r) => r.csrf === "signed").map((r) => `${m.id} ${r.method} ${r.path}`));
-    expect(signed).toEqual(["payments POST /payments/razorpay/webhook"]);
+    expect(signed).toEqual(["payments POST /payments/razorpay/webhook", "payments POST /payments/stripe/webhook"]);
   });
 
   it("refuses an advance that cannot be worked out", () => {

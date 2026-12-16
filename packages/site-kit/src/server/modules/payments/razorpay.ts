@@ -7,40 +7,10 @@
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { digitsForWhatsApp } from "../../../context";
+import { type Account, GatewayError, type Link, type LinkRequest, type LinkStatus, type Notice } from "./types";
 
-export interface RazorpayAccount {
-  url: string;
-  keyId: string;
-  keySecret: string;
-  webhookSecret: string;
-  live: boolean;
-  currency: string;
-}
-
-export class GatewayError extends Error {}
-
-export interface LinkRequest {
-  amount: number;
-  currency: string;
-  reference: string;
-  description: string;
-  name: string;
-  phone: string;
-  callbackUrl: string;
-  /** Seconds since 1970 */
-  expireBy: number;
-}
-
-export type LinkStatus = "created" | "partially_paid" | "paid" | "expired" | "cancelled";
-export interface Link {
-  id: string;
-  url: string;
-  status: LinkStatus;
-  amount: number;
-  amountPaid: number;
-  currency: string;
-  reference: string;
-}
+export { GatewayError, type Link, type LinkRequest, type LinkStatus };
+type RazorpayAccount = Account;
 
 interface Answer {
   id?: string;
@@ -118,3 +88,16 @@ export function signatureOk(body: string, signature: string, secret: string): bo
 
 /** What the sender would put in the signature header, for tests. */
 export const sign = (body: string, secret: string) => createHmac("sha256", secret).update(body).digest("hex");
+
+/** Which payment a signed notice is about (its link, and our reference), or null when it names none */
+export function readNotice(raw: string, headers: Record<string, string | undefined>): Notice | null {
+  let entity: { id?: unknown; reference_id?: unknown } | undefined;
+  try {
+    entity = (JSON.parse(raw) as { payload?: { payment_link?: { entity?: { id?: unknown; reference_id?: unknown } } } }).payload?.payment_link?.entity;
+  } catch {
+    throw new GatewayError("The body is not JSON");
+  }
+  return { eventId: (headers["x-razorpay-event-id"] ?? "").slice(0, 100), gatewayId: String(entity?.id ?? ""), reference: String(entity?.reference_id ?? "") };
+}
+
+export const signatureHeader = (headers: Record<string, string | undefined>) => headers["x-razorpay-signature"] ?? "";

@@ -34,6 +34,9 @@ Shortlist Dribbble references for one industry → owner picks → build origina
 4. With the owner: restart the dashboard, proof-read the Hindi wording.
 5. Before any real dynamic customer: trial deployment with HTTPS (owner's approval needed).
 
+## Stripe (2026-12-15)
+`payments/` has two services behind one set of calls (`gateways.ts`): `razorpay.ts` and `stripe.ts`, shared types in `types.ts`. To add another service: a file like `stripe.ts` (create, fetch, cancel, signature, read notice), a branch in `gateways.ts` and `settings.ts`, its env variables in `index.tsx`, a webhook route in `public.ts`, a stand-in like `fake-stripe.ts` and a test like `booking-stripe.test.ts`. Real Stripe needs the business's own Stripe account (test keys are free): first a test booking with `sk_test_…`, then a real small payment. Online-store orders, class seats, tables and rooms use the same payer calls as booking but were tested with Razorpay only.
+
 ## Plugin trial (2026-12-15)
 The `ui-ux-pro-max` plugin was tried once, for the Voyage travel template: useful for palette and page order, not for fonts (engine has 8 fixed fonts) or gradient styles. Owner compared Voyage with a plain version made without the plugin and chose Voyage (2026-12-15): keep using the plugin for palette and page order, and compare two versions when it is worth it. See DECISION_LOG. Demo: CLIENT-0021 (`npm.cmd run uwe -- preview CLIENT-0021`).
 

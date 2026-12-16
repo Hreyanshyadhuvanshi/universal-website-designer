@@ -30,7 +30,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     ...(has("table-bookings") ? ["- Table bookings: visitors say how many guests, choose a day and a time and keep a table of the right size, which can never be given to two parties at once; staff see the plan of each day, add bookings made by phone and move or cancel them"] : []),
     ...(has("online-store") ? ["- Online store: visitors put products in a cart and order them for delivery or collection, paying on delivery, at the shop or (with an online payment account) the whole amount online; the pieces in stock are counted so that none is sold twice; staff pack, send and deliver orders and set the stock"] : []),
     ...(has("room-bookings") ? ["- Room bookings: visitors choose check-in and check-out dates and the number of guests, pick a kind of room that is free for those nights and keep it, which can never be given to two stays at once; staff see the arrivals, guests staying and departures of each day, add bookings made by phone and move or cancel them"] : []),
-    ...(payments ? ["- Advance payment for a booking through the business's own Razorpay account: the visitor pays on Razorpay's page (no card or bank detail reaches this website), the time is held while paying and kept only when Razorpay confirms the payment"] : []),
+    ...(payments ? ["- Advance payment for a booking through the business's own Razorpay or Stripe account: the visitor pays on the payment service's page (no card or bank detail reaches this website), the time is held while paying and kept only when the payment service confirms the payment"] : []),
     ...(messages ? ["- Messages about bookings: by email through the business's own mail account, and by WhatsApp either by hand from a waiting list or automatically through Meta's official service (charged by Meta); reminders, retries and a log"] : []),
     ...(has("food-requests") ? ["- Table and order requests: visitors send them through the website; staff confirm or decline in the admin area"] : []),
     ...(has("admission-enquiries") ? ["- Admission enquiries: sent through the website; staff record the status, a follow-up date and a note"] : []),
@@ -49,7 +49,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     "# Settings of the website server. Copy to website-source/.env and fill in what you need.",
     "# There are no passwords or keys in this file; accounts are created with a command.",
     ...(messages ? ["# The mail and WhatsApp sign-ins are secrets: add them yourself on the server (see CUSTOMER_ADMIN_GUIDE.md)."] : []),
-    ...(payments ? ["# The Razorpay key secret and webhook secret are secrets: add them yourself on the server, never in this file (see CUSTOMER_ADMIN_GUIDE.md)."] : []),
+    ...(payments ? ["# The Razorpay or Stripe key secret and webhook secret are secrets: add them yourself on the server, never in this file (see CUSTOMER_ADMIN_GUIDE.md)."] : []),
     ...variables.flatMap((v) => ["", `# ${v.description}`, `${v.requiredInProduction ? "# (required when the website is public)\n" : ""}${v.name}=${v.default}`]),
   );
 
@@ -222,6 +222,8 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             "",
             "**Optional notice from Razorpay:** in the Razorpay dashboard add a webhook to `<your address>/payments/razorpay/webhook` for the payment link events (paid, expired, cancelled), and put its secret into `RAZORPAY_WEBHOOK_SECRET`. A notice is only a reason for the website to ask Razorpay; without it every open payment is asked about once a minute, which also works.",
             "",
+            "**Using Stripe instead of Razorpay** (the business's own Stripe account, for a website whose currency Razorpay cannot take): set `PAYMENT_GATEWAY=stripe`, `STRIPE_SECRET_KEY` (`sk_test_…` to try; `sk_live_…` only with an `https://` address), `PAYMENT_CURRENCY` (the website's currency, which the Stripe account must accept) and `PUBLIC_ORIGIN`, then restart. The visitor pays on Stripe's own Checkout page; it stays open at least 30 minutes, so the website closes it itself when the held time is over. Optional notice: in the Stripe dashboard add a webhook to `<your address>/payments/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `checkout.session.expired`, and put its signing secret (`whsec_…`) into `STRIPE_WEBHOOK_SECRET`; without it every open payment is asked about once a minute. Stripe charges the business a fee on every successful payment; read Stripe's current pricing first. Currencies without cents (such as the yen) are not supported. Refund in the Stripe dashboard.",
+            "",
             "**Money for a booking that was cancelled:** the **Payments** screen lists these under *Needs a decision*, also when a payment arrived after the time had been given to somebody else. The website does not refund anything: refund in the Razorpay dashboard if the cancellation policy says so, then press **I have refunded it**, or **Keep it** if nothing is to be returned. Payment records are kept; they are not deleted automatically.",
             "",
             "Keep the key secret and the webhook secret only in `.env`; never send them to anybody, and change them in Razorpay if they were shown to someone.",
@@ -343,7 +345,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "- HTTPS with a reverse proxy; about 200 MB of memory is expected for a small website (not load tested).",
       "- Not suitable: static hosting, serverless functions.",
       ...(messages ? ["- For email the server must be allowed to reach the mail server (usually port 587 or 465); for automatic WhatsApp, graph.facebook.com over HTTPS. Some hosts block mail ports."] : []),
-      ...(payments ? ["- For advance payments the server must reach api.razorpay.com over HTTPS, and Razorpay must reach the website's `https://` address (the visitor returns there; an optional notice arrives at `/payments/razorpay/webhook`)."] : []),
+      ...(payments ? ["- For advance payments the server must reach api.razorpay.com (or api.stripe.com, when Stripe is used) over HTTPS, and the payment service must reach the website's `https://` address (the visitor returns there; an optional notice arrives at `/payments/razorpay/webhook`)."] : []),
     ),
     "documentation/KNOWN_LIMITATIONS.md": lines(
       "# Known limitations",

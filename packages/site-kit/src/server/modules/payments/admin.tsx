@@ -6,6 +6,7 @@ import { audit } from "../../accounts";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { adminPage, Csrf, Notice } from "../../views";
 import { type PaymentRow, settle, sourceOf } from "./engine";
+import { GATEWAY_NAMES } from "./gateways";
 import { account } from "./settings";
 
 const SHOWN = 100;
@@ -18,18 +19,19 @@ async function about(app: AppContext, row: PaymentRow) {
 function Setup({ app }: { app: AppContext }) {
   const login = account(app);
   const origin = app.config.publicOrigin;
+  const name = GATEWAY_NAMES[login?.gateway ?? "razorpay"];
   return (
     <div className="panel">
       <dl>
         <div>
           <dt>Payment service</dt>
-          <dd>{login ? `Razorpay, ${login.live ? "live: real money" : "test mode: no real money"}` : "Not set up: bookings are free. Fill RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the server's .env file, then restart."}</dd>
+          <dd>{login ? `${name}, ${login.live ? "live: real money" : "test mode: no real money"}` : "Not set up: bookings are free. Fill RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET (or PAYMENT_GATEWAY=stripe and STRIPE_SECRET_KEY) in the server's .env file, then restart."}</dd>
         </div>
         {login ? (
           <div>
-            <dt>Notices from Razorpay</dt>
+            <dt>Notices from {name}</dt>
             <dd>
-              {login.webhookSecret ? `On. In Razorpay, the webhook address is ${origin}/payments/razorpay/webhook` : "Off (optional). Without it each payment is checked with Razorpay every minute."}
+              {login.webhookSecret ? `On. In ${name}, the webhook address is ${origin}/payments/${login.gateway}/webhook` : `Off (optional). Without it each payment is checked with ${name} every minute.`}
             </dd>
           </div>
         ) : null}
@@ -58,12 +60,12 @@ async function list(request: AppRequest, app: AppContext): Promise<AppResponse> 
             <h3>
               {money(row)} · {link ? <a href={link.path}>{link.label}</a> : "—"}
             </h3>
-            <p className="words">{row.state === "attention" ? row.note : "The booking has been cancelled or released after the advance was paid. Refund it in your Razorpay dashboard if the cancellation policy says so, then say so here."}</p>
+            <p className="words">{row.state === "attention" ? row.note : `The booking has been cancelled or released after the advance was paid. Refund it in your ${GATEWAY_NAMES[row.gateway as keyof typeof GATEWAY_NAMES] ?? "payment service"} dashboard if the cancellation policy says so, then say so here.`}</p>
             {may ? (
               <div className="actions">
                 <form method="post" action={`/admin/payments/${row.id}/refunded`}>
                   <Csrf token={session.csrf} />
-                  <button type="submit">I have refunded it in Razorpay</button>
+                  <button type="submit">{`I have refunded it in ${GATEWAY_NAMES[row.gateway as keyof typeof GATEWAY_NAMES] ?? "the payment service"}`}</button>
                 </form>
                 <form method="post" action={`/admin/payments/${row.id}/kept`}>
                   <Csrf token={session.csrf} />

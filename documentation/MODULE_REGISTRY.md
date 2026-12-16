@@ -407,6 +407,7 @@ Migrations: 0001_payments.sql.
 |---|---|---|---|---|
 | GET | /pay/return | public | none | The visitor returns from the payment page |
 | POST | /payments/razorpay/webhook | public | signed | Notice from Razorpay, accepted only with its signature |
+| POST | /payments/stripe/webhook | public | signed | Notice from Stripe, accepted only with its signature |
 | GET | /admin/payments | payments.read | none | Payments asked for and received |
 | POST | /admin/payments/:id/check | payments.manage | session | Ask the payment service about one payment now |
 | POST | /admin/payments/:id/refunded | payments.manage | session | Record that a payment was refunded |
@@ -419,11 +420,15 @@ Migrations: 0001_payments.sql.
 
 | Environment variable | Default | Meaning |
 |---|---|---|
+| PAYMENT_GATEWAY | razorpay | Which payment service the business's own account is with: razorpay (the default) or stripe. |
+| STRIPE_SECRET_KEY | (secret) | The business's own Stripe secret key (sk_test_… for trying, sk_live_… for real money), used when PAYMENT_GATEWAY is stripe. Empty means no online payment is asked for. |
+| STRIPE_WEBHOOK_SECRET | (secret) | Optional: the signing secret (whsec_…) of the webhook set up in Stripe for https://<your address>/payments/stripe/webhook, for the events checkout.session.completed, checkout.session.async_payment_succeeded and checkout.session.expired. Without it payments are checked every minute instead. |
+| STRIPE_API_URL | https://api.stripe.com | Address of Stripe's API. |
 | RAZORPAY_KEY_ID |  | The business's own Razorpay key id (rzp_test_… for trying, rzp_live_… for real money). Empty means no online payment is asked for. |
 | RAZORPAY_KEY_SECRET | (secret) | The matching key secret from the business's own Razorpay account. |
 | RAZORPAY_WEBHOOK_SECRET | (secret) | Optional: the secret of the webhook set up in Razorpay for https://<your address>/payments/razorpay/webhook. Without it payments are checked every minute instead. |
 | RAZORPAY_API_URL | https://api.razorpay.com | Address of Razorpay's API. |
-| PAYMENT_CURRENCY | INR | Three-letter currency code of the business's Razorpay account. |
+| PAYMENT_CURRENCY | INR | Three-letter currency code the business's payment account takes (the website's own currency). |
 
 ### appointment-booking 1.2.0
 
