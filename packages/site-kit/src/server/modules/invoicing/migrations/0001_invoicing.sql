@@ -14,6 +14,8 @@ CREATE TABLE invoice_settings (
   due_days INTEGER NOT NULL DEFAULT 14 CHECK (due_days BETWEEN 0 AND 365),
   payment_note TEXT NOT NULL DEFAULT '',
   footer_note TEXT NOT NULL DEFAULT '',
+  -- 1: the prices typed on a new invoice already include the tax (usual for shops)
+  inclusive INTEGER NOT NULL DEFAULT 0 CHECK (inclusive IN (0, 1)),
   updated_at INTEGER NOT NULL DEFAULT 0
 );
 INSERT INTO invoice_settings (id) VALUES (1);
@@ -28,6 +30,10 @@ CREATE TABLE invoices (
   prefix TEXT NOT NULL DEFAULT '',
   locale TEXT NOT NULL,
   currency TEXT NOT NULL,
+  -- 1: the price of one already includes the tax, which is then taken out of it
+  inclusive INTEGER NOT NULL DEFAULT 0 CHECK (inclusive IN (0, 1)),
+  -- the online-store order this invoice was written for, if any
+  order_id INTEGER,
   customer_name TEXT NOT NULL,
   customer_address TEXT NOT NULL DEFAULT '',
   customer_email TEXT NOT NULL DEFAULT '',
@@ -46,13 +52,16 @@ CREATE TABLE invoices (
   void_reason TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX invoices_status ON invoices (status, id);
+-- one live invoice for an order; a cancelled one may be written again
+CREATE UNIQUE INDEX invoices_order ON invoices (order_id) WHERE order_id IS NOT NULL AND status <> 'void';
 
 CREATE TABLE invoice_lines (
   invoice_id INTEGER NOT NULL REFERENCES invoices (id) ON DELETE CASCADE,
   position INTEGER NOT NULL,
   description TEXT NOT NULL,
   qty INTEGER NOT NULL CHECK (qty > 0),
-  unit INTEGER NOT NULL CHECK (unit >= 0),
+  -- negative for a discount
+  unit INTEGER NOT NULL,
   rate INTEGER NOT NULL CHECK (rate BETWEEN 0 AND 10000),
   PRIMARY KEY (invoice_id, position)
 );

@@ -35,7 +35,8 @@ Shortlist Dribbble references for one industry → owner picks → build origina
 5. Before any real dynamic customer: trial deployment with HTTPS (owner's approval needed).
 
 ## Invoicing (2026-12-16)
-`modules/invoicing` (calc.ts whole-number arithmetic, document.tsx the printout, index.tsx screens and actions, one migration). Switched on by the project input `invoicing`. The printout is the only part with customer-facing words: they come from `ui(locale, "inv…")` in all four languages and sit inside `class="words"` so `translateStaff` leaves them alone. Next steps if asked: an invoice from an online-store order (the order table has lines with names and prices), sending by email through the notifications module, credit notes, tax-inclusive prices.
+From-order: `POST /admin/invoices/from-order/:id` in invoicing reads `store_orders` and `store_order_lines` (the only place one module reads another's tables; guarded by `app.modules`). Tax-inclusive prices: `invoices.inclusive`, `calc.ts` `lineAmount/lineTax/lineNet(…, inclusive)`; discount = negative unit.
+`modules/invoicing` (calc.ts whole-number arithmetic, document.tsx the printout, index.tsx screens and actions, one migration). Switched on by the project input `invoicing`. The printout is the only part with customer-facing words: they come from `ui(locale, "inv…")` in all four languages and sit inside `class="words"` so `translateStaff` leaves them alone. Next steps if asked: sending by email through the notifications module, credit notes, tax-inclusive prices.
 
 ## Packs for every profession (2026-12-16)
 All 71 professions now have a pack (`packs/*.json`, `pack` in `industries/*.json`). The four newest (`business`, `organisation`, `pharmacy`, `supply`) reuse the consultation, event-enquiry and product-enquiry modules, so they need no backend work. A profession that needs its own flow later gets its own pack file; a design for it is a template only.

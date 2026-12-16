@@ -5,7 +5,7 @@
 import { ui } from "../../../i18n";
 import type { Business } from "../../../schema";
 import { formatDay, formatMoney } from "../../dates";
-import { type Line, lineNet, lineTax, plain } from "./calc";
+import { type Line, lineAmount, lineTax, plain } from "./calc";
 import type { Invoice } from "./index";
 import { numberOf } from "./index";
 
@@ -24,8 +24,9 @@ export function Document({ invoice, lines, seller, business }: { invoice: Invoic
   const t = (key: Parameters<typeof ui>[1]) => ui(invoice.locale, key);
   const money = (amount: number) => formatMoney(amount, invoice.currency, invoice.locale, business.country);
   // Tax for each rate that was used, so that a customer can follow how the tax was worked out.
+  const inclusive = invoice.inclusive === 1;
   const byRate = new Map<number, number>();
-  for (const l of lines) if (l.rate > 0) byRate.set(l.rate, (byRate.get(l.rate) ?? 0) + lineTax(l));
+  for (const l of lines) if (l.rate > 0) byRate.set(l.rate, (byRate.get(l.rate) ?? 0) + lineTax(l, inclusive));
   return (
     <div className="invoice">
     <article className="words">
@@ -69,7 +70,7 @@ export function Document({ invoice, lines, seller, business }: { invoice: Invoic
               <td className="num">{plain(l.qty)}</td>
               <td className="num">{money(l.unit)}</td>
               <td className="num">{l.rate ? `${plain(l.rate)}%` : "—"}</td>
-              <td className="num">{money(lineNet(l))}</td>
+              <td className="num">{money(lineAmount(l))}</td>
             </tr>
           ))}
         </tbody>
@@ -87,6 +88,7 @@ export function Document({ invoice, lines, seller, business }: { invoice: Invoic
         <dt className="grand">{t("invTotal")}</dt>
         <dd className="grand">{money(invoice.total)}</dd>
       </dl>
+      {inclusive ? <p>{t("invInclusive")}</p> : null}
       {invoice.note ? <p className="keep">{invoice.note}</p> : null}
       {seller.paymentNote ? (
         <section>

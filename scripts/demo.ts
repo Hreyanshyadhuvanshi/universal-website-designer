@@ -479,6 +479,7 @@ console.log("Online shop website (online store: cart, stock, delivery or collect
 const storeReady = await deliver("Demo customer (fictional, online shop)", {
   ...retailData,
   businessName: "Sample Rang Store",
+  invoicing: true,
   tagline: L("A fictional saree shop that sells online", "ऑनलाइन बेचने वाली एक काल्पनिक साड़ी की दुकान"),
   description: L(
     "Sample Rang Store is a fictional shop used to demonstrate the online store. Its products, prices and stock are made-up samples.",

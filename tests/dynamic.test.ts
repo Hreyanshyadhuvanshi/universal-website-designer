@@ -1061,6 +1061,15 @@ describe("online store", () => {
     return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
   };
 
+  it("writes an invoice for an order when the website has both the store and invoicing", async () => {
+    const { id, site } = await make({ invoicing: true });
+    expect(site.server?.modules).toEqual(expect.arrayContaining(["online-store", "invoicing"]));
+    const result = await runModuleTests(projects.siteDir(id), site.server?.modules ?? []);
+    expect(result.failed, result.output.slice(-3000)).toBe(0);
+    expect(result.output).toMatch(/an invoice for an online-store order/);
+    expect(result.output).not.toMatch(/# skipped [1-9]/);
+  }, 600_000);
+
   it("sells the products that have a price and keeps the rest as enquiries", async () => {
     const { id, site } = await make();
     expect(site.server?.modules).toEqual(expect.arrayContaining(["online-store", "product-enquiries", "notifications", "payments"]));

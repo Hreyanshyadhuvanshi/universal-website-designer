@@ -151,6 +151,9 @@ async function show(request: AppRequest, app: AppContext, options: { status?: nu
   const opening = ui(row.locale, row.status === "cancelled" ? "shopMsgCancelled" : "askWaReply");
   const message = `${opening} #${row.id} — ${site.business.name}`;
   const mayShip = row.status === "new" || row.status === "packed";
+  // The invoicing module, when the website has it, writes the invoice from this order's own lines.
+  const invoicing = app.modules.some((m) => m.id === "invoicing") && roleMay(app.modules, session.user.role, "invoices.write") && row.status !== "cancelled" && row.status !== "awaiting";
+  const invoice = invoicing ? await app.db.get<{ id: number }>("SELECT id FROM invoices WHERE order_id = ? AND status <> 'void'", row.id) : undefined;
   return adminPage(app, request, {
     title: `Order #${row.id}`,
     status: options.status,
@@ -266,6 +269,20 @@ async function show(request: AppRequest, app: AppContext, options: { status?: nu
             </label>
             <button type="submit">Mark as sent</button>
           </form>
+        ) : null}
+        {invoicing ? (
+          invoice ? (
+            <p>
+              <a href={`/admin/invoices/${invoice.id}`}>Open the invoice for this order</a>
+            </p>
+          ) : (
+            <form method="post" action={`/admin/invoices/from-order/${row.id}`} className="actions">
+              <Csrf token={session.csrf} />
+              <button type="submit" className="quiet">
+                Write an invoice for this order
+              </button>
+            </form>
+          )
         ) : null}
         {mayUpdate ? (
           <form method="post" action={`/admin/store-orders/${row.id}/note`} className="panel">

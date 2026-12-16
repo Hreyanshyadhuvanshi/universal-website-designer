@@ -541,4 +541,7 @@ export const FR = {
   invPaidOn: "Payée le {date}",
   invVoid: "Annulée",
   invHowToPay: "Comment payer",
+  invDelivery: "Livraison",
+  invDiscount: "Remise",
+  invInclusive: "Les prix incluent les taxes.",
 };

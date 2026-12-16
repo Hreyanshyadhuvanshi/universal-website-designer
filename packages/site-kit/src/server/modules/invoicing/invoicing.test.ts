@@ -4,7 +4,7 @@ import { after, before, beforeEach, describe, test } from "node:test";
 import { ui } from "../../../i18n";
 import { formatMoney } from "../../dates";
 import { type Browser, siteConfig, startTestServer, type TestServer } from "../../testing/harness";
-import { hundredths, MAX_QTY, MAX_RATE, MAX_UNIT, plain, totals } from "./calc";
+import { hundredths, MAX_QTY, MAX_RATE, MAX_UNIT, plain, signedHundredths, totals } from "./calc";
 
 const config = siteConfig();
 const language: string = config.locales.default;
@@ -34,6 +34,20 @@ describe("the arithmetic", () => {
     // the largest line stays exact
     assert.deepEqual(totals([{ description: "a", qty: MAX_QTY, unit: MAX_UNIT, rate: MAX_RATE }]), { net: 10_000_000_000_000, tax: 10_000_000_000_000, total: 20_000_000_000_000 });
   });
+
+  test("prices that include the tax have it taken out, and a minus sign makes a discount", () => {
+    // 118.00 with 18% tax inside is 100.00 and 18.00
+    assert.deepEqual(totals([{ description: "a", qty: 100, unit: 11800, rate: 1800 }], true), { net: 10000, tax: 1800, total: 11800 });
+    // 9.99 with 18% inside: tax 1.5239 -> 1.52, the rest is the net, and the total is what was typed
+    assert.deepEqual(totals([{ description: "a", qty: 100, unit: 999, rate: 1800 }], true), { net: 847, tax: 152, total: 999 });
+    assert.deepEqual(totals([{ description: "a", qty: 100, unit: 1000, rate: 0 }], true), { net: 1000, tax: 0, total: 1000 });
+    // a discount of 5.00 on a normal invoice takes 0.90 of tax off with it
+    assert.deepEqual(totals([{ description: "a", qty: 100, unit: 10000, rate: 1800 }, { description: "d", qty: 100, unit: -500, rate: 1800 }]), { net: 9500, tax: 1710, total: 11210 });
+    assert.equal(signedHundredths("-5.5", MAX_UNIT), -550);
+    assert.equal(signedHundredths("5", MAX_UNIT), 500);
+    assert.equal(signedHundredths("--5", MAX_UNIT), null);
+    assert.equal(signedHundredths("-", MAX_UNIT), null);
+  });
 });
 
 let site: TestServer;
@@ -45,7 +59,7 @@ before(async () => {
 after(() => site.close());
 beforeEach(async () => {
   await site.db.run("DELETE FROM invoices");
-  await site.db.run("UPDATE invoice_settings SET legal_name = '', tax_label = 'Tax', tax_number = '', prefix = 'INV-', first_number = 1, default_rate = 0, due_days = 14, payment_note = '', footer_note = ''");
+  await site.db.run("UPDATE invoice_settings SET legal_name = '', tax_label = 'Tax', tax_number = '', prefix = 'INV-', first_number = 1, default_rate = 0, inclusive = 0, due_days = 14, payment_note = '', footer_note = ''");
   // 10:00 in India on 3 December 2026
   site.clock.now = Date.parse("2026-12-03T04:30:00Z");
 });
@@ -261,5 +275,85 @@ describe("who may do what", () => {
     const form = (await owner.send("/admin/invoices/new")).body;
     assert.ok(form.includes('value="2026-12-03"') && form.includes('value="2027-01-02"'), "the due date follows the days to pay");
     assert.ok(form.includes('value="20"'), "the usual tax percentage fills new lines");
+  });
+});
+
+describe("prices with the tax inside, and discounts", () => {
+  test("an invoice can be written with the tax inside the prices, and the printout says so", async () => {
+    const id = await draft({ inclusive: "yes", qty0: "1", unit0: "118", rate0: "18" });
+    const saved = await row(id);
+    assert.deepEqual([saved.inclusive, saved.net, saved.tax, saved.total], [1, 10000, 1800, 11800]);
+    assert.ok((await owner.send(`/admin/invoices/${id}/print`)).body.includes(ui(language, "invInclusive")));
+    const again = await draft({ qty0: "1", unit0: "118", rate0: "18" });
+    assert.deepEqual([(await row(again)).inclusive, (await row(again)).total], [0, 13924]);
+  });
+
+  test("a discount line is allowed, and a total below zero is not", async () => {
+    const id = await draft({ qty0: "1", unit0: "100", rate0: "0", desc1: "Discount", qty1: "1", unit1: "-10", rate1: "0" });
+    assert.equal((await row(id)).total, 9000);
+    const bad = await post(owner, "/admin/invoices/new", "/admin/invoices/create", goodForm({ qty0: "1", unit0: "10", rate0: "0", desc1: "Discount", qty1: "1", unit1: "-20", rate1: "0" }));
+    assert.equal(bad.status, 400);
+    assert.ok(bad.body.includes("below 0"));
+  });
+
+  test("the setting makes a new invoice start with the box ticked", async () => {
+    await site.db.run("UPDATE invoice_settings SET inclusive = 1");
+    assert.ok(/name="inclusive"[^>]*checked/.test((await owner.send("/admin/invoices/new")).body));
+    await site.db.run("UPDATE invoice_settings SET inclusive = 0");
+    assert.ok(!/name="inclusive"[^>]*checked/.test((await owner.send("/admin/invoices/new")).body));
+  });
+});
+
+describe("an invoice for an online-store order", () => {
+  const hasStore = async () => Boolean(await site.db.get("SELECT 1 AS x FROM sqlite_master WHERE name = 'store_orders'"));
+  const order = async (status = "new", extra = "delivery = 5000, discount = 10000, coupon = 'TEST10'") => {
+    const made = await site.db.run(
+      "INSERT INTO store_orders (created_at, updated_at, name, phone, phone_key, email, address, city, pincode, method, status, subtotal, delivery, total, locale) VALUES (1, 1, 'Test Buyer', '9000000000', '9000000000', 'buyer@example.test', '2 Sample Lane', 'Sample City', '000000', 'cod', ?, 0, 0, 0, ?)",
+      status, language,
+    );
+    await site.db.run(`UPDATE store_orders SET subtotal = 23000, total = 18000, ${extra} WHERE id = ?`, made.lastId);
+    await site.db.run("INSERT INTO store_order_lines (order_id, product_id, name, option, qty, price) VALUES (?, 'p1', 'Sample Shirt', 'Blue', 2, 10000)", made.lastId);
+    await site.db.run("INSERT INTO store_order_lines (order_id, product_id, name, option, qty, price) VALUES (?, 'p2', 'Sample Cap', '', 1, 3000)", made.lastId);
+    return made.lastId;
+  };
+  const press = (id: number) => post(owner, `/admin/store-orders/${id}`, `/admin/invoices/from-order/${id}`);
+
+  test("the draft has the order's items, delivery and discount, and the customer", async (t) => {
+    if (!(await hasStore())) return t.skip("this website has no online store");
+    await site.db.run("DELETE FROM store_orders");
+    await site.db.run("UPDATE invoice_settings SET inclusive = 1, default_rate = 1800");
+    const id = await order();
+    const reply = await press(id);
+    assert.equal(reply.status, 303, reply.body.slice(0, 300));
+    const invoice = idOf(reply.headers.location);
+    const saved = await row(invoice);
+    assert.deepEqual([saved.status, saved.order_id, saved.customer_name, saved.inclusive, saved.total], ["draft", id, "Test Buyer", 1, 18000]);
+    assert.ok(String(saved.customer_address).includes("2 Sample Lane") && String(saved.customer_address).includes("Sample City"));
+    const lines = await site.db.all<{ description: string; qty: number; unit: number }>("SELECT description, qty, unit FROM invoice_lines WHERE invoice_id = ? ORDER BY position", invoice);
+    assert.deepEqual(lines.map((l) => [l.description, l.qty, l.unit]), [["Sample Shirt (Blue)", 200, 10000], ["Sample Cap", 100, 3000], [ui(language, "invDelivery"), 100, 5000], [`${ui(language, "invDiscount")} (TEST10)`, 100, -10000]]);
+    assert.ok((await owner.send(`/admin/store-orders/${id}`)).body.includes(`/admin/invoices/${invoice}`));
+  });
+
+  test("pressing again gives the same invoice; a cancelled invoice can be written again", async (t) => {
+    if (!(await hasStore())) return t.skip("this website has no online store");
+    await site.db.run("DELETE FROM store_orders");
+    const id = await order();
+    const first = idOf((await press(id)).headers.location);
+    assert.equal(idOf((await press(id)).headers.location), first);
+    assert.equal((await site.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM invoices WHERE order_id = ?", id))?.n, 1);
+    await act(first, "issue");
+    await act(first, "void", { reason: "Sample reason" });
+    const second = idOf((await press(id)).headers.location);
+    assert.notEqual(second, first);
+  });
+
+  test("a cancelled order, a missing order and a staff member without the permission get nothing", async (t) => {
+    if (!(await hasStore())) return t.skip("this website has no online store");
+    await site.db.run("DELETE FROM store_orders");
+    assert.equal((await press(await order("cancelled"))).status, 409);
+    assert.equal((await post(owner, "/admin/invoices/new", "/admin/invoices/from-order/9999")).status, 404);
+    const employee = await site.signedIn("employee");
+    const id = await order();
+    assert.equal((await employee.send(`/admin/invoices/from-order/${id}`, { method: "POST", form: { _csrf: "x" } })).status, 403);
   });
 });

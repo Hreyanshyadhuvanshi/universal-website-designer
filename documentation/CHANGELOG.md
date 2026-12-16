@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-16: invoices from online-store orders
+
+- On a website with both the online store and invoicing, an order page has **Write an invoice for this order**: the items (with the chosen option), the delivery charge and the discount code become the lines of a draft invoice, with the customer's name, address and email, the order's language and the usual tax percentage from the invoice settings. Staff check and issue it like any invoice. One live invoice per order (a unique index; pressing twice, or two people pressing together, gives the same invoice); a cancelled invoice may be written again; cancelled and still-awaiting-payment orders are refused. The invoice shows a link back to the order. Nothing is written into the store's tables.
+- Invoices can now have the tax **inside** the prices (setting for new invoices plus a box on each invoice; tax is taken out of each line, rounded per line, net = amount - tax, so the total is exactly what was typed) and **discount lines** (a minus sign in the price; the total may not go below 0). The printout says "Prices include tax".
+- 3 new invoice words (delivery, discount, prices include tax) in en, hi, es, fr; 13 Spanish and French admin phrases.
+- Tests: 6 new module tests (arithmetic with tax inside and discounts, form, setting, three order tests that skip on a website without the store) and an engine test that generates a store website with invoicing and runs them. The saree-store demo now has invoicing, so the demo runs them too.
+- Not done: the order's status does not change when an invoice is issued, and an invoice is not updated when the order is edited later (check and correct the draft); no tax split per product (one percentage from the settings is used for all lines).
+
 ## Unreleased — 2026-12-16: invoicing
 
 - New module **invoicing** (server, dynamic websites): staff write an invoice (customer name and address, lines with quantity, price without tax and a tax percentage, the language it is printed in), issue it and print it or save it as PDF with the browser. Switched on by the new project input `invoicing` (a box in the wizard, step 12; a website with modules chosen by hand lists `invoicing` itself); static websites ignore it with a note.

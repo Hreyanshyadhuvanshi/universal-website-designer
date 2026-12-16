@@ -540,4 +540,7 @@ export const ES = {
   invPaidOn: "Pagada el {date}",
   invVoid: "Anulada",
   invHowToPay: "Cómo pagar",
+  invDelivery: "Envío",
+  invDiscount: "Descuento",
+  invInclusive: "Los precios incluyen impuestos.",
 };

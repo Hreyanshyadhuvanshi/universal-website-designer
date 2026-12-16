@@ -5,7 +5,7 @@
  * country. No online payment, no e-invoicing portal, no credit notes, and no message is sent.
  */
 import { z } from "zod";
-import { LOCALE_NAMES } from "../../../i18n";
+import { LOCALE_NAMES, ui } from "../../../i18n";
 import { emailSchema } from "../../../schema";
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
@@ -14,7 +14,7 @@ import { addDays, formatDay, formatMoney, isDate, oneLine, today } from "../../d
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { noControls } from "../../security";
 import { adminPage, Csrf, Notice } from "../../views";
-import { hundredths, type Line, MAX_QTY, MAX_RATE, MAX_UNIT, plain, totals } from "./calc";
+import { hundredths, type Line, MAX_QTY, MAX_RATE, MAX_UNIT, plain, signedHundredths, totals } from "./calc";
 import { Document, type Seller } from "./document";
 
 const PAGE_SIZE = 25;
@@ -32,6 +32,8 @@ export interface Invoice {
   prefix: string;
   locale: string;
   currency: string;
+  inclusive: number;
+  order_id: number | null;
   customer_name: string;
   customer_address: string;
   customer_email: string;
@@ -54,6 +56,7 @@ interface Settings {
   prefix: string;
   first_number: number;
   default_rate: number;
+  inclusive: number;
   due_days: number;
   payment_note: string;
   footer_note: string;
@@ -123,6 +126,7 @@ function valuesOf(app: AppContext, row: Invoice | null, lines: LineRow[], settin
     due_date: row?.due_date ?? addDays(day, settings.due_days),
     locale: row?.locale ?? site.locales.default,
     note: row?.note ?? "",
+    inclusive: (row ? row.inclusive : settings.inclusive) ? "yes" : "",
   };
   lines.forEach((l, i) => {
     values[`desc${i}`] = l.description;
@@ -194,8 +198,11 @@ function formPage(app: AppContext, request: AppRequest, options: { id: number | 
               ))}
             </select>
           </label>
+          <label className="check">
+            <input type="checkbox" name="inclusive" value="yes" defaultChecked={v("inclusive") === "yes"} /> The prices below already include the tax (the tax is taken out of them instead of being added)
+          </label>
           <fieldset className="lines">
-            <legend>Lines (prices without tax; leave a line empty to skip it)</legend>
+            <legend>Lines (a minus sign in the price makes a discount; leave a line empty to skip it)</legend>
             {Array.from({ length: rows }, (_, i) => (
               <div className="line" key={i}>
                 <input name={`desc${i}`} aria-label={`Description ${i + 1}`} placeholder="Description" maxLength={200} defaultValue={v(`desc${i}`)} />
@@ -217,7 +224,7 @@ function formPage(app: AppContext, request: AppRequest, options: { id: number | 
   });
 }
 
-type Parsed = { ok: true; data: Omit<Invoice, "id" | "created_at" | "updated_at" | "status" | "seq" | "prefix" | "currency" | "seller" | "paid_on" | "paid_how" | "void_reason" | "net" | "tax" | "total">; lines: Line[] } | { ok: false; errors: string[] };
+type Parsed = { ok: true; data: Omit<Invoice, "id" | "created_at" | "updated_at" | "status" | "seq" | "prefix" | "currency" | "seller" | "order_id" | "paid_on" | "paid_how" | "void_reason" | "net" | "tax" | "total">; lines: Line[] } | { ok: false; errors: string[] };
 
 function parseForm(app: AppContext, form: URLSearchParams): Parsed {
   const site = app.website.current();
@@ -238,30 +245,32 @@ function parseForm(app: AppContext, form: URLSearchParams): Parsed {
   if (!isDate(issue_date)) errors.push("Choose the invoice date.");
   else if (!isDate(due_date) || due_date < issue_date) errors.push("Choose a due date that is not before the invoice date.");
   const locale = site.locales.list.includes(get("locale")) ? get("locale") : site.locales.default;
+  const inclusive = get("inclusive") === "yes" ? 1 : 0;
 
   const lines: Line[] = [];
   for (let i = 0; i < MAX_LINES; i++) {
     const [description, qty, unit, rate] = ["desc", "qty", "unit", "rate"].map((k) => get(`${k}${i}`).trim());
     if (!description && !qty && !unit) continue;
-    const parsed = { qty: hundredths(qty ?? "", MAX_QTY, 1), unit: hundredths(unit ?? "", MAX_UNIT), rate: rate ? hundredths(rate, MAX_RATE) : 0 };
+    const parsed = { qty: hundredths(qty ?? "", MAX_QTY, 1), unit: signedHundredths(unit ?? "", MAX_UNIT), rate: rate ? hundredths(rate, MAX_RATE) : 0 };
     const oneDescription = oneLine(200).pipe(z.string().min(1)).safeParse(description);
     if (!oneDescription.success) errors.push(`Line ${i + 1}: write what it is for (one line, up to 200 characters).`);
     if (parsed.qty === null) errors.push(`Line ${i + 1}: the quantity is a number above 0, with at most two decimals.`);
-    if (parsed.unit === null) errors.push(`Line ${i + 1}: the price is a number with at most two decimals.`);
+    if (parsed.unit === null) errors.push(`Line ${i + 1}: the price is a number with at most two decimals (with a minus sign for a discount).`);
     if (parsed.rate === null) errors.push(`Line ${i + 1}: the tax is a percentage from 0 to 100.`);
     if (oneDescription.success && parsed.qty !== null && parsed.unit !== null && parsed.rate !== null) lines.push({ description: oneDescription.data, qty: parsed.qty, unit: parsed.unit, rate: parsed.rate });
   }
+  if (!errors.length && totals(lines, inclusive === 1).total < 0) errors.push("The total of an invoice cannot be below 0.");
   if (errors.length) return { ok: false, errors };
-  return { ok: true, data: { locale, customer_name, customer_address, customer_email, customer_tax_number, issue_date, due_date, note }, lines };
+  return { ok: true, data: { locale, inclusive, customer_name, customer_address, customer_email, customer_tax_number, issue_date, due_date, note }, lines };
 }
 
-async function keep(app: AppContext, id: number, lines: Line[]): Promise<void> {
+async function keep(app: AppContext, id: number, lines: Line[], inclusive: boolean): Promise<void> {
   // Only a draft is ever written: if this stops half way the person saves it again.
   for (const [position, l] of lines.entries()) {
     await app.db.run("INSERT OR REPLACE INTO invoice_lines (invoice_id, position, description, qty, unit, rate) VALUES (?, ?, ?, ?, ?, ?)", id, position, l.description, l.qty, l.unit, l.rate);
   }
   await app.db.run("DELETE FROM invoice_lines WHERE invoice_id = ? AND position >= ?", id, lines.length);
-  const sum = totals(lines);
+  const sum = totals(lines, inclusive);
   await app.db.run("UPDATE invoices SET net = ?, tax = ?, total = ? WHERE id = ?", sum.net, sum.tax, sum.total, id);
 }
 
@@ -282,18 +291,18 @@ async function write(request: AppRequest, app: AppContext, id: number | null): P
   let invoice = id;
   if (invoice === null) {
     const made = await app.db.run(
-      "INSERT INTO invoices (created_at, updated_at, locale, currency, customer_name, customer_address, customer_email, customer_tax_number, issue_date, due_date, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      now, now, d.locale, app.website.current().business.currency, d.customer_name, d.customer_address, d.customer_email, d.customer_tax_number, d.issue_date, d.due_date, d.note,
+      "INSERT INTO invoices (created_at, updated_at, locale, currency, inclusive, customer_name, customer_address, customer_email, customer_tax_number, issue_date, due_date, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      now, now, d.locale, app.website.current().business.currency, d.inclusive, d.customer_name, d.customer_address, d.customer_email, d.customer_tax_number, d.issue_date, d.due_date, d.note,
     );
     invoice = made.lastId;
   } else {
     const changed = await app.db.run(
-      "UPDATE invoices SET updated_at = ?, locale = ?, customer_name = ?, customer_address = ?, customer_email = ?, customer_tax_number = ?, issue_date = ?, due_date = ?, note = ? WHERE id = ? AND status = 'draft'",
-      now, d.locale, d.customer_name, d.customer_address, d.customer_email, d.customer_tax_number, d.issue_date, d.due_date, d.note, invoice,
+      "UPDATE invoices SET updated_at = ?, locale = ?, inclusive = ?, customer_name = ?, customer_address = ?, customer_email = ?, customer_tax_number = ?, issue_date = ?, due_date = ?, note = ? WHERE id = ? AND status = 'draft'",
+      now, d.locale, d.inclusive, d.customer_name, d.customer_address, d.customer_email, d.customer_tax_number, d.issue_date, d.due_date, d.note, invoice,
     );
     if (!changed.changes) throw new HttpError(409, "This invoice was issued in the meantime and cannot be changed.");
   }
-  await keep(app, invoice, parsed.lines);
+  await keep(app, invoice, parsed.lines, d.inclusive === 1);
   await audit(app.db, request.session!.user.id, id === null ? "invoice.created" : "invoice.saved", String(invoice), now);
   return redirect(`/admin/invoices/${invoice}?saved=1`);
 }
@@ -427,6 +436,12 @@ async function show(request: AppRequest, app: AppContext, problem?: string): Pro
             <Fact label="Customer">{[row.customer_name, row.customer_address].filter(Boolean).join("\n")}</Fact>
             <Fact label="Invoice date">{formatDay(row.issue_date)}</Fact>
             <Fact label="Due date">{formatDay(row.due_date)}</Fact>
+            {row.order_id ? (
+              <Fact label="From order">
+                <a href={`/admin/store-orders/${row.order_id}`}>{`Order #${row.order_id}`}</a>
+              </Fact>
+            ) : null}
+            {row.inclusive ? <Fact label="Prices">Include the tax</Fact> : null}
             <Fact label="Total">{money(app, row.total)}</Fact>
             <Fact label="Tax">{money(app, row.tax)}</Fact>
             {row.paid_on ? <Fact label="Paid">{`${formatDay(row.paid_on)}${row.paid_how ? `, ${row.paid_how}` : ""}`}</Fact> : null}
@@ -587,6 +602,62 @@ async function print(request: AppRequest, app: AppContext): Promise<AppResponse>
   });
 }
 
+// ---------------------------------------------------------------- from an online-store order
+
+interface OrderRow {
+  id: number;
+  name: string;
+  email: string;
+  address: string;
+  city: string;
+  pincode: string;
+  status: string;
+  locale: string;
+  delivery: number;
+  discount: number;
+  coupon: string;
+}
+
+/** A draft invoice for a shop order, which staff then check, correct and issue. Reads the online store's own tables. */
+async function fromOrder(request: AppRequest, app: AppContext): Promise<AppResponse> {
+  if (!app.modules.some((m) => m.id === "online-store")) throw new HttpError(404, "This website has no online store");
+  const order = await app.db.get<OrderRow>("SELECT * FROM store_orders WHERE id = ?", request.id);
+  if (!order) throw new HttpError(404, "That order does not exist");
+  const live = () => app.db.get<{ id: number }>("SELECT id FROM invoices WHERE order_id = ? AND status <> 'void'", order.id);
+  const existing = await live();
+  if (existing) return redirect(`/admin/invoices/${existing.id}`);
+  if (order.status === "cancelled" || order.status === "awaiting") throw new HttpError(409, "An invoice is written for an order that was not cancelled and is not still waiting for its payment.");
+
+  const site = app.website.current();
+  const settings = await settingsOf(app);
+  const locale = site.locales.list.includes(order.locale) ? order.locale : site.locales.default;
+  const rate = settings.default_rate;
+  const items = await app.db.all<{ name: string; option: string; qty: number; price: number }>("SELECT name, option, qty, price FROM store_order_lines WHERE order_id = ? ORDER BY id", order.id);
+  const lines: Line[] = items.map((i) => ({ description: (i.option ? `${i.name} (${i.option})` : i.name).slice(0, 200), qty: i.qty * 100, unit: i.price, rate }));
+  if (order.delivery > 0) lines.push({ description: ui(locale, "invDelivery"), qty: 100, unit: order.delivery, rate });
+  if (order.discount > 0) lines.push({ description: `${ui(locale, "invDiscount")}${order.coupon ? ` (${order.coupon})` : ""}`.slice(0, 200), qty: 100, unit: -order.discount, rate });
+  const day = today(app);
+  const address = [order.address, `${order.city} ${order.pincode}`.trim()].filter(Boolean).join("\n").slice(0, 500);
+  const now = app.now();
+  let made: number;
+  try {
+    made = (
+      await app.db.run(
+        "INSERT INTO invoices (created_at, updated_at, locale, currency, inclusive, order_id, customer_name, customer_address, customer_email, issue_date, due_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        now, now, locale, site.business.currency, settings.inclusive, order.id, order.name.slice(0, 200), address, order.email, day, addDays(day, settings.due_days),
+      )
+    ).lastId;
+  } catch {
+    // Two people pressed the button together: the other one's invoice is the invoice.
+    const other = await live();
+    if (other) return redirect(`/admin/invoices/${other.id}`);
+    throw new HttpError(409, "The invoice could not be written. Try again.");
+  }
+  await keep(app, made, lines, settings.inclusive === 1);
+  await audit(app.db, request.session!.user.id, "invoice.from-order", `${made} order ${order.id}`, now);
+  return redirect(`/admin/invoices/${made}?saved=1`);
+}
+
 // ---------------------------------------------------------------- settings
 
 const settingsSchema = z.object({
@@ -602,7 +673,8 @@ const settingsSchema = z.object({
 
 async function settingsPage(request: AppRequest, app: AppContext, problem?: string, values?: Record<string, string>): Promise<AppResponse> {
   const s = await settingsOf(app);
-  const v = (name: keyof Settings | "default_rate") => values?.[name] ?? (name === "default_rate" ? plain(s.default_rate) : String(s[name]));
+  const v = (name: Exclude<keyof Settings, "inclusive">) => values?.[name] ?? (name === "default_rate" ? plain(s.default_rate) : String(s[name]));
+  const inclusive = values ? values.inclusive === "yes" : s.inclusive === 1;
   const used = (await app.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM invoices WHERE seq IS NOT NULL"))?.n ?? 0;
   return adminPage(app, request, {
     title: "Invoice settings",
@@ -648,6 +720,9 @@ async function settingsPage(request: AppRequest, app: AppContext, problem?: stri
               <input name="due_days" type="number" min={0} max={365} required defaultValue={v("due_days")} />
             </label>
           </div>
+          <label className="check">
+            <input type="checkbox" name="inclusive" value="yes" defaultChecked={inclusive} /> Prices on a new invoice already include the tax (usual for shops; the tax is then taken out of the price)
+          </label>
           <label>
             How to pay (printed, for example your bank details)
             <textarea name="payment_note" rows={3} maxLength={500} defaultValue={v("payment_note")} />
@@ -671,8 +746,8 @@ async function saveSettings(request: AppRequest, app: AppContext): Promise<AppRe
   if (!parsed.success || rate === null) return settingsPage(request, app, "Please check the settings: the tax percentage is a number from 0 to 100, the number prefix has at most 12 letters, digits or . _ / -.", form);
   const s = parsed.data;
   await app.db.run(
-    "UPDATE invoice_settings SET legal_name = ?, tax_label = ?, tax_number = ?, prefix = ?, first_number = ?, default_rate = ?, due_days = ?, payment_note = ?, footer_note = ?, updated_at = ? WHERE id = 1",
-    s.legal_name, s.tax_label, s.tax_number, s.prefix, s.first_number, rate, s.due_days, s.payment_note, s.footer_note, app.now(),
+    "UPDATE invoice_settings SET legal_name = ?, tax_label = ?, tax_number = ?, prefix = ?, first_number = ?, default_rate = ?, inclusive = ?, due_days = ?, payment_note = ?, footer_note = ?, updated_at = ? WHERE id = 1",
+    s.legal_name, s.tax_label, s.tax_number, s.prefix, s.first_number, rate, form.inclusive === "yes" ? 1 : 0, s.due_days, s.payment_note, s.footer_note, app.now(),
   );
   await audit(app.db, request.session!.user.id, "invoice.settings", "", app.now());
   return redirect("/admin/invoice-settings?saved=1");
@@ -703,6 +778,7 @@ export const invoicing: ServerModule = {
     { method: "GET", path: "/admin/invoices/:id/edit", access: "invoices.write", csrf: "none", description: "Form for a draft invoice", handler: (request, app) => formFor(request, app, request.id) },
     { method: "POST", path: "/admin/invoices/:id/save", access: "invoices.write", csrf: "session", description: "Save a draft invoice", handler: (request, app) => write(request, app, request.id) },
     { method: "GET", path: "/admin/invoices/:id/print", access: "invoices.read", csrf: "none", description: "Printable invoice", handler: print },
+    { method: "POST", path: "/admin/invoices/from-order/:id", access: "invoices.write", csrf: "session", description: "Write a draft invoice for an online-store order", handler: fromOrder },
     { method: "POST", path: "/admin/invoices/:id/issue", access: "invoices.write", csrf: "session", description: "Give the invoice its number and lock it", handler: issue },
     { method: "POST", path: "/admin/invoices/:id/pay", access: "invoices.write", csrf: "session", description: "Record that it was paid", handler: pay },
     { method: "POST", path: "/admin/invoices/:id/unpay", access: "invoices.write", csrf: "session", description: "Undo a payment record", handler: unpay },
