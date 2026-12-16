@@ -22,12 +22,12 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | table-bookings | available | 5 | yes | customer-accounts, notifications, payments | table_setup, table_bookings, table_events, table_links |
 | room-bookings | available | 5 | yes | customer-accounts, notifications, payments | room_setup, room_bookings, room_events, room_links |
 | online-store | available | 6 | yes | customer-accounts, notifications, payments | store_setup, store_stock, store_seen, store_choice_stock, store_choice_seen, store_coupon_use, store_coupon_phone, store_carts, store_cart_lines, store_orders, store_order_lines, store_links, store_events |
+| invoicing | available | 6 | yes | customer-accounts | invoices, invoice_lines, invoice_settings |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
 | custom-forms | planned | 3 |  | enquiry-management | forms, form_entries |
 | staff-management | planned | 5 |  | customer-accounts | staff, availability |
-| invoicing | planned | 6 |  | online-store | invoices |
 | quotation-management | planned | 6 |  | enquiry-management, product-catalogue | quotations |
 | food-ordering | planned | 10 |  | restaurant-menu, online-store | food_orders |
 | course-management | planned | 10 |  | cms | courses |
@@ -629,6 +629,39 @@ Migrations: 0001_store.sql, 0002_choices.sql, 0003_coupons.sql.
 | SHOP_MAX_OPEN_PER_PHONE | 5 | Most open orders one phone number may hold at a time through the website. |
 | SHOP_CARTS_PER_HOUR | 20 | Most new carts started from one network address in an hour. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone of the business: times are read in it. |
+
+### invoicing 1.0.0
+
+Staff write an invoice for a customer (name, address, lines with quantity, price without tax and a tax percentage for each line), choose the language it is printed in, issue it and print it or keep it as PDF with the browser's print command. Issuing gives the next running number with the prefix the business chose, in one statement so that no number is given twice, and locks the invoice with the seller's name, address, tax number and payment words as they were at that moment; an issued invoice can only be marked as paid (with the date and how) or cancelled with a reason, never edited or deleted, and a cancelled number is not used again. Money, quantities and tax rates are kept as whole numbers; tax is worked out for each line, rounded to the smallest unit and shown for each rate. Owners and managers see and write invoices, only the owner changes the settings (tax name and number, number prefix, usual tax percentage, days to pay, payment words, last line); the website knows no country's tax rules and checks no tax number. No online payment, emailing or WhatsApp sending of invoices, credit notes, prices that include tax, currencies without decimals, e-invoicing portals or invoices made from shop orders.
+
+Migrations: 0001_invoicing.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| GET | /admin/invoices | invoices.read | none | List of invoices |
+| GET | /admin/invoices/new | invoices.write | none | Form for a new invoice |
+| POST | /admin/invoices/create | invoices.write | session | Save a new draft invoice |
+| GET | /admin/invoices/:id | invoices.read | none | One invoice |
+| GET | /admin/invoices/:id/edit | invoices.write | none | Form for a draft invoice |
+| POST | /admin/invoices/:id/save | invoices.write | session | Save a draft invoice |
+| GET | /admin/invoices/:id/print | invoices.read | none | Printable invoice |
+| POST | /admin/invoices/:id/issue | invoices.write | session | Give the invoice its number and lock it |
+| POST | /admin/invoices/:id/pay | invoices.write | session | Record that it was paid |
+| POST | /admin/invoices/:id/unpay | invoices.write | session | Undo a payment record |
+| POST | /admin/invoices/:id/void | invoices.write | session | Cancel an issued invoice |
+| POST | /admin/invoices/:id/delete | invoices.write | session | Delete a draft |
+| GET | /admin/invoice-settings | invoices.settings | none | Invoice settings |
+| POST | /admin/invoice-settings/save | invoices.settings | session | Save the invoice settings |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| invoices.read | owner, manager | See invoices and print them |
+| invoices.write | owner, manager | Write, issue, mark as paid, cancel and delete draft invoices |
+| invoices.settings | owner | Change the invoice settings: tax number, number, wording |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
 ### content-editing 1.0.0
 

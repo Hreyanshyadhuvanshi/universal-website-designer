@@ -156,6 +156,8 @@ export const inputSchema = z
     rooms: rooms.optional(),
     /** Only for dynamic retail websites that sell the products of the catalogue online */
     store: store.optional(),
+    /** Only for dynamic websites: staff write, issue and print invoices (the invoicing module) */
+    invoicing: z.boolean().default(false),
     works: z.array(z.object({ name: textSchema, category: text, when: text, location: text, summary: text, description: text, video: webUrlSchema.default(""), image, photos: z.array(fileNameSchema.refine(Boolean, "picture file name is required")).max(MAX_PHOTOS).default([]) })).default([]),
     gallery: z.array(z.object({ image: fileNameSchema.refine(Boolean, "gallery image is required"), caption: text, alt: text })).default([]),
     /** Template page ids to include; empty means all pages of the template. */

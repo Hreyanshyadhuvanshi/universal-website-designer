@@ -311,6 +311,7 @@ console.log("Professional website (professional pack: consultation requests, doc
 const professionalReady = await deliver("Demo customer (fictional, accountants)", {
   ...input,
   mode: "dynamic",
+  invoicing: true,
   businessName: "Sample Hisab Associates",
   industryId: "chartered-accountant",
   templateId: "counsel-classic",

@@ -1206,3 +1206,21 @@ describe("packs for organisations, pharmacies and suppliers", () => {
     }, 600_000);
   }
 });
+
+describe("invoicing in the engine", () => {
+  const generate = async (change: object) => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId: "chartered-accountant", templateId: "counsel-classic", ...change });
+    const record = await projects.generate(id);
+    return { id, site: projects.getSite(id), notes: record.generated?.notes.join(" ") ?? "" };
+  };
+
+  it("adds the invoicing module to a dynamic website that asks for it, and to no other", async () => {
+    const asked = await generate({ invoicing: true });
+    expect(asked.site.server?.modules).toContain("invoicing");
+    expect(asked.site.server?.modules).toContain("consultation-requests");
+    expect((await generate({})).site.server?.modules).not.toContain("invoicing");
+    const fixed = await generate({ invoicing: true, mode: "static" });
+    expect(fixed.site.server).toBeUndefined();
+    expect(fixed.notes).toMatch(/Invoicing was asked for but ignored/);
+  });
+});

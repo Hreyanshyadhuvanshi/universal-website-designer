@@ -554,6 +554,14 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
           </label>
         </fieldset>
       ) : null}
+      {data.mode === "dynamic" ? (
+        <fieldset>
+          <legend>12. Invoices (optional)</legend>
+          <label className="check">
+            <input type="checkbox" checked={Boolean(data.invoicing)} onChange={(e) => set("invoicing", e.target.checked)} /> Staff write, issue and print invoices (the owner types the tax number and wording in the website's own invoice settings)
+          </label>
+        </fieldset>
+      ) : null}
       {error ? (
         <pre className="error" role="alert">
           {error}

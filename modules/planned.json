@@ -75,23 +75,6 @@
     "documentation": "Not implemented yet."
   },
   {
-    "id": "invoicing",
-    "name": "Invoicing",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 6,
-    "modes": [
-      "ecommerce"
-    ],
-    "dependencies": [
-      "online-store"
-    ],
-    "requiredTables": [
-      "invoices"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
     "id": "quotation-management",
     "name": "Quotation management",
     "version": "0.0.0",

@@ -37,6 +37,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     ...(has("travel-requests") ? ["- Booking, trip or ride requests with dates: sent through the website; staff confirm, decline, complete or cancel them"] : []),
     ...(has("site-visits") ? ["- Site visit requests: sent from the visit page or from a property's own page; staff confirm a time, decline, complete or cancel and keep a private note"] : []),
     ...(has("product-enquiries") ? ["- Product enquiries: sent from the enquiry page or from a product's own page; staff mark them replied, waiting for stock, completed or closed and keep a private note"] : []),
+    ...(has("invoicing") ? ["- Invoices: staff write an invoice for a customer, issue it with the next number and print it or keep it as a PDF; the owner types the business's own tax number and wording; an issued invoice is only marked as paid or cancelled, never changed"] : []),
     ...(has("consultation-requests") ? ["- Consultation requests: visitors choose a service, how to talk and a date; staff confirm a time, decline, mark done or cancel and keep a private note"] : []),
     ...(has("event-enquiries") ? ["- Event or project enquiries: staff reply, hold or book the days, see what else is taken then and keep a private note"] : []),
     ...(has("service-requests") ? ["- Service or pick-up requests with addresses: staff fix a day and a person, follow the job until it is done and keep a private note"] : []),
@@ -270,6 +271,18 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             "",
           ]
         : []),
+      ...(has("invoicing")
+        ? [
+            "## Invoices",
+            "",
+            "Open **Invoice settings** first (the owner only) and type what is true for the business: the name of the tax (for example GST or VAT), the business's own tax number, the start of the invoice number, the usual tax percentage, the days to pay and how to pay (for example bank details). The website knows no country's tax rules and checks no tax number: ask your accountant what an invoice must show in your country.",
+            "",
+            "Open **Invoices** and press **New invoice**: the customer's name and address, the lines (what, how many, the price of one without tax and the tax percentage) and the language it is printed in. **Save draft**, check it, then press **Issue invoice**: it gets the next number, keeps the business details as they are today and can no longer be changed. Open **the printable invoice** and use the browser's print command (Ctrl+P) to print it or choose Save as PDF, then send it yourself. Press **Mark as paid** with the date when the money arrives. A wrong invoice is **cancelled** with a reason and a new one is written: its number is never used again. A draft that is no longer needed can be deleted.",
+            "",
+            "Tax is worked out for each line and rounded to the smallest coin, and the invoice shows the tax for each percentage used. Prices are without tax; prices that already include tax and currencies without decimals (such as the yen) are not handled. Owners and managers see invoices; only the owner changes the settings.",
+            "",
+          ]
+        : []),
       ...(has("consultation-requests")
         ? [
             "## Consultation requests",
@@ -361,6 +374,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(has("travel-requests") ? ["- Booking requests only: no live availability, room, seat or vehicle inventory, fare or tariff calculation, channel manager, identity documents, cancellations by the visitor or reminders."] : []),
       ...(has("site-visits") ? ["- Site visits are requests confirmed by staff: no fixed slots, automatic confirmation, reminders, map, price search, booking amount, loan calculator or listing upload by outsiders. One picture per property."] : []),
       ...(has("product-enquiries") ? [has("online-store") ? "- Product enquiries are questions answered by staff; products are ordered through the online store (see below). One picture per product." : "- Product enquiries only: no shopping cart, order, reservation, stock count, delivery, delivery address, invoice or order tracking. Prices and availability are what the business types. One picture per product."] : []),
+      ...(has("invoicing") ? ["- Invoices are written and printed by staff only: nothing is sent to the customer, there is no online payment link, no credit notes, no invoices made from shop orders and no connection to a tax office or e-invoicing portal"] : []),
       ...(has("consultation-requests") ? ["- Consultations are requests confirmed by staff: no fixed slots, staff calendars, automatic confirmation, reminders, fees or payment, document upload, client accounts or case files. The documents listed are what the business types."] : []),
       ...(has("event-enquiries") ? ["- Event and project enquiries only: no availability calendar for visitors, automatic booking, reminders, quotation, contract, invoice, deposit or payment, file upload, client galleries or downloads. Held and booked days that overlap are listed, not blocked."] : []),
       ...(has("service-requests") ? ["- Service requests are followed by staff only: no customer-side status, automatic confirmation or reminders, staff app or sign-off, price estimate, invoice, payment, map, route planning, shipment tracking or photo upload. Listed areas are not checked against the address."] : []),
@@ -396,6 +410,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(site.content.menu.length ? ["- [ ] Dish names, prices and veg / non-veg / egg marks confirmed by the customer; FSSAI licence number shown where required"] : []),
       ...(has("admission-enquiries") ? ["- [ ] Test admission enquiry sent and followed up; course names, fees, batch dates, results and affiliations confirmed by the customer"] : []),
       ...(has("online-store") ? ["- [ ] Products for sale, prices, delivery charge, ways to pay and collect, and the delivery and returns terms confirmed by the customer; the stock counted", `- [ ] Test order placed with a phone, packed, sent and delivered${payments ? "; the online payment tried with the customer's own Razorpay test keys before going live" : ""}`] : []),
+      ...(has("invoicing") ? ["- [ ] Invoice settings (tax name and number, number prefix, payment words) confirmed by the customer and their accountant; a test invoice issued, printed or saved as PDF, and cancelled"] : []),
       ...(has("travel-requests") ? ["- [ ] Test booking request sent and confirmed; room, package or car names, rates, inclusions and cancellation terms confirmed by the customer"] : []),
       ...(has("site-visits") ? ["- [ ] Test site visit requested and confirmed"] : []),
       ...(has("product-enquiries") ? ["- [ ] Test product enquiry sent and answered; product names, prices, availability, choices, return and warranty terms and the right to show the pictures confirmed by the customer"] : []),

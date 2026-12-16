@@ -38,6 +38,7 @@ const SEATS_MODULE = "class-seats";
 const TABLES_MODULE = "table-bookings";
 const ROOMS_MODULE = "room-bookings";
 const STORE_MODULE = "online-store";
+const INVOICING_MODULE = "invoicing";
 
 /** Every language's wording of a name, for finding what the customer meant. */
 const spellings = (name: LText) => (typeof name === "string" ? [name] : Object.values(name)).map((n) => n.trim().toLowerCase());
@@ -168,7 +169,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   if (input.mode === "dynamic") {
     if (input.formEndpoint) throw new Error("A dynamic website receives enquiries itself. Remove the external form address, or use static mode.");
     if (!resolveModules(requested).some((m) => m.server)) {
-      requested.push(...DYNAMIC_DEFAULTS, ...(packInUse?.dynamicModules ?? []), ...(sellsSeats ? [SEATS_MODULE] : []), ...(sellsTables ? [TABLES_MODULE] : []), ...(sellsRooms ? [ROOMS_MODULE] : []), ...(sellsStore ? [STORE_MODULE] : []));
+      requested.push(...DYNAMIC_DEFAULTS, ...(packInUse?.dynamicModules ?? []), ...(sellsSeats ? [SEATS_MODULE] : []), ...(sellsTables ? [TABLES_MODULE] : []), ...(sellsRooms ? [ROOMS_MODULE] : []), ...(sellsStore ? [STORE_MODULE] : []), ...(input.invoicing ? [INVOICING_MODULE] : []));
       notes.push("Dynamic website: owner sign-in, stored enquiries and basic content editing were added.");
       if (packInUse?.dynamicModules.length) notes.push(`${packInUse.name}: added ${packInUse.dynamicModules.join(", ")}.`);
     }
@@ -186,6 +187,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   if (input.rooms && !takesRooms) notes.push("Rooms were entered but ignored: booking rooms needs a dynamic stay website with a booking request, at least one kind of room, and the room-bookings module if modules are chosen by hand.");
   const takesStore = serverIds.includes(STORE_MODULE);
   if (input.store && !takesStore) notes.push("Products for sale were entered but ignored: selling online needs a dynamic retail website with a product list, at least one product with a price, and the online-store module if modules are chosen by hand.");
+  if (input.invoicing && !serverIds.includes(INVOICING_MODULE)) notes.push("Invoicing was asked for but ignored: it needs a dynamic website, and the invoicing module if modules are chosen by hand.");
   if (serverIds.length && input.mode !== "dynamic") throw new Error(`These modules need a dynamic website: ${serverIds.join(", ")}`);
   const unsupported = modules.filter((m) => !m.modes.includes(input.mode));
   if (unsupported.length) notes.push(`Modules not designed for ${input.mode} websites: ${unsupported.map((m) => m.id).join(", ")}`);

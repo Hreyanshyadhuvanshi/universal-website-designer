@@ -76,6 +76,33 @@ a.open{display:inline-block;font-weight:700}
 .codes>strong,.codes>.check{grid-column:1/-1}
 .checks{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem}
 .days h2{display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:baseline;justify-content:space-between}
+.lines .line{display:grid;gap:.4rem;margin-bottom:.8rem}
+@media(min-width:44rem){.lines .line{grid-template-columns:3fr 1fr 1.2fr 1fr}.lines .line input{min-width:0}}
+.badge-invoice-issued{background:#dbe8ff;color:#0f3678}
+.badge-invoice-paid{background:#d9f0df;color:#14421f}
+.badge-invoice-overdue{background:#fbe0e2;color:#6d1119}
+.badge-invoice-void{background:#e8eaee;color:#333a45}
+.invoice{background:#fff;color:#111;border:1px solid #d8dbe2;border-radius:8px;padding:clamp(1rem,4vw,2.5rem);max-width:52rem}
+.invoice .words{background:none;border-radius:0;padding:0;margin:0;white-space:normal}
+.invoice header{display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:space-between;margin-bottom:1.5rem}
+.invoice h2{margin:0 0 .4rem;font-size:1.4rem}
+.invoice h3{margin:1rem 0 .3rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.invoice p{margin:.15rem 0}
+.invoice .meta{text-align:right}
+.invoice .title{font-size:1.6rem;font-weight:700}
+.invoice .stamp{font-weight:700;text-transform:uppercase;border:2px solid currentColor;display:inline-block;padding:.1rem .6rem;margin-top:.4rem}
+.invoice .keep{white-space:pre-wrap}
+.invoice .foot{margin-top:1.5rem;font-size:.9rem}
+.invoice .tablewrap{overflow-x:auto}
+.invoice table{min-width:30rem}
+.invoice .num{text-align:right;white-space:nowrap}
+.invoice .sum{display:grid;grid-template-columns:1fr auto;gap:.25rem 0;margin:1rem 0 1rem auto;max-width:22rem}
+.invoice .sum dt{text-transform:none;letter-spacing:0;font-size:1rem;font-weight:400;color:#111}
+.invoice .sum dd{padding-left:1.5rem}
+.invoice .sum .row{display:contents}
+.invoice .sum dd{text-align:right;margin:0;white-space:normal}
+.invoice .sum .grand{font-size:1.15rem;font-weight:700;border-top:2px solid #111;padding-top:.4rem;color:#111;text-transform:none;letter-spacing:0}
+@media print{.invoice .tablewrap{overflow:visible}.top,h1,.noprint,.skip{display:none!important}body{background:#fff}main{padding:0;max-width:none}.invoice{border:0;padding:0;max-width:none}}
 @media(max-width:40rem){
 .inbox thead{position:absolute;left:-999rem}
 .inbox table,.inbox tbody,.inbox tr,.inbox td{display:block}
