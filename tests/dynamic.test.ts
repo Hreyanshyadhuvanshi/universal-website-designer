@@ -88,7 +88,7 @@ describe("generation", () => {
   it("adds the server modules only to dynamic websites", async () => {
     const dynamic = projects.createProject(dynamicInput);
     const record = await projects.generate(dynamic.id);
-    expect(projects.getSite(dynamic.id).server?.modules).toEqual(["customer-accounts", "enquiry-management", "content-editing"]);
+    expect(projects.getSite(dynamic.id).server?.modules).toEqual(["customer-accounts", "enquiry-management", "content-editing", "consultation-requests"]);
     expect(record.modules).toContain("contact-enquiry");
 
     const plain = projects.createProject(fullInput);
@@ -1159,4 +1159,50 @@ describe("delivery", () => {
     expect(pkg.engines.node).toBe(">=22.12");
     expect(pkg.scripts.preview).toBeDefined();
   }, 300_000);
+});
+
+describe("packs for organisations, pharmacies and suppliers", () => {
+  const services = [{ name: "Sample service", summary: "Short." }];
+  const products = [{ name: "Sample item", price: "₹000", summary: "Sample." }];
+  const make = async (industryId: string, templateId: string) => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId, templateId, services, products });
+    await projects.generate(id);
+    return { id, site: projects.getSite(id) };
+  };
+  const html = (id: string, path: string) => {
+    projects.buildPreview(id, "/");
+    return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
+  };
+  const cases = [
+    ["general-business", "business-modern", "business", "consultation-requests", "meeting"],
+    ["startup", "business-modern", "business", "consultation-requests", "meeting"],
+    ["corporate", "counsel-classic", "business", "consultation-requests", "meeting"],
+    ["custom", "business-modern", "business", "consultation-requests", "meeting"],
+    ["ngo", "business-modern", "organisation", "event-enquiries", "get-involved"],
+    ["religious-organisation", "business-modern", "organisation", "event-enquiries", "get-involved"],
+    ["pharmacy", "clinic-calm", "pharmacy", "product-enquiries", "ask"],
+    ["manufacturer", "industry-forge", "supply", "product-enquiries", "ask"],
+    ["distributor", "business-modern", "supply", "product-enquiries", "ask"],
+  ] as const;
+  for (const [industry, template, pack, module, page] of cases) {
+    it(`gives a ${industry} website the ${pack} pack: its page and its server module`, async () => {
+      const { id, site } = await make(industry, template);
+      expect(site.server?.modules).toContain(module);
+      expect(site.header.cta?.href).toBe(`page:${page}`);
+      expect(site.pages.some((p) => p.id === page)).toBe(true);
+      expect(site.server?.modules).not.toContain("online-store");
+      expect(html(id, page)).toContain("<form");
+    }, 120_000);
+  }
+
+  for (const [industry, template] of [["corporate", "counsel-classic"], ["ngo", "business-modern"], ["pharmacy", "clinic-calm"], ["manufacturer", "industry-forge"]] as const) {
+    it(`passes the quality check and the shipped server tests as a ${industry} website`, async () => {
+      const { id } = await make(industry, template);
+      const report = await runQc(id);
+      expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+      expect(report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.result).toBe("PASS");
+      const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+      expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+    }, 600_000);
+  }
 });

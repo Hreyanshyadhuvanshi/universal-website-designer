@@ -1,0 +1,124 @@
+{
+  "id": "supply",
+  "name": "Manufacturer & Wholesale pack",
+  "description": "A catalogue of the products made or supplied, narrowed by category and availability, a page for each product, and a quote enquiry. On dynamic websites, enquiries that staff answer. No online prices, cart, payment or order tracking.",
+  "sectionType": "catalogue",
+  "dynamicModules": [
+    "product-enquiries"
+  ],
+  "cta": {
+    "label": {
+      "en": "Request a quote",
+      "hi": "कोटेशन माँगें"
+    },
+    "href": "page:ask"
+  },
+  "page": {
+    "id": "ask",
+    "slug": "ask",
+    "navLabel": {
+      "en": "Request a quote",
+      "hi": "कोटेशन माँगें"
+    },
+    "title": {
+      "en": "Ask for a quote",
+      "hi": "कोटेशन के लिए पूछें"
+    },
+    "sections": [
+      {
+        "id": "head",
+        "type": "pagehead",
+        "variant": "center",
+        "props": {
+          "title": {
+            "en": "Ask for a quote",
+            "hi": "कोटेशन के लिए पूछें"
+          }
+        }
+      },
+      {
+        "id": "ask",
+        "type": "catalogue",
+        "variant": "request",
+        "props": {}
+      }
+    ]
+  },
+  "extraPages": [
+    {
+      "id": "products",
+      "slug": "products",
+      "navLabel": {
+        "en": "Products",
+        "hi": "उत्पाद"
+      },
+      "title": {
+        "en": "Products",
+        "hi": "उत्पाद"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Products",
+              "hi": "उत्पाद"
+            }
+          }
+        },
+        {
+          "id": "listings",
+          "type": "catalogue",
+          "variant": "list",
+          "props": {}
+        }
+      ]
+    }
+  ],
+  "inserts": [
+    {
+      "page": "products",
+      "after": "products",
+      "replace": true,
+      "keepProps": true,
+      "sections": [
+        {
+          "id": "listings",
+          "type": "catalogue",
+          "variant": "list",
+          "props": {}
+        }
+      ]
+    },
+    {
+      "page": "home",
+      "after": "products",
+      "orAfter": "hero",
+      "replace": true,
+      "keepProps": true,
+      "sections": [
+        {
+          "id": "featured",
+          "type": "catalogue",
+          "variant": "featured",
+          "props": {
+            "title": {
+              "en": "Products",
+              "hi": "उत्पाद"
+            },
+            "limit": 4,
+            "primary": {
+              "label": {
+                "en": "See all",
+                "hi": "सभी देखें"
+              },
+              "href": "page:products"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

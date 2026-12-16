@@ -12,7 +12,8 @@
       "contact-enquiry",
       "services"
     ],
-    "complianceNotes": []
+    "complianceNotes": [],
+    "pack": "business"
   },
   {
     "id": "startup",
@@ -27,7 +28,8 @@
       "contact-enquiry",
       "services"
     ],
-    "complianceNotes": []
+    "complianceNotes": [],
+    "pack": "business"
   },
   {
     "id": "corporate",
@@ -42,7 +44,8 @@
       "contact-enquiry",
       "services"
     ],
-    "complianceNotes": []
+    "complianceNotes": [],
+    "pack": "business"
   },
   {
     "id": "ngo",
@@ -59,7 +62,8 @@
     ],
     "complianceNotes": [
       "Verify registration and donation-related disclosure requirements."
-    ]
+    ],
+    "pack": "organisation"
   },
   {
     "id": "religious-organisation",
@@ -74,7 +78,8 @@
       "contact-enquiry",
       "services"
     ],
-    "complianceNotes": []
+    "complianceNotes": [],
+    "pack": "organisation"
   },
   {
     "id": "custom",
@@ -89,6 +94,7 @@
       "contact-enquiry",
       "services"
     ],
-    "complianceNotes": []
+    "complianceNotes": [],
+    "pack": "business"
   }
 ]

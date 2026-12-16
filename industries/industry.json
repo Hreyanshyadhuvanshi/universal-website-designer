@@ -12,7 +12,8 @@
       "contact-enquiry",
       "product-catalogue"
     ],
-    "complianceNotes": []
+    "complianceNotes": [],
+    "pack": "supply"
   },
   {
     "id": "distributor",
@@ -27,6 +28,7 @@
       "contact-enquiry",
       "product-catalogue"
     ],
-    "complianceNotes": []
+    "complianceNotes": [],
+    "pack": "supply"
   }
 ]

@@ -168,8 +168,10 @@
     ],
     "complianceNotes": [
       "Confirm professional registration details and medical advertising rules before publishing.",
-      "Do not collect or store medical records through this website."
-    ]
+      "Do not collect or store medical records through this website.",
+      "Selling medicines online needs a licence: this website only lets visitors ask whether an item is in stock. Do not add prices, a cart or a prescription upload."
+    ],
+    "pack": "pharmacy"
   },
   {
     "id": "nutritionist",

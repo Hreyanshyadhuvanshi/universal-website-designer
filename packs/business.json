@@ -1,0 +1,47 @@
+{
+  "id": "business",
+  "name": "Business pack",
+  "description": "A meeting request page with a preferred day and time, and how the visitor would like to talk. On dynamic websites, requests that staff confirm. No fees, payment, document upload or advice.",
+  "sectionType": "consultation",
+  "dynamicModules": [
+    "consultation-requests"
+  ],
+  "cta": {
+    "label": {
+      "en": "Request a meeting",
+      "hi": "मुलाक़ात का अनुरोध"
+    },
+    "href": "page:meeting"
+  },
+  "page": {
+    "id": "meeting",
+    "slug": "meeting",
+    "navLabel": {
+      "en": "Meeting",
+      "hi": "मुलाक़ात"
+    },
+    "title": {
+      "en": "Request a meeting",
+      "hi": "मुलाक़ात का अनुरोध"
+    },
+    "sections": [
+      {
+        "id": "head",
+        "type": "pagehead",
+        "variant": "center",
+        "props": {
+          "title": {
+            "en": "Request a meeting",
+            "hi": "मुलाक़ात का अनुरोध"
+          }
+        }
+      },
+      {
+        "id": "form",
+        "type": "consultation",
+        "variant": "request",
+        "props": {}
+      }
+    ]
+  }
+}

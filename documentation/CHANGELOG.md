@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — 2026-12-16: packs for the nine professions that had none
+
+- Four new packs, built only from parts that already exist (no new code, sections or modules): **business** (general business, startup, corporate company, custom: a meeting-request page, `consultation-requests`), **organisation** (NGO, religious organisation: a page to ask how to take part or help, `event-enquiries`), **pharmacy** (a product list and an "is it in stock" enquiry, `product-enquiries`; no online sale, prices, cart or prescription upload; a compliance note says selling medicines online needs a licence) and **supply** (manufacturer, distributor: a product catalogue and a quote request, `product-enquiries`; no online store).
+- Every one of the 71 professions now belongs to a pack. Tests: each of the nine generates its page, button and server module and has no online store; corporate, NGO, pharmacy and manufacturer websites pass the quality check (no FAIL) and the shipped server tests.
+- Not done: a donation or membership payment for organisations, a prescription upload or medicine sales for pharmacies, price lists or quotations written by the website for suppliers, and designs of their own for these professions (they use `business-modern`, `counsel-classic`, `clinic-calm` and `industry-forge`).
+
 ## Unreleased — 2026-12-15: Stripe as a second payment service
 
 - The payments module now works with **Stripe** as well as Razorpay, chosen with `PAYMENT_GATEWAY` (`razorpay`, the default, or `stripe`) in the server's `.env`. Stripe settings: `STRIPE_SECRET_KEY` (`sk_test_…` / `sk_live_…`, also a restricted `rk_…` key), `STRIPE_WEBHOOK_SECRET` (`whsec_…`, optional), `STRIPE_API_URL`; `PAYMENT_CURRENCY` is the website's currency (the Stripe account must accept it). A live key still needs an `https://` `PUBLIC_ORIGIN`. This lets a website outside India (or in a currency Razorpay does not take) sell with online payment.

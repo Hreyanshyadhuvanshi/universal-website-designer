@@ -1,0 +1,47 @@
+{
+  "id": "organisation",
+  "name": "Organisation pack",
+  "description": "A page to ask how to take part or help, with an optional date and details. On dynamic websites, enquiries that staff answer, keep notes on and mark as done. No online donations, membership, payment or event registration.",
+  "sectionType": "eventenquiry",
+  "dynamicModules": [
+    "event-enquiries"
+  ],
+  "cta": {
+    "label": {
+      "en": "Ask how to help",
+      "hi": "मदद के बारे में पूछें"
+    },
+    "href": "page:get-involved"
+  },
+  "page": {
+    "id": "get-involved",
+    "slug": "get-involved",
+    "navLabel": {
+      "en": "Get involved",
+      "hi": "जुड़ें"
+    },
+    "title": {
+      "en": "Ask how to take part or help",
+      "hi": "जुड़ने या मदद करने के बारे में पूछें"
+    },
+    "sections": [
+      {
+        "id": "head",
+        "type": "pagehead",
+        "variant": "center",
+        "props": {
+          "title": {
+            "en": "Ask how to take part or help",
+            "hi": "जुड़ने या मदद करने के बारे में पूछें"
+          }
+        }
+      },
+      {
+        "id": "form",
+        "type": "eventenquiry",
+        "variant": "project",
+        "props": {}
+      }
+    ]
+  }
+}
