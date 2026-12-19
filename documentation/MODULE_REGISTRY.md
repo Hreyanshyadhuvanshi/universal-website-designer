@@ -4,7 +4,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 
 | Module | Status | Phase | Server | Depends on | Tables |
 |---|---|---|---|---|---|
-| customer-accounts | available | 3 | yes |  | users, sessions, audit_log |
+| customer-accounts | available | 3 | yes |  | users, sessions, audit_log, password_resets, two_step, recovery_codes, sign_in_steps |
 | enquiry-management | available | 3 | yes | contact-enquiry, customer-accounts | enquiries |
 | appointment-requests | available | 3 | yes | customer-accounts | appointment_requests |
 | food-requests | available | 3 | yes | customer-accounts | food_requests |
@@ -23,10 +23,10 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | room-bookings | available | 5 | yes | customer-accounts, notifications, payments | room_setup, room_bookings, room_events, room_links |
 | online-store | available | 6 | yes | customer-accounts, notifications, payments | store_setup, store_stock, store_seen, store_choice_stock, store_choice_seen, store_coupon_use, store_coupon_phone, store_carts, store_cart_lines, store_orders, store_order_lines, store_links, store_events |
 | invoicing | available | 6 | yes | customer-accounts | invoices, invoice_lines, invoice_settings |
+| custom-forms | available | 3 | yes | customer-accounts, enquiry-management | form_submissions |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
-| custom-forms | planned | 3 |  | enquiry-management | forms, form_entries |
 | staff-management | planned | 5 |  | customer-accounts | staff, availability |
 | quotation-management | planned | 6 |  | enquiry-management, product-catalogue | quotations |
 | food-ordering | planned | 10 |  | restaurant-menu, online-store | food_orders |
@@ -51,12 +51,30 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 
 ### customer-accounts 1.0.0
 
-Accounts with roles (owner, manager, employee), password sign-in, sessions, password change, activity log. Accounts are created with a command; there is no public registration.
+Accounts with roles (owner, manager, employee), password sign-in, sessions, password change, and a one-time link by email for a forgotten password (needs the messages module with a mail account and the public address). With KEEP_REQUESTS_MONTHS set, finished enquiries and requests older than that are deleted (open ones never). An account can ask for a code from an authenticator app after the password (two-step sign-in, with one-time recovery codes). The owner creates accounts, changes roles and passwords and switches accounts off in the admin area (the last active owner is protected) and reads the activity log; the commands on the server still work. No public registration.
 
-Migrations: 0001_accounts.sql.
+Migrations: 0001_accounts.sql, 0002_password_reset.sql, 0003_two_step.sql.
 
 | Method | Path | Access | Protection | Purpose |
 |---|---|---|---|---|
+| GET | /admin/login/code | public | none | Ask for the code of the authenticator app |
+| POST | /admin/login/code | public | preauth | Finish signing in with a code |
+| GET | /admin/two-step | signed-in | none | Two-step sign-in of your own account |
+| POST | /admin/two-step/start | signed-in | session | Start setting up two-step sign-in |
+| POST | /admin/two-step/confirm | signed-in | session | Turn two-step sign-in on with a first code |
+| POST | /admin/two-step/off | signed-in | session | Turn two-step sign-in off |
+| GET | /admin/staff | staff.manage | none | Staff accounts |
+| POST | /admin/staff/create | staff.manage | session | Create a staff account |
+| GET | /admin/staff/:id | staff.manage | none | One staff account |
+| POST | /admin/staff/:id/save | staff.manage | session | Change a name or role |
+| POST | /admin/staff/:id/password | staff.manage | session | Set a new password for an account |
+| POST | /admin/staff/:id/active | staff.manage | session | Switch an account off or on |
+| POST | /admin/staff/:id/two-step-off | staff.manage | session | Turn off the two-step sign-in of an account whose phone is lost |
+| GET | /admin/activity | activity.read | none | The activity log |
+| GET | /admin/forgot | public | none | Ask for a link to choose a new password |
+| POST | /admin/forgot | public | preauth | Send the link |
+| GET | /admin/reset | public | none | Choose a new password with the emailed link |
+| POST | /admin/reset | public | preauth | Save the new password |
 | GET | /admin/admin.css | public | none | Style sheet of the admin pages |
 | GET | /admin/login | public | none | Sign-in form |
 | POST | /admin/login | public | preauth | Sign in |
@@ -66,15 +84,22 @@ Migrations: 0001_accounts.sql.
 | POST | /admin/password | signed-in | session | Change own password |
 | POST | /admin/language | signed-in | session | Choose the language of the admin screens (kept in a cookie of this browser) |
 
+| Permission | Roles | Meaning |
+|---|---|---|
+| staff.manage | owner | Create staff accounts, change roles and passwords, switch accounts off |
+| activity.read | owner | Read the activity log |
+
 | Environment variable | Default | Meaning |
 |---|---|---|
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
+| KEEP_REQUESTS_MONTHS | 0 | Delete finished enquiries and requests this many months after their last change. 0 keeps everything. Open requests are never deleted. |
 | SESSION_IDLE_MINUTES | 60 | Sign out after this many minutes without activity. |
 | SESSION_MAX_HOURS | 12 | Longest duration of one sign-in. |
 | ADMIN_PASSWORD | (secret) | Read only by the account commands when there is no keyboard to type on. Never store it in a file. |
 
 ### enquiry-management 1.0.0
 
-Contact form received by the website itself, rate limited; admin list, status and deletion. No email notification.
+Contact form received by the website itself, rate limited; admin list, status and deletion. The business is told of each new enquiry by email through the notifications module when a mail account is set up.
 
 Migrations: 0001_enquiries.sql.
 
@@ -662,6 +687,34 @@ Migrations: 0001_invoicing.sql.
 
 | Environment variable | Default | Meaning |
 |---|---|---|
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
+
+### custom-forms 1.0.0
+
+The business defines forms with questions of its own in the website's configuration (text, long text, email, phone, number, date, one choice, several choices, yes or no; each required or not), for example the pet's name at a vet. Each form gets a page of its own with a form that posts to this website. Every answer is checked on the server against the form's definition (a wrong or missing answer shows the form again with what was typed; the questions are kept with each answer, so changing a question later never changes an old answer), is limited per visitor and per hour, and is protected against automatic fillers. Staff list the answers by form and status, open one, mark it new, read or closed, and download one form's answers as a spreadsheet (CSV) in which no text can run as a formula; only the owner deletes. The business is told of each new answer by email or WhatsApp when notifications are set up, and finished answers can be cleared out by KEEP_REQUESTS_MONTHS. The questions are changed by the agency in the project's input and the website generated again; the owner cannot edit the questions in the admin area. No file upload, no questions that appear only after another answer, no payment, no booking of a time and no email to the visitor.
+
+Migrations: 0001_custom_forms.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| POST | /custom-form | public | origin | Receive an answered form |
+| GET | /custom-form/sent | public | none | Thank-you page of a form |
+| GET | /admin/forms | forms.read | none | Answers to the website's forms |
+| GET | /admin/forms/export | forms.read | none | Download the answers of one form as a spreadsheet |
+| GET | /admin/forms/:id | forms.read | none | One answered form |
+| POST | /admin/forms/:id/status | forms.update | session | Change the status of an answer |
+| POST | /admin/forms/:id/delete | forms.delete | session | Delete an answer |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| forms.read | owner, manager, employee | See the answers to the website's forms and download them |
+| forms.update | owner, manager, employee | Mark answers as new, read or closed |
+| forms.delete | owner | Delete answers permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| FORM_LIMIT_PER_HOUR | 10 | Most form answers accepted from one network address in an hour. |
+| FORM_TOTAL_PER_HOUR | 200 | Most form answers accepted from everyone in an hour (protects the disk). |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
 ### content-editing 1.0.0

@@ -220,7 +220,9 @@ export function moduleIndex(modules: string[]): string {
 }
 
 export function usedSectionTypes(site: SiteConfig): string[] {
-  return [...new Set(site.pages.flatMap((p) => p.sections.map((s) => s.type)))].sort();
+  // The module of custom forms shows its form with this section, also on a page that it has none of.
+  const forms = site.server?.modules.includes("custom-forms") ? ["customform"] : [];
+  return [...new Set([...forms, ...site.pages.flatMap((p) => p.sections.map((s) => s.type))])].sort();
 }
 
 export function sectionIndex(types: string[]): string {

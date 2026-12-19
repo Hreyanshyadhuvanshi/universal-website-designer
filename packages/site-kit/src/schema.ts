@@ -593,6 +593,8 @@ export const sectionPropsSchema = z
     primary: linkSchema,
     secondary: linkSchema,
     items: z.array(z.object({ title: textSchema, text: textSchema.optional() })),
+    /** The id of one of the website's own forms (section "customform") */
+    form: idSchema,
     limit: z.number().int().positive(),
     tone: z.enum(["default", "surface", "primary"]),
   })
@@ -619,8 +621,43 @@ export const pageSchema = z.object({
 });
 export type Page = z.infer<typeof pageSchema>;
 
+/** What a question of a form of the business's own asks for. */
+export const FORM_FIELD_KINDS = ["text", "longtext", "email", "phone", "number", "date", "choice", "choices", "yesno"] as const;
+
+export const customFormFieldSchema = z
+  .object({
+    id: idSchema.max(40),
+    label: textSchema,
+    kind: z.enum(FORM_FIELD_KINDS).default("text"),
+    /** For "yesno" it means the box must be ticked, as for a consent */
+    required: z.boolean().default(false),
+    /** The answers to pick from, for "choice" (one) and "choices" (several) */
+    options: z.array(textSchema).max(30).default([]),
+  })
+  .superRefine((field, ctx) => {
+    const picks = field.kind === "choice" || field.kind === "choices";
+    if (picks && field.options.length < 2) ctx.addIssue({ code: "custom", message: `question ${field.id} needs at least two options` });
+    if (!picks && field.options.length) ctx.addIssue({ code: "custom", message: `question ${field.id} is not a choice and cannot have options` });
+  });
+export type CustomFormField = z.infer<typeof customFormFieldSchema>;
+
+/** A form with the questions the business chose, for example the pet's name at a vet; answers are kept for staff by the custom-forms module. */
+export const customFormSchema = z.object({
+  /** Also the address of its page */
+  id: idSchema.max(40),
+  title: textSchema,
+  intro: optionalText,
+  /** Text of the button; empty uses the website's own "Send" */
+  submit: optionalText,
+  /** Shown after sending; empty uses the usual thank-you */
+  thanks: optionalText,
+  inNav: z.boolean().default(true),
+  fields: z.array(customFormFieldSchema).min(1).max(30),
+});
+export type CustomForm = z.infer<typeof customFormSchema>;
+
 /** Addresses the dynamic server answers itself. */
-const SERVER_PATHS = ["admin", "enquiry", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "event-enquiry", "book", "pay", "seats", "tables", "rooms", "shop", "healthz"];
+const SERVER_PATHS = ["admin", "enquiry", "custom-form", "appointment-request", "food-request", "admission-enquiry", "travel-request", "visit-request", "product-enquiry", "consultation-request", "service-request", "event-enquiry", "book", "pay", "seats", "tables", "rooms", "shop", "healthz"];
 
 export const siteSchema = z
   .object({
@@ -652,6 +689,8 @@ export const siteSchema = z
     rooms: roomsSchema.optional(),
     /** Present only on websites that sell products. The owner can change it in the admin area. */
     store: storeSchema.optional(),
+    /** Forms with questions of the business's own; only on websites that run the custom-forms module */
+    customForms: z.array(customFormSchema).max(20).default([]),
     pages: z.array(pageSchema).min(1),
   })
   .superRefine((site, ctx) => {
@@ -664,6 +703,10 @@ export const siteSchema = z
         seen.add(v);
       }
     };
+    unique(site.customForms.map((f) => f.id), "form id");
+    for (const form of site.customForms) unique(form.fields.map((f) => f.id), `question id in form ${form.id}`);
+    if (site.customForms.length && !site.server?.modules.includes("custom-forms")) fail("forms of the business's own need the custom-forms server module");
+    for (const section of site.pages.flatMap((p) => p.sections)) if (section.type === "customform" && !site.customForms.some((f) => f.id === section.props.form)) fail(`a page shows the form "${section.props.form}", which does not exist`);
     unique(site.pages.map((p) => p.id), "page id");
     unique(site.pages.map((p) => p.slug), "page slug");
     unique(site.content.services.map((s) => s.id), "service id");

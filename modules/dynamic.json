@@ -12,7 +12,6 @@
     "tests": [
       "packages/site-kit/src/server/modules/customer-accounts/accounts.test.ts",
       "packages/site-kit/src/server/modules/customer-accounts/staff.test.ts",
-      "packages/site-kit/src/server/modules/customer-accounts/reset.test.ts",
       "packages/site-kit/src/server/modules/customer-accounts/retention.test.ts",
       "packages/site-kit/src/server/modules/customer-accounts/totp.test.ts",
       "packages/site-kit/src/server/modules/customer-accounts/two-step.test.ts"
@@ -236,7 +235,8 @@
     ],
     "tests": [
       "packages/site-kit/src/server/modules/appointment-booking/booking-messages.test.ts",
-      "packages/site-kit/src/server/modules/notifications/new-requests.test.ts"
+      "packages/site-kit/src/server/modules/notifications/new-requests.test.ts",
+      "packages/site-kit/src/server/modules/notifications/password-reset.test.ts"
     ],
     "documentation": "Messages about bookings by email through the business's own mail account (SMTP) and by WhatsApp: by hand from a waiting list, or automatically through Meta's official WhatsApp Business Platform with the business's own account and approved templates (charged by Meta). Owner chooses messages and channels; visitors choose by giving an email address or ticking WhatsApp. Reminders, retries and a log. No SMS or marketing messages, no delivery receipts."
   },
@@ -383,6 +383,25 @@
       "packages/site-kit/src/server/modules/invoicing/invoicing.test.ts"
     ],
     "documentation": "Staff write an invoice for a customer (name, address, lines with quantity, price without tax and a tax percentage for each line), choose the language it is printed in, issue it and print it or keep it as PDF with the browser's print command. Issuing gives the next running number with the prefix the business chose, in one statement so that no number is given twice, and locks the invoice with the seller's name, address, tax number and payment words as they were at that moment; an issued invoice can only be marked as paid (with the date and how) or cancelled with a reason, never edited or deleted, and a cancelled number is not used again. Money, quantities and tax rates are kept as whole numbers; tax is worked out for each line, rounded to the smallest unit and shown for each rate. Owners and managers see and write invoices, only the owner changes the settings (tax name and number, number prefix, usual tax percentage, days to pay, payment words, last line); the website knows no country's tax rules and checks no tax number. No online payment, emailing or WhatsApp sending of invoices, credit notes, prices that include tax, currencies without decimals, e-invoicing portals or invoices made from shop orders."
+  },
+  {
+    "id": "custom-forms",
+    "name": "Custom forms",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts",
+      "enquiry-management"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/custom-forms/answers.test.ts",
+      "packages/site-kit/src/server/modules/custom-forms/custom-forms.test.ts"
+    ],
+    "documentation": "The business defines forms with questions of its own in the website's configuration (text, long text, email, phone, number, date, one choice, several choices, yes or no; each required or not), for example the pet's name at a vet. Each form gets a page of its own with a form that posts to this website. Every answer is checked on the server against the form's definition (a wrong or missing answer shows the form again with what was typed; the questions are kept with each answer, so changing a question later never changes an old answer), is limited per visitor and per hour, and is protected against automatic fillers. Staff list the answers by form and status, open one, mark it new, read or closed, and download one form's answers as a spreadsheet (CSV) in which no text can run as a formula; only the owner deletes. The business is told of each new answer by email or WhatsApp when notifications are set up, and finished answers can be cleared out by KEEP_REQUESTS_MONTHS. The questions are changed by the agency in the project's input and the website generated again; the owner cannot edit the questions in the admin area. No file upload, no questions that appear only after another answer, no payment, no booking of a time and no email to the visitor."
   },
   {
     "id": "content-editing",

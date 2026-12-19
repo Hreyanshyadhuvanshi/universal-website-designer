@@ -38,25 +38,6 @@
     "documentation": "Not implemented yet."
   },
   {
-    "id": "custom-forms",
-    "name": "Custom forms",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 3,
-    "modes": [
-      "dynamic",
-      "custom"
-    ],
-    "dependencies": [
-      "enquiry-management"
-    ],
-    "requiredTables": [
-      "forms",
-      "form_entries"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
     "id": "staff-management",
     "name": "Staff management",
     "version": "0.0.0",

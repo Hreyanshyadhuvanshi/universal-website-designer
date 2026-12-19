@@ -394,6 +394,52 @@ describe("hotel and travel packs", () => {
     expect(html(dynamic.id, "hi/privacy/")).toContain("गोपनीयता सूचना");
   });
 
+  const petForm = {
+    id: "pet-checkup",
+    title: { en: "Book a pet check-up", hi: "पालतू की जाँच" },
+    intro: "Tell us about your pet.",
+    thanks: "Thank you. We will call you to fix the day.",
+    fields: [
+      { id: "owner", label: "Your name", kind: "text", required: true },
+      { id: "tel", label: "Phone", kind: "phone", required: true },
+      { id: "pet-kind", label: "Kind of pet", kind: "choice", required: true, options: ["Dog", "Cat", "Other"] },
+      { id: "vaccinated", label: "Vaccinated", kind: "yesno" },
+      { id: "day", label: "Preferred day", kind: "date" },
+      { id: "notes", label: "Anything we should know", kind: "longtext" },
+    ],
+  };
+
+  it("gives each form of the business's own a page before the contact page, with its questions", async () => {
+    const vet = await make("marketing-agency", "paper-studio", { customForms: [petForm] });
+    expect(vet.site.server?.modules).toContain("custom-forms");
+    const ids = vet.site.pages.map((p) => p.id);
+    expect(ids.indexOf("form-pet-checkup")).toBe(ids.indexOf("contact") - 1);
+    expect(vet.site.customForms[0]?.fields).toHaveLength(6);
+    const page = html(vet.id, "pet-checkup/");
+    for (const name of ["f_owner", "f_tel", "f_pet-kind", "f_vaccinated", "f_day", "f_notes"]) expect(page).toContain(`name="${name}"`);
+    expect(page).toContain("Tell us about your pet.");
+    expect(html(vet.id, "hi/pet-checkup/")).toContain("पालतू की जाँच");
+    expect(html(vet.id, "")).toContain("pet-checkup/");
+  });
+
+  it("refuses forms that cannot work", async () => {
+    const bad = (change: object) => projects.createProject({ ...dynamicInput, customForms: [{ ...petForm, ...change }] });
+    expect(() => bad({ fields: [{ id: "kind", label: "Kind", kind: "choice", options: ["Only one"] }] })).toThrow(/at least two options/);
+    expect(() => bad({ fields: [{ id: "kind", label: "Kind", kind: "text", options: ["A", "B"] }] })).toThrow(/cannot have options/);
+    expect(() => bad({ fields: [] })).toThrow();
+    expect(() => bad({ id: "Not Valid" })).toThrow();
+    const { id } = projects.createProject({ ...dynamicInput, customForms: [{ ...petForm, id: "contact" }] });
+    await expect(projects.generate(id)).rejects.toThrow(/same address as a page/);
+  });
+
+  it("runs the shipped server tests of a website with a form of its own", async () => {
+    const { id } = await make("marketing-agency", "paper-studio", { customForms: [petForm] });
+    const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
+    expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+    expect(result.output).toMatch(/stores a valid answer with the questions as asked/);
+    expect(result.output).toMatch(/downloads one form as a spreadsheet/);
+  }, 300_000);
+
   it("leaves other designs' wording alone", async () => {
     const { site } = await make("school", "academy-bright");
     expect(english(site.pages.find((p) => p.id === "services")?.navLabel)).toBe("Courses");

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — 2026-12-19: custom-forms module
+
+- New module **custom-forms** (server, dynamic websites), moved from the planned list: a business defines **forms with questions of its own** (text, long text, email, phone, number, date, one choice, several choices, yes or no; required or not), for example the pet's name at a vet. Defined in the project's input as `customForms` (site configuration `customForms`); each form gets a page of its own (before the contact page, in the menu unless `inNav: false`) with the new section `customform`; the generator adds the module by itself.
+- Public side: `POST /custom-form` checks every answer on the server against the definition (`answers.ts`), shows the form again with what was typed and a message for each wrong answer, limits per visitor and per hour (`FORM_LIMIT_PER_HOUR`, `FORM_TOTAL_PER_HOUR`), has the hidden trap for robots, and ends on a thank-you page with the form's own words. The questions are kept with each answer (main language), so a later change never changes an old answer.
+- Staff: `/admin/forms` (by form and status), one answer, mark new, read or closed, owner-only delete with a tick, and **download one form as a CSV** (a text that could run as a spreadsheet formula gets a quote in front). The business is told of each new answer (`request-notice`), and `KEEP_REQUESTS_MONTHS` clears finished ones.
+- Three new customer words (`formRequired`, `formInvalid`, `formYes`) in en, hi, es, fr; 11 Spanish and French admin phrases; `/custom-form` is a reserved address; the export always carries the `customform` section when the module is present.
+- Demo: the electrician website (`Sample Bijli Services`) has a "wiring quote" form.
+- Tests: `answers.test.ts` (5, each kind), `custom-forms.test.ts` (8: public form, limits, staff screens, CSV) and three engine tests (page and questions, bad definitions refused, shipped server tests).
+- **Not done / NOT TESTED:** a form builder in the admin area (the agency changes questions in the input and generates again), file upload, conditional questions, email to the visitor, the dashboard wizard (forms are written in the project's `input.json`), a real browser pass of the form page, Spanish and French proof-reading.
+
 ## Unreleased — 2026-12-19: backend hardening, bucket 1 (staff, reset, privacy, clean-up, two-step)
 
 - **New-request emails** (earlier commit): the business is told by email or WhatsApp about each new enquiry or request (`request-notice.ts`, `notifications` is now a default module of a dynamic website).

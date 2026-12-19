@@ -40,6 +40,7 @@ const TABLES_MODULE = "table-bookings";
 const ROOMS_MODULE = "room-bookings";
 const STORE_MODULE = "online-store";
 const INVOICING_MODULE = "invoicing";
+const FORMS_MODULE = "custom-forms";
 const PRIVACY_PAGE = "privacy";
 
 /** Every language's wording of a name, for finding what the customer meant. */
@@ -171,7 +172,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   if (input.mode === "dynamic") {
     if (input.formEndpoint) throw new Error("A dynamic website receives enquiries itself. Remove the external form address, or use static mode.");
     if (!resolveModules(requested).some((m) => m.server)) {
-      requested.push(...DYNAMIC_DEFAULTS, ...(packInUse?.dynamicModules ?? []), ...(sellsSeats ? [SEATS_MODULE] : []), ...(sellsTables ? [TABLES_MODULE] : []), ...(sellsRooms ? [ROOMS_MODULE] : []), ...(sellsStore ? [STORE_MODULE] : []), ...(input.invoicing ? [INVOICING_MODULE] : []));
+      requested.push(...DYNAMIC_DEFAULTS, ...(packInUse?.dynamicModules ?? []), ...(sellsSeats ? [SEATS_MODULE] : []), ...(sellsTables ? [TABLES_MODULE] : []), ...(sellsRooms ? [ROOMS_MODULE] : []), ...(sellsStore ? [STORE_MODULE] : []), ...(input.invoicing ? [INVOICING_MODULE] : []), ...(input.customForms.length ? [FORMS_MODULE] : []));
       notes.push("Dynamic website: owner sign-in, stored enquiries, messages to the business and basic content editing were added.");
       if (packInUse?.dynamicModules.length) notes.push(`${packInUse.name}: added ${packInUse.dynamicModules.join(", ")}.`);
     }
@@ -183,6 +184,17 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   if (serverIds.length && !pages.some((p) => p.id === PRIVACY_PAGE)) {
     const named = (key: "legalPrivacy") => Object.fromEntries(input.languages.map((l) => [l, ui(l, key)]));
     pages.push({ id: PRIVACY_PAGE, slug: PRIVACY_PAGE, title: named("legalPrivacy"), navLabel: named("legalPrivacy"), description: "", inNav: false, sections: [{ id: "head", type: "pagehead", variant: "simple", props: { title: named("legalPrivacy") } }, { id: "privacy", type: "legal", variant: "privacy", props: {} }] });
+  }
+  // Each form of the business's own has a page of its own, before the contact page.
+  const takesForms = serverIds.includes(FORMS_MODULE);
+  if (input.customForms.length && !takesForms) notes.push("Forms were entered but ignored: they need a dynamic website, and the custom-forms module if modules are chosen by hand.");
+  if (takesForms) {
+    const at = pages.findIndex((p) => p.sections.some((s) => s.type === "contact"));
+    const made: Page[] = input.customForms.map((form) => {
+      if (pages.some((p) => p.slug === form.id)) throw new Error(`The form "${form.id}" has the same address as a page of the website; give the form another id.`);
+      return { id: `form-${form.id}`, slug: form.id, title: form.title, navLabel: form.title, description: form.intro, inNav: form.inNav, sections: [{ id: "head", type: "pagehead", variant: "simple", props: { title: form.title, text: form.intro } }, { id: "form", type: "customform", variant: "simple", props: { form: form.id } }] };
+    });
+    pages.splice(at < 0 ? pages.length : at, 0, ...made);
   }
   const takesBookings = serverIds.includes(BOOKING_MODULE);
   if (input.booking && !takesBookings) notes.push("Booking times were entered but ignored: booking needs a dynamic clinic, salon or fitness website with at least one person who takes bookings, and the appointment-booking module if modules are chosen by hand.");
@@ -319,6 +331,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
     ...(tables && { tables }),
     ...(rooms && { rooms }),
     ...(store && { store }),
+    ...(takesForms && { customForms: input.customForms }),
     assets,
     pages: fillPhrases(pages, input.languages),
   });

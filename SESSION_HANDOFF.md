@@ -29,6 +29,9 @@ Shortlist Dribbble references for one industry → owner picks → build origina
 ## Backend hardening, bucket 1 (2026-12-19)
 Done: new-request emails (`request-notice.ts`), staff accounts and activity log (`customer-accounts/staff.tsx`), password reset by email (`reset.tsx`), two-step sign-in (`two-step.tsx`, `totp.ts`; tables `two_step`, `recovery_codes`, `sign_in_steps`), privacy page (section `legal`, page id `privacy` added by the generator for any website with a server), old-request clean-up (`retention.ts`, `ServerModule.requests`, env `KEEP_REQUESTS_MONTHS`). Later buckets the owner has not asked for yet: real-service tests (Razorpay, Stripe, mail, WhatsApp, HTTPS), client self-editing (images, page texts), the planned modules.
 
+## Custom forms (2026-12-19)
+Module `custom-forms` (`server/modules/custom-forms/`: `index.tsx`, `answers.ts`, migration `0001_custom_forms.sql`), section `customform`, schema `customFormSchema` (site `customForms`, input `customForms`), generator adds a page per form (before the contact page) and the module. The old planned entry in `modules/planned.json` was removed. Demo: `Sample Bijli Services` (electrician).
+
 ## Next exact task
 0. Owner looks at bucket 1 (preview a dynamic website: Staff, Activity log, Two-step sign-in, `/privacy/`) and picks the next bucket.
 1. Owner tries the booking demo (CLIENT-0014: visitor chooses a time, staff calendar, working times, Messages screen) and says what it still needs.

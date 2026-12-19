@@ -337,6 +337,24 @@ const tradesReady = await deliver("Demo customer (fictional, electrician)", {
   businessName: "Sample Bijli Services",
   industryId: "electrician",
   templateId: "fix-pro",
+  // A form with questions of the business's own: not one of the standard requests
+  customForms: [
+    {
+      id: "wiring-quote",
+      title: L("Ask for a wiring quote", "वायरिंग का अनुमान माँगें"),
+      intro: L("Tell us about the place and we will call you. Sample form.", "जगह के बारे में बताएँ, हम आपको फ़ोन करेंगे। नमूना फ़ॉर्म।"),
+      thanks: L("Thank you. We will call you about the quote.", "धन्यवाद। हम अनुमान के बारे में आपको फ़ोन करेंगे।"),
+      fields: [
+        { id: "name", label: L("Your name", "आपका नाम"), kind: "text", required: true },
+        { id: "phone", label: L("Phone number", "फ़ोन नंबर"), kind: "phone", required: true },
+        { id: "place", label: L("Kind of place", "जगह का प्रकार"), kind: "choice", required: true, options: [L("House", "मकान"), L("Shop", "दुकान"), L("Office", "कार्यालय")] },
+        { id: "rooms", label: L("Number of rooms", "कमरों की संख्या"), kind: "number" },
+        { id: "work", label: L("Kind of work", "काम का प्रकार"), kind: "choices", options: [L("New wiring", "नई वायरिंग"), L("Repair", "मरम्मत"), L("Lights and fans", "लाइट और पंखे")] },
+        { id: "day", label: L("Day you prefer", "पसंदीदा दिन"), kind: "date" },
+        { id: "notes", label: L("Anything else", "और कुछ"), kind: "longtext" },
+      ],
+    },
+  ],
   tagline: L("A fictional electrician for demonstration", "प्रदर्शन के लिए एक काल्पनिक इलेक्ट्रीशियन"),
   description: L(
     "Sample Bijli Services is a fictional business used to demonstrate this website engine. Its services, rates and areas are made-up samples.",

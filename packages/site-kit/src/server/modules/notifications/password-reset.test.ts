@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { fakeMail } from "../../testing/fake-mail";
 import { hasModule, startTestServer, type TestServer } from "../../testing/harness";
-import { drain } from "../notifications/queue";
+import { drain } from "./queue";
 
 const skip = hasModule("notifications") ? false : "this website sends no messages";
 const ORIGIN = "https://shop.example.com";
