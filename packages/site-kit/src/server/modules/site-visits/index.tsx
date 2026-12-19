@@ -11,7 +11,8 @@ import { propertyTitle, visitable, VisitForm, type VisitErrors, type VisitValues
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
-import { PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { messengerOf, PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { requestNotices } from "../../request-notice";
 import { addDays, formatDay, formatMoment, isDate, isTime, oneLine, today } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, noControls } from "../../security";
@@ -133,7 +134,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     if (!result.allowed) return busyPage(app, locale, result.retryAfter);
   }
   const { name, phone, email, date, time, note } = parsed.data;
-  await app.db.run(
+  const made = await app.db.run(
     "INSERT INTO site_visits (created_at, updated_at, name, phone, email, property_id, property_name, preferred_date, preferred_time, note, locale, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')",
     now,
     now,
@@ -147,6 +148,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     note,
     locale,
   );
+  await messengerOf(app.modules)?.announce(app, "site-visits", "new", made.lastId);
   return done;
 }
 
@@ -426,6 +428,7 @@ export const siteVisits: ServerModule = {
   migrations: ["0001_site_visits.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/visits", label: "Site visits", permission: "visits.read" }],
+  notices: requestNotices({ table: "site_visits", label: "New site visit request from the website", path: "/admin/visits" }),
   async maintain(app) {
     period(app);
     formatMoment(app, app.now());

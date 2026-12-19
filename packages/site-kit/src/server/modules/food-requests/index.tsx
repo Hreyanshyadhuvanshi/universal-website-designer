@@ -11,7 +11,8 @@ import { HANDOVER_LABELS, HANDOVERS, MAX_GUESTS, offeredKinds, REQUEST_KINDS, ty
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
-import { PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { messengerOf, PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { requestNotices } from "../../request-notice";
 import { addDays, formatDay, formatMoment, isDate, isTime, oneLine, today } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, noControls } from "../../security";
@@ -161,7 +162,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     if (!result.allowed) return busyPage(app, locale, result.retryAfter);
   }
   const { name, phone, email, date, time, guests, quantity, details, handover } = parsed.data;
-  await app.db.run(
+  const made = await app.db.run(
     "INSERT INTO food_requests (created_at, updated_at, kind, name, phone, email, requested_date, requested_time, guests, quantity, details, handover, locale, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')",
     now,
     now,
@@ -177,6 +178,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     handover,
     locale,
   );
+  await messengerOf(app.modules)?.announce(app, "food-requests", "new", made.lastId);
   return done;
 }
 
@@ -440,6 +442,7 @@ export const foodRequests: ServerModule = {
   migrations: ["0001_food_requests.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/requests", label: "Tables and orders", permission: "requests.read" }],
+  notices: requestNotices({ table: "food_requests", label: "New table or order request from the website", path: "/admin/requests" }),
   async maintain(app) {
     period(app);
     formatMoment(app, app.now());

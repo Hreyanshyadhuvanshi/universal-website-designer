@@ -33,7 +33,7 @@
     "tests": [
       "packages/site-kit/src/server/modules/enquiry-management/enquiries.test.ts"
     ],
-    "documentation": "Contact form received by the website itself, rate limited; admin list, status and deletion. No email notification."
+    "documentation": "Contact form received by the website itself, rate limited; admin list, status and deletion. The business is told of each new enquiry by email through the notifications module when a mail account is set up."
   },
   {
     "id": "appointment-requests",
@@ -230,7 +230,8 @@
       "customer-accounts"
     ],
     "tests": [
-      "packages/site-kit/src/server/modules/appointment-booking/booking-messages.test.ts"
+      "packages/site-kit/src/server/modules/appointment-booking/booking-messages.test.ts",
+      "packages/site-kit/src/server/modules/notifications/new-requests.test.ts"
     ],
     "documentation": "Messages about bookings by email through the business's own mail account (SMTP) and by WhatsApp: by hand from a waiting list, or automatically through Meta's official WhatsApp Business Platform with the business's own account and approved templates (charged by Meta). Owner chooses messages and channels; visitors choose by giving an email address or ticking WhatsApp. Reminders, retries and a log. No SMS or marketing messages, no delivery receipts."
   },

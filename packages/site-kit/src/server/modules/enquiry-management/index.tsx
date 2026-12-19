@@ -5,7 +5,8 @@ import { type EnquiryErrors, type EnquiryValues, EnquiryForm } from "../../../se
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
-import { PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { messengerOf, PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { requestNotices } from "../../request-notice";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, noControls } from "../../security";
 import { adminPage, busyPage, Csrf, Notice, visitorPage } from "../../views";
@@ -96,7 +97,8 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     if (!result.allowed) return busyPage(app, locale, result.retryAfter);
   }
   const { name, phone, email, message } = parsed.data;
-  await app.db.run("INSERT INTO enquiries (created_at, updated_at, name, phone, email, message, locale, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'new')", now, now, name, phone, email, message, locale);
+  const made = await app.db.run("INSERT INTO enquiries (created_at, updated_at, name, phone, email, message, locale, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'new')", now, now, name, phone, email, message, locale);
+  await messengerOf(app.modules)?.announce(app, "enquiry-management", "new", made.lastId);
   return done;
 }
 
@@ -266,6 +268,7 @@ export const enquiryManagement: ServerModule = {
   migrations: ["0001_enquiries.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/enquiries", label: "Enquiries", permission: "enquiries.read" }],
+  notices: requestNotices({ table: "enquiries", label: "New enquiry from the website", path: "/admin/enquiries" }),
   async maintain(app) {
     enquiriesAllowed(app);
     when(app, app.now());

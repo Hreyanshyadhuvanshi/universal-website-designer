@@ -11,7 +11,8 @@ import { askableFor, APPOINTMENT_TIMES, type AppointmentErrors, AppointmentForm,
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
-import { PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { messengerOf, PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { requestNotices } from "../../request-notice";
 import { addDays, formatDay as day, formatMoment as when, isDate, isTime, oneLine, today } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit } from "../../security";
@@ -128,7 +129,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     if (!result.allowed) return busyPage(app, locale, result.retryAfter);
   }
   const { name, phone, email, service, person, date, time } = parsed.data;
-  await app.db.run(
+  const made = await app.db.run(
     "INSERT INTO appointment_requests (created_at, updated_at, name, phone, email, service, person, preferred_date, preferred_time, locale, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')",
     now,
     now,
@@ -141,6 +142,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     time,
     locale,
   );
+  await messengerOf(app.modules)?.announce(app, "appointment-requests", "new", made.lastId);
   return done;
 }
 
@@ -396,6 +398,7 @@ export const appointmentRequests: ServerModule = {
   migrations: ["0001_appointments.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/appointments", label: "Appointments", permission: "appointments.read" }],
+  notices: requestNotices({ table: "appointment_requests", label: "New appointment request from the website", path: "/admin/appointments" }),
   async maintain(app) {
     period(app);
     when(app, app.now());

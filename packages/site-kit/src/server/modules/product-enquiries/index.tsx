@@ -10,7 +10,8 @@ import { type AskErrors, AskForm, type AskValues, MAX_MESSAGE, productTitle } fr
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
-import { PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { messengerOf, PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { requestNotices } from "../../request-notice";
 import { formatMoment, oneLine } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, noControls } from "../../security";
@@ -122,7 +123,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     if (!result.allowed) return busyPage(app, locale, result.retryAfter);
   }
   const { name, phone, email, option, quantity, message } = parsed.data;
-  await app.db.run(
+  const made = await app.db.run(
     "INSERT INTO product_enquiries (created_at, updated_at, name, phone, email, product_id, product_name, wanted_option, quantity, message, locale, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')",
     now,
     now,
@@ -136,6 +137,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     message,
     locale,
   );
+  await messengerOf(app.modules)?.announce(app, "product-enquiries", "new", made.lastId);
   return done;
 }
 
@@ -371,6 +373,7 @@ export const productEnquiries: ServerModule = {
   migrations: ["0001_product_enquiries.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/product-enquiries", label: "Product enquiries", permission: "product-enquiries.read" }],
+  notices: requestNotices({ table: "product_enquiries", label: "New product enquiry from the website", path: "/admin/product-enquiries" }),
   async maintain(app) {
     settings(app);
     formatMoment(app, app.now());

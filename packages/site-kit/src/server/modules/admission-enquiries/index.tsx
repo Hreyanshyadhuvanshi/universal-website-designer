@@ -11,7 +11,8 @@ import { type AdmissionErrors, AdmissionForm, type AdmissionValues, batchChoices
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
-import { PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { messengerOf, PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { requestNotices } from "../../request-notice";
 import { formatDay, formatMoment, isDate, oneLine, today } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, noControls } from "../../security";
@@ -125,7 +126,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     if (!result.allowed) return busyPage(app, locale, result.retryAfter);
   }
   const { student, guardian, phone, email, course, batch, level, message } = parsed.data;
-  await app.db.run(
+  const made = await app.db.run(
     "INSERT INTO admission_enquiries (created_at, updated_at, student, guardian, phone, email, course, batch, level, message, locale, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')",
     now,
     now,
@@ -139,6 +140,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     message,
     locale,
   );
+  await messengerOf(app.modules)?.announce(app, "admission-enquiries", "new", made.lastId);
   return done;
 }
 
@@ -376,6 +378,7 @@ export const admissionEnquiries: ServerModule = {
   migrations: ["0001_admissions.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/admissions", label: "Admissions", permission: "admissions.read" }],
+  notices: requestNotices({ table: "admission_enquiries", who: "student", label: "New admission enquiry from the website", path: "/admin/admissions" }),
   async maintain(app) {
     settings(app);
     today(app);

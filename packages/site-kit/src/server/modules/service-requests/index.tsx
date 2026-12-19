@@ -12,7 +12,8 @@ import { areaNames, JOB_TIME_LABELS, JOB_TIMES, type JobErrors, type JobKind, ty
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
-import { PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { messengerOf, PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { requestNotices } from "../../request-notice";
 import { addDays, formatDay, formatMoment, isDate, isTime, oneLine, today } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, noControls } from "../../security";
@@ -158,7 +159,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     if (!result.allowed) return busyPage(app, locale, result.retryAfter);
   }
   const { name, phone, email, area, address, destination, details, date, time } = parsed.data;
-  await app.db.run(
+  const made = await app.db.run(
     "INSERT INTO service_requests (created_at, updated_at, kind, name, phone, email, service_id, service_name, area, address, destination, details, preferred_date, preferred_time, locale, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')",
     now,
     now,
@@ -176,6 +177,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     time,
     locale,
   );
+  await messengerOf(app.modules)?.announce(app, "service-requests", "new", made.lastId);
   return done;
 }
 
@@ -474,6 +476,7 @@ export const serviceRequests: ServerModule = {
   migrations: ["0001_service_requests.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/jobs", label: "Service requests", permission: "jobs.read" }],
+  notices: requestNotices({ table: "service_requests", label: "New service request from the website", path: "/admin/jobs" }),
   async maintain(app) {
     period(app);
     formatMoment(app, app.now());

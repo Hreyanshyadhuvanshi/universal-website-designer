@@ -11,7 +11,8 @@ import { LIMITS, MAX_NIGHTS, TRAVEL_KINDS, travelChoices, type TravelErrors, Tra
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
-import { PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { messengerOf, PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { requestNotices } from "../../request-notice";
 import { addDays, formatDay, formatMoment, isDate, isTime, oneLine, today } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, noControls } from "../../security";
@@ -176,7 +177,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     if (!result.allowed) return busyPage(app, locale, result.retryAfter);
   }
   const { name, phone, email, choice, date, endDate, time, people, children, rooms, from, to, note } = parsed.data;
-  await app.db.run(
+  const made = await app.db.run(
     "INSERT INTO travel_requests (created_at, updated_at, kind, name, phone, email, choice, start_date, end_date, start_time, people, children, rooms, from_place, to_place, note, locale, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')",
     now,
     now,
@@ -196,6 +197,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     note,
     locale,
   );
+  await messengerOf(app.modules)?.announce(app, "travel-requests", "new", made.lastId);
   return done;
 }
 
@@ -474,6 +476,7 @@ export const travelRequests: ServerModule = {
   migrations: ["0001_travel_requests.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/bookings", label: "Bookings", permission: "travel.read" }],
+  notices: requestNotices({ table: "travel_requests", label: "New booking request from the website", path: "/admin/bookings" }),
   async maintain(app) {
     period(app);
     formatMoment(app, app.now());

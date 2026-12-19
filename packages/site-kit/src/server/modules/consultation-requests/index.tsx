@@ -11,7 +11,8 @@ import { CONSULT_TIME_LABELS, CONSULT_TIMES, ConsultationForm, type ConsultError
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
-import { PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { messengerOf, PUBLIC, roleMay, type ServerModule } from "../../contract";
+import { requestNotices } from "../../request-notice";
 import { addDays, formatDay, formatMoment, isDate, isTime, oneLine, today } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, noControls } from "../../security";
@@ -146,7 +147,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     if (!result.allowed) return busyPage(app, locale, result.retryAfter);
   }
   const { name, phone, email, organisation, meeting, date, time, matter } = parsed.data;
-  await app.db.run(
+  const made = await app.db.run(
     "INSERT INTO consultation_requests (created_at, updated_at, name, phone, email, organisation, service_id, service_name, meeting, preferred_date, preferred_time, matter, locale, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')",
     now,
     now,
@@ -162,6 +163,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
     matter,
     locale,
   );
+  await messengerOf(app.modules)?.announce(app, "consultation-requests", "new", made.lastId);
   return done;
 }
 
@@ -465,6 +467,7 @@ export const consultationRequests: ServerModule = {
   migrations: ["0001_consultation_requests.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/consultations", label: "Consultations", permission: "consultations.read" }],
+  notices: requestNotices({ table: "consultation_requests", label: "New consultation request from the website", path: "/admin/consultations" }),
   async maintain(app) {
     period(app);
     formatMoment(app, app.now());

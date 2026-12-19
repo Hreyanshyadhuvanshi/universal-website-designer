@@ -13,7 +13,7 @@ import { slugify } from "./paths";
 import { asBooking, assertModulesAvailable, AVAILABLE_MODES, getIndustry, getPack, getTemplate, resolveModules, type Template, withPack } from "./registries";
 
 /** Server modules of a dynamic website when none was chosen explicitly. */
-const DYNAMIC_DEFAULTS = ["enquiry-management", "content-editing"];
+const DYNAMIC_DEFAULTS = ["enquiry-management", "notifications", "content-editing"];
 
 export interface GenerateResult {
   site: SiteConfig;
@@ -170,7 +170,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
     if (input.formEndpoint) throw new Error("A dynamic website receives enquiries itself. Remove the external form address, or use static mode.");
     if (!resolveModules(requested).some((m) => m.server)) {
       requested.push(...DYNAMIC_DEFAULTS, ...(packInUse?.dynamicModules ?? []), ...(sellsSeats ? [SEATS_MODULE] : []), ...(sellsTables ? [TABLES_MODULE] : []), ...(sellsRooms ? [ROOMS_MODULE] : []), ...(sellsStore ? [STORE_MODULE] : []), ...(input.invoicing ? [INVOICING_MODULE] : []));
-      notes.push("Dynamic website: owner sign-in, stored enquiries and basic content editing were added.");
+      notes.push("Dynamic website: owner sign-in, stored enquiries, messages to the business and basic content editing were added.");
       if (packInUse?.dynamicModules.length) notes.push(`${packInUse.name}: added ${packInUse.dynamicModules.join(", ")}.`);
     }
   }

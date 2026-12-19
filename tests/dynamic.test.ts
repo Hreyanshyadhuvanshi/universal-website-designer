@@ -133,6 +133,8 @@ describe("generation", () => {
     const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server!.modules);
     expect(result.failed, result.output.slice(-3000)).toBe(0);
     expect(result.passed).toBeGreaterThanOrEqual(35);
+    // the business is told of a new enquiry, and this website has no booking to confuse that with
+    expect(result.output).toMatch(/is told to the business by email/);
   }, 240_000);
 });
 
