@@ -11,7 +11,7 @@ import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
 import { messengerOf, PUBLIC, roleMay, type ServerModule } from "../../contract";
-import { requestNotices } from "../../request-notice";
+import { requestParts } from "../../request-notice";
 import { formatMoment, oneLine } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, noControls } from "../../security";
@@ -373,7 +373,7 @@ export const productEnquiries: ServerModule = {
   migrations: ["0001_product_enquiries.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/product-enquiries", label: "Product enquiries", permission: "product-enquiries.read" }],
-  notices: requestNotices({ table: "product_enquiries", label: "New product enquiry from the website", path: "/admin/product-enquiries" }),
+  ...requestParts({ table: "product_enquiries", label: "New product enquiry from the website", path: "/admin/product-enquiries", done: ["completed", "closed"] }),
   async maintain(app) {
     settings(app);
     formatMoment(app, app.now());

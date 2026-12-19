@@ -55,14 +55,14 @@ export const resetNotices: NoticeSource = {
   about: async (_app, ref) => (ref ? { label: "Password reset", path: "/admin/login" } : null),
 };
 
-function formToken(app: AppContext, request: AppRequest) {
+function formToken(request: AppRequest) {
   const existing = request.cookies[cookieName("lcsrf", request.secure)];
   const token = existing && /^[\w-]{43}$/.test(existing) ? existing : newToken();
   return { token, cookie: setCookie("lcsrf", token, request.secure) };
 }
 
-function page(app: AppContext, request: AppRequest, title: string, build: (token: string) => React.ReactNode, status = 200): AppResponse {
-  const { token, cookie } = formToken(app, request);
+export function page(app: AppContext, request: AppRequest, title: string, build: (token: string) => React.ReactNode, status = 200): AppResponse {
+  const { token, cookie } = formToken(request);
   return adminPage(app, { ...request, session: null }, { title, status, headers: { "Set-Cookie": cookie }, main: build(token) });
 }
 

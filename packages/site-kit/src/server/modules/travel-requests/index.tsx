@@ -12,7 +12,7 @@ import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
 import { messengerOf, PUBLIC, roleMay, type ServerModule } from "../../contract";
-import { requestNotices } from "../../request-notice";
+import { requestParts } from "../../request-notice";
 import { addDays, formatDay, formatMoment, isDate, isTime, oneLine, today } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, noControls } from "../../security";
@@ -476,7 +476,7 @@ export const travelRequests: ServerModule = {
   migrations: ["0001_travel_requests.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/bookings", label: "Bookings", permission: "travel.read" }],
-  notices: requestNotices({ table: "travel_requests", label: "New booking request from the website", path: "/admin/bookings" }),
+  ...requestParts({ table: "travel_requests", label: "New booking request from the website", path: "/admin/bookings", done: ["declined", "completed", "cancelled"] }),
   async maintain(app) {
     period(app);
     formatMoment(app, app.now());

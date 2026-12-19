@@ -12,9 +12,12 @@
     "tests": [
       "packages/site-kit/src/server/modules/customer-accounts/accounts.test.ts",
       "packages/site-kit/src/server/modules/customer-accounts/staff.test.ts",
-      "packages/site-kit/src/server/modules/customer-accounts/reset.test.ts"
+      "packages/site-kit/src/server/modules/customer-accounts/reset.test.ts",
+      "packages/site-kit/src/server/modules/customer-accounts/retention.test.ts",
+      "packages/site-kit/src/server/modules/customer-accounts/totp.test.ts",
+      "packages/site-kit/src/server/modules/customer-accounts/two-step.test.ts"
     ],
-    "documentation": "Accounts with roles (owner, manager, employee), password sign-in, sessions, password change, and a one-time link by email for a forgotten password (needs the messages module with a mail account and the public address). The owner creates accounts, changes roles and passwords and switches accounts off in the admin area (the last active owner is protected) and reads the activity log; the commands on the server still work. No public registration."
+    "documentation": "Accounts with roles (owner, manager, employee), password sign-in, sessions, password change, and a one-time link by email for a forgotten password (needs the messages module with a mail account and the public address). With KEEP_REQUESTS_MONTHS set, finished enquiries and requests older than that are deleted (open ones never). An account can ask for a code from an authenticator app after the password (two-step sign-in, with one-time recovery codes). The owner creates accounts, changes roles and passwords and switches accounts off in the admin area (the last active owner is protected) and reads the activity log; the commands on the server still work. No public registration."
   },
   {
     "id": "enquiry-management",

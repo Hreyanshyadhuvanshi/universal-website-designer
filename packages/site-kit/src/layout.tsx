@@ -94,6 +94,12 @@ export function Footer({ ctx, year }: { ctx: RenderContext; year: number }) {
   const legal = (
     <p className="legal">
       © {year} {business.name}. {ctx.ui("rights")} {ctx.t(footer.note)}
+      {ctx.site.pages.some((p) => p.id === "privacy") ? (
+        <>
+          {" "}
+          <a href={ctx.pageUrl("privacy")}>{ctx.ui("legalPrivacy")}</a>
+        </>
+      ) : null}
     </p>
   );
   if (footer.variant === "compact") {

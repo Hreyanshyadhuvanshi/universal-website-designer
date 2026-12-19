@@ -12,7 +12,7 @@ import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
 import { messengerOf, PUBLIC, roleMay, type ServerModule } from "../../contract";
-import { requestNotices } from "../../request-notice";
+import { requestParts } from "../../request-notice";
 import { formatDay, formatMoment, isDate, oneLine, today } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, noControls } from "../../security";
@@ -378,7 +378,7 @@ export const admissionEnquiries: ServerModule = {
   migrations: ["0001_admissions.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/admissions", label: "Admissions", permission: "admissions.read" }],
-  notices: requestNotices({ table: "admission_enquiries", who: "student", label: "New admission enquiry from the website", path: "/admin/admissions" }),
+  ...requestParts({ table: "admission_enquiries", who: "student", label: "New admission enquiry from the website", path: "/admin/admissions", done: ["closed", "admitted"] }),
   async maintain(app) {
     settings(app);
     today(app);

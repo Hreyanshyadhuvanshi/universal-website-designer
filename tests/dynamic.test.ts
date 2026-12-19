@@ -78,7 +78,7 @@ describe("module contract", () => {
 
   it("protects every admin route", () => {
     for (const route of Object.values(serverModules).flatMap((m) => m.routes)) {
-      if (!route.path.startsWith("/admin") || ["/admin/login", "/admin/admin.css"].includes(route.path)) continue;
+      if (!route.path.startsWith("/admin") || ["/admin/login", "/admin/login/code", "/admin/forgot", "/admin/reset", "/admin/admin.css"].includes(route.path)) continue;
       expect(route.access, `${route.method} ${route.path}`).not.toBe("public");
     }
   });
@@ -88,7 +88,7 @@ describe("generation", () => {
   it("adds the server modules only to dynamic websites", async () => {
     const dynamic = projects.createProject(dynamicInput);
     const record = await projects.generate(dynamic.id);
-    expect(projects.getSite(dynamic.id).server?.modules).toEqual(["customer-accounts", "enquiry-management", "content-editing", "consultation-requests"]);
+    expect(projects.getSite(dynamic.id).server?.modules).toEqual(["customer-accounts", "enquiry-management", "notifications", "content-editing", "consultation-requests"]);
     expect(record.modules).toContain("contact-enquiry");
 
     const plain = projects.createProject(fullInput);
@@ -131,12 +131,15 @@ describe("generation", () => {
     const { id } = projects.createProject(dynamicInput);
     await projects.generate(id);
     const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server!.modules);
-    expect(result.failed, result.output.slice(-3000)).toBe(0);
+    expect(result.failed, result.output.split("\n").filter((l) => /not ok|actual|expected|error|at /.test(l)).slice(0, 40).join("\n")).toBe(0);
     expect(result.passed).toBeGreaterThanOrEqual(35);
     // the business is told of a new enquiry, and this website has no booking to confuse that with
     expect(result.output).toMatch(/is told to the business by email/);
     expect(result.output).toMatch(/the only owner cannot be switched off/);
     expect(result.output).toMatch(/a link is mailed, works once/);
+    expect(result.output).toMatch(/only finished requests older than the chosen time/);
+    expect(result.output).toMatch(/the password alone gives no session; the code does/);
+    expect(result.output).toMatch(/agree with the published values of RFC 6238/);
   }, 240_000);
 });
 
@@ -285,7 +288,7 @@ describe("food packs", () => {
   it("runs the shipped server tests of a food website", async () => {
     const { id } = await make("cloud-kitchen", "table-restaurant");
     const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
-    expect(result.failed, result.output.slice(-3000)).toBe(0);
+    expect(result.failed, result.output.split("\n").filter((l) => /not ok|actual|expected|error|at /.test(l)).slice(0, 40).join("\n")).toBe(0);
   }, 300_000);
 });
 
@@ -326,7 +329,7 @@ describe("education pack", () => {
   it("runs the shipped server tests of an education website", async () => {
     const { id } = await make("school", "academy-bright");
     const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server?.modules ?? []);
-    expect(result.failed, result.output.slice(-3000)).toBe(0);
+    expect(result.failed, result.output.split("\n").filter((l) => /not ok|actual|expected|error|at /.test(l)).slice(0, 40).join("\n")).toBe(0);
   }, 300_000);
 });
 
@@ -380,6 +383,15 @@ describe("hotel and travel packs", () => {
     expect(english(agency.site.pages.find((p) => p.id === "services")?.title)).toBe("Services");
     expect(agency.site.server?.modules).toContain("consultation-requests");
     expect(html(agency.id, "")).not.toContain("Practice areas");
+  });
+
+  it("gives a website with a server a privacy page, linked from the footer, written in its languages", async () => {
+    const dynamic = await make("marketing-agency", "paper-studio", { languages: ["en", "hi"] });
+    const page = dynamic.site.pages.find((p) => p.id === "privacy");
+    expect(page?.inNav).toBe(false);
+    expect(html(dynamic.id, "")).toContain("Privacy notice");
+    expect(html(dynamic.id, "privacy/")).toContain("When you send a form on this website");
+    expect(html(dynamic.id, "hi/privacy/")).toContain("गोपनीयता सूचना");
   });
 
   it("leaves other designs' wording alone", async () => {
@@ -1076,7 +1088,7 @@ describe("online store", () => {
     const { id, site } = await make({ invoicing: true });
     expect(site.server?.modules).toEqual(expect.arrayContaining(["online-store", "invoicing"]));
     const result = await runModuleTests(projects.siteDir(id), site.server?.modules ?? []);
-    expect(result.failed, result.output.slice(-3000)).toBe(0);
+    expect(result.failed, result.output.split("\n").filter((l) => /not ok|actual|expected|error|at /.test(l)).slice(0, 40).join("\n")).toBe(0);
     expect(result.output).toMatch(/an invoice for an online-store order/);
     expect(result.output).not.toMatch(/# skipped [1-9]/);
   }, 600_000);

@@ -17,6 +17,8 @@ const post = async (browser: Browser, page: string, action: string, form: Record
 const idOf = async (email: string) => (await site.db.get<{ id: number }>("SELECT id FROM users WHERE email = ?", email))?.id as number;
 const make = (email: string, role = "employee", extra: Record<string, string> = {}) => post(owner, "/admin/staff", "/admin/staff/create", { name: "Test Person", email, role, password: STRONG, ...extra });
 
+const NEXT_ONE = "another-long-test-phrase-2";
+
 describe("staff accounts", () => {
   test("the owner creates an account that can sign in, and it is in the activity log", async () => {
     ownerId = await idOf((await site.db.get<{ email: string }>("SELECT email FROM users WHERE role = 'owner' LIMIT 1"))?.email ?? "");
@@ -63,9 +65,9 @@ describe("staff accounts", () => {
     const id = await idOf("helper@example.test");
     const old = site.browser();
     await old.signIn("helper@example.test", STRONG);
-    assert.equal((await post(owner, `/admin/staff/${id}`, `/admin/staff/${id}/password`, { password: "another-long-password-2" })).status, 303);
+    assert.equal((await post(owner, `/admin/staff/${id}`, `/admin/staff/${id}/password`, { password: NEXT_ONE })).status, 303);
     assert.equal((await old.send("/admin")).status, 303);
-    assert.equal((await site.browser().signIn("helper@example.test", "another-long-password-2")).status, 303);
+    assert.equal((await site.browser().signIn("helper@example.test", NEXT_ONE)).status, 303);
     assert.equal((await post(owner, `/admin/staff/${id}`, `/admin/staff/${id}/password`, { password: "short" })).status, 400);
   });
 

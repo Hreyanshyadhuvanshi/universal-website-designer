@@ -6,7 +6,7 @@ import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
 import { messengerOf, PUBLIC, roleMay, type ServerModule } from "../../contract";
-import { requestNotices } from "../../request-notice";
+import { requestParts } from "../../request-notice";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, noControls } from "../../security";
 import { adminPage, busyPage, Csrf, Notice, visitorPage } from "../../views";
@@ -268,7 +268,7 @@ export const enquiryManagement: ServerModule = {
   migrations: ["0001_enquiries.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/enquiries", label: "Enquiries", permission: "enquiries.read" }],
-  notices: requestNotices({ table: "enquiries", label: "New enquiry from the website", path: "/admin/enquiries" }),
+  ...requestParts({ table: "enquiries", label: "New enquiry from the website", path: "/admin/enquiries", done: ["closed"] }),
   async maintain(app) {
     enquiriesAllowed(app);
     when(app, app.now());

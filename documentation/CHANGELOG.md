@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — 2026-12-19: backend hardening, bucket 1 (staff, reset, privacy, clean-up, two-step)
+
+- **New-request emails** (earlier commit): the business is told by email or WhatsApp about each new enquiry or request (`request-notice.ts`, `notifications` is now a default module of a dynamic website).
+- **Staff accounts and activity log** (module `customer-accounts`): owner-only screens `/admin/staff` (create, role, name, new temporary password, switch off or on; the last active owner cannot be switched off or demoted; you cannot switch off yourself) and `/admin/activity` (the audit log, newest first, 50 a page).
+- **Password reset by email**: `/admin/forgot` and `/admin/reset?token=…` (same answer for any address, rate limits, link valid one hour and once, a newer link replaces older ones, all sign-ins end). Offered only when a mail account and `PUBLIC_ORIGIN` are set up.
+- **Two-step sign-in** (TOTP, RFC 6238, `node:crypto` only): `/admin/two-step` to set up (key and `otpauth://` address as text, first code proves it works, 8 one-time recovery codes shown once), a code page after the password (`/admin/login/code`, five minutes, five wrong codes end it, a code works once), turning it off needs the password, and the owner can turn it off for a person who lost the phone and the codes (`/admin/staff/:id`).
+- **Privacy notice page**: every dynamic website gets `/privacy/` (section `legal`, 18 words in en, hi, es, fr), linked from the footer. It says only what the website's own modules do (form data, shop orders, mail/WhatsApp messages, online payment, cookies) and shows the business's own contact details (placeholders when missing).
+- **Automatic clean-up of old requests**: `KEEP_REQUESTS_MONTHS` (default 0 = keep). Ten request modules declare `requests: { table, done }`; finished ones older than the time are deleted every six hours; open ones, orders, bookings and invoices never; written to the activity log.
+- Spanish and French admin phrases for all the new screens (1113 phrases in the tables).
+- Tests: `staff.test.ts` (7), `reset.test.ts` (7), `retention.test.ts` (4), `totp.test.ts` (3, RFC test values), `two-step.test.ts` (9), `new-requests.test.ts` (3), an engine test for the privacy page. The generated default dynamic website runs all of them in the shipped module tests.
+- **Not tested:** real SMTP and WhatsApp delivery, a real authenticator app (only the RFC test values and our own code), the new screens in a real browser, a real server with HTTPS. Spanish and French wording needs a native proof-reader. The privacy text needs a lawyer.
+
 ## 2026-12-19: Paper design for agencies
 
 - New design `paper-studio` ("Paper"), chosen by the owner from two directions for the agency's own website: off-white paper, one deep green, serif headings (Fraunces) with Inter text, square corners and a lot of space, a numbered list of services, "Our work" page (only when pictures are given) and a closing call-to-action band. Agency wording ("Services", "Our work"), not the professional-services wording of `counsel-classic`. Listed first for `marketing-agency`. Original design; uses only existing section variants, no code change.

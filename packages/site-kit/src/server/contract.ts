@@ -189,6 +189,8 @@ export interface ServerModule {
   work?: (app: AppContext) => Promise<void>;
   /** Messages this module can ask to have sent */
   notices?: NoticeSource;
+  /** The table of requests that visitors send, and the statuses that mean a request is over; the owner may have old finished ones deleted */
+  requests?: { table: string; done: string[] };
   /** Set by the module that sends messages */
   messenger?: Messenger;
   /** Payments this module asks for: how to treat the result */

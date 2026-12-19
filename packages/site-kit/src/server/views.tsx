@@ -62,6 +62,11 @@ export function adminPage(app: AppContext, request: AppRequest, options: { title
                     </a>
                   </li>
                   <li>
+                    <a href="/admin/two-step" aria-current={request.path === "/admin/two-step" ? "page" : undefined}>
+                      Two-step sign-in
+                    </a>
+                  </li>
+                  <li>
                     <a href="/">View website</a>
                   </li>
                 </ul>

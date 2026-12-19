@@ -13,7 +13,7 @@ import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
 import { messengerOf, PUBLIC, roleMay, type ServerModule } from "../../contract";
-import { requestNotices } from "../../request-notice";
+import { requestParts } from "../../request-notice";
 import { addDays, formatDay, formatMoment, isDate, isTime, oneLine, today } from "../../dates";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { digest, hit, noControls } from "../../security";
@@ -476,7 +476,7 @@ export const serviceRequests: ServerModule = {
   migrations: ["0001_service_requests.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/jobs", label: "Service requests", permission: "jobs.read" }],
-  notices: requestNotices({ table: "service_requests", label: "New service request from the website", path: "/admin/jobs" }),
+  ...requestParts({ table: "service_requests", label: "New service request from the website", path: "/admin/jobs", done: ["done", "cancelled", "declined"] }),
   async maintain(app) {
     period(app);
     formatMoment(app, app.now());

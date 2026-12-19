@@ -4,6 +4,7 @@
  */
 import { join } from "node:path";
 import { type Booking, bookingSchema, parseSite, type Seats, seatsSchema, SITE_SCHEMA_VERSION, type Tables, tablesSchema, type Rooms, roomsSchema, type Store, storeSchema, type Asset, type LText, type Link, type Page, type SiteConfig } from "@uwe/site-kit/schema";
+import { ui } from "@uwe/site-kit/i18n";
 import { withBrandColors } from "@uwe/site-kit/theme";
 import { processImage } from "./assets";
 import { installFonts } from "./fonts";
@@ -39,6 +40,7 @@ const TABLES_MODULE = "table-bookings";
 const ROOMS_MODULE = "room-bookings";
 const STORE_MODULE = "online-store";
 const INVOICING_MODULE = "invoicing";
+const PRIVACY_PAGE = "privacy";
 
 /** Every language's wording of a name, for finding what the customer meant. */
 const spellings = (name: LText) => (typeof name === "string" ? [name] : Object.values(name)).map((n) => n.trim().toLowerCase());
@@ -177,6 +179,11 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   const modules = resolveModules(requested);
   assertModulesAvailable(modules);
   const serverIds = modules.filter((m) => m.server).map((m) => m.id);
+  // A website that keeps what visitors send says so on a page of its own, written from what it really does.
+  if (serverIds.length && !pages.some((p) => p.id === PRIVACY_PAGE)) {
+    const named = (key: "legalPrivacy") => Object.fromEntries(input.languages.map((l) => [l, ui(l, key)]));
+    pages.push({ id: PRIVACY_PAGE, slug: PRIVACY_PAGE, title: named("legalPrivacy"), navLabel: named("legalPrivacy"), description: "", inNav: false, sections: [{ id: "head", type: "pagehead", variant: "simple", props: { title: named("legalPrivacy") } }, { id: "privacy", type: "legal", variant: "privacy", props: {} }] });
+  }
   const takesBookings = serverIds.includes(BOOKING_MODULE);
   if (input.booking && !takesBookings) notes.push("Booking times were entered but ignored: booking needs a dynamic clinic, salon or fitness website with at least one person who takes bookings, and the appointment-booking module if modules are chosen by hand.");
   const takesSeats = serverIds.includes(SEATS_MODULE);

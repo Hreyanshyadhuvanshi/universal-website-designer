@@ -9,7 +9,9 @@ import { digest, hashPassword, hit, newToken, PASSWORD_MAX, PASSWORD_MIN, resetL
 import { adminPage, Csrf, Notice } from "../../views";
 import { adminCss } from "./admin-css";
 import { resetAvailable, resetNotices, resetRoutes } from "./reset";
+import { clearOldRequests, keepMonths } from "./retention";
 import { staffRoutes } from "./staff";
+import { askForCode, finishSignIn, forgetOldSteps, twoStepRoutes, usesTwoStep } from "./two-step";
 
 const WINDOW = 15 * 60_000;
 const BAD_SIGN_IN = "Email address or password is not correct.";
@@ -72,14 +74,10 @@ async function signIn(request: AppRequest, app: AppContext): Promise<AppResponse
     await audit(db, user?.id ?? null, "sign-in.refused", "", now);
     return await loginPage(app, request, { status: 401, email, error: BAD_SIGN_IN });
   }
-  // A new session identifier on every sign-in; an identifier planted earlier becomes useless.
-  const previous = request.session?.tokenHash;
-  if (previous) await endSession(db, previous);
-  const lifetime = envNumber(app.config, "SESSION_MAX_HOURS", 1, 24 * 14) * 3_600_000;
-  const { token } = await createSession(db, user.id, lifetime, now);
   await resetLimit(db, pair);
-  await audit(db, user.id, "sign-in", "", now);
-  return redirect("/admin", [setCookie("sid", token, request.secure, lifetime / 1000), setCookie("lcsrf", "", request.secure, 0)]);
+  // An account with two-step sign-in is not let in yet: the code is asked next.
+  if (await usesTwoStep(app, user.id)) return await askForCode(app, request, user.id);
+  return await finishSignIn(app, request, user.id);
 }
 
 function passwordPage(app: AppContext, request: AppRequest, message?: { kind: "ok" | "error"; text: string }, status = 200): AppResponse {
@@ -135,7 +133,7 @@ async function changePassword(request: AppRequest, app: AppContext): Promise<App
 export const customerAccounts: ServerModule = {
   id: "customer-accounts",
   version: "1.0.0",
-  tables: ["users", "sessions", "audit_log", "password_resets"],
+  tables: ["users", "sessions", "audit_log", "password_resets", "two_step", "recovery_codes", "sign_in_steps"],
   notices: resetNotices,
   permissions: [
     { id: "staff.manage", description: "Create staff accounts, change roles and passwords, switch accounts off", roles: ["owner"] },
@@ -147,18 +145,25 @@ export const customerAccounts: ServerModule = {
   ],
   envVars: [
     { name: "DISPLAY_TIME_ZONE", description: "Time zone used to show dates in the admin area.", default: "Asia/Kolkata", requiredInProduction: false, secret: false },
+    { name: "KEEP_REQUESTS_MONTHS", description: "Delete finished enquiries and requests this many months after their last change. 0 keeps everything. Open requests are never deleted.", default: "0", requiredInProduction: false, secret: false },
     { name: "SESSION_IDLE_MINUTES", description: "Sign out after this many minutes without activity.", default: "60", requiredInProduction: false, secret: false },
     { name: "SESSION_MAX_HOURS", description: "Longest duration of one sign-in.", default: "12", requiredInProduction: false, secret: false },
     { name: "ADMIN_PASSWORD", description: "Read only by the account commands when there is no keyboard to type on. Never store it in a file.", default: "", requiredInProduction: false, secret: true },
   ],
-  migrations: ["0001_accounts.sql", "0002_password_reset.sql"],
+  migrations: ["0001_accounts.sql", "0002_password_reset.sql", "0003_two_step.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   async maintain(app) {
     envNumber(app.config, "SESSION_MAX_HOURS", 1, 24 * 14);
+    keepMonths(app);
     await app.db.run("DELETE FROM sessions WHERE expires_at <= ?", app.now());
     await app.db.run("DELETE FROM rate_limits WHERE window_start < ?", app.now() - 24 * 3_600_000);
   },
+  async work(app) {
+    await forgetOldSteps(app);
+    await clearOldRequests(app);
+  },
   routes: [
+    ...twoStepRoutes,
     ...staffRoutes,
     ...resetRoutes,
     {

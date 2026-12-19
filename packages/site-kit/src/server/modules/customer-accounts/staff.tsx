@@ -5,6 +5,7 @@ import { ROLES, type Role, type Route } from "../../contract";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { PASSWORD_MAX, PASSWORD_MIN } from "../../security";
 import { adminPage, Csrf, Notice } from "../../views";
+import { clearTwoStep, usesTwoStep } from "./two-step";
 
 interface Row {
   id: number;
@@ -27,17 +28,11 @@ async function find(app: AppContext, id: number): Promise<Row> {
 /** An owner who is the only active one cannot be switched off or made a manager: nobody could sign in as owner then. */
 const lastOwner = async (app: AppContext, row: Row) => row.role === "owner" && row.active === 1 && ((await app.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM users WHERE role = 'owner' AND active = 1"))?.n ?? 0) <= 1;
 
-function RoleSelect({ value }: { value: string }) {
-  return (
-    <select name="role" defaultValue={value}>
-      {ROLES.map((r) => (
-        <option key={r} value={r}>
-          {r}
-        </option>
-      ))}
-    </select>
-  );
-}
+const roleOptions = ROLES.map((r) => (
+  <option key={r} value={r}>
+    {r}
+  </option>
+));
 
 async function list(request: AppRequest, app: AppContext, problem?: string, kept?: Record<string, string>): Promise<AppResponse> {
   const rows = await app.db.all<Row>(`${SQL} ORDER BY u.id`);
@@ -88,7 +83,7 @@ async function list(request: AppRequest, app: AppContext, problem?: string, kept
           </label>
           <label>
             Role
-            <RoleSelect value={kept?.role ?? "employee"} />
+            <select name="role" defaultValue={kept?.role ?? "employee"}>{roleOptions}</select>
           </label>
           <label>
             Temporary password (at least {PASSWORD_MIN} characters; the person changes it after signing in)
@@ -138,7 +133,7 @@ async function show(request: AppRequest, app: AppContext, problem?: string): Pro
           </label>
           <label>
             Role
-            <RoleSelect value={row.role} />
+            <select name="role" defaultValue={row.role}>{roleOptions}</select>
           </label>
           <button type="submit">Save</button>
         </form>
@@ -150,6 +145,14 @@ async function show(request: AppRequest, app: AppContext, problem?: string): Pro
           </label>
           <button type="submit">Set the password</button>
         </form>
+        {!me && (await usesTwoStep(app, row.id)) ? (
+          <form method="post" action={`/admin/staff/${row.id}/two-step-off`} className="actions">
+            <Csrf token={csrf} />
+            <button type="submit" className="danger">
+              Turn off two-step sign-in for this account
+            </button>
+          </form>
+        ) : null}
         {me ? (
           <p className="hint">You cannot switch off your own account.</p>
         ) : (
@@ -196,6 +199,13 @@ async function active(request: AppRequest, app: AppContext): Promise<AppResponse
   if (row.id === request.session!.user.id) return show(request, app, "You cannot switch off your own account.");
   if (!on && (await lastOwner(app, row))) return show(request, app, "This is the only active owner and cannot be switched off.");
   await setActive(app.db, row.id, on, app.now());
+  return redirect(`/admin/staff/${row.id}?saved=1`);
+}
+
+async function twoStepOff(request: AppRequest, app: AppContext): Promise<AppResponse> {
+  const row = await find(app, request.id);
+  await clearTwoStep(app, row.id);
+  await audit(app.db, request.session!.user.id, "staff.two-step-off", `#${row.id}`, app.now());
   return redirect(`/admin/staff/${row.id}?saved=1`);
 }
 
@@ -254,5 +264,6 @@ export const staffRoutes: Route[] = [
   { method: "POST", path: "/admin/staff/:id/save", access: "staff.manage", csrf: "session", description: "Change a name or role", handler: save },
   { method: "POST", path: "/admin/staff/:id/password", access: "staff.manage", csrf: "session", description: "Set a new password for an account", handler: password },
   { method: "POST", path: "/admin/staff/:id/active", access: "staff.manage", csrf: "session", description: "Switch an account off or on", handler: active },
+  { method: "POST", path: "/admin/staff/:id/two-step-off", access: "staff.manage", csrf: "session", description: "Turn off the two-step sign-in of an account whose phone is lost", handler: twoStepOff },
   { method: "GET", path: "/admin/activity", access: "activity.read", csrf: "none", description: "The activity log", handler: activity },
 ];

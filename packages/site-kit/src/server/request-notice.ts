@@ -15,9 +15,14 @@ export interface RequestNoticeSpec {
   label: string;
   /** The admin list, for example "/admin/consultations"; a request is at its path plus "/id" */
   path: string;
+  /** The statuses that mean the request is over; only such requests may be deleted when they get old */
+  done: string[];
 }
 
-export function requestNotices(spec: RequestNoticeSpec): NoticeSource {
+/** What a request module declares: its message to the business, and which requests may be cleared out when they are old */
+export const requestParts = (spec: RequestNoticeSpec) => ({ notices: requestNotices(spec), requests: { table: spec.table, done: spec.done } });
+
+function requestNotices(spec: RequestNoticeSpec): NoticeSource {
   const row = (app: AppContext, ref: number) => app.db.get<{ who: string; phone: string }>(`SELECT ${spec.who ?? "name"} AS who, phone FROM ${spec.table} WHERE id = ?`, ref);
   const about = (ref: number, who: string) => ({ label: who, path: `${spec.path}/${ref}` });
   const id = spec.table.replace(/[^a-z0-9]/g, "_");
