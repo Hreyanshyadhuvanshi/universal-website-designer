@@ -34,6 +34,9 @@ Shortlist Dribbble references for one industry → owner picks → build origina
 4. With the owner: restart the dashboard, proof-read the Hindi wording.
 5. Before any real dynamic customer: trial deployment with HTTPS (owner's approval needed).
 
+## The agency's own website (2026-12-19)
+`CLIENT-0022` (customer data, not in Git): marketing-agency, `counsel-classic`, dynamic (consultation requests and invoicing), English + Hindi. Name, contact, services, work shown and prices are placeholders (yellow in the preview) until the owner supplies them; delivery stays blocked. Generated and quality-checked (0 FAIL; WARNING: no website address; NOT TESTED: Lighthouse, public server). The `counsel-classic` design is a professional-services look with wording such as "Practice areas" and "Request a consultation"; the owner chooses the design. No portfolio page yet (the gallery page is left out until pictures are supplied). Re-run: `npm run uwe -- preview CLIENT-0022 --port 4323`.
+
 ## Invoicing (2026-12-16)
 From-order: `POST /admin/invoices/from-order/:id` in invoicing reads `store_orders` and `store_order_lines` (the only place one module reads another's tables; guarded by `app.modules`). Tax-inclusive prices: `invoices.inclusive`, `calc.ts` `lineAmount/lineTax/lineNet(…, inclusive)`; discount = negative unit.
 `modules/invoicing` (calc.ts whole-number arithmetic, document.tsx the printout, index.tsx screens and actions, one migration). Switched on by the project input `invoicing`. The printout is the only part with customer-facing words: they come from `ui(locale, "inv…")` in all four languages and sit inside `class="words"` so `translateStaff` leaves them alone. Next steps if asked: sending by email through the notifications module, credit notes, tax-inclusive prices.

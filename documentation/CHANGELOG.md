@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19: the agency's own website
+
+- Created `CLIENT-0022`, the agency's own website (placeholders until the owner gives the real details; delivery blocked). No code changed.
+
 ## Unreleased — 2026-12-16: invoices from online-store orders
 
 - On a website with both the online store and invoicing, an order page has **Write an invoice for this order**: the items (with the chosen option), the delivery charge and the discount code become the lines of a draft invoice, with the customer's name, address and email, the order's language and the usual tax percentage from the invoice settings. Staff check and issue it like any invoice. One live invoice per order (a unique index; pressing twice, or two people pressing together, gives the same invoice); a cancelled invoice may be written again; cancelled and still-awaiting-payment orders are refused. The invoice shows a link back to the order. Nothing is written into the store's tables.
