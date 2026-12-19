@@ -10,9 +10,11 @@
     ],
     "dependencies": [],
     "tests": [
-      "packages/site-kit/src/server/modules/customer-accounts/accounts.test.ts"
+      "packages/site-kit/src/server/modules/customer-accounts/accounts.test.ts",
+      "packages/site-kit/src/server/modules/customer-accounts/staff.test.ts",
+      "packages/site-kit/src/server/modules/customer-accounts/reset.test.ts"
     ],
-    "documentation": "Accounts with roles (owner, manager, employee), password sign-in, sessions, password change, activity log. Accounts are created with a command; there is no public registration."
+    "documentation": "Accounts with roles (owner, manager, employee), password sign-in, sessions, password change, and a one-time link by email for a forgotten password (needs the messages module with a mail account and the public address). The owner creates accounts, changes roles and passwords and switches accounts off in the admin area (the last active owner is protected) and reads the activity log; the commands on the server still work. No public registration."
   },
   {
     "id": "enquiry-management",

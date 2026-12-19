@@ -135,6 +135,8 @@ describe("generation", () => {
     expect(result.passed).toBeGreaterThanOrEqual(35);
     // the business is told of a new enquiry, and this website has no booking to confuse that with
     expect(result.output).toMatch(/is told to the business by email/);
+    expect(result.output).toMatch(/the only owner cannot be switched off/);
+    expect(result.output).toMatch(/a link is mailed, works once/);
   }, 240_000);
 });
 

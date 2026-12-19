@@ -8,6 +8,8 @@ import { STAFF_COOKIE, STAFF_LANGUAGES } from "../../staff";
 import { digest, hashPassword, hit, newToken, PASSWORD_MAX, PASSWORD_MIN, resetLimit, verifyPassword } from "../../security";
 import { adminPage, Csrf, Notice } from "../../views";
 import { adminCss } from "./admin-css";
+import { resetAvailable, resetNotices, resetRoutes } from "./reset";
+import { staffRoutes } from "./staff";
 
 const WINDOW = 15 * 60_000;
 const BAD_SIGN_IN = "Email address or password is not correct.";
@@ -15,9 +17,10 @@ const BAD_SIGN_IN = "Email address or password is not correct.";
 /** Used when no account exists, so that the answer takes the same time either way. */
 let decoy: Promise<string> | undefined;
 
-function loginPage(app: AppContext, request: AppRequest, options: { status?: number; error?: string; email?: string; retryAfter?: number } = {}): AppResponse {
+async function loginPage(app: AppContext, request: AppRequest, options: { status?: number; error?: string; notice?: string; email?: string; retryAfter?: number } = {}): Promise<AppResponse> {
   const existing = request.cookies[cookieName("lcsrf", request.secure)];
   const token = existing && /^[\w-]{43}$/.test(existing) ? existing : newToken();
+  const forgot = await resetAvailable(app);
   return adminPage(app, { ...request, session: null }, {
     title: "Sign in",
     status: options.status,
@@ -25,6 +28,7 @@ function loginPage(app: AppContext, request: AppRequest, options: { status?: num
     main: (
       <>
         {options.error ? <Notice kind="error">{options.error}</Notice> : null}
+        {options.notice ? <Notice kind="ok">{options.notice}</Notice> : null}
         <form method="post" action="/admin/login" className="panel narrow">
           <Csrf token={token} />
           <label>
@@ -37,6 +41,11 @@ function loginPage(app: AppContext, request: AppRequest, options: { status?: num
           </label>
           <button type="submit">Sign in</button>
         </form>
+        {forgot ? (
+          <p>
+            <a href="/admin/forgot">Forgot your password?</a>
+          </p>
+        ) : null}
       </>
     ),
   });
@@ -54,14 +63,14 @@ async function signIn(request: AppRequest, app: AppContext): Promise<AppResponse
     await hit(db, `login-email:${digest(email)}`, 50, WINDOW, now),
   ];
   const blocked = limits.find((l) => !l.allowed);
-  if (blocked) return loginPage(app, request, { status: 429, email, retryAfter: blocked.retryAfter, error: `Too many attempts. Try again in ${Math.ceil(blocked.retryAfter / 60)} minutes.` });
+  if (blocked) return await loginPage(app, request, { status: 429, email, retryAfter: blocked.retryAfter, error: `Too many attempts. Try again in ${Math.ceil(blocked.retryAfter / 60)} minutes.` });
 
   const user = await findUser(db, email);
   decoy ??= hashPassword(newToken());
   const correct = await verifyPassword(password, user?.password_hash ?? (await decoy));
   if (!user?.active || !correct) {
     await audit(db, user?.id ?? null, "sign-in.refused", "", now);
-    return loginPage(app, request, { status: 401, email, error: BAD_SIGN_IN });
+    return await loginPage(app, request, { status: 401, email, error: BAD_SIGN_IN });
   }
   // A new session identifier on every sign-in; an identifier planted earlier becomes useless.
   const previous = request.session?.tokenHash;
@@ -126,14 +135,23 @@ async function changePassword(request: AppRequest, app: AppContext): Promise<App
 export const customerAccounts: ServerModule = {
   id: "customer-accounts",
   version: "1.0.0",
-  tables: ["users", "sessions", "audit_log"],
-  permissions: [],
+  tables: ["users", "sessions", "audit_log", "password_resets"],
+  notices: resetNotices,
+  permissions: [
+    { id: "staff.manage", description: "Create staff accounts, change roles and passwords, switch accounts off", roles: ["owner"] },
+    { id: "activity.read", description: "Read the activity log", roles: ["owner"] },
+  ],
+  adminLinks: [
+    { path: "/admin/staff", label: "Staff", permission: "staff.manage" },
+    { path: "/admin/activity", label: "Activity log", permission: "activity.read" },
+  ],
   envVars: [
+    { name: "DISPLAY_TIME_ZONE", description: "Time zone used to show dates in the admin area.", default: "Asia/Kolkata", requiredInProduction: false, secret: false },
     { name: "SESSION_IDLE_MINUTES", description: "Sign out after this many minutes without activity.", default: "60", requiredInProduction: false, secret: false },
     { name: "SESSION_MAX_HOURS", description: "Longest duration of one sign-in.", default: "12", requiredInProduction: false, secret: false },
     { name: "ADMIN_PASSWORD", description: "Read only by the account commands when there is no keyboard to type on. Never store it in a file.", default: "", requiredInProduction: false, secret: true },
   ],
-  migrations: ["0001_accounts.sql"],
+  migrations: ["0001_accounts.sql", "0002_password_reset.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   async maintain(app) {
     envNumber(app.config, "SESSION_MAX_HOURS", 1, 24 * 14);
@@ -141,6 +159,8 @@ export const customerAccounts: ServerModule = {
     await app.db.run("DELETE FROM rate_limits WHERE window_start < ?", app.now() - 24 * 3_600_000);
   },
   routes: [
+    ...staffRoutes,
+    ...resetRoutes,
     {
       method: "GET",
       path: "/admin/admin.css",
@@ -149,7 +169,7 @@ export const customerAccounts: ServerModule = {
       description: "Style sheet of the admin pages",
       handler: () => ({ status: 200, headers: { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "no-cache" }, body: adminCss }),
     },
-    { method: "GET", path: "/admin/login", access: PUBLIC, csrf: "none", description: "Sign-in form", handler: (request, app) => (request.session ? redirect("/admin") : loginPage(app, request)) },
+    { method: "GET", path: "/admin/login", access: PUBLIC, csrf: "none", description: "Sign-in form", handler: (request, app) => (request.session ? redirect("/admin") : loginPage(app, request, request.query.has("reset") ? { notice: "Your password was changed. Sign in with the new one." } : {})) },
     { method: "POST", path: "/admin/login", access: PUBLIC, csrf: "preauth", description: "Sign in", handler: signIn },
     {
       method: "POST",
