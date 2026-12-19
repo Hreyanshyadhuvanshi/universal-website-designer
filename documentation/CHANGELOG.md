@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-19: Paper design for agencies
+
+- New design `paper-studio` ("Paper"), chosen by the owner from two directions for the agency's own website: off-white paper, one deep green, serif headings (Fraunces) with Inter text, square corners and a lot of space, a numbered list of services, "Our work" page (only when pictures are given) and a closing call-to-action band. Agency wording ("Services", "Our work"), not the professional-services wording of `counsel-classic`. Listed first for `marketing-agency`. Original design; uses only existing section variants, no code change.
+- `CLIENT-0022` (the agency's own website) now uses it. Template check: 23 PASS, 0 FAIL, 0 WARNING; seen on desktop and mobile.
+
 ## 2026-12-19: the agency's own website
 
 - Created `CLIENT-0022`, the agency's own website (placeholders until the owner gives the real details; delivery blocked). No code changed.

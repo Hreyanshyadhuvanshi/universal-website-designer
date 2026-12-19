@@ -371,6 +371,13 @@ describe("hotel and travel packs", () => {
     expect(html(agency.id, "trip")).toContain('name="from"');
   });
 
+  it("gives an agency the Paper design with agency wording, a consultation request and no lawyer wording", async () => {
+    const agency = await make("marketing-agency", "paper-studio", { languages: ["en"] });
+    expect(english(agency.site.pages.find((p) => p.id === "services")?.title)).toBe("Services");
+    expect(agency.site.server?.modules).toContain("consultation-requests");
+    expect(html(agency.id, "")).not.toContain("Practice areas");
+  });
+
   it("leaves other designs' wording alone", async () => {
     const { site } = await make("school", "academy-bright");
     expect(english(site.pages.find((p) => p.id === "services")?.navLabel)).toBe("Courses");

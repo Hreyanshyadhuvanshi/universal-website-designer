@@ -56,6 +56,7 @@
 | fix-pro | modern | about/split, contact/cards, cta/band, faq/accordion, gallery/grid, hero/panel, highlights/grid, pagehead/band, services/cards, steps/numbered, team/cards, testimonials/cards |
 | industry-forge | industrial | about/split, contact/split, cta/band, faq/accordion, gallery/grid, hero/split, highlights/grid, pagehead/band, products/grid, steps/numbered, team/cards |
 | lens-portfolio | portfolio | about/statement, contact/cards, cta/card, faq/accordion, gallery/mosaic, hero/editorial, highlights/grid, pagehead/simple, services/list, team/cards, testimonials/quote |
+| paper-studio | minimal | about/statement, about/story, contact/split, cta/band, cta/card, faq/accordion, faq/columns, gallery/feature, gallery/mosaic, hero/editorial, highlights/numbered, pagehead/center, services/index, steps/numbered, team/rows, testimonials/quote |
 | stay-resort | luxury | about/statement, contact/split, cta/card, faq/accordion, gallery/mosaic, hero/cover, highlights/grid, pagehead/center, services/rows, team/cards, testimonials/cards |
 | table-restaurant | hospitality | about/split, contact/split, cta/band, faq/accordion, gallery/grid, hero/cover, highlights/grid, menu/columns, pagehead/center, team/cards, testimonials/cards |
 | voyage-trails | luxury | about/statement, about/story, contact/split, cta/card, cta/panel, faq/accordion, faq/columns, gallery/feature, gallery/mosaic, hero/poster, highlights/badges, pagehead/center, services/showcase, steps/timeline, team/cards, testimonials/quote |

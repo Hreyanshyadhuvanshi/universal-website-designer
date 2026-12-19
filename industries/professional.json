@@ -180,6 +180,7 @@
     "category": "Professional Services",
     "schemaType": "ProfessionalService",
     "templates": [
+      "paper-studio",
       "counsel-classic",
       "business-modern"
     ],

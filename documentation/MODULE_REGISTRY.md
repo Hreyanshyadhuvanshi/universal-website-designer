@@ -645,6 +645,7 @@ Migrations: 0001_invoicing.sql.
 | GET | /admin/invoices/:id/edit | invoices.write | none | Form for a draft invoice |
 | POST | /admin/invoices/:id/save | invoices.write | session | Save a draft invoice |
 | GET | /admin/invoices/:id/print | invoices.read | none | Printable invoice |
+| POST | /admin/invoices/from-order/:id | invoices.write | session | Write a draft invoice for an online-store order |
 | POST | /admin/invoices/:id/issue | invoices.write | session | Give the invoice its number and lock it |
 | POST | /admin/invoices/:id/pay | invoices.write | session | Record that it was paid |
 | POST | /admin/invoices/:id/unpay | invoices.write | session | Undo a payment record |
