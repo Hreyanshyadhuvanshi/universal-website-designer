@@ -238,8 +238,10 @@ async function show(request: AppRequest, app: AppContext): Promise<AppResponse> 
   });
 }
 
+/** Plain numbers and phone numbers such as "+91 98765 43210" cannot be formulas and are left as they are. */
+const harmless = /^(-?\d+(\.\d+)?|\+[\d\s()]+)$/;
 /** A spreadsheet cell. A text that a spreadsheet could take for a formula gets a quote in front, so opening the file cannot run anything. */
-const cell = (text: string) => `"${(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
+const cell = (text: string) => `"${(/^[=+\-@\t\r]/.test(text) && !harmless.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
 
 async function exportCsv(request: AppRequest, app: AppContext): Promise<AppResponse> {
   const form = formsOf(app).find((f) => f.id === request.query.get("form"));

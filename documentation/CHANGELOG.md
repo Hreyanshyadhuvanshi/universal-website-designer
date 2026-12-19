@@ -8,7 +8,8 @@
 - Three new customer words (`formRequired`, `formInvalid`, `formYes`) in en, hi, es, fr; 11 Spanish and French admin phrases; `/custom-form` is a reserved address; the export always carries the `customform` section when the module is present.
 - Demo: the electrician website (`Sample Bijli Services`) has a "wiring quote" form.
 - Tests: `answers.test.ts` (5, each kind), `custom-forms.test.ts` (8: public form, limits, staff screens, CSV) and three engine tests (page and questions, bad definitions refused, shipped server tests).
-- **Not done / NOT TESTED:** a form builder in the admin area (the agency changes questions in the input and generates again), file upload, conditional questions, email to the visitor, the dashboard wizard (forms are written in the project's `input.json`), a real browser pass of the form page, Spanish and French proof-reading.
+- Seen in a real browser on the electrician demo (desktop, 375 px phone without sideways scroll, Hindi page, wrong answers shown again, sent answer in the admin area in Spanish, CSV). That check found that a phone number such as "+91 …" got a quote in front in the CSV; plain numbers and phone numbers with a leading + are now left alone (anything else that starts like a formula is still quoted).
+- **Not done / NOT TESTED:** a form builder in the admin area (the agency changes questions in the input and generates again), file upload, conditional questions, email to the visitor, the dashboard wizard (forms are written in the project's `input.json`), Spanish and French proof-reading.
 
 ## Unreleased — 2026-12-19: backend hardening, bucket 1 (staff, reset, privacy, clean-up, two-step)
 

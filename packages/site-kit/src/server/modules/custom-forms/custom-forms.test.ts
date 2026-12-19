@@ -113,10 +113,12 @@ describe("staff screens", { skip }, () => {
 
   test("downloads one form as a spreadsheet in which no text can run as a formula", async () => {
     const field = form.fields[0] as CustomForm["fields"][number];
-    await site.db.run(
-      "INSERT INTO form_submissions (created_at, updated_at, form_id, form_title, who, phone, answers, locale, status) VALUES (?, ?, ?, 'T', 'w', '', ?, ?, 'new')",
-      site.clock.now, site.clock.now, form.id, JSON.stringify([{ id: field.id, label: "L", value: '=HYPERLINK("http://evil.example")' }]), main,
-    );
+    for (const value of ['=HYPERLINK("http://evil.example")', "+91 00000 00000", "+1-1"]) {
+      await site.db.run(
+        "INSERT INTO form_submissions (created_at, updated_at, form_id, form_title, who, phone, answers, locale, status) VALUES (?, ?, ?, 'T', 'w', '', ?, ?, 'new')",
+        site.clock.now, site.clock.now, form.id, JSON.stringify([{ id: field.id, label: "L", value }]), main,
+      );
+    }
     const staff = await site.signedIn("manager");
     const csv = await staff.send(`/admin/forms/export?form=${form.id}`);
     assert.equal(csv.status, 200);
@@ -125,6 +127,8 @@ describe("staff screens", { skip }, () => {
     assert.ok(csv.body.startsWith("﻿\"Received\",\"Status\""));
     assert.ok(csv.body.includes(`"'=HYPERLINK(""http://evil.example"")"`), "the formula is quoted");
     assert.equal((await staff.send("/admin/forms/export?form=nothing")).status, 404);
+    assert.ok(csv.body.includes('"+91 00000 00000"'), "a phone number is not changed");
+    assert.ok(csv.body.includes(`"'+1-1"`), "something that may be a formula is quoted");
     assert.equal((await site.browser().send(`/admin/forms/export?form=${form.id}`)).status, 303);
   });
 });
