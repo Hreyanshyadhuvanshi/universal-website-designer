@@ -19,6 +19,7 @@
     "lint": "biome lint packages apps tests scripts",
     "test": "vitest run",
     "demo": "tsx scripts/demo.ts",
+    "regression": "tsx scripts/regression.ts",
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "dependencies": {

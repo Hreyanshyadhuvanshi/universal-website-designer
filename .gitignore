@@ -12,3 +12,4 @@ backups/
 logs/
 assets/shared/demo/
 .claude/settings.local.json
+regression-work/
