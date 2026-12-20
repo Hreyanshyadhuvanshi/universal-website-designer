@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-20T06:50:31.524Z",
-  "engineCommit": "4e30290",
+  "generatedAt": "2026-12-20T07:06:07.934Z",
+  "engineCommit": "d5f551c",
   "regenerated": true,
   "summary": {
     "PASS": 20,
@@ -16,13 +16,13 @@
       "template": "business-modern",
       "mode": "static",
       "result": "PASS",
-      "seconds": 21,
+      "seconds": 20,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "npm ci 10 s; build 1 s"
+          "detail": "npm ci 7 s; build 2 s"
         },
         {
           "id": "generate",
@@ -184,7 +184,7 @@
       "template": "business-modern",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 16,
+      "seconds": 19,
       "rows": [
         {
           "id": "install",
@@ -352,13 +352,13 @@
       "template": "clinic-calm",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 18,
+      "seconds": 16,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -520,13 +520,13 @@
       "template": "atelier-salon",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 15,
+      "seconds": 18,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -856,13 +856,13 @@
       "template": "academy-bright",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 16,
+      "seconds": 20,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -1024,13 +1024,13 @@
       "template": "stay-resort",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 13,
+      "seconds": 21,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 4 s"
         },
         {
           "id": "generate",
@@ -1192,13 +1192,13 @@
       "template": "estate-prime",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 23,
+      "seconds": 32,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -1336,7 +1336,7 @@
           "id": "property",
           "name": "E. Property enquiries",
           "result": "PASS",
-          "detail": "site-visits: a visitor's booking or order was sent, shown on its private link, listed in admin and kept after a restart"
+          "detail": "site-visits. In the browser: sent a site visit request from /property/sample-corner-plot/ and saw the thank-you page; admin/visits lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart"
         },
         {
           "id": "catalogue",
@@ -1360,13 +1360,13 @@
       "template": "boutique-saree",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 19,
+      "seconds": 22,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -1528,13 +1528,13 @@
       "template": "counsel-classic",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 16,
+      "seconds": 20,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -1696,7 +1696,7 @@
       "template": "fix-pro",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 29,
+      "seconds": 19,
       "rows": [
         {
           "id": "install",
@@ -1864,13 +1864,13 @@
       "template": "lens-portfolio",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 18,
+      "seconds": 20,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -2032,13 +2032,13 @@
       "template": "atelier-salon",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 27,
+      "seconds": 25,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -2152,7 +2152,7 @@
           "id": "booking",
           "name": "A. Appointment booking",
           "result": "PASS",
-          "detail": "appointment-booking: a visitor's booking or order was sent, shown on its private link, listed in admin and kept after a restart"
+          "detail": "appointment-booking. In the browser: chose a service and a free time on the page and booked; its private page shows the name; admin/appointment-bookings lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart"
         },
         {
           "id": "seats",
@@ -2200,7 +2200,7 @@
       "template": "atelier-salon",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 27,
+      "seconds": 28,
       "rows": [
         {
           "id": "install",
@@ -2326,7 +2326,7 @@
           "id": "seats",
           "name": "B. Class booking",
           "result": "PASS",
-          "detail": "class-seats: a visitor's booking or order was sent, shown on its private link, listed in admin and kept after a restart"
+          "detail": "class-seats. In the browser: chose a class on the page and booked a seat; its private page shows the name; admin/class-seats lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart"
         },
         {
           "id": "tables",
@@ -2368,13 +2368,13 @@
       "template": "table-restaurant",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 23,
+      "seconds": 24,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 3 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -2500,7 +2500,7 @@
           "id": "tables",
           "name": "C. Table reservation",
           "result": "PASS",
-          "detail": "table-bookings: a visitor's booking or order was sent, shown on its private link, listed in admin and kept after a restart"
+          "detail": "table-bookings. In the browser: asked for a table for two, chose a free time and booked; its private page shows the name; admin/table-bookings lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart"
         },
         {
           "id": "rooms",
@@ -2536,7 +2536,7 @@
       "template": "stay-resort",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 21,
+      "seconds": 25,
       "rows": [
         {
           "id": "install",
@@ -2674,7 +2674,7 @@
           "id": "rooms",
           "name": "D. Room booking",
           "result": "PASS",
-          "detail": "room-bookings: a visitor's booking or order was sent, shown on its private link, listed in admin and kept after a restart"
+          "detail": "room-bookings. In the browser: chose dates and a free room on the page and booked; its private page shows the name; admin/room-bookings lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart"
         },
         {
           "id": "property",
@@ -2860,7 +2860,7 @@
           "id": "cart",
           "name": "G. Cart and checkout",
           "result": "PASS",
-          "detail": "online-store: a visitor's booking or order was sent, shown on its private link, listed in admin and kept after a restart"
+          "detail": "online-store. In the browser: added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart"
         }
       ],
       "notes": []
@@ -2872,7 +2872,7 @@
       "template": "business-modern",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 46,
+      "seconds": 27,
       "rows": [
         {
           "id": "install",
@@ -3028,7 +3028,7 @@
           "id": "cart",
           "name": "G. Cart and checkout",
           "result": "PASS",
-          "detail": "online-store: a visitor's booking or order was sent, shown on its private link, listed in admin and kept after a restart"
+          "detail": "online-store. In the browser: added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart"
         }
       ],
       "notes": []
@@ -3040,13 +3040,13 @@
       "template": "business-modern",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 45,
+      "seconds": 38,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 7 s"
+          "detail": "dependencies shared with an identical earlier install; build 3 s"
         },
         {
           "id": "generate",
@@ -3196,7 +3196,7 @@
           "id": "cart",
           "name": "G. Cart and checkout",
           "result": "PASS",
-          "detail": "online-store: a visitor's booking or order was sent, shown on its private link, listed in admin and kept after a restart"
+          "detail": "online-store. In the browser: added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart"
         }
       ],
       "notes": []
@@ -3208,7 +3208,7 @@
       "template": "voyage-trails",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 20,
+      "seconds": 41,
       "rows": [
         {
           "id": "install",

@@ -14,6 +14,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { serverSmoke } from "@uwe/export-engine/server-smoke";
+import { postalSample } from "@uwe/site-kit/regions";
 import { cleanEnv, extractZip, npmCli, run } from "@uwe/export-engine/verify";
 import { ENGINE_ROOT } from "@uwe/engine/paths";
 import { generate } from "@uwe/engine/project";
@@ -255,7 +256,7 @@ async function browse(browser: Browser, base: string, paths: string[], device: "
 }
 
 /** Fills the visible fields of a form with plainly fictional values and presses its send button. */
-async function submit(page: Page, formSelector: string, name: string): Promise<void> {
+async function submit(page: Page, formSelector: string, name: string, chosen: Record<string, string> = {}): Promise<void> {
   const form = page.locator(formSelector).first();
   const groups = new Set<string>();
   for (const field of await form.locator("input, select, textarea").all()) {
@@ -264,14 +265,15 @@ async function submit(page: Page, formSelector: string, name: string): Promise<v
     if (["hidden", "submit", "button"].includes(type) || fieldName === "company_url") continue;
     if (type === "checkbox") await field.check().catch(() => {});
     else if (type === "radio") {
-      if (!groups.has(fieldName)) {
+      if (!groups.has(fieldName) && (chosen[fieldName] === undefined || (await field.getAttribute("value")) === chosen[fieldName])) {
         groups.add(fieldName);
         await field.check().catch(() => {});
       }
     } else if ((await field.evaluate((e) => e.tagName)) === "SELECT") {
       const options = await field.locator("option").count();
       await field.selectOption({ index: options > 1 ? 1 : 0 }).catch(() => {});
-    } else if ((await field.getAttribute("inputmode")) === "numeric" || (await field.getAttribute("inputmode")) === "decimal") await field.fill("3");
+    } else if (chosen[fieldName] !== undefined) await field.fill(chosen[fieldName] as string);
+    else if ((await field.getAttribute("inputmode")) === "numeric" || (await field.getAttribute("inputmode")) === "decimal") await field.fill("3");
     else if (type === "email") await field.fill("regression@example.test");
     else if (type === "tel") await field.fill("+91 00000 00000");
     else if (type === "number") await field.fill("3");
@@ -307,6 +309,7 @@ async function regress(zipPath: string, id: string, browser: Browser | null): Pr
   const rows = new Map<string, Row>(CHECKS.map(([key, name]) => [key, { id: key, name, result: "BLOCKED", detail: "not reached" }]));
   const set = (key: string, result: Result, detail: string) => rows.set(key, { id: key, name: rows.get(key)?.name ?? key, result, detail });
   const notes: string[] = [];
+  const browserFlows = new Map<string, [Result, string]>();
   const marker = `Regression-${id.slice(-4)}-${randomBytes(3).toString("hex")}`;
   const work = join(WORK, id);
   const report = (): SiteReport => {
@@ -640,6 +643,101 @@ async function regress(zipPath: string, id: string, browser: Browser | null): Pr
         await clean.close();
         return problems.length ? ["FAIL", problems.join("; ")] : ["PASS", "the edit, the sign-in and the enquiry are all still there after a restart"];
       });
+      // A to G in the browser: a visitor clicks through the booking, order or request pages, and staff see it in the admin area.
+      if (moduleIds.some((m) => ["appointment-booking", "class-seats", "table-bookings", "room-bookings", "site-visits", "online-store"].includes(m))) {
+        const visitor = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+        const vp = await visitor.newPage();
+        const flowName = `${marker}-flow`;
+        const consoleOf: string[] = [];
+        vp.on("pageerror", (e) => consoleOf.push(e.message.slice(0, 120)));
+        const listed = async (path: string) => {
+          await page.goto(`${base}${path}`);
+          if (/login/.test(page.url())) {
+            await signIn(page);
+            await page.goto(`${base}${path}`);
+          }
+          return (await page.content()).includes(flowName);
+        };
+        // A request (not a booking) is answered with a plain thank-you page, so only a booking's private page must show the name.
+        const seen = async (urlPart: RegExp, what: string, showsName = true) => {
+          await vp.waitForURL(urlPart, { timeout: 15_000 }).catch(async () => {
+            throw new Error(`${what} was not accepted: ${(await vp.locator("main").innerText()).replace(/\s+/g, " ").slice(0, 220)}`);
+          });
+          if (showsName && !(await vp.content()).includes(flowName)) throw new Error(`${what}: the page after sending does not show the name`);
+        };
+        const flow = async (key: string, module: string, adminPath: string, body: () => Promise<string>) => {
+          if (!moduleIds.includes(module)) return;
+          try {
+            const what = await body();
+            browserFlows.set(key, (await listed(adminPath)) ? ["PASS", `${what}; ${adminPath} lists it`] : ["FAIL", `${what}, but ${adminPath} does not list it`]);
+          } catch (error) {
+            browserFlows.set(key, ["FAIL", (error as Error).message.slice(0, 300)]);
+          }
+        };
+        const day = (ahead: number) => new Date(Date.now() + ahead * 86_400_000).toISOString().slice(0, 10);
+        await flow("booking", "appointment-booking", "admin/appointment-bookings", async () => {
+          await vp.goto(`${base}book`);
+          const select = vp.locator('form[action$="/book/times"] select[name="service"]');
+          const value = await select.locator("option").evaluateAll((o) => (o as HTMLOptionElement[]).map((x) => x.value).find((v) => v) ?? "");
+          await select.selectOption(value);
+          await vp.locator('form[action$="/book/times"] button[type="submit"]').click();
+          await vp.waitForSelector('form[action$="/book"] input[name="time"]', { timeout: 10_000 });
+          await submit(vp, 'form[action$="/book"]', flowName);
+          await seen(/book\/mine\?key=/, "the booking");
+          return "chose a service and a free time on the page and booked; its private page shows the name";
+        });
+        await flow("seats", "class-seats", "admin/class-seats", async () => {
+          await vp.goto(`${base}seats`);
+          await submit(vp, 'form[action$="/seats/book"]', flowName);
+          await seen(/seats\/mine\?key=/, "the seat booking");
+          return "chose a class on the page and booked a seat; its private page shows the name";
+        });
+        await flow("tables", "table-bookings", "admin/table-bookings", async () => {
+          await vp.goto(`${base}tables`);
+          if (!(await vp.locator('form[action$="/tables/book"]').count())) await vp.locator('form[action$="/tables"] button[type="submit"]').click();
+          await vp.waitForSelector('form[action$="/tables/book"] input[name="time"]', { timeout: 10_000 });
+          await submit(vp, 'form[action$="/tables/book"]', flowName);
+          await seen(/tables\/mine\?key=/, "the table booking");
+          return "asked for a table for two, chose a free time and booked; its private page shows the name";
+        });
+        await flow("rooms", "room-bookings", "admin/room-bookings", async () => {
+          const rooms = site.rooms ?? {};
+          const start = (rooms.noticeDays ?? 1) + 2;
+          await vp.goto(`${base}rooms`);
+          await vp.locator('form[action$="/rooms"] input[name="checkin"]').fill(day(start));
+          await vp.locator('form[action$="/rooms"] input[name="checkout"]').fill(day(start + Math.max(1, rooms.minNights ?? 1)));
+          await vp.locator('form[action$="/rooms"] input[name="guests"]').fill("1");
+          await vp.locator('form[action$="/rooms"] button[type="submit"]').click();
+          await vp.waitForSelector('form[action$="/rooms/book"] input[name="room"]', { timeout: 10_000 });
+          await submit(vp, 'form[action$="/rooms/book"]', flowName);
+          await seen(/rooms\/mine\?key=/, "the room booking");
+          return "chose dates and a free room on the page and booked; its private page shows the name";
+        });
+        await flow("property", "site-visits", "admin/visits", async () => {
+          const holder = [...pageHtml].find(([p, h]) => !p.match(/^\w\w\//) && /action="[^"]*visit-request"/.test(h))?.[0];
+          if (holder === undefined) throw new Error("no page has a visit request form");
+          await vp.goto(`${base}${holder}`);
+          await submit(vp, 'form[action$="visit-request"]', flowName);
+          await seen(/visit-request\/sent/, "the visit request", false);
+          return `sent a site visit request from /${holder} and saw the thank-you page`;
+        });
+        await flow("cart", "online-store", "admin/store-orders", async () => {
+          const holder = [...pageHtml].find(([p, h]) => !p.match(/^\w\w\//) && /action="[^"]*shop\/add"/.test(h))?.[0];
+          if (holder === undefined) throw new Error("no product page has an add-to-cart form");
+          await vp.goto(`${base}${holder}`);
+          const choice = vp.locator('form[action*="shop/add"] select[name="option"]');
+          if (await choice.count()) await choice.selectOption(await choice.locator("option:not([disabled])").evaluateAll((o) => (o as HTMLOptionElement[]).map((x) => x.value).find((v) => v) ?? ""));
+          await vp.locator('form[action*="shop/add"] button[type="submit"]').first().click();
+          await vp.goto(`${base}shop/cart`);
+          if (!(await vp.content()).includes("shop/checkout")) throw new Error("the cart has no way to checkout");
+          await vp.goto(`${base}shop/checkout`);
+          await submit(vp, 'form[action*="shop/checkout"]', flowName, { pincode: postalSample(site.business.country), method: "cod" });
+          await seen(/shop\/order\?key=/, "the order");
+          return "added a product to the cart, checked out with cash on delivery; its private page shows the name";
+        });
+        if (consoleOf.length) for (const key of browserFlows.keys()) browserFlows.get(key)?.[0] === "PASS" && browserFlows.set(key, ["FAIL", `script errors on the page: ${consoleOf[0]}`]);
+        await visitor.close();
+      }
       set("isolation", "BLOCKED", "decided after all websites ran, by looking for foreign data in each database");
       if (dbFileBefore) set("isolation", "FAIL", "a database file existed before the first start of this package");
       await context.close();
@@ -735,8 +833,10 @@ async function regress(zipPath: string, id: string, browser: Browser | null): Pr
         const smoke = await serverSmoke(source, input.businessName.replace(/&/g, "&amp;").split(" ")[0] ?? "", cleanEnv());
         for (const [k, m, stage] of applicable) {
           const reached = stage.some((s) => smoke.detail.includes(s));
-          if (smoke.ok) set(k, "PASS", `${m}: a visitor's booking or order was sent, shown on its private link, listed in admin and kept after a restart`);
-          else set(k, reached ? "PASS" : smoke.detail.toLowerCase().includes(stage[0]?.split("-")[0] ?? "~~") ? "FAIL" : "BLOCKED", reached ? `${m}: sent and listed in admin (a later step of the same run failed: ${smoke.detail.slice(0, 160)})` : `the run stopped before or at this step: ${smoke.detail.slice(0, 220)}`);
+          const http: [Result, string] = smoke.ok ? ["PASS", "sent over HTTP, shown on its private link, listed in admin and kept after a restart"] : reached ? ["PASS", `sent over HTTP and listed in admin (a later step of the same run failed: ${smoke.detail.slice(0, 120)})`] : [smoke.detail.toLowerCase().includes(stage[0]?.split("-")[0] ?? "~~") ? "FAIL" : "BLOCKED", `the HTTP run stopped before or at this step: ${smoke.detail.slice(0, 200)}`];
+          const click = browserFlows.get(k) ?? (browser && dynamic ? (["BLOCKED", "the browser flow did not run"] as [Result, string]) : (["BLOCKED", "no browser available"] as [Result, string]));
+          const result: Result = click[0] === "FAIL" || http[0] === "FAIL" ? "FAIL" : click[0] === "BLOCKED" || http[0] === "BLOCKED" ? "BLOCKED" : "PASS";
+          set(k, result, `${m}. In the browser: ${click[1]}. Over HTTP: ${http[1]}`);
         }
       }
     }
