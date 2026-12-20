@@ -644,10 +644,20 @@ async function regress(zipPath: string, id: string, browser: Browser | null): Pr
         return problems.length ? ["FAIL", problems.join("; ")] : ["PASS", "the edit, the sign-in and the enquiry are all still there after a restart"];
       });
       // A to G in the browser: a visitor clicks through the booking, order or request pages, and staff see it in the admin area.
-      if (moduleIds.some((m) => ["appointment-booking", "class-seats", "table-bookings", "room-bookings", "site-visits", "online-store"].includes(m))) {
-        const visitor = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const second = locales.find((l) => l !== defaultLocale);
+      const variants: { id: string; label: string; width: number; height: number; locale: string }[] = [
+        { id: "desktop", label: "desktop", width: 1280, height: 900, locale: "" },
+        { id: "phone", label: "phone 390 px", width: 390, height: 844, locale: "" },
+        ...(second ? [{ id: second, label: `${second} pages on desktop`, width: 1280, height: 900, locale: second }] : []),
+      ];
+      const usesFlows = moduleIds.some((m) => ["appointment-booking", "class-seats", "table-bookings", "room-bookings", "site-visits", "online-store"].includes(m));
+      for (const variant of usesFlows ? variants : []) {
+        const lq = variant.locale ? `?lang=${variant.locale}` : "";
+        const prefix = variant.locale ? `${variant.locale}/` : "";
+        const wantedLang = variant.locale || defaultLocale;
+        const visitor = await browser.newContext({ viewport: { width: variant.width, height: variant.height } });
         const vp = await visitor.newPage();
-        const flowName = `${marker}-flow`;
+        const flowName = `${marker}-${variant.id}`;
         const consoleOf: string[] = [];
         vp.on("pageerror", (e) => consoleOf.push(e.message.slice(0, 120)));
         const listed = async (path: string) => {
@@ -665,18 +675,26 @@ async function regress(zipPath: string, id: string, browser: Browser | null): Pr
           });
           if (showsName && !(await vp.content()).includes(flowName)) throw new Error(`${what}: the page after sending does not show the name`);
         };
+        const record = (key: string, result: Result, text: string) => {
+          const before = browserFlows.get(key);
+          browserFlows.set(key, [before?.[0] === "FAIL" || result === "FAIL" ? "FAIL" : "PASS", `${before ? `${before[1]}; ` : ""}[${variant.label}] ${text}`]);
+        };
         const flow = async (key: string, module: string, adminPath: string, body: () => Promise<string>) => {
           if (!moduleIds.includes(module)) return;
           try {
             const what = await body();
-            browserFlows.set(key, (await listed(adminPath)) ? ["PASS", `${what}; ${adminPath} lists it`] : ["FAIL", `${what}, but ${adminPath} does not list it`]);
+            const html = await vp.content();
+            const lang = /<html[^>]*\slang="([^"]+)"/.exec(html)?.[1];
+            if (lang !== wantedLang) throw new Error(`the page after sending says lang="${lang}", expected "${wantedLang}"`);
+            if (variant.locale === "hi" && !hasDevanagari(visibleText(html))) throw new Error("the Hindi page after sending has no Hindi text");
+            record(key, (await listed(adminPath)) ? "PASS" : "FAIL", (await listed(adminPath)) ? `${what}; ${adminPath} lists it` : `${what}, but ${adminPath} does not list it`);
           } catch (error) {
-            browserFlows.set(key, ["FAIL", (error as Error).message.slice(0, 300)]);
+            record(key, "FAIL", (error as Error).message.slice(0, 300));
           }
         };
         const day = (ahead: number) => new Date(Date.now() + ahead * 86_400_000).toISOString().slice(0, 10);
         await flow("booking", "appointment-booking", "admin/appointment-bookings", async () => {
-          await vp.goto(`${base}book`);
+          await vp.goto(`${base}book${lq}`);
           const select = vp.locator('form[action$="/book/times"] select[name="service"]');
           const value = await select.locator("option").evaluateAll((o) => (o as HTMLOptionElement[]).map((x) => x.value).find((v) => v) ?? "");
           await select.selectOption(value);
@@ -687,13 +705,13 @@ async function regress(zipPath: string, id: string, browser: Browser | null): Pr
           return "chose a service and a free time on the page and booked; its private page shows the name";
         });
         await flow("seats", "class-seats", "admin/class-seats", async () => {
-          await vp.goto(`${base}seats`);
+          await vp.goto(`${base}seats${lq}`);
           await submit(vp, 'form[action$="/seats/book"]', flowName);
           await seen(/seats\/mine\?key=/, "the seat booking");
           return "chose a class on the page and booked a seat; its private page shows the name";
         });
         await flow("tables", "table-bookings", "admin/table-bookings", async () => {
-          await vp.goto(`${base}tables`);
+          await vp.goto(`${base}tables${lq}`);
           if (!(await vp.locator('form[action$="/tables/book"]').count())) await vp.locator('form[action$="/tables"] button[type="submit"]').click();
           await vp.waitForSelector('form[action$="/tables/book"] input[name="time"]', { timeout: 10_000 });
           await submit(vp, 'form[action$="/tables/book"]', flowName);
@@ -703,7 +721,7 @@ async function regress(zipPath: string, id: string, browser: Browser | null): Pr
         await flow("rooms", "room-bookings", "admin/room-bookings", async () => {
           const rooms = site.rooms ?? {};
           const start = (rooms.noticeDays ?? 1) + 2;
-          await vp.goto(`${base}rooms`);
+          await vp.goto(`${base}rooms${lq}`);
           await vp.locator('form[action$="/rooms"] input[name="checkin"]').fill(day(start));
           await vp.locator('form[action$="/rooms"] input[name="checkout"]').fill(day(start + Math.max(1, rooms.minNights ?? 1)));
           await vp.locator('form[action$="/rooms"] input[name="guests"]').fill("1");
@@ -714,7 +732,7 @@ async function regress(zipPath: string, id: string, browser: Browser | null): Pr
           return "chose dates and a free room on the page and booked; its private page shows the name";
         });
         await flow("property", "site-visits", "admin/visits", async () => {
-          const holder = [...pageHtml].find(([p, h]) => !p.match(/^\w\w\//) && /action="[^"]*visit-request"/.test(h))?.[0];
+          const holder = [...pageHtml].find(([p, h]) => (variant.locale ? p.startsWith(prefix) : !p.match(/^\w\w\//)) && /action="[^"]*visit-request"/.test(h))?.[0];
           if (holder === undefined) throw new Error("no page has a visit request form");
           await vp.goto(`${base}${holder}`);
           await submit(vp, 'form[action$="visit-request"]', flowName);
@@ -722,15 +740,15 @@ async function regress(zipPath: string, id: string, browser: Browser | null): Pr
           return `sent a site visit request from /${holder} and saw the thank-you page`;
         });
         await flow("cart", "online-store", "admin/store-orders", async () => {
-          const holder = [...pageHtml].find(([p, h]) => !p.match(/^\w\w\//) && /action="[^"]*shop\/add"/.test(h))?.[0];
+          const holder = [...pageHtml].find(([p, h]) => (variant.locale ? p.startsWith(prefix) : !p.match(/^\w\w\//)) && /action="[^"]*shop\/add"/.test(h))?.[0];
           if (holder === undefined) throw new Error("no product page has an add-to-cart form");
           await vp.goto(`${base}${holder}`);
           const choice = vp.locator('form[action*="shop/add"] select[name="option"]');
           if (await choice.count()) await choice.selectOption(await choice.locator("option:not([disabled])").evaluateAll((o) => (o as HTMLOptionElement[]).map((x) => x.value).find((v) => v) ?? ""));
           await vp.locator('form[action*="shop/add"] button[type="submit"]').first().click();
-          await vp.goto(`${base}shop/cart`);
+          await vp.goto(`${base}shop/cart${lq}`);
           if (!(await vp.content()).includes("shop/checkout")) throw new Error("the cart has no way to checkout");
-          await vp.goto(`${base}shop/checkout`);
+          await vp.goto(`${base}shop/checkout${lq}`);
           await submit(vp, 'form[action*="shop/checkout"]', flowName, { pincode: postalSample(site.business.country), method: "cod" });
           await seen(/shop\/order\?key=/, "the order");
           return "added a product to the cart, checked out with cash on delivery; its private page shows the name";
