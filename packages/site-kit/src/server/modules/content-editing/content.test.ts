@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { type Browser, siteRoot, startTestServer, type TestServer } from "../../testing/harness";
+import { siteConfig } from "../../testing/harness";
 import { latestOverrides } from "./store";
+import { PAGE_TEXTS, readTexts } from "./texts";
 
 let site: TestServer;
 before(async () => {
@@ -22,10 +24,10 @@ const file = () => readFileSync(join(siteRoot, "content", "site.json"), "utf8");
 const decode = (v: string) => v.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
 /** Read the values of the save form on an edit page, the way a browser would submit them. */
-async function formOf(browser: Browser, path: string): Promise<URLSearchParams> {
+async function formOf(browser: Browser, path: string, action = path): Promise<URLSearchParams> {
   const page = await browser.send(path);
   assert.equal(page.status, 200, path);
-  const start = page.body.search(new RegExp(`<form [^>]*action="${path}"[^>]*>`));
+  const start = page.body.search(new RegExp(`<form [^>]*action="${action}"[^>]*>`));
   assert.ok(start >= 0, "save form is present");
   const html = page.body.slice(start, page.body.indexOf("</form>", start));
   const form = new URLSearchParams();
@@ -43,6 +45,7 @@ async function formOf(browser: Browser, path: string): Promise<URLSearchParams> 
 }
 
 const BUSINESS = "/admin/content/business";
+const TEXTS = "/admin/content/texts";
 
 describe("content editing", () => {
   test("is only for the owner and managers", async () => {
@@ -194,5 +197,43 @@ describe("content editing", () => {
     assert.equal((await site.browser().send("/")).status, 200);
     const owner = await site.signedIn("owner");
     assert.match((await owner.send("/admin/content")).body, /could not be applied/);
+  });
+
+  test("changes the words on one page and leaves everything else as it is", async () => {
+    const config = siteConfig();
+    const rows = readTexts(config);
+    const slot = rows.findIndex((r) => String(r.slot).endsWith("/title"));
+    assert.ok(slot >= 0, "the website has a heading to edit");
+    const pageId = String(rows[slot]?.slot).split("/")[0] as string;
+    const page = config.pages.find((p: { id: string }) => p.id === pageId);
+    const owner = await site.signedIn("owner");
+    const chooser = await owner.send(TEXTS);
+    assert.equal(chooser.status, 200);
+    assert.ok(chooser.body.includes(`group=${pageId}`), "pages are listed");
+    const group = `${TEXTS}?group=${pageId}`;
+    const form = await formOf(owner, group, TEXTS);
+    const name = `i${slot}.text.${config.locales.default}`;
+    assert.ok(form.has(name), "the heading is in the form");
+    const other = rows.findIndex((r) => PAGE_TEXTS.groupOf?.(r) !== pageId && r.text !== undefined);
+    if (other >= 0) form.set(`i${other}.text.${config.locales.default}`, "Forged text of another page");
+    form.set(name, "A brand new heading");
+    const original = file();
+    assert.equal((await owner.send(TEXTS, { form })).status, 303);
+    assert.match((await site.browser().send(page.slug ? `/${page.slug}/` : "/")).body, /A brand new heading/);
+    const saved = (await latestOverrides(site.db)).texts?.items ?? [];
+    assert.deepEqual(
+      saved.map((item) => item.slot),
+      [rows[slot]?.slot],
+      "only the edited heading is kept",
+    );
+    assert.equal(file(), original);
+    await site.restart();
+    assert.match((await site.browser().send(page.slug ? `/${page.slug}/` : "/")).body, /A brand new heading/);
+
+    const long = await formOf(owner, group, TEXTS);
+    long.set(`i${rows.findIndex((r) => String(r.slot) === pageId)}.title.${config.locales.default}`, "x".repeat(301));
+    const refused = await owner.send(TEXTS, { form: long });
+    assert.equal(refused.status, 400);
+    assert.match(refused.body, /Page title is longer than 300 characters/);
   });
 });

@@ -323,7 +323,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             `${CLI} export-content --to content/current.json`,
             "```",
             "",
-            "Pictures, page layout and colours cannot be changed in the admin area.",
+            "Pictures, page layout and colours cannot be changed in the admin area; the words on the pages can.",
           ]
         : []),
     ),
@@ -387,7 +387,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       has("appointment-requests") || has("appointment-booking") || has("class-seats") || has("table-bookings") || has("room-bookings") || has("online-store") || has("food-requests") || has("admission-enquiries") || has("travel-requests") || has("site-visits") || has("product-enquiries") || has("consultation-requests") || has("service-requests") || has("event-enquiries") ? "- No online payment." : "- No online booking, shopping cart or payments.",
       messages ? "- Forms other than appointment booking send no notification; look in the admin area regularly." : "- No email or message notification when something arrives; look in the admin area regularly.",
       "- No password reset by email and no two-step sign-in; accounts are managed with commands on the server.",
-      "- Pictures, page layout and design cannot be edited in the admin area. The admin area is in English only.",
+      "- Pictures, page layout and design cannot be edited in the admin area (the words on the pages can). The admin area is in English only.",
       "- SQLite database, one server instance. PostgreSQL is not supported yet.",
       "- What visitors send is personal data: publish a privacy notice and delete what you no longer need. Nothing is deleted automatically. No legal pages are included.",
       "- Tested with Node.js 26 on Windows; other versions and operating systems, the proxy file and the Dockerfile were not tested.",

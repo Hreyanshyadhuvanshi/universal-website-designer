@@ -418,6 +418,6 @@
     "tests": [
       "packages/site-kit/src/server/modules/content-editing/content.test.ts"
     ],
-    "documentation": "Owner edits business details, hours, social links, services, menu, products, team, plans, class timetable, batches, questions, highlights and quotes. Versions can be restored. Pictures, page layout and design are not editable."
+    "documentation": "Owner edits the words on the pages (titles, headings, paragraphs, buttons, footer note), business details, hours, social links, services, menu, products, team, plans, class timetable, batches, questions, highlights and quotes. Versions can be restored. Pictures, page layout and design are not editable."
   }
 ]

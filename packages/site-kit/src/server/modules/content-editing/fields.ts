@@ -2,6 +2,7 @@
  * What the owner may edit, and how a submitted form becomes website content.
  * Images, page layout and design are deliberately not editable here.
  */
+import { PAGE_TEXTS } from "./texts";
 import { AVAILABILITY, emailSchema, type LText, phoneSchema, PROPERTY_PURPOSES, PROPERTY_STATES, PROPERTY_TYPES, type SiteConfig, webUrlSchema } from "../../../schema";
 
 export interface Field {
@@ -31,7 +32,20 @@ export interface EditableSection {
   /** New items of this list need an id */
   idPrefix?: string;
   blank?: Item;
+  /** The rows are fixed by the website file: nothing is added or removed, only the words change */
+  fixed?: boolean;
+  /** Fields that differ from row to row */
+  fieldsFor?: (item: Item) => Field[];
+  /** Says where a row belongs, so that the owner knows what he is editing: the page's own name, then parts that are translated */
+  describe?: (item: Item, site: SiteConfig) => { name?: string; parts: string[] };
+  /** Keeps only what differs from the website file, so that later changes to the file still show for the rest */
+  compact?: (items: Item[], base: Item[]) => Item[];
+  /** A long list is edited one group at a time (a page, for example) */
+  groupOf?: (item: Item) => string;
+  groups?: (site: SiteConfig) => { id: string; name?: string; label?: string }[];
 }
+
+export const fieldsOf = (section: EditableSection, item: Item | undefined): Field[] => (item && section.fieldsFor ? section.fieldsFor(item) : section.fields);
 
 const text = (key: string, label: string, required = false): Field => ({ key, label, kind: "text", required });
 const long = (key: string, label: string, required = false): Field => ({ key, label, kind: "long", required });
@@ -197,6 +211,7 @@ export const SECTIONS: EditableSection[] = [
   contentList("faqs", "Questions and answers", "faq", [text("q", "Question", true), long("a", "Answer", true)], { q: "", a: "" }),
   contentList("highlights", "Highlights", "highlights", [text("title", "Title", true), text("text", "Text")], { title: "", text: "" }),
   contentList("testimonials", "Customer quotes (real ones only)", "testimonials", [long("quote", "Quote", true), text("name", "Customer name", true), text("source", "Source")], { quote: "", name: "", source: "" }),
+  PAGE_TEXTS,
 ];
 
 /** Asked for where the website has a consultation page that can show it. */
@@ -275,12 +290,18 @@ export function readSubmitted(form: URLSearchParams, section: EditableSection, c
   if (rows < expected) errors.push("The form was incomplete. Reload the page and try again.");
   for (let row = 0; row < rows; row++) {
     const original = row < expected ? current[row] : undefined;
-    if (section.list && form.get(`i${row}.remove`) === "yes") continue;
+    if (section.fixed && !original) continue;
+    // A row that was not on the page that was sent (one group of a long list) stays as it is.
+    if (original && section.groupOf && form.get(`i${row}.shown`) !== "1") {
+      items.push(original);
+      continue;
+    }
+    if (section.list && !section.fixed && form.get(`i${row}.remove`) === "yes") continue;
     const item: Item = { ...(original ?? section.blank) };
     let empty = true;
     const rowErrors: string[] = [];
-    const where = section.list ? `Item ${row + 1}: ` : "";
-    for (const field of section.fields) {
+    const where = section.describe && original ? `${(([d]) => [d.name, ...d.parts].filter(Boolean).join(" › "))([section.describe(original, site)])}: ` : section.list ? `Item ${row + 1}: ` : "";
+    for (const field of fieldsOf(section, original ?? section.blank)) {
       const value = isLocalised(field) ? readLocalised(form, row, field, original?.[field.key], site) : clean(form.get(inputName(row, field)));
       const parts = typeof value === "string" ? [value] : Object.values(value);
       if (parts.some(Boolean)) empty = false;

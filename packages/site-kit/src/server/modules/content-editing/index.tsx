@@ -5,7 +5,7 @@ import type { AppContext } from "../../app";
 import type { Route, ServerModule } from "../../contract";
 import { type AppRequest, type AppResponse, HttpError, redirect } from "../../http";
 import { adminPage, Csrf, Notice } from "../../views";
-import { type EditableSection, type Field, inputName, isLocalised, type Item, maxItems, readSubmitted, SECTIONS, sectionsFor, shown } from "./fields";
+import { type EditableSection, type Field, fieldsOf, inputName, isLocalised, type Item, maxItems, readSubmitted, SECTIONS, sectionsFor, shown } from "./fields";
 import { applyOverrides, exclusively, fileChanged, fingerprint, history, latestOverrides, restoreSaved, revisionOverrides, saveRevision } from "./store";
 
 const PERMISSION = "content.edit";
@@ -56,14 +56,50 @@ async function editor(request: AppRequest, app: AppContext, section: EditableSec
   const items = section.read(app.website.current());
   const override = (await latestOverrides(app.db))[section.key];
   const form = options.form ?? null;
-  const rows = form ? Math.min(Number(form.get("rows")) || 0, maxItems(section) + 1) : section.list ? items.length + 1 : 1;
+  const rows = form ? Math.min(Number(form.get("rows")) || 0, maxItems(section) + 1) : section.fixed ? items.length : section.list ? items.length + 1 : 1;
+  const group = form?.get("group") ?? request.query.get("group") ?? "";
+  const site = app.website.current();
+  const reset = override ? (
+    <form method="post" action={`/admin/content/${section.key}/reset`} className="panel">
+      <Csrf token={session.csrf} />
+      <label className="check">
+        <input type="checkbox" name="confirm" value="yes" required /> Discard the admin version of this part and show the website file again
+      </label>
+      <button type="submit" className="quiet">
+        Use the file version
+      </button>
+    </form>
+  ) : null;
+  if (section.groupOf && section.groups && !group) {
+    return adminPage(app, request, {
+      title: section.label,
+      main: (
+        <>
+          <p>
+            <a href="/admin/content">← All content</a>
+          </p>
+          {request.query.has("saved") ? <Notice kind="ok">Saved. The website now shows this version.</Notice> : null}
+          <p>Choose a page. You change the words only; the layout and pictures stay as they are.</p>
+          <p className="hint">The big heading at the top of the home page comes from Business details.</p>
+          <ul className="tiles">
+            {section.groups(site).map((g) => (
+              <li key={g.id}>
+                <a href={`/admin/content/${section.key}?group=${encodeURIComponent(g.id)}`}>{g.label ?? g.name}</a>
+              </li>
+            ))}
+          </ul>
+          {reset}
+        </>
+      ),
+    });
+  }
   return adminPage(app, request, {
     title: section.label,
     status: options.status,
     main: (
       <>
         <p>
-          <a href="/admin/content">← All content</a>
+          <a href={section.groupOf ? `/admin/content/${section.key}` : "/admin/content"}>{section.groupOf ? `← ${section.label}` : "← All content"}</a>
         </p>
         {request.query.has("saved") ? <Notice kind="ok">Saved. The website now shows this version.</Notice> : null}
         {options.errors?.length ? (
@@ -76,16 +112,20 @@ async function editor(request: AppRequest, app: AppContext, section: EditableSec
           <Csrf token={session.csrf} />
           <input type="hidden" name="version" value={form?.get("version") ?? fingerprint(items)} />
           <input type="hidden" name="rows" value={rows} />
+          <input type="hidden" name="group" value={group} />
           {Array.from({ length: rows }, (_, row) => {
             const item = section.list ? items[row] : items[0];
+            if (section.groupOf && (!item || section.groupOf(item) !== group)) return null;
             const isNew = section.list && row >= items.length;
+            const where = item && section.describe ? section.describe(item, site) : undefined;
             return (
               <fieldset key={row}>
-                <legend>{!section.list ? section.label : isNew ? "Add a new entry (optional)" : `Entry ${row + 1}`}</legend>
-                {section.fields.map((field) => (
+                {section.groupOf ? <input type="hidden" name={`i${row}.shown`} value="1" /> : null}
+                <legend>{where ? where.parts.flatMap((part, i) => (i ? [" › ", <span key={part}>{part}</span>] : [<span key={part}>{part}</span>])) : !section.list ? section.label : isNew ? "Add a new entry (optional)" : `Entry ${row + 1}`}</legend>
+                {fieldsOf(section, item).map((field) => (
                   <Inputs key={field.key} app={app} field={field} row={row} item={item} form={form} />
                 ))}
-                {section.list && !isNew ? (
+                {section.list && !section.fixed && !isNew ? (
                   <label className="check">
                     <input type="checkbox" name={`i${row}.remove`} value="yes" defaultChecked={form?.get(`i${row}.remove`) === "yes"} /> Remove this entry
                   </label>
@@ -96,17 +136,7 @@ async function editor(request: AppRequest, app: AppContext, section: EditableSec
           <p className="hint">Only publish facts that are true. Saving changes the live website immediately; earlier versions can be restored.</p>
           <button type="submit">Save and publish</button>
         </form>
-        {override ? (
-          <form method="post" action={`/admin/content/${section.key}/reset`} className="panel">
-            <Csrf token={session.csrf} />
-            <label className="check">
-              <input type="checkbox" name="confirm" value="yes" required /> Discard the admin version of this part and show the website file again
-            </label>
-            <button type="submit" className="quiet">
-              Use the file version
-            </button>
-          </form>
-        ) : null}
+        {reset}
       </>
     ),
   });
@@ -123,7 +153,7 @@ async function save(request: AppRequest, app: AppContext, key: string): Promise<
     const { items, errors } = readSubmitted(request.form, section, current, app.website.current());
     if (errors.length) return refuse(400, errors);
     const base = app.website.base;
-    const overrides = { ...(await latestOverrides(app.db)), [section.key]: { base: fingerprint(section.read(base)), items } };
+    const overrides = { ...(await latestOverrides(app.db)), [section.key]: { base: fingerprint(section.read(base)), items: section.compact ? section.compact(items, section.read(base)) : items } };
     try {
       if (fingerprint(section.read(applyOverrides(base, overrides))) !== fingerprint(current)) {
         await saveRevision(app, overrides, request.session!.user.id, `edited ${section.label}`);
@@ -132,7 +162,7 @@ async function save(request: AppRequest, app: AppContext, key: string): Promise<
     } catch (error) {
       return refuse(400, [(error as Error).message.replace(/\s+/g, " ")]);
     }
-    return redirect(`/admin/content/${section.key}?saved=1`);
+    return redirect(`/admin/content/${section.key}?saved=1${request.form.get("group") ? `&group=${encodeURIComponent(request.form.get("group") ?? "")}` : ""}`);
   });
 }
 

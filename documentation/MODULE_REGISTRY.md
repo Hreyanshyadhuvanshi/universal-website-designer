@@ -719,7 +719,7 @@ Migrations: 0001_custom_forms.sql.
 
 ### content-editing 1.0.0
 
-Owner edits business details, hours, social links, services, menu, products, team, plans, class timetable, batches, questions, highlights and quotes. Versions can be restored. Pictures, page layout and design are not editable.
+Owner edits the words on the pages (titles, headings, paragraphs, buttons, footer note), business details, hours, social links, services, menu, products, team, plans, class timetable, batches, questions, highlights and quotes. Versions can be restored. Pictures, page layout and design are not editable.
 
 Migrations: 0001_content.sql.
 
@@ -776,6 +776,9 @@ Migrations: 0001_content.sql.
 | GET | /admin/content/testimonials | content.edit | none | Edit form: Customer quotes (real ones only) |
 | POST | /admin/content/testimonials | content.edit | session | Save: Customer quotes (real ones only) |
 | POST | /admin/content/testimonials/reset | content.edit | session | Return to the file version: Customer quotes (real ones only) |
+| GET | /admin/content/texts | content.edit | none | Edit form: Words on the pages |
+| POST | /admin/content/texts | content.edit | session | Save: Words on the pages |
+| POST | /admin/content/texts/reset | content.edit | session | Return to the file version: Words on the pages |
 
 | Permission | Roles | Meaning |
 |---|---|---|

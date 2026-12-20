@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-19: owner edits the words on the pages
+
+- Admin → Content → **Words on the pages** (module `content-editing`, `texts.ts`): the owner or manager changes page titles, menu names, search descriptions, and the eyebrow, heading, paragraph, button labels and item headings/texts of every section, plus the header button and footer note, in every language of the website. One page is edited at a time; the rows are fixed by the website file (no adding or removing), and a row that was not on the sent page is never touched.
+- Only the rows that differ from `site.json` are stored (`compact`), so later changes of the file still show for the other texts; the existing "file updated" warning, versions, restore and "use the file version" apply.
+- The big heading at the top of a home page comes from Business details (existing screen); the screen says so.
+- 31 Spanish and French admin phrases. Test: `content.test.ts` (one heading changed, the others untouched, a page of another group cannot be forged, file not rewritten, kept after restart, too long a title refused, also on a one-language website).
+- Seen in a browser on `CLIENT-0022` (Spanish admin): edit, publish, English page changed, Hindi page unchanged. **NOT TESTED:** the screen on a 375 px phone, a website with a single language, a very long page (many sections).
+
 ## Unreleased — 2026-12-19: custom-forms module
 
 - New module **custom-forms** (server, dynamic websites), moved from the planned list: a business defines **forms with questions of its own** (text, long text, email, phone, number, date, one choice, several choices, yes or no; required or not), for example the pet's name at a vet. Defined in the project's input as `customForms` (site configuration `customForms`); each form gets a page of its own (before the contact page, in the menu unless `inNav: false`) with the new section `customform`; the generator adds the module by itself.
