@@ -12,6 +12,8 @@ export const ES = {
   phone: "Teléfono",
   hours: "Horario de atención",
   directions: "Abrir en Google Maps",
+  map: "Mapa",
+  close: "Cerrar",
   send: "Enviar consulta",
   yourName: "Su nombre",
   yourPhone: "Su número de teléfono",

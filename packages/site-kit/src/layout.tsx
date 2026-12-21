@@ -156,13 +156,29 @@ export function Footer({ ctx, year }: { ctx: RenderContext; year: number }) {
   );
 }
 
+/** Floating actions: WhatsApp everywhere; on a phone also a bar with Call and Map. Nothing needs a script. */
 export function WhatsAppFloat({ ctx }: { ctx: RenderContext }) {
-  if (!ctx.site.features.whatsappButton || !digitsForWhatsApp(ctx.site.business.whatsapp)) return null;
+  if (!ctx.site.features.whatsappButton) return null;
+  const { phone, mapUrl } = ctx.site.business;
+  const hasWhatsApp = Boolean(digitsForWhatsApp(ctx.site.business.whatsapp));
+  if (!hasWhatsApp && !phone && !mapUrl) return null;
   return (
-    <aside aria-label={ctx.ui("whatsapp")}>
-      <a className="wa-float" href={ctx.whatsappUrl()} target="_blank" rel="noopener noreferrer">
-        {ctx.ui("whatsapp")}
-      </a>
+    <aside className="quick" aria-label={ctx.ui("whatsapp")}>
+      {phone ? (
+        <a className="quick-call" href={ctx.telUrl()}>
+          {ctx.ui("call")}
+        </a>
+      ) : null}
+      {hasWhatsApp ? (
+        <a className="wa-float" href={ctx.whatsappUrl()} target="_blank" rel="noopener noreferrer">
+          {ctx.ui("whatsapp")}
+        </a>
+      ) : null}
+      {mapUrl ? (
+        <a className="quick-map" href={mapUrl} target="_blank" rel="noopener noreferrer" aria-label={ctx.ui("directions")}>
+          {ctx.ui("map")}
+        </a>
+      ) : null}
     </aside>
   );
 }

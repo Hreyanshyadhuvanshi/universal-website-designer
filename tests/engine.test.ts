@@ -86,6 +86,20 @@ describe("generation", () => {
     expect(read(id, "index.html")).toContain('hrefLang="hi"');
   });
 
+  it("shows Call and WhatsApp buttons only for contacts the business gave", async () => {
+    const full = projects.createProject(fullInput).id;
+    await projects.generate(full);
+    projects.buildPreview(full);
+    const home = read(full, "index.html");
+    expect(home).toContain('class="quick-call" href="tel:+910000000000"');
+    expect(home).toContain('class="wa-float"');
+    expect(home).not.toContain("quick-map");
+    const bare = projects.createProject(minimalInput).id;
+    await projects.generate(bare);
+    projects.buildPreview(bare);
+    expect(read(bare, "index.html")).not.toMatch(/quick-call|wa-float|class="quick"/);
+  });
+
   it("refuses website modes that do not exist yet", async () => {
     const { id } = projects.createProject({ ...fullInput, mode: "ecommerce" });
     await expect(projects.generate(id)).rejects.toThrow(/not built yet/);

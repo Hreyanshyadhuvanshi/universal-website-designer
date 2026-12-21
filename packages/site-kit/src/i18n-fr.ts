@@ -13,6 +13,8 @@ export const FR = {
   phone: "Téléphone",
   hours: "Horaires d'ouverture",
   directions: "Ouvrir dans Google Maps",
+  map: "Carte",
+  close: "Fermer",
   send: "Envoyer la demande",
   yourName: "Votre nom",
   yourPhone: "Votre numéro de téléphone",

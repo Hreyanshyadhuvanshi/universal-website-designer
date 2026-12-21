@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-12-21: quick contact bar and photo viewer
+
+- Phone (under 700 px): a fixed bar at the bottom with **Call**, **WhatsApp** and **Map**, each shown only when the business gave a phone number, a WhatsApp number or a map link. On a wider screen only the WhatsApp pill is shown, as before. The bar follows the existing `features.whatsappButton` switch (no schema change). New interface words `map` and `close` in English, Hindi, Spanish and French.
+- Gallery: a photo opens large in a viewer with a Close button. It uses only CSS (`:target`), so it works under the strict no-script policy of exported websites. Closing returns to the same photo. Escape and the arrow keys do not work (no script).
+- Checked: type check, lint, `template-check` for all 21 templates, a new test (Call and WhatsApp only for contacts that exist), and the phone and desktop view of the photographer demo in a browser. The Map button was only checked by test (not seen on a phone). The 20 delivered demo ZIPs were not rebuilt, so the regression check still tests the old packages.
+- Not done on purpose: form errors already exist (`aria-invalid` and a message under the field), so nothing was added.
+
 ## Unreleased — 2026-12-20: regression check of the 20 demo websites
 
 - New `npm run regression` (`scripts/regression.ts`): takes the delivered draft ZIP of each demo website (`CLIENT-0001`, `0003` to `0021`), unpacks it in a clean folder, installs (shared `node_modules` for identical dependency lists), builds, starts it on its own port with its own empty database, and gives every website its own PASS / FAIL / BLOCKED (or NOT APPLICABLE) for 18 checks plus six profession flows (appointment booking, class seats, tables, rooms, property visits, product catalogue, cart and checkout). Reports: `documentation/regression/latest.json` and `latest.md`.

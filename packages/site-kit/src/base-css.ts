@@ -97,7 +97,15 @@ em.accent{font-family:var(--font-accent);font-style:italic;font-weight:500;lette
 .footer-compact .legal{margin:0;padding:0;border:0}
 @media(min-width:800px){.footer-columns .cols{grid-template-columns:1.4fr 1fr 1.2fr}}
 .wa-float{position:fixed;right:1rem;bottom:1rem;z-index:30;background:#0b6e4f;color:#fff;font-weight:700;text-decoration:none;border-radius:999px;padding:.85rem 1.35rem;box-shadow:0 10px 30px -8px rgb(0 0 0 / .45)}
-body:has(.wa-float) .site-footer{padding-bottom:6rem}
+.quick-call,.quick-map{display:none}
+body:has(.wa-float) .site-footer,body:has(.quick) .site-footer{padding-bottom:6rem}
+@media(max-width:699px){
+.quick{position:fixed;inset:auto 0 0 0;z-index:30;display:flex;gap:.5rem;padding:.5rem .75rem calc(.5rem + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid color-mix(in srgb,var(--text) 18%,transparent)}
+.quick a{position:static;flex:1;display:flex;align-items:center;justify-content:center;min-height:2.9rem;border-radius:.6rem;font-weight:700;text-decoration:none;text-align:center;box-shadow:none;padding:.5rem}
+.quick-call,.quick-map{background:var(--primary);color:var(--on-primary)}
+.quick-map{background:transparent;color:var(--text);border:2px solid currentColor}
+.quick-call,.quick-map{display:flex}
+}
 .header-solid{background:var(--primary);border:0}
 .header-solid::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;pointer-events:none;background:radial-gradient(circle at 12px 0,var(--primary) 9.5px,transparent 10.5px) repeat-x;background-size:24px 10px}
 .header-solid .brand,.header-solid .nav-wide a,.header-solid .header-tools>.langs a,.header-solid .nav-mobile summary{color:var(--on-primary)}
