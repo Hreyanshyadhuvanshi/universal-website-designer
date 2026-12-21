@@ -198,9 +198,7 @@ async function show(request: AppRequest, app: AppContext): Promise<AppResponse> 
             </div>
             <div>
               <dt>Review</dt>
-              <dd className="words" style={{ whiteSpace: "pre-line" }}>
-                {row.body}
-              </dd>
+              <dd className="words">{row.body}</dd>
             </div>
             <div>
               <dt>Status</dt>

@@ -114,6 +114,8 @@ export function renderSite(site: SiteConfig, options: RenderOptions): RenderResu
   const files: Record<string, string> = {};
   const pages: RenderedPage[] = [];
   const used = new Set<string>();
+  // The page of reviews is made by the server, not by a page of the website, but it takes its styles from this section.
+  if (site.server?.modules.includes("reviews")) used.add("reviews");
   const slugs: { slug: string }[] = [];
 
   const emit = (locale: string, slug: string, page: Page | null, build: (ctx: RenderContext) => Omit<DocumentInput, "ctx" | "slug" | "year">) => {
