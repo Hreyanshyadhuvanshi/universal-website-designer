@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { importList, parseCsv } from "@uwe/engine/importers";
 import { fillPhrases, PHRASES } from "@uwe/engine/phrases";
@@ -98,6 +98,25 @@ describe("generation", () => {
     await projects.generate(bare);
     projects.buildPreview(bare);
     expect(read(bare, "index.html")).not.toMatch(/quick-call|wa-float|class="quick"/);
+  });
+
+  it("narrows a long service list by the business's own headings, and only then", async () => {
+    const many = (n: number, heading: (i: number) => string) => Array.from({ length: n }, (_, i) => ({ name: `Service ${i}`, summary: "A fictional service.", category: heading(i) }));
+    const long = projects.createProject({ ...fullInput, services: many(6, (i) => (i % 2 ? "Hair" : "Skin")) }).id;
+    await projects.generate(long);
+    projects.buildPreview(long);
+    const html = read(long, "services/index.html");
+    expect(html).toContain('class="finder"');
+    expect(html).toContain("sv-item is-cat0");
+    expect(html).toContain("sv-item is-cat1");
+    const css = readFileSync(join(projects.previewDir(long), "assets", readdirSync(join(projects.previewDir(long), "assets")).find((f) => f.endsWith(".css")) as string), "utf8");
+    expect(css).toContain(".services:has(.f-cat1:checked) .sv-item:not(.is-cat1){display:none}");
+    for (const [name, list] of [["short", many(3, (i) => (i % 2 ? "Hair" : "Skin"))], ["one heading", many(6, () => "Hair")], ["no heading", many(6, () => "")]] as const) {
+      const id = projects.createProject({ ...fullInput, services: list }).id;
+      await projects.generate(id);
+      projects.buildPreview(id);
+      expect(read(id, "services/index.html"), name).not.toContain('class="finder"');
+    }
   });
 
   it("refuses website modes that do not exist yet", async () => {

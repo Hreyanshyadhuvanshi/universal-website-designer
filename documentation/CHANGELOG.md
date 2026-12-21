@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-12-21: narrowing the service list
+
+- The `services` section (all five variants) now shows the same no-script narrowing choices as products, properties and works ("Category" chips and "Clear filters"), built from the business's own service headings. It appears only when there are at least 6 services under at least 2 headings (at most 30); otherwise nothing changes, so the 20 demo websites look the same. Section version 1.3.0. The finder styles moved into `finderCss` in `parts.tsx` (no change for the other lists).
+- Checked: type check, lint, `template-check` for all templates, a new test (filter appears only for a long list with two or more headings; not for a short list, one heading or none; the style sheet hides the other headings), and in a browser: 6 services, "Skin" leaves 2, "Clear filters" shows 6 again. Not checked on a phone; the demos were not re-exported.
+- Known limit: numbered variants (index, showcase) keep their original numbers, so a narrowed list can read 02, 05. 
+- **Not built, on purpose:** a map block and free-text search. An embedded Google map would make every page ask another website for content, which the independence rule and the no-outside-request check forbid, and typing a search needs a script, which exported websites do not allow. The existing "Map" and "Open in Google Maps" links stay. If the owner wants either, it needs a decision first.
+
 ## Unreleased — 2026-12-21: quick contact bar and photo viewer
 
 - Regression check 19 (new): on every page, desktop and phone, the Call, WhatsApp and Map buttons must match exactly what the website itself has (phone, WhatsApp number, map link; none at all when it has none); on a phone each is shown, at least 44 px tall and at the bottom of the screen; on a desktop only the WhatsApp button shows. Every gallery photo viewer is opened, must show its picture and a reachable Close button, and must close. Result with the real demos: **20 PASS**. Negative controls: a package whose viewer is hidden and one that shows the Call button on a desktop were both reported FAIL. A copy of a demo with a map link was seen on a 390 px phone: Call, WhatsApp and Map side by side. The 20 demos have no map link, so for them the Map button is checked only as "absent".

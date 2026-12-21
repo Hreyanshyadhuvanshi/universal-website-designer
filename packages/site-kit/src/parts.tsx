@@ -213,6 +213,22 @@ export function Shelf({ ctx, counted, children }: { ctx: RenderContext; counted:
   );
 }
 
+/** The narrowing choices themselves (chips and the clear button); hiding is done by the list that uses them. */
+export const finderCss = (scope: string) =>
+  `
+& .finder{display:none;gap:1rem;margin-bottom:2rem}
+& .finder fieldset{border:0;margin:0;padding:0;min-width:0}
+& .finder legend{padding:0;margin-bottom:.45rem;font-weight:700;font-size:.95rem}
+& .chips{display:flex;flex-wrap:wrap;gap:.5rem}
+& .chips label{position:relative}
+& .chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+& .chips span{display:flex;align-items:center;min-height:2.75rem;padding:.35rem 1.1rem;border:1px solid var(--muted);border-radius:var(--radius-button);font-size:.95rem;font-weight:600}
+& .chips input:checked+span{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+& .chips input:focus-visible+span{outline:3px solid var(--link);outline-offset:3px}
+& .clear{justify-self:start;min-height:2.75rem;padding:0;border:0;background:none;color:var(--link);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+@supports selector(:has(*)){& .finder{display:grid}}
+`.replaceAll("&", scope);
+
 /** `keys` are all choices there can ever be, so that the style sheet never depends on the entries. */
 export const listingCss = (scope: string, keys: string[]) => {
   const base = `
@@ -228,19 +244,8 @@ export const listingCss = (scope: string, keys: string[]) => {
 & .shelf{display:flex;flex-direction:column;counter-reset:shown}
 & .shown{order:-1;font-weight:600;margin:0 0 1rem}
 & .shown::after{content:" " counter(shown)}
-& .finder{display:none;gap:1rem;margin-bottom:2rem}
-& .finder fieldset{border:0;margin:0;padding:0;min-width:0}
-& .finder legend{padding:0;margin-bottom:.45rem;font-weight:700;font-size:.95rem}
-& .chips{display:flex;flex-wrap:wrap;gap:.5rem}
-& .chips label{position:relative}
-& .chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-& .chips span{display:flex;align-items:center;min-height:2.75rem;padding:.35rem 1.1rem;border:1px solid var(--muted);border-radius:var(--radius-button);font-size:.95rem;font-weight:600}
-& .chips input:checked+span{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
-& .chips input:focus-visible+span{outline:3px solid var(--link);outline-offset:3px}
-& .clear{justify-self:start;min-height:2.75rem;padding:0;border:0;background:none;color:var(--link);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
-@supports selector(:has(*)){& .finder{display:grid}}
 `.replaceAll("&", scope);
-  return base + keys.map((key) => `${scope}:has(.f-${key}:checked) .entry:not(.is-${key}){display:none}`).join("\n");
+  return base + finderCss(scope) + keys.map((key) => `${scope}:has(.f-${key}:checked) .entry:not(.is-${key}){display:none}`).join("\n");
 };
 
 /** The page of one entry: pictures and words beside the facts. */

@@ -1,5 +1,11 @@
 import type { SectionDef } from "../context";
-import { Actions, Art, Head, Included, Picture, Placeholder, sectionClass } from "../parts";
+import { pick } from "../i18n";
+import { Actions, Art, Finder, finderCss, Head, Included, Picture, Placeholder, sectionClass } from "../parts";
+
+/** More categories than this and the list is not narrowed: the choices would crowd the page. */
+const MAX_CATEGORIES = 30;
+/** A short list needs no filter. */
+const MIN_FOR_FILTER = 6;
 
 const css = `
 .services-cards .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
@@ -41,11 +47,13 @@ const css = `
 .services-rows .row{grid-template-columns:1fr 1fr;gap:3.5rem}
 .services-rows .row:nth-child(even)>:first-child{order:2}
 }
+${finderCss(".services")}
+${Array.from({ length: MAX_CATEGORIES }, (_, i) => `.services:has(.f-cat${i}:checked) .sv-item:not(.is-cat${i}){display:none}`).join("\n")}
 `;
 
 export const section: SectionDef = {
   type: "services",
-  version: "1.2.0",
+  version: "1.3.0",
   description: "Lists the services entered for the business.",
   variants: ["cards", "list", "rows", "index", "showcase"],
   css,
@@ -63,11 +71,21 @@ export const section: SectionDef = {
       </div>
     );
     const included = (item: (typeof all)[number]) => <Included text={ctx.t(item.features)} />;
+    // Narrow by the business's own headings, only when there are enough services under two or more of them.
+    const own = (item: (typeof all)[number]) => pick(item.category, ctx.site.locales.default, ctx.site.locales.default);
+    const categories = [...new Set(items.map(own).filter(Boolean))];
+    const filtered = categories.length >= 2 && categories.length <= MAX_CATEGORIES && items.length >= MIN_FOR_FILTER;
+    const groups = filtered ? [{ id: "category", label: "wareCategory" as const, options: categories.map((name, i) => ({ key: `cat${i}`, text: ctx.t(items.find((x) => own(x) === name)?.category) })) }] : [];
+    const mark = (item: (typeof all)[number], base = "") => {
+      const at = categories.indexOf(own(item));
+      return [base, filtered && "sv-item", filtered && at >= 0 && `is-cat${at}`].filter(Boolean).join(" ") || undefined;
+    };
     const picture = s.props.image ?? all.find((item) => item.image)?.image ?? ctx.site.content.gallery[1]?.image ?? ctx.site.content.gallery[0]?.image;
     return (
       <section className={sectionClass("services", s)}>
         <div className="wrap">
           <Head ctx={ctx} section={s} />
+          <Finder ctx={ctx} groups={groups} />
           {items.length === 0 ? (
             <p>
               <Placeholder ctx={ctx} k="addServices" />
@@ -75,7 +93,7 @@ export const section: SectionDef = {
           ) : s.variant === "index" ? (
             <ol>
               {items.map((item, i) => (
-                <li key={item.id}>
+                <li key={item.id} className={mark(item)}>
                   <span className="num" aria-hidden="true">
                     {String(i + 1).padStart(2, "0")}
                   </span>
@@ -96,7 +114,7 @@ export const section: SectionDef = {
               {ctx.asset(picture) ? <Picture ctx={ctx} image={picture} sizes="(min-width: 900px) 40vw, 100vw" /> : <Art ctx={ctx} />}
               <ol>
                 {items.map((item, i) => (
-                  <li key={item.id}>
+                  <li key={item.id} className={mark(item)}>
                     <span className="num" aria-hidden="true">
                       {String(i + 1).padStart(2, "0")}
                     </span>
@@ -111,7 +129,7 @@ export const section: SectionDef = {
           ) : s.variant === "list" ? (
             <ol>
               {items.map((item) => (
-                <li key={item.id}>
+                <li key={item.id} className={mark(item)}>
                   <h3>{ctx.t(item.name)}</h3>
                   <p className="muted">{ctx.t(item.summary)}</p>
                   {meta(item)}
@@ -120,7 +138,7 @@ export const section: SectionDef = {
             </ol>
           ) : s.variant === "rows" ? (
             items.map((item, i) => (
-              <article className="row" key={item.id}>
+              <article className={mark(item, "row")} key={item.id}>
                 {item.image ? (
                   <Picture ctx={ctx} image={item.image} />
                 ) : (
@@ -139,7 +157,7 @@ export const section: SectionDef = {
           ) : (
             <div className="grid">
               {items.map((item, i) => (
-                <article className="card" key={item.id}>
+                <article className={mark(item, "card")} key={item.id}>
                   {item.image ? <Picture ctx={ctx} image={item.image} sizes="(min-width: 900px) 33vw, 100vw" /> : <span className="num">{String(i + 1).padStart(2, "0")}</span>}
                   <h3>{ctx.t(item.name)}</h3>
                   <p className="muted">{ctx.t(item.summary)}</p>
