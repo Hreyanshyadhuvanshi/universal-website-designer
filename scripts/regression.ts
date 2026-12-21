@@ -706,6 +706,8 @@ async function regress(zipPath: string, id: string, browser: Browser | null): Pr
         });
         await flow("seats", "class-seats", "admin/class-seats", async () => {
           await vp.goto(`${base}seats${lq}`);
+          // Each variant books on its own day: a class may have only a few seats, and a full class is a correct refusal.
+          await vp.locator('a[href*="date="]').nth(variants.indexOf(variant)).click();
           await submit(vp, 'form[action$="/seats/book"]', flowName);
           await seen(/seats\/mine\?key=/, "the seat booking");
           return "chose a class on the page and booked a seat; its private page shows the name";
