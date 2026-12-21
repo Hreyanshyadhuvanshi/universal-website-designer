@@ -440,6 +440,30 @@ describe("hotel and travel packs", () => {
     expect(result.output).toMatch(/downloads one form as a spreadsheet/);
   }, 300_000);
 
+  it("adds the reviews module on request, shows its link in the footer, and its own tests pass", async () => {
+    const { id, site } = await make("marketing-agency", "paper-studio", { reviews: true });
+    expect(site.server?.modules).toContain("reviews");
+    expect(html(id, "")).toContain('action="reviews" method="get"');
+    const plain = await make("marketing-agency", "paper-studio");
+    expect(plain.site.server?.modules).not.toContain("reviews");
+    expect(html(plain.id, "")).not.toContain('action="reviews"');
+    const result = await runModuleTests(projects.siteDir(id), site.server?.modules ?? []);
+    expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+    expect(result.output).toMatch(/keeps a new review as waiting/);
+    expect(result.output).toMatch(/cannot change the words of a review/);
+  }, 300_000);
+
+  it("passes the quality check and works alone after delivery with reviews", async () => {
+    const { id } = await make("marketing-agency", "paper-studio", { reviews: true, languages: ["en", "hi"] });
+    const report = await runQc(id);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    expect(result.verified).toBe(true);
+    expect(existsSync(join(result.folder, "website-source", "src", "kit", "server", "modules", "reviews", "index.tsx"))).toBe(true);
+    expect(existsSync(join(result.folder, "website-source", "src", "kit", "sections", "reviews.tsx"))).toBe(true);
+  }, 400_000);
+
   it("leaves other designs' wording alone", async () => {
     const { site } = await make("school", "academy-bright");
     expect(english(site.pages.find((p) => p.id === "services")?.navLabel)).toBe("Courses");

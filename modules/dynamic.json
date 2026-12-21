@@ -404,6 +404,24 @@
     "documentation": "The business defines forms with questions of its own in the website's configuration (text, long text, email, phone, number, date, one choice, several choices, yes or no; each required or not), for example the pet's name at a vet. Each form gets a page of its own with a form that posts to this website. Every answer is checked on the server against the form's definition (a wrong or missing answer shows the form again with what was typed; the questions are kept with each answer, so changing a question later never changes an old answer), is limited per visitor and per hour, and is protected against automatic fillers. Staff list the answers by form and status, open one, mark it new, read or closed, and download one form's answers as a spreadsheet (CSV) in which no text can run as a formula; only the owner deletes. The business is told of each new answer by email or WhatsApp when notifications are set up, and finished answers can be cleared out by KEEP_REQUESTS_MONTHS. The questions are changed by the agency in the project's input and the website generated again; the owner cannot edit the questions in the admin area. No file upload, no questions that appear only after another answer, no payment, no booking of a time and no email to the visitor."
   },
   {
+    "id": "reviews",
+    "name": "Reviews",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 10,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts",
+      "enquiry-management"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/reviews/reviews.test.ts"
+    ],
+    "documentation": "Visitors write a review (name, 1 to 5 stars, a few words, and a tick that the name and words may be shown) on the page /reviews. It is kept as waiting and the business is told like for any other request. Staff with the right to approve read it in the admin area and approve it or hide it; the words cannot be edited, only shown as written or hidden. The public page lists only approved reviews, newest first (the latest 50), with the average of all approved ones. Nothing is written or seeded by the agency, and no star rating is added to the search-engine data. Abuse limits: a form trap, limits per visitor and for everyone per hour, at most 500 reviews waiting, a check of every field on the server. A footer link and an optional section ('reviews') lead to the page. Only hidden reviews are removed by the automatic clean-up of old requests. Not included: replies by the business, photos, verified purchases, reminders asking customers to review, importing reviews from other sites."
+  },
+  {
     "id": "content-editing",
     "name": "Basic content editing",
     "version": "1.0.0",

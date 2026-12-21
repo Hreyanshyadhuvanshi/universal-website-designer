@@ -96,6 +96,8 @@ em.accent{font-family:var(--font-accent);font-style:italic;font-weight:500;lette
 .footer-compact .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
 .footer-compact .legal{margin:0;padding:0;border:0}
 @media(min-width:800px){.footer-columns .cols{grid-template-columns:1.4fr 1fr 1.2fr}}
+.to-server{display:inline;margin:0}
+.to-server button{display:inline;min-height:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:.18em;cursor:pointer}
 .wa-float{position:fixed;right:1rem;bottom:1rem;z-index:30;background:#0b6e4f;color:#fff;font-weight:700;text-decoration:none;border-radius:999px;padding:.85rem 1.35rem;box-shadow:0 10px 30px -8px rgb(0 0 0 / .45)}
 .quick-call,.quick-map{display:none}
 body:has(.wa-float) .site-footer,body:has(.quick) .site-footer{padding-bottom:6rem}

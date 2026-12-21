@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-12-21: reviews module
+
+- New server module `reviews` (project input `reviews: true`, dynamic websites): visitors write a review on `/reviews` (name, 1 to 5 stars, 5 to 1000 characters, a tick that name and words may be shown); it waits until staff with the right (owner, manager) approve or hide it; employees may read. The words cannot be edited. Only approved reviews are listed (latest 50, with the average of all approved ones). Nothing is written, seeded or invented by the agency, and no star rating goes into the search-engine data. Abuse limits: form trap, per-visitor and total limits per hour, 500 waiting at most, server-side checks. The business gets the usual "new request" message. Only hidden reviews are cleared by the old-request clean-up.
+- Way in: a "Reviews" button in the footer of every page, and an optional `reviews` section. Both are small forms that go to the server page (like booking), so the link check does not mistake them for missing files. 12 new interface words in English, Hindi, Spanish and French (Spanish and French by AI, not proof-read).
+- Checked: module tests (form, limits, escaping, approval, roles, no editing of words, deletion), a generated website with reviews passes the quality check, the clean-folder tests and the server smoke test of the export. Not yet seen in a browser; the 20 demo websites do not use reviews and were not re-exported.
+- Not built: replies by the business, photos, verified buyers, review reminders, importing reviews from other sites. Staff screens of this module are English only until their words are added to the Spanish and French tables.
+
 ## Unreleased — 2026-12-21: narrowing the service list
 
 - The `services` section (all five variants) now shows the same no-script narrowing choices as products, properties and works ("Category" chips and "Clear filters"), built from the business's own service headings. It appears only when there are at least 6 services under at least 2 headings (at most 30); otherwise nothing changes, so the 20 demo websites look the same. Section version 1.3.0. The finder styles moved into `finderCss` in `parts.tsx` (no change for the other lists).

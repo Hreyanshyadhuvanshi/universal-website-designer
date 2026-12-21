@@ -148,24 +148,6 @@
     "documentation": "Not implemented yet."
   },
   {
-    "id": "reviews",
-    "name": "Review collection",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 10,
-    "modes": [
-      "dynamic",
-      "custom"
-    ],
-    "dependencies": [
-      "enquiry-management"
-    ],
-    "requiredTables": [
-      "reviews"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
     "id": "analytics",
     "name": "Analytics",
     "version": "0.0.0",

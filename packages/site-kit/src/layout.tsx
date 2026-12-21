@@ -100,6 +100,16 @@ export function Footer({ ctx, year }: { ctx: RenderContext; year: number }) {
           <a href={ctx.pageUrl("privacy")}>{ctx.ui("legalPrivacy")}</a>
         </>
       ) : null}
+      {ctx.site.server?.modules.includes("reviews") ? (
+        <>
+          {" "}
+          {/* A form, like the other ways into a server page: the address is answered by the server, so it is not a file to check. */}
+          <form className="to-server" action={ctx.pathUrl("reviews")} method="get">
+            <input type="hidden" name="lang" value={ctx.locale} />
+            <button type="submit">{ctx.ui("reviewsTitle")}</button>
+          </form>
+        </>
+      ) : null}
     </p>
   );
   if (footer.variant === "compact") {

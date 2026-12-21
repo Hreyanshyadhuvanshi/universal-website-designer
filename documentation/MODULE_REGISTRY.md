@@ -24,6 +24,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | online-store | available | 6 | yes | customer-accounts, notifications, payments | store_setup, store_stock, store_seen, store_choice_stock, store_choice_seen, store_coupon_use, store_coupon_phone, store_carts, store_cart_lines, store_orders, store_order_lines, store_links, store_events |
 | invoicing | available | 6 | yes | customer-accounts | invoices, invoice_lines, invoice_settings |
 | custom-forms | available | 3 | yes | customer-accounts, enquiry-management | form_submissions |
+| reviews | available | 10 | yes | customer-accounts, enquiry-management | reviews |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
@@ -33,7 +34,6 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | course-management | planned | 10 |  | cms | courses |
 | admissions | planned | 10 |  | course-management, custom-forms | applications |
 | membership | planned | 10 |  | customer-management, online-store | memberships |
-| reviews | planned | 10 |  | enquiry-management | reviews |
 | analytics | planned | 10 |  | customer-accounts | events |
 | crm | planned | 10 |  | customer-management | leads |
 | search-filtering | planned | 6 |  | product-catalogue |  |
@@ -716,6 +716,33 @@ Migrations: 0001_custom_forms.sql.
 | FORM_LIMIT_PER_HOUR | 10 | Most form answers accepted from one network address in an hour. |
 | FORM_TOTAL_PER_HOUR | 200 | Most form answers accepted from everyone in an hour (protects the disk). |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
+
+### reviews 1.0.0
+
+Visitors write a review (name, 1 to 5 stars, a few words, and a tick that the name and words may be shown) on the page /reviews. It is kept as waiting and the business is told like for any other request. Staff with the right to approve read it in the admin area and approve it or hide it; the words cannot be edited, only shown as written or hidden. The public page lists only approved reviews, newest first (the latest 50), with the average of all approved ones. Nothing is written or seeded by the agency, and no star rating is added to the search-engine data. Abuse limits: a form trap, limits per visitor and for everyone per hour, at most 500 reviews waiting, a check of every field on the server. A footer link and an optional section ('reviews') lead to the page. Only hidden reviews are removed by the automatic clean-up of old requests. Not included: replies by the business, photos, verified purchases, reminders asking customers to review, importing reviews from other sites.
+
+Migrations: 0001_reviews.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| GET | /reviews | public | none | Approved reviews and the form to write one |
+| POST | /reviews | public | origin | Receive a review |
+| GET | /admin/reviews | reviews.read | none | Reviews waiting for a decision and the others |
+| GET | /admin/reviews/:id | reviews.read | none | One review |
+| POST | /admin/reviews/:id/status | reviews.update | session | Approve, hide or put back a review |
+| POST | /admin/reviews/:id/delete | reviews.delete | session | Delete a review |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| reviews.read | owner, manager, employee | Read the reviews visitors wrote |
+| reviews.update | owner, manager | Approve a review so that it is shown, or hide it |
+| reviews.delete | owner | Delete reviews permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| REVIEW_LIMIT_PER_HOUR | 3 | Most reviews accepted from one network address in an hour. |
+| REVIEW_TOTAL_PER_HOUR | 100 | Most reviews accepted from everyone in an hour (protects the disk). |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates. |
 
 ### content-editing 1.0.0
 
