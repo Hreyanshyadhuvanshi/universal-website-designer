@@ -1,6 +1,6 @@
 # Regression of the 20 demo websites
 
-Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from its delivered draft ZIP in a clean folder, installed, built and started on its own port with its own empty database. The generator was run again before the check.
+Run: 2026-12-21T07:03:01.836Z on commit c204901. Each website was unpacked from its delivered draft ZIP in a clean folder, installed, built and started on its own port with its own empty database. The generator was run again before the check.
 
 **Result: 20 PASS, 0 FAIL, 0 BLOCKED** (n/a rows are not counted: a check that does not apply to a website is not a failure).
 
@@ -50,6 +50,7 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 | 16. No critical browser console errors | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 17. No broken links | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 18. Mobile layout works | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| 19. Contact bar and photo viewer work | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | A. Appointment booking | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | PASS | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | B. Class booking | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | PASS | n/a | n/a | n/a | n/a | n/a | n/a |
 | C. Table reservation | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | PASS | n/a | n/a | n/a | n/a | n/a |
@@ -62,7 +63,7 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 
 ### CLIENT-0001 Navkiran Business Services — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): npm ci 5 s; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): npm ci 6 s; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: static website: no server modules, as declared
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
@@ -75,10 +76,11 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 12 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 12 different internal links on 12 pages all open
 - PASS · 18. Mobile layout works: 12 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 12 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 
 ### CLIENT-0003 Navkiran Business Services — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: consultation-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
@@ -97,6 +99,7 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 
 ### CLIENT-0004 Sample Sehat Clinic — PASS
 
@@ -119,10 +122,11 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 18 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 18 different internal links on 18 pages all open
 - PASS · 18. Mobile layout works: 18 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 18 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 4 photo viewer(s) opened, showed the picture and closed
 
 ### CLIENT-0005 Sample Kadam Fitness — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 8 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: appointment-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template atelier-salon: colours, header, footer and built CSS agree
@@ -141,10 +145,11 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 
 ### CLIENT-0006 Sample Swad Kitchen — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 8 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: food-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template table-restaurant: colours, header, footer and built CSS agree
@@ -163,10 +168,11 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 
 ### CLIENT-0007 Sample Gyan Classes — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: admission-enquiries (plus the common ones)
 - PASS · 3. Correct design is applied: template academy-bright: colours, header, footer and built CSS agree
@@ -185,10 +191,11 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 18 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 18 different internal links on 18 pages all open
 - PASS · 18. Mobile layout works: 18 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 18 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 4 photo viewer(s) opened, showed the picture and closed
 
 ### CLIENT-0008 Sample Pahadi Stay — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: travel-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template stay-resort: colours, header, footer and built CSS agree
@@ -207,10 +214,11 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 
 ### CLIENT-0009 Sample Aangan Estates — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: site-visits (plus the common ones)
 - PASS · 3. Correct design is applied: template estate-prime: colours, header, footer and built CSS agree
@@ -229,6 +237,7 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 18 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 22 different internal links on 22 pages all open
 - PASS · 18. Mobile layout works: 18 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 18 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 4 photo viewer(s) opened, showed the picture and closed
 - PASS · E. Property enquiries: site-visits. In the browser: [desktop] sent a site visit request from /property/sample-corner-plot/ and saw the thank-you page; admin/visits lists it; [phone 390 px] sent a site visit request from /property/sample-corner-plot/ and saw the thank-you page; admin/visits lists it; [hi pages on desktop] sent a site visit request from /hi/property/sample-corner-plot/ and saw the thank-you page; admin/visits lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart
 - PASS · F. Product catalogue: list page shows 3 entries; 8 detail pages open with content (the list filters are checked by the quality check)
 
@@ -253,11 +262,12 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 18 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 22 different internal links on 22 pages all open
 - PASS · 18. Mobile layout works: 18 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 18 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 - PASS · F. Product catalogue: list page shows 4 entries; 8 detail pages open with content (the list filters are checked by the quality check)
 
 ### CLIENT-0011 Sample Hisab Associates — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: consultation-requests, invoicing (plus the common ones)
 - PASS · 3. Correct design is applied: template counsel-classic: colours, header, footer and built CSS agree
@@ -276,6 +286,7 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 20 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 20 different internal links on 20 pages all open
 - PASS · 18. Mobile layout works: 20 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 20 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 4 photo viewer(s) opened, showed the picture and closed
 
 ### CLIENT-0012 Sample Bijli Services — PASS
 
@@ -298,10 +309,11 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 16 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 16 different internal links on 16 pages all open
 - PASS · 18. Mobile layout works: 16 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 16 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 4 photo viewer(s) opened, showed the picture and closed
 
 ### CLIENT-0013 Sample Tasveer Studio — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: event-enquiries (plus the common ones)
 - PASS · 3. Correct design is applied: template lens-portfolio: colours, header, footer and built CSS agree
@@ -320,10 +332,11 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 22 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 22 different internal links on 22 pages all open
 - PASS · 18. Mobile layout works: 22 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 22 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 
 ### CLIENT-0014 Sample Nikhar Salon — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: appointment-booking, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template atelier-salon: colours, header, footer and built CSS agree
@@ -342,11 +355,12 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 - PASS · A. Appointment booking: appointment-booking. In the browser: [desktop] chose a service and a free time on the page and booked; its private page shows the name; admin/appointment-bookings lists it; [phone 390 px] chose a service and a free time on the page and booked; its private page shows the name; admin/appointment-bookings lists it; [hi pages on desktop] chose a service and a free time on the page and booked; its private page shows the name; admin/appointment-bookings lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart
 
 ### CLIENT-0015 Sample Dum Fitness — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: appointment-requests, class-seats, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template atelier-salon: colours, header, footer and built CSS agree
@@ -365,6 +379,7 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 - PASS · B. Class booking: class-seats. In the browser: [desktop] chose a class on the page and booked a seat; its private page shows the name; admin/class-seats lists it; [phone 390 px] chose a class on the page and booked a seat; its private page shows the name; admin/class-seats lists it; [hi pages on desktop] chose a class on the page and booked a seat; its private page shows the name; admin/class-seats lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart
 
 ### CLIENT-0016 Sample Swad Tables — PASS
@@ -388,11 +403,12 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 - PASS · C. Table reservation: table-bookings. In the browser: [desktop] asked for a table for two, chose a free time and booked; its private page shows the name; admin/table-bookings lists it; [phone 390 px] asked for a table for two, chose a free time and booked; its private page shows the name; admin/table-bookings lists it; [hi pages on desktop] asked for a table for two, chose a free time and booked; its private page shows the name; admin/table-bookings lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart
 
 ### CLIENT-0017 Sample Pahadi Rooms — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 3 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 5 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: travel-requests, room-bookings, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template stay-resort: colours, header, footer and built CSS agree
@@ -411,11 +427,12 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 - PASS · D. Room booking: room-bookings. In the browser: [desktop] chose dates and a free room on the page and booked; its private page shows the name; admin/room-bookings lists it; [phone 390 px] chose dates and a free room on the page and booked; its private page shows the name; admin/room-bookings lists it; [hi pages on desktop] chose dates and a free room on the page and booked; its private page shows the name; admin/room-bookings lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart
 
 ### CLIENT-0018 Sample Rang Store — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries, online-store, payments, invoicing (plus the common ones)
 - PASS · 3. Correct design is applied: template boutique-saree: colours, header, footer and built CSS agree
@@ -434,12 +451,13 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 18 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 22 different internal links on 22 pages all open
 - PASS · 18. Mobile layout works: 18 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 18 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 - PASS · F. Product catalogue: list page shows 4 entries; 8 detail pages open with content (the list filters are checked by the quality check)
 - PASS · G. Cart and checkout: online-store. In the browser: [desktop] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it; [phone 390 px] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it; [hi pages on desktop] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart
 
 ### CLIENT-0019 Sample Maple Gifts — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries, online-store, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
@@ -458,6 +476,7 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 20 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 22 different internal links on 22 pages all open
 - PASS · 18. Mobile layout works: 20 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 20 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 - PASS · F. Product catalogue: list page shows 3 entries; 6 detail pages open with content (the list filters are checked by the quality check)
 - PASS · G. Cart and checkout: online-store. In the browser: [desktop] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it; [phone 390 px] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it; [es pages on desktop] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart
 
@@ -482,6 +501,7 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 20 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 22 different internal links on 22 pages all open
 - PASS · 18. Mobile layout works: 20 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 20 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 - PASS · F. Product catalogue: list page shows 3 entries; 6 detail pages open with content (the list filters are checked by the quality check)
 - PASS · G. Cart and checkout: online-store. In the browser: [desktop] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it; [phone 390 px] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it; [en pages on desktop] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart
 
@@ -506,4 +526,5 @@ Run: 2026-12-21T06:48:17.724Z on commit 98583fc. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 

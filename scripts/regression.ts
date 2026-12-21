@@ -49,6 +49,7 @@ const CHECKS: [string, string][] = [
   ["console", "16. No critical browser console errors"],
   ["links", "17. No broken links"],
   ["mobile", "18. Mobile layout works"],
+  ["bar", "19. Contact bar and photo viewer work"],
   ["booking", "A. Appointment booking"],
   ["seats", "B. Class booking"],
   ["tables", "C. Table reservation"],
@@ -190,10 +191,95 @@ interface BrowseResult {
   external: string[];
   forms: number;
   menuProblem: string;
+  /** Contact bar and photo viewer problems, and how many photo viewers were opened. */
+  extras: string[];
+  viewers: number;
 }
 
-async function browse(browser: Browser, base: string, paths: string[], device: "desktop" | "mobile", shot: string | null): Promise<BrowseResult> {
-  const result: BrowseResult = { consoleErrors: [], failed: [], brokenImages: [], overflow: [], formIssues: [], external: [], forms: 0, menuProblem: "" };
+/** What the website itself says it has: the contact bar must match it exactly. */
+interface Contact {
+  on: boolean;
+  call: boolean;
+  whatsapp: boolean;
+  map: string;
+}
+
+/** The Call, WhatsApp and Map buttons: only the ones the website has contacts for, usable on a phone, quiet on a desktop. */
+async function checkBar(page: Page, device: "desktop" | "mobile", contact: Contact, label: string, problems: string[]): Promise<void> {
+  const seen = await page.evaluate(() => {
+    const out: Record<string, { shown: boolean; height: number; bottom: number; href: string } | null> = {};
+    for (const key of ["quick", "quick-call", "wa-float", "quick-map"]) {
+      const e = document.querySelector(`.${key}`);
+      if (!e) {
+        out[key] = null;
+        continue;
+      }
+      const r = e.getBoundingClientRect();
+      out[key] = { shown: getComputedStyle(e).display !== "none" && r.height > 0, height: r.height, bottom: r.bottom, href: e.getAttribute("href") ?? "" };
+    }
+    return { out, vh: window.innerHeight };
+  });
+  const o = seen.out;
+  const any = contact.on && (contact.call || contact.whatsapp || !!contact.map);
+  if (!any) {
+    if (o.quick) problems.push(`${label}: a contact bar is shown although the website has no contact for it`);
+    return;
+  }
+  if (!o.quick) return void problems.push(`${label}: the contact bar is missing`);
+  const wanted: [string, boolean][] = [["quick-call", contact.call], ["wa-float", contact.whatsapp], ["quick-map", !!contact.map]];
+  for (const [key, expected] of wanted) {
+    if (!!o[key] !== expected) problems.push(`${label}: .${key} is ${o[key] ? "shown" : "missing"} but the website ${expected ? "has" : "has no"} contact for it`);
+  }
+  if (o["quick-call"] && !o["quick-call"].href.startsWith("tel:")) problems.push(`${label}: the Call button does not start a call`);
+  if (o["quick-map"] && o["quick-map"].href !== contact.map) problems.push(`${label}: the Map button does not open the website's map link`);
+  for (const key of ["quick-call", "wa-float", "quick-map"]) {
+    const e = o[key];
+    if (!e) continue;
+    if (device === "mobile") {
+      if (!e.shown) problems.push(`${label}: .${key} is hidden on a phone`);
+      else if (e.height < 44) problems.push(`${label}: .${key} is only ${Math.round(e.height)} px tall, too small to tap`);
+      else if (Math.abs(e.bottom - seen.vh) > 20) problems.push(`${label}: .${key} is not at the bottom of the phone screen`);
+    } else if (key !== "wa-float" && e.shown) problems.push(`${label}: .${key} shows on a desktop where only the WhatsApp button belongs`);
+  }
+}
+
+/** A gallery photo opens large, shows its picture and a Close button, and closes again. */
+async function checkViewer(page: Page, label: string, result: BrowseResult): Promise<void> {
+  const zoom = page.locator(".gallery .zoom").first();
+  if (!(await zoom.count())) return;
+  result.viewers++;
+  try {
+    await zoom.click({ timeout: 8_000 });
+    const state = await page.evaluate(async () => {
+      const box = document.querySelector(".lightbox:target") as HTMLElement | null;
+      if (!box) return { open: false, picture: false, close: false };
+      const img = box.querySelector("img");
+      if (img) {
+        img.loading = "eager";
+        await img.decode().catch(() => {});
+      }
+      const r = box.getBoundingClientRect();
+      const c = box.querySelector(".shut")?.getBoundingClientRect();
+      return {
+        open: getComputedStyle(box).display !== "none" && r.width >= window.innerWidth - 1 && r.height >= window.innerHeight - 1,
+        picture: !!img && img.naturalWidth > 0 && img.getBoundingClientRect().width > 0,
+        close: !!c && c.height >= 40 && c.top >= 0 && c.right <= window.innerWidth + 1,
+      };
+    });
+    if (!state.open) result.extras.push(`${label}: the photo viewer did not open`);
+    else {
+      if (!state.picture) result.extras.push(`${label}: the photo viewer shows no picture`);
+      if (!state.close) result.extras.push(`${label}: the Close button of the photo viewer is not reachable`);
+      await page.locator(".lightbox:target .shut").click({ timeout: 8_000 });
+      if (await page.locator(".lightbox:target").count()) result.extras.push(`${label}: the photo viewer did not close`);
+    }
+  } catch (error) {
+    result.extras.push(`${label}: the photo viewer failed: ${(error as Error).message.split("\n")[0]?.slice(0, 120)}`);
+  }
+}
+
+async function browse(browser: Browser, base: string, paths: string[], device: "desktop" | "mobile", shot: string | null, contact: Contact): Promise<BrowseResult> {
+  const result: BrowseResult = { consoleErrors: [], failed: [], brokenImages: [], overflow: [], formIssues: [], external: [], forms: 0, menuProblem: "", extras: [], viewers: 0 };
   const context = await browser.newContext({ viewport: device === "mobile" ? { width: 390, height: 844 } : { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const page = await context.newPage();
   let label = "";
@@ -239,6 +325,8 @@ async function browse(browser: Browser, base: string, paths: string[], device: "
         if (f.width < 1) result.formIssues.push(`${label}: form ${f.action} is not visible`);
         if (device === "mobile" && f.right > 391) result.formIssues.push(`${label}: form ${f.action} is wider than the phone`);
       }
+      await checkBar(page, device, contact, label, result.extras);
+      await checkViewer(page, label, result);
       if (device === "mobile" && index === 0) {
         const toggle = page.locator(".nav-mobile summary");
         if (!(await toggle.count()) || !(await toggle.isVisible())) result.menuProblem = "the phone menu button is not visible";
@@ -515,8 +603,14 @@ async function regress(zipPath: string, id: string, browser: Browser | null): Pr
     if (browser) {
       mkdirSync(SHOTS, { recursive: true });
       try {
-        desk = await browse(browser, base, browsePaths, "desktop", id);
-        phone = await browse(browser, base, browsePaths, "mobile", id);
+        const contact: Contact = {
+          on: site.features?.whatsappButton !== false,
+          call: !!site.business.phone,
+          whatsapp: /\d/.test(site.business.whatsapp ?? ""),
+          map: site.business.mapUrl ?? "",
+        };
+        desk = await browse(browser, base, browsePaths, "desktop", id, contact);
+        phone = await browse(browser, base, browsePaths, "mobile", id, contact);
       } catch (error) {
         notes.push(`The browser part stopped: ${(error as Error).message.slice(0, 300)}`);
         desk = null;
@@ -819,6 +913,14 @@ async function regress(zipPath: string, id: string, browser: Browser | null): Pr
     else {
       const problems = [...phone.overflow, ...(phone.menuProblem ? [phone.menuProblem] : [])];
       set("mobile", problems.length ? "FAIL" : "PASS", problems.length ? problems.slice(0, 5).join("; ") : `${browsePaths.length} pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)`);
+    }
+
+    // 19. Contact bar and photo viewer.
+    if (!desk || !phone) set("bar", "BLOCKED", "the browser part did not run");
+    else {
+      const problems = [...new Set([...desk.extras, ...phone.extras])];
+      const opened = desk.viewers + phone.viewers;
+      set("bar", problems.length ? "FAIL" : "PASS", problems.length ? `${problems.length}: ${problems.slice(0, 4).join("; ")}` : `contact buttons match the website's own phone, WhatsApp and map on ${browsePaths.length} pages (phone: tappable and at the bottom; desktop: WhatsApp only); ${opened ? `${opened} photo viewer(s) opened, showed the picture and closed` : "no gallery on this website, so no photo viewer to open"}`);
     }
 
     // Product catalogue and property pages, seen in the browser.
