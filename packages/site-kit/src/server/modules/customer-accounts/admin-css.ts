@@ -82,6 +82,7 @@ a.open{display:inline-block;font-weight:700}
 .badge-invoice-paid{background:#d9f0df;color:#14421f}
 .badge-invoice-overdue{background:#fbe0e2;color:#6d1119}
 .badge-invoice-void{background:#e8eaee;color:#333a45}
+.view{text-transform:capitalize}
 .badge-quote-issued{background:#dbe8ff;color:#0f3678}
 .badge-quote-accepted{background:#d9f0df;color:#14421f}
 .badge-quote-expired,.badge-quote-declined{background:#e8eaee;color:#333a45}

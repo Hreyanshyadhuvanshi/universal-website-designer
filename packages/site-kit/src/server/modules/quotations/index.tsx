@@ -316,7 +316,7 @@ async function list(request: AppRequest, app: AppContext): Promise<AppResponse> 
             All
           </a>
           {VIEWS.map((v) => (
-            <a key={v} href={`/admin/quotations?view=${v}`} aria-current={view === v ? "page" : undefined}>
+            <a key={v} className="view" href={`/admin/quotations?view=${v}`} aria-current={view === v ? "page" : undefined}>
               {v}
             </a>
           ))}
