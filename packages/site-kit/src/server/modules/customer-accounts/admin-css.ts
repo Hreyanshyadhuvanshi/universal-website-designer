@@ -82,6 +82,9 @@ a.open{display:inline-block;font-weight:700}
 .badge-invoice-paid{background:#d9f0df;color:#14421f}
 .badge-invoice-overdue{background:#fbe0e2;color:#6d1119}
 .badge-invoice-void{background:#e8eaee;color:#333a45}
+.badge-quote-issued{background:#dbe8ff;color:#0f3678}
+.badge-quote-accepted{background:#d9f0df;color:#14421f}
+.badge-quote-expired,.badge-quote-declined{background:#e8eaee;color:#333a45}
 .invoice{background:#fff;color:#111;border:1px solid #d8dbe2;border-radius:8px;padding:clamp(1rem,4vw,2.5rem);max-width:52rem}
 .invoice .words{background:none;border-radius:0;padding:0;margin:0;white-space:normal}
 .invoice header{display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:space-between;margin-bottom:1.5rem}

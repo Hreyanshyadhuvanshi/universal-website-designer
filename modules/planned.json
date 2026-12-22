@@ -56,24 +56,6 @@
     "documentation": "Not implemented yet."
   },
   {
-    "id": "quotation-management",
-    "name": "Quotation management",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 6,
-    "modes": [
-      "catalogue"
-    ],
-    "dependencies": [
-      "enquiry-management",
-      "product-catalogue"
-    ],
-    "requiredTables": [
-      "quotations"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
     "id": "food-ordering",
     "name": "Food ordering",
     "version": "0.0.0",

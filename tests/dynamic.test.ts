@@ -486,6 +486,27 @@ describe("hotel and travel packs", () => {
     expect(existsSync(join(result.folder, "website-source", "src", "kit", "server", "modules", "membership", "index.tsx"))).toBe(true);
   }, 400_000);
 
+  it("adds the quotations module on request with the invoicing module it needs, and its own tests pass", async () => {
+    const { id, site } = await make("marketing-agency", "paper-studio", { quotations: true });
+    expect(site.server?.modules).toEqual(expect.arrayContaining(["quotations", "invoicing"]));
+    const plain = await make("marketing-agency", "paper-studio");
+    expect(plain.site.server?.modules).not.toContain("quotations");
+    const result = await runModuleTests(projects.siteDir(id), site.server?.modules ?? []);
+    expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+    expect(result.output).toMatch(/becomes one draft invoice with the same lines/);
+    expect(result.output).toMatch(/speaks the language of the quotation/);
+  }, 300_000);
+
+  it("passes the quality check and works alone after delivery with quotations", async () => {
+    const { id } = await make("marketing-agency", "paper-studio", { quotations: true, languages: ["en", "hi"] });
+    const report = await runQc(id);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    expect(result.verified).toBe(true);
+    expect(existsSync(join(result.folder, "website-source", "src", "kit", "server", "modules", "quotations", "index.tsx"))).toBe(true);
+  }, 400_000);
+
   it("leaves other designs' wording alone", async () => {
     const { site } = await make("school", "academy-bright");
     expect(english(site.pages.find((p) => p.id === "services")?.navLabel)).toBe("Courses");

@@ -20,7 +20,8 @@ export interface Seller {
   footerNote: string;
 }
 
-export function Document({ invoice, lines, seller, business }: { invoice: Invoice; lines: Line[]; seller: Seller; business: Business }) {
+/** With `quotation` the same page reads as a quotation: its own title and number, "valid until" instead of the due date, and no way to pay. */
+export function Document({ invoice, lines, seller, business, quotation = false }: { invoice: Invoice; lines: Line[]; seller: Seller; business: Business; quotation?: boolean }) {
   const t = (key: Parameters<typeof ui>[1]) => ui(invoice.locale, key);
   const money = (amount: number) => formatMoney(amount, invoice.currency, invoice.locale, business.country);
   // Tax for each rate that was used, so that a customer can follow how the tax was worked out.
@@ -38,16 +39,16 @@ export function Document({ invoice, lines, seller, business }: { invoice: Invoic
           {seller.taxNumber ? <p>{`${seller.taxLabel}: ${seller.taxNumber}`}</p> : null}
         </div>
         <div className="meta">
-          <p className="title">{t("invWord")}</p>
-          {invoice.seq ? <p>{`${t("invNumber")} ${numberOf(invoice)}`}</p> : <p>DRAFT</p>}
+          <p className="title">{t(quotation ? "quoWord" : "invWord")}</p>
+          {invoice.seq ? <p>{`${t(quotation ? "quoNumber" : "invNumber")} ${numberOf(invoice)}`}</p> : <p>DRAFT</p>}
           <p>{`${t("invDate")}: ${formatDay(invoice.issue_date, invoice.locale)}`}</p>
-          <p>{`${t("invDue")}: ${formatDay(invoice.due_date, invoice.locale)}`}</p>
+          <p>{`${t(quotation ? "quoValid" : "invDue")}: ${formatDay(invoice.due_date, invoice.locale)}`}</p>
           {invoice.status === "void" ? <p className="stamp">{t("invVoid")}</p> : null}
           {invoice.status === "paid" ? <p className="stamp">{t("invPaidOn").replace("{date}", formatDay(invoice.paid_on, invoice.locale))}</p> : null}
         </div>
       </header>
       <section>
-        <h3>{t("invBillTo")}</h3>
+        <h3>{t(quotation ? "quoPreparedFor" : "invBillTo")}</h3>
         <p>{invoice.customer_name}</p>
         {invoice.customer_address ? <p className="keep">{invoice.customer_address}</p> : null}
         {invoice.customer_tax_number ? <p>{`${seller.taxLabel}: ${invoice.customer_tax_number}`}</p> : null}
@@ -90,7 +91,7 @@ export function Document({ invoice, lines, seller, business }: { invoice: Invoic
       </dl>
       {inclusive ? <p>{t("invInclusive")}</p> : null}
       {invoice.note ? <p className="keep">{invoice.note}</p> : null}
-      {seller.paymentNote ? (
+      {seller.paymentNote && !quotation ? (
         <section>
           <h3>{t("invHowToPay")}</h3>
           <p className="keep">{seller.paymentNote}</p>

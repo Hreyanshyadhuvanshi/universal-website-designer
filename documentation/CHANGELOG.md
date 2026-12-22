@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — 2026-12-22: quotations module
+
+- New server module `quotations` (project input `quotations: true`, dynamic websites; it brings the `invoicing` module): staff (owner and manager) write a quotation for a customer with lines, a quotation date, a last day it is valid (suggested `QUOTATION_VALID_DAYS`, default 30) and a language, with the invoices' whole-number money rules and the seller details from the invoice settings. Issuing gives it the next number (`QUOTATION_PREFIX`, default `QUO-`, four digits, never given twice) and locks it with a copy of the seller details; it is then only accepted or declined; an issued one past its last day reads as expired. Printing uses the invoice page with its own title, number and "Valid until" and no way to pay (new words `quoWord`, `quoNumber`, `quoValid`, `quoPreparedFor` in English, Hindi, Spanish, French).
+- From an accepted quotation a draft invoice with the same customer, lines and price rule can be made once (pressing again leads to the same invoice); staff check and issue it themselves.
+- `invoicing` now exports `keep`, `sellerOf`, `settingsOf` and `Settings`, and its `Document` takes `quotation`. Nothing else in invoicing changed.
+- Tests: new module tests (arithmetic is the invoices'; draft, refusal, numbering, lock, empty draft, delete, accept/decline/expired, one invoice from one quotation, print page, access, escaping, search); a generated website with quotations passes the quality check and the clean-folder tests after delivery. Seen in a browser (local preview, Spanish): write, issue, print page, accept, make the invoice (same total), the form at 390 px phone size.
+- Spanish and French staff words added (AI wording, not proof-read).
+- Not built: sending the quotation by email, a customer link to accept it online, versions or copies of a quotation, quotations from catalogue products, expiry reminders.
+
 ## Unreleased — 2026-12-22: membership module
 
 - New server module `membership` (project input `membership: true`, dynamic websites): staff keep a list of members (name, phone, optional email, a plan in the business's own words with the website's plans offered as suggestions, start and end date, status active / paused / ended, private note). Staff only: members have no sign-in, nothing is shown on the website, no payment is taken, no plan is tied to a price and nothing is sent by itself.

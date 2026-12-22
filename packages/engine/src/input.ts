@@ -165,6 +165,8 @@ export const inputSchema = z
     reviews: z.boolean().default(false),
     /** Only for dynamic websites: staff keep a list of members with start and end dates and see who is about to expire (the membership module) */
     membership: z.boolean().default(false),
+    /** Only for dynamic websites: staff write, issue and print quotations and make a draft invoice from an accepted one (the quotations module, which brings the invoicing module) */
+    quotations: z.boolean().default(false),
     works: z.array(z.object({ name: textSchema, category: text, when: text, location: text, summary: text, description: text, video: webUrlSchema.default(""), image, photos: z.array(fileNameSchema.refine(Boolean, "picture file name is required")).max(MAX_PHOTOS).default([]) })).default([]),
     gallery: z.array(z.object({ image: fileNameSchema.refine(Boolean, "gallery image is required"), caption: text, alt: text })).default([]),
     /** Template page ids to include; empty means all pages of the template. */

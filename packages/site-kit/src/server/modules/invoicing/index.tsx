@@ -49,7 +49,7 @@ export interface Invoice {
   paid_how: string;
   void_reason: string;
 }
-interface Settings {
+export interface Settings {
   legal_name: string;
   tax_label: string;
   tax_number: string;
@@ -67,7 +67,7 @@ interface LineRow extends Line {
 
 export const numberOf = (invoice: Pick<Invoice, "seq" | "prefix">) => (invoice.seq ? `${invoice.prefix}${String(invoice.seq).padStart(4, "0")}` : "");
 
-const settingsOf = (app: AppContext) => app.db.get<Settings>("SELECT * FROM invoice_settings WHERE id = 1") as Promise<Settings>;
+export const settingsOf = (app: AppContext) => app.db.get<Settings>("SELECT * FROM invoice_settings WHERE id = 1") as Promise<Settings>;
 const linesOf = (app: AppContext, id: number) => app.db.all<LineRow>("SELECT position, description, qty, unit, rate FROM invoice_lines WHERE invoice_id = ? ORDER BY position", id);
 const money = (app: AppContext, amount: number) => {
   const { currency, country } = app.website.current().business;
@@ -82,7 +82,7 @@ async function find(app: AppContext, id: number): Promise<Invoice> {
 }
 
 /** What the invoice says about the seller, taken when it is issued and kept. */
-function sellerOf(app: AppContext, settings: Settings, locale: string): Seller {
+export function sellerOf(app: AppContext, settings: Settings, locale: string): Seller {
   const site = app.website.current();
   const { business } = site;
   const text = (value: string | Record<string, string>) => (typeof value === "string" ? value : (value[locale] ?? value[site.locales.default] ?? ""));
@@ -264,7 +264,7 @@ function parseForm(app: AppContext, form: URLSearchParams): Parsed {
   return { ok: true, data: { locale, inclusive, customer_name, customer_address, customer_email, customer_tax_number, issue_date, due_date, note }, lines };
 }
 
-async function keep(app: AppContext, id: number, lines: Line[], inclusive: boolean): Promise<void> {
+export async function keep(app: AppContext, id: number, lines: Line[], inclusive: boolean): Promise<void> {
   // Only a draft is ever written: if this stops half way the person saves it again.
   for (const [position, l] of lines.entries()) {
     await app.db.run("INSERT OR REPLACE INTO invoice_lines (invoice_id, position, description, qty, unit, rate) VALUES (?, ?, ?, ?, ?, ?)", id, position, l.description, l.qty, l.unit, l.rate);

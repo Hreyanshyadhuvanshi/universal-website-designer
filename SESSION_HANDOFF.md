@@ -33,6 +33,7 @@ Done: new-request emails (`request-notice.ts`), staff accounts and activity log 
 Module `custom-forms` (`server/modules/custom-forms/`: `index.tsx`, `answers.ts`, migration `0001_custom_forms.sql`), section `customform`, schema `customFormSchema` (site `customForms`, input `customForms`), generator adds a page per form (before the contact page) and the module. The old planned entry in `modules/planned.json` was removed. Demo: `Sample Bijli Services` (electrician).
 
 ## Next exact task
+-8. Quotations module is in (input `quotations: true`, brings invoicing; owner and manager only). Not built: sending by email, a customer link to accept online. Demos not changed.
 -7. Membership module is in (input `membership: true`; staff only; renew, ends soon, expired, search). Not built: member sign-in, payments, automatic reminders. Demos not changed.
 -6. Batch seats are in (`seats` on a batch; admission-enquiries 1.1.0 refuses to admit beyond them). Seen in a browser; demos not re-exported. Seats left are not shown to visitors (static pages).
 -5. Reviews module is in (input `reviews: true`). Reviews were looked at on desktop and its staff words are in the Spanish and French tables; phone size was checked; ask the owner whether a demo should switch it on. GitHub: public repo Hreyanshyadhuvanshi/universal-website-designer holds branch `public-main` (same commits with the GitHub noreply email); local `main` was not rewritten, so later pushes need the same email rewrite or the owner turning off GitHub's email-privacy block.

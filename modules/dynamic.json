@@ -385,6 +385,24 @@
     "documentation": "Staff write an invoice for a customer (name, address, lines with quantity, price without tax and a tax percentage for each line), choose the language it is printed in, issue it and print it or keep it as PDF with the browser's print command. Issuing gives the next running number with the prefix the business chose, in one statement so that no number is given twice, and locks the invoice with the seller's name, address, tax number and payment words as they were at that moment; an issued invoice can only be marked as paid (with the date and how) or cancelled with a reason, never edited or deleted, and a cancelled number is not used again. Money, quantities and tax rates are kept as whole numbers; tax is worked out for each line, rounded to the smallest unit and shown for each rate. Owners and managers see and write invoices, only the owner changes the settings (tax name and number, number prefix, usual tax percentage, days to pay, payment words, last line); the website knows no country's tax rules and checks no tax number. No online payment, emailing or WhatsApp sending of invoices, credit notes, prices that include tax, currencies without decimals, e-invoicing portals or invoices made from shop orders."
   },
   {
+    "id": "quotations",
+    "name": "Quotations",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 10,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts",
+      "invoicing"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/quotations/quotations.test.ts"
+    ],
+    "documentation": "Staff (owner and manager) write a quotation for a customer: name, address, email, tax number, a date, a last day it is valid, a language and lines (description, quantity, price of one with a minus sign for a discount, tax percent), with the same whole-number money rules as the invoices and the seller's details from the invoice settings. Issuing gives it the next number (a prefix and four digits, never given twice) and locks it; it is then only accepted or declined, and one that is past its last day reads as expired. It is printed or saved as PDF with the browser. A draft invoice with the same customer and lines can be made from an accepted quotation; staff check and issue it. Nothing is sent by the website, nothing is reserved and no price is promised by the engine: the figures are the ones staff type."
+  },
+  {
     "id": "custom-forms",
     "name": "Custom forms",
     "version": "1.0.0",

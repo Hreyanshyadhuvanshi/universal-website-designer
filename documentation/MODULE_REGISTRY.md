@@ -23,6 +23,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | room-bookings | available | 5 | yes | customer-accounts, notifications, payments | room_setup, room_bookings, room_events, room_links |
 | online-store | available | 6 | yes | customer-accounts, notifications, payments | store_setup, store_stock, store_seen, store_choice_stock, store_choice_seen, store_coupon_use, store_coupon_phone, store_carts, store_cart_lines, store_orders, store_order_lines, store_links, store_events |
 | invoicing | available | 6 | yes | customer-accounts | invoices, invoice_lines, invoice_settings |
+| quotations | available | 10 | yes | customer-accounts, invoicing | quotations, quotation_lines |
 | custom-forms | available | 3 | yes | customer-accounts, enquiry-management | form_submissions |
 | reviews | available | 10 | yes | customer-accounts, enquiry-management | reviews |
 | membership | available | 10 | yes | customer-accounts | members |
@@ -30,7 +31,6 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
 | staff-management | planned | 5 |  | customer-accounts | staff, availability |
-| quotation-management | planned | 6 |  | enquiry-management, product-catalogue | quotations |
 | food-ordering | planned | 10 |  | restaurant-menu, online-store | food_orders |
 | course-management | planned | 10 |  | cms | courses |
 | admissions | planned | 10 |  | course-management, custom-forms | applications |
@@ -687,6 +687,38 @@ Migrations: 0001_invoicing.sql.
 
 | Environment variable | Default | Meaning |
 |---|---|---|
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
+
+### quotations 1.0.0
+
+Staff (owner and manager) write a quotation for a customer: name, address, email, tax number, a date, a last day it is valid, a language and lines (description, quantity, price of one with a minus sign for a discount, tax percent), with the same whole-number money rules as the invoices and the seller's details from the invoice settings. Issuing gives it the next number (a prefix and four digits, never given twice) and locks it; it is then only accepted or declined, and one that is past its last day reads as expired. It is printed or saved as PDF with the browser. A draft invoice with the same customer and lines can be made from an accepted quotation; staff check and issue it. Nothing is sent by the website, nothing is reserved and no price is promised by the engine: the figures are the ones staff type.
+
+Migrations: 0001_quotations.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| GET | /admin/quotations | quotations.read | none | List of quotations |
+| GET | /admin/quotations/new | quotations.write | none | Form for a new quotation |
+| POST | /admin/quotations/create | quotations.write | session | Save a new draft quotation |
+| GET | /admin/quotations/:id | quotations.read | none | One quotation |
+| GET | /admin/quotations/:id/edit | quotations.write | none | Form for a draft quotation |
+| POST | /admin/quotations/:id/save | quotations.write | session | Save a draft quotation |
+| GET | /admin/quotations/:id/print | quotations.read | none | Printable quotation |
+| POST | /admin/quotations/:id/issue | quotations.write | session | Give the quotation its number and lock it |
+| POST | /admin/quotations/:id/accept | quotations.write | session | Record that the customer accepted |
+| POST | /admin/quotations/:id/decline | quotations.write | session | Record that the customer declined |
+| POST | /admin/quotations/:id/invoice | quotations.write | session | Write a draft invoice from an accepted quotation |
+| POST | /admin/quotations/:id/delete | quotations.write | session | Delete a draft |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| quotations.read | owner, manager | See quotations and print them |
+| quotations.write | owner, manager | Write, issue, accept, decline and delete draft quotations, and make a draft invoice from an accepted one |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| QUOTATION_PREFIX | QUO- | Text before the number of every quotation, for example QUO-. |
+| QUOTATION_VALID_DAYS | 30 | How many days a new quotation is valid, as suggested on the form. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
 ### custom-forms 1.0.0

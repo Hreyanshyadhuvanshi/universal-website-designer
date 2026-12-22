@@ -42,6 +42,7 @@ const STORE_MODULE = "online-store";
 const INVOICING_MODULE = "invoicing";
 const REVIEWS_MODULE = "reviews";
 const MEMBERSHIP_MODULE = "membership";
+const QUOTATIONS_MODULE = "quotations";
 const FORMS_MODULE = "custom-forms";
 const PRIVACY_PAGE = "privacy";
 
@@ -174,7 +175,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   if (input.mode === "dynamic") {
     if (input.formEndpoint) throw new Error("A dynamic website receives enquiries itself. Remove the external form address, or use static mode.");
     if (!resolveModules(requested).some((m) => m.server)) {
-      requested.push(...DYNAMIC_DEFAULTS, ...(packInUse?.dynamicModules ?? []), ...(sellsSeats ? [SEATS_MODULE] : []), ...(sellsTables ? [TABLES_MODULE] : []), ...(sellsRooms ? [ROOMS_MODULE] : []), ...(sellsStore ? [STORE_MODULE] : []), ...(input.invoicing ? [INVOICING_MODULE] : []), ...(input.reviews ? [REVIEWS_MODULE] : []), ...(input.membership ? [MEMBERSHIP_MODULE] : []), ...(input.customForms.length ? [FORMS_MODULE] : []));
+      requested.push(...DYNAMIC_DEFAULTS, ...(packInUse?.dynamicModules ?? []), ...(sellsSeats ? [SEATS_MODULE] : []), ...(sellsTables ? [TABLES_MODULE] : []), ...(sellsRooms ? [ROOMS_MODULE] : []), ...(sellsStore ? [STORE_MODULE] : []), ...(input.invoicing ? [INVOICING_MODULE] : []), ...(input.reviews ? [REVIEWS_MODULE] : []), ...(input.membership ? [MEMBERSHIP_MODULE] : []), ...(input.quotations ? [QUOTATIONS_MODULE] : []), ...(input.customForms.length ? [FORMS_MODULE] : []));
       notes.push("Dynamic website: owner sign-in, stored enquiries, messages to the business and basic content editing were added.");
       if (packInUse?.dynamicModules.length) notes.push(`${packInUse.name}: added ${packInUse.dynamicModules.join(", ")}.`);
     }
@@ -208,6 +209,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   if (input.rooms && !takesRooms) notes.push("Rooms were entered but ignored: booking rooms needs a dynamic stay website with a booking request, at least one kind of room, and the room-bookings module if modules are chosen by hand.");
   const takesStore = serverIds.includes(STORE_MODULE);
   if (input.store && !takesStore) notes.push("Products for sale were entered but ignored: selling online needs a dynamic retail website with a product list, at least one product with a price, and the online-store module if modules are chosen by hand.");
+  if (input.quotations && !serverIds.includes(QUOTATIONS_MODULE)) notes.push("Quotations were asked for but ignored: they need a dynamic website, and the quotations module if modules are chosen by hand.");
   if (input.membership && !serverIds.includes(MEMBERSHIP_MODULE)) notes.push("A member list was asked for but ignored: it needs a dynamic website, and the membership module if modules are chosen by hand.");
   if (input.reviews && !serverIds.includes(REVIEWS_MODULE)) notes.push("Reviews were asked for but ignored: they need a dynamic website, and the reviews module if modules are chosen by hand.");
   if (input.invoicing && !serverIds.includes(INVOICING_MODULE)) notes.push("Invoicing was asked for but ignored: it needs a dynamic website, and the invoicing module if modules are chosen by hand.");
