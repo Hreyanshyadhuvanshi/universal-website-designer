@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — 2026-12-22: demos use the newer modules
+
+- Three demos now switch on modules built after they were made: CLIENT-0005 (gym) has `membership`, CLIENT-0007 (coaching institute) has 30 seats on its sample morning batch, CLIENT-0011 (accountants) has `quotations` next to its invoicing. All 20 delivered draft ZIPs were exported again and verified; the regression of the 20 websites ran again: 20 PASS, 0 FAIL, 0 BLOCKED.
+- Shipped admissions test: the seats test clears the one-hour limit of a visitor between admissions, because a batch with many seats needs many enquiries (it failed on the 30-seat demo before).
+
 ## Unreleased — 2026-12-22: quotations module
 
 - New server module `quotations` (project input `quotations: true`, dynamic websites; it brings the `invoicing` module): staff (owner and manager) write a quotation for a customer with lines, a quotation date, a last day it is valid (suggested `QUOTATION_VALID_DAYS`, default 30) and a language, with the invoices' whole-number money rules and the seller details from the invoice settings. Issuing gives it the next number (`QUOTATION_PREFIX`, default `QUO-`, four digits, never given twice) and locks it with a copy of the seller details; it is then only accepted or declined; an issued one past its last day reads as expired. Printing uses the invoice page with its own title, number and "Valid until" and no way to pay (new words `quoWord`, `quoNumber`, `quoValid`, `quoPreparedFor` in English, Hindi, Spanish, French).

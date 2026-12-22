@@ -139,6 +139,8 @@ describe("admin", () => {
   test("does not admit more students than the seats of a batch", { skip: !limited }, async () => {
     const staff = await site.signedIn("manager");
     const admit = async () => {
+      // Many seats mean many enquiries: the hourly limit of one visitor is not what is tested here.
+      await site.db.run("DELETE FROM rate_limits");
       await send({ ...valid, batch: limited?.value ?? "" });
       const { id } = await row();
       return { id, reply: await act(staff, id, "status", { status: "admitted" }) };

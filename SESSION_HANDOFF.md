@@ -33,6 +33,7 @@ Done: new-request emails (`request-notice.ts`), staff accounts and activity log 
 Module `custom-forms` (`server/modules/custom-forms/`: `index.tsx`, `answers.ts`, migration `0001_custom_forms.sql`), section `customform`, schema `customFormSchema` (site `customForms`, input `customForms`), generator adds a page per form (before the contact page) and the module. The old planned entry in `modules/planned.json` was removed. Demo: `Sample Bijli Services` (electrician).
 
 ## Next exact task
+-9. Demos CLIENT-0005, 0007, 0011 now use membership, seats and quotations; all 20 re-exported, regression 20/20 PASS. Next: owner picks (CRM, or merge the quotation and invoice line forms).
 -8. Quotations module is in (input `quotations: true`, brings invoicing; owner and manager only). Not built: sending by email, a customer link to accept online. Demos not changed.
 -7. Membership module is in (input `membership: true`; staff only; renew, ends soon, expired, search). Not built: member sign-in, payments, automatic reminders. Demos not changed.
 -6. Batch seats are in (`seats` on a batch; admission-enquiries 1.1.0 refuses to admit beyond them). Seen in a browser; demos not re-exported. Seats left are not shown to visitors (static pages).

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-21T07:03:01.836Z",
-  "engineCommit": "c204901",
+  "generatedAt": "2026-12-22T10:22:31.870Z",
+  "engineCommit": "9bbfaa2",
   "regenerated": true,
   "summary": {
     "PASS": 20,
@@ -16,13 +16,13 @@
       "template": "business-modern",
       "mode": "static",
       "result": "PASS",
-      "seconds": 16,
+      "seconds": 23,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "npm ci 6 s; build 1 s"
+          "detail": "npm ci 6 s; build 2 s"
         },
         {
           "id": "generate",
@@ -190,13 +190,13 @@
       "template": "business-modern",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 17,
+      "seconds": 22,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -364,13 +364,13 @@
       "template": "clinic-calm",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 18,
+      "seconds": 19,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -538,13 +538,13 @@
       "template": "atelier-salon",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 18,
+      "seconds": 28,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 3 s"
         },
         {
           "id": "generate",
@@ -634,7 +634,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 86 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 88 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -712,7 +712,7 @@
       "template": "table-restaurant",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 22,
+      "seconds": 18,
       "rows": [
         {
           "id": "install",
@@ -886,13 +886,13 @@
       "template": "academy-bright",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 18,
+      "seconds": 19,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -1060,13 +1060,13 @@
       "template": "stay-resort",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 19,
+      "seconds": 37,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -1234,13 +1234,13 @@
       "template": "estate-prime",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 40,
+      "seconds": 63,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 7 s"
         },
         {
           "id": "generate",
@@ -1408,13 +1408,13 @@
       "template": "boutique-saree",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 21,
+      "seconds": 22,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -1582,13 +1582,13 @@
       "template": "counsel-classic",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 17,
+      "seconds": 19,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -1678,7 +1678,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 88 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 90 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -1762,7 +1762,7 @@
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -1930,13 +1930,13 @@
       "template": "lens-portfolio",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 25,
+      "seconds": 20,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -2104,13 +2104,13 @@
       "template": "atelier-salon",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 75,
+      "seconds": 30,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -2278,13 +2278,13 @@
       "template": "atelier-salon",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 32,
+      "seconds": 28,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -2452,7 +2452,7 @@
       "template": "table-restaurant",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 33,
+      "seconds": 25,
       "rows": [
         {
           "id": "install",
@@ -2626,13 +2626,13 @@
       "template": "stay-resort",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 39,
+      "seconds": 30,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 5 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -2800,13 +2800,13 @@
       "template": "boutique-saree",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 44,
+      "seconds": 33,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -2974,13 +2974,13 @@
       "template": "business-modern",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 37,
+      "seconds": 27,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -3154,7 +3154,7 @@
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -3322,7 +3322,7 @@
       "template": "voyage-trails",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 18,
+      "seconds": 17,
       "rows": [
         {
           "id": "install",
