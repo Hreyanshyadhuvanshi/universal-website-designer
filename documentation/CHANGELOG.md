@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — 2026-12-22: Phase 0 production audit (documents only)
+
+- Read-only audit of reliability, the 24 modules, security, designs and delivery. New documents: `PRODUCTION_EXCELLENCE_BASELINE.md` (architecture map, findings R1 to R10, measured delivery times, prioritised plan, release status READY FOR INTERNAL TESTING), `MODULE_RELIABILITY_MATRIX.md`, `SECURITY_AUDIT.md`, `PROFESSION_DESIGN_MATRIX.md`. No code, test, migration, template or demo was changed. No critical defect found by reading; restore never tested, no transaction helper, no engine-level isolation tests, no design scores, real payments and Lighthouse NOT TESTED.
+
 ## Unreleased — 2026-12-22: demos use the newer modules
 
 - Three demos now switch on modules built after they were made: CLIENT-0005 (gym) has `membership`, CLIENT-0007 (coaching institute) has 30 seats on its sample morning batch, CLIENT-0011 (accountants) has `quotations` next to its invoicing. All 20 delivered draft ZIPs were exported again and verified; the regression of the 20 websites ran again: 20 PASS, 0 FAIL, 0 BLOCKED.
