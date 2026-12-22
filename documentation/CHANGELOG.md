@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — 2026-12-22: membership module
+
+- New server module `membership` (project input `membership: true`, dynamic websites): staff keep a list of members (name, phone, optional email, a plan in the business's own words with the website's plans offered as suggestions, start and end date, status active / paused / ended, private note). Staff only: members have no sign-in, nothing is shown on the website, no payment is taken, no plan is tied to a price and nothing is sent by itself.
+- The list shows who ends within 7 days ("Ends soon") and who has run out ("Expired"), searches by name or phone (wildcards in the search are plain characters), and pages. A membership is renewed for 1, 3, 6 or 12 months (from the end date, or from today if it already ran out; a 31st becomes the last day of a shorter month), paused, ended or made active again. A WhatsApp reminder can be started by hand in the site's main language (not sent by the website).
+- Rights: `members.read` and `members.write` for owner, manager and employee; `members.delete` for the owner only. Editing uses a version check so one window cannot overwrite another.
+- Tests: new module tests (access, validation, escaping, due views, search, renew, month-end, status, conflict, delete); a generated website with membership passes the quality check and the clean-folder tests after delivery. Seen in a browser (local preview, Spanish): list, due views, renewing an expired member (counted from today), the edit form at 390 px phone size.
+- Spanish and French staff words added (AI wording, not proof-read). The "Please check: ..." message lists field names in English in Spanish and French.
+- Status badges `active`, `expiring` and `expired` now have colours in the admin styles.
+- Not built: member sign-in, payments, plan prices, automatic reminders, attendance, a member card, import from a spreadsheet, a link from the pricing plans.
+
 ## Unreleased — 2026-12-21: batch seats (course management, first part)
 
 - A batch can now have a limit of `seats` (a whole number, empty = no limit; the business's own figure, never calculated). The `batches` section (1.1.0) shows it as "Seats" (English, Hindi, Spanish, French). The owner can set it in the content editor (new "number" field kind: whole number above 0).

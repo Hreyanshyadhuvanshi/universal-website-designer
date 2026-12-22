@@ -185,6 +185,7 @@ export const ES = {
   admNote: "Esto es una consulta. No reserva una plaza; la admisión solo la confirmamos nosotros. Aquí no se paga nada.",
   admWaText: "Hola, quisiera preguntar por la admisión.",
   admWaReply: "Hola, hemos recibido su consulta de admisión.",
+  memWaReminder: "Hola, su membresía vence pronto. Avísenos si desea renovarla.",
   admSentTitle: "Consulta recibida",
   admSentText: "Nos pondremos en contacto con usted. Aún no hay ninguna plaza reservada.",
   errStudent: "Por favor, escriba el nombre del alumno.",

@@ -422,6 +422,23 @@
     "documentation": "Visitors write a review (name, 1 to 5 stars, a few words, and a tick that the name and words may be shown) on the page /reviews. It is kept as waiting and the business is told like for any other request. Staff with the right to approve read it in the admin area and approve it or hide it; the words cannot be edited, only shown as written or hidden. The public page lists only approved reviews, newest first (the latest 50), with the average of all approved ones. Nothing is written or seeded by the agency, and no star rating is added to the search-engine data. Abuse limits: a form trap, limits per visitor and for everyone per hour, at most 500 reviews waiting, a check of every field on the server. A footer link and an optional section ('reviews') lead to the page. Only hidden reviews are removed by the automatic clean-up of old requests. Not included: replies by the business, photos, verified purchases, reminders asking customers to review, importing reviews from other sites."
   },
   {
+    "id": "membership",
+    "name": "Membership",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 10,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/membership/membership.test.ts"
+    ],
+    "documentation": "Staff keep a list of members: name, phone, optional email, a plan in the business's own words, a start and an end date, a status (active, paused, ended) and a private note. The list shows who is ending within 7 days and who has run out, can be searched by name or phone, and a membership is renewed for 1, 3, 6 or 12 months (counted from the end date, or from today if it already ran out), paused or ended. A WhatsApp reminder can be started by hand. Members have no sign-in, nothing is shown on the website, no payment is taken, nothing is sent by itself and no plan is tied to a price. The owner deletes a member permanently."
+  },
+  {
     "id": "content-editing",
     "name": "Basic content editing",
     "version": "1.0.0",

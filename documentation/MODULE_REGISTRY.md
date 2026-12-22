@@ -25,6 +25,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | invoicing | available | 6 | yes | customer-accounts | invoices, invoice_lines, invoice_settings |
 | custom-forms | available | 3 | yes | customer-accounts, enquiry-management | form_submissions |
 | reviews | available | 10 | yes | customer-accounts, enquiry-management | reviews |
+| membership | available | 10 | yes | customer-accounts | members |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
@@ -33,7 +34,6 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | food-ordering | planned | 10 |  | restaurant-menu, online-store | food_orders |
 | course-management | planned | 10 |  | cms | courses |
 | admissions | planned | 10 |  | course-management, custom-forms | applications |
-| membership | planned | 10 |  | customer-management, online-store | memberships |
 | analytics | planned | 10 |  | customer-accounts | events |
 | crm | planned | 10 |  | customer-management | leads |
 | search-filtering | planned | 6 |  | product-catalogue |  |
@@ -743,6 +743,33 @@ Migrations: 0001_reviews.sql.
 | REVIEW_LIMIT_PER_HOUR | 3 | Most reviews accepted from one network address in an hour. |
 | REVIEW_TOTAL_PER_HOUR | 100 | Most reviews accepted from everyone in an hour (protects the disk). |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates. |
+
+### membership 1.0.0
+
+Staff keep a list of members: name, phone, optional email, a plan in the business's own words, a start and an end date, a status (active, paused, ended) and a private note. The list shows who is ending within 7 days and who has run out, can be searched by name or phone, and a membership is renewed for 1, 3, 6 or 12 months (counted from the end date, or from today if it already ran out), paused or ended. A WhatsApp reminder can be started by hand. Members have no sign-in, nothing is shown on the website, no payment is taken, nothing is sent by itself and no plan is tied to a price. The owner deletes a member permanently.
+
+Migrations: 0001_members.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| GET | /admin/members | members.read | none | List of members, with those ending soon |
+| GET | /admin/members/new | members.write | none | Form to add a member |
+| POST | /admin/members | members.write | session | Add a member |
+| GET | /admin/members/:id | members.read | none | One member |
+| POST | /admin/members/:id/edit | members.write | session | Change the details of a member |
+| POST | /admin/members/:id/renew | members.write | session | Renew a membership for some months |
+| POST | /admin/members/:id/status | members.write | session | Make a membership active, pause it or end it |
+| POST | /admin/members/:id/delete | members.delete | session | Delete a member |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| members.read | owner, manager, employee | See the members and when their memberships end |
+| members.write | owner, manager, employee | Add members, renew, pause or end a membership and change the details |
+| members.delete | owner | Delete members permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to decide what day it is at the business. |
 
 ### content-editing 1.0.0
 

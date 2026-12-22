@@ -21,6 +21,7 @@ import { roomBookings } from "./room-bookings";
 import { onlineStore } from "./online-store";
 import { invoicing } from "./invoicing";
 import { customForms } from "./custom-forms";
+import { membership } from "./membership";
 import { reviews } from "./reviews";
 
-export const serverModules: Record<string, ServerModule> = Object.fromEntries([customerAccounts, reviews, enquiryManagement, appointmentRequests, foodRequests, admissionEnquiries, travelRequests, siteVisits, productEnquiries, consultationRequests, serviceRequests, eventEnquiries, notifications, payments, appointmentBooking, classSeats, tableBookings, roomBookings, onlineStore, invoicing, customForms, contentEditing].map((m) => [m.id, m]));
+export const serverModules: Record<string, ServerModule> = Object.fromEntries([customerAccounts, reviews, membership, enquiryManagement, appointmentRequests, foodRequests, admissionEnquiries, travelRequests, siteVisits, productEnquiries, consultationRequests, serviceRequests, eventEnquiries, notifications, payments, appointmentBooking, classSeats, tableBookings, roomBookings, onlineStore, invoicing, customForms, contentEditing].map((m) => [m.id, m]));

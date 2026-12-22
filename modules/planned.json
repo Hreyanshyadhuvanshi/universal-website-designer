@@ -129,25 +129,6 @@
     "documentation": "Not implemented yet."
   },
   {
-    "id": "membership",
-    "name": "Membership management",
-    "version": "0.0.0",
-    "status": "planned",
-    "phase": 10,
-    "modes": [
-      "dynamic",
-      "custom"
-    ],
-    "dependencies": [
-      "customer-management",
-      "online-store"
-    ],
-    "requiredTables": [
-      "memberships"
-    ],
-    "documentation": "Not implemented yet."
-  },
-  {
     "id": "analytics",
     "name": "Analytics",
     "version": "0.0.0",

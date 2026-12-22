@@ -465,6 +465,27 @@ describe("hotel and travel packs", () => {
     expect(existsSync(join(result.folder, "website-source", "src", "kit", "sections", "reviews.tsx"))).toBe(true);
   }, 400_000);
 
+  it("adds the membership module on request and its own tests pass", async () => {
+    const { id, site } = await make("marketing-agency", "paper-studio", { membership: true });
+    expect(site.server?.modules).toContain("membership");
+    const plain = await make("marketing-agency", "paper-studio");
+    expect(plain.site.server?.modules).not.toContain("membership");
+    const result = await runModuleTests(projects.siteDir(id), site.server?.modules ?? []);
+    expect(result.failed, result.output.split("\n").filter((l) => /not ok|error|actual|expected/.test(l)).slice(0, 40).join("\n")).toBe(0);
+    expect(result.output).toMatch(/clamps the end of a short month/);
+    expect(result.output).toMatch(/lists what ends within a week/);
+  }, 300_000);
+
+  it("passes the quality check and works alone after delivery with membership", async () => {
+    const { id } = await make("marketing-agency", "paper-studio", { membership: true, languages: ["en", "hi"] });
+    const report = await runQc(id);
+    expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
+    const result = await exportProject(id, { draft: true });
+    expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
+    expect(result.verified).toBe(true);
+    expect(existsSync(join(result.folder, "website-source", "src", "kit", "server", "modules", "membership", "index.tsx"))).toBe(true);
+  }, 400_000);
+
   it("leaves other designs' wording alone", async () => {
     const { site } = await make("school", "academy-bright");
     expect(english(site.pages.find((p) => p.id === "services")?.navLabel)).toBe("Courses");

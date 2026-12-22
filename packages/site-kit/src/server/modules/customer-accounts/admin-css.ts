@@ -39,11 +39,11 @@ th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid #e4e6eb;vertic
 tr.new td{font-weight:700}
 .badge{display:inline-block;font-size:.8rem;font-weight:700;padding:.05rem .55rem;border-radius:99px;background:#e6e8ee;color:#2d323c}
 .badge-new{background:#dbe8ff;color:#0f3678}
-.badge-confirmed,.badge-admitted,.badge-completed,.badge-done{background:#d9f0df;color:#14421f}
+.badge-active,.badge-confirmed,.badge-admitted,.badge-completed,.badge-done{background:#d9f0df;color:#14421f}
 .badge-scheduled,.badge-working,.badge-replied{background:#e8e2fb;color:#35206d}
-.badge-waiting,.badge-held,.badge-pending{background:#fff0cc;color:#4d3800}
+.badge-waiting,.badge-held,.badge-pending,.badge-expiring{background:#fff0cc;color:#4d3800}
 .badge-booked{background:#d9f0df;color:#14421f}
-.badge-declined,.badge-cancelled,.badge-missed{background:#fbe0e2;color:#6d1119}
+.badge-declined,.badge-cancelled,.badge-missed,.badge-expired{background:#fbe0e2;color:#6d1119}
 .tiles{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));list-style:none;margin:0;padding:0}
 .tiles a{display:block;background:#fff;border:1px solid #d8dbe2;border-radius:8px;padding:1.25rem;font-weight:700;text-decoration:none}
 dl{display:grid;gap:.9rem;margin:0}

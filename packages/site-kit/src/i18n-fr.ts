@@ -186,6 +186,7 @@ export const FR = {
   admNote: "Ceci est une demande de renseignements. Elle ne réserve pas de place ; l'inscription n'est confirmée que par nous. Aucun paiement n'est demandé ici.",
   admWaText: "Bonjour, je souhaiterais me renseigner sur l'inscription.",
   admWaReply: "Bonjour, nous avons bien reçu votre demande d'inscription.",
+  memWaReminder: "Bonjour, votre abonnement se termine bientôt. Dites-nous si vous souhaitez le renouveler.",
   admSentTitle: "Demande reçue",
   admSentText: "Nous vous contacterons. Aucune place n'est encore réservée.",
   errStudent: "Veuillez saisir le nom de l'élève.",
