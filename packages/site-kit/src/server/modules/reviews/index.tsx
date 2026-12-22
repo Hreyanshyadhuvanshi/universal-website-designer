@@ -138,7 +138,7 @@ async function list(request: AppRequest, app: AppContext): Promise<AppResponse> 
                   <tr key={r.id} className={r.status === "pending" ? "new" : undefined}>
                     <td>{staffDate(app, r.created_at)}</td>
                     <td>
-                      <span aria-label={`${r.rating} / 5`}>{stars(r.rating)}</span>
+                      <span role="img" aria-label={`${r.rating} / 5`}>{stars(r.rating)}</span>
                     </td>
                     <td>
                       <a href={`/admin/reviews/${r.id}`}>{r.name}</a>

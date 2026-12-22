@@ -173,6 +173,7 @@ export const FR = {
   batchDays: "Jours",
   batchTime: "Horaire",
   batchTeacher: "Enseignant",
+  batchSeats: "Places",
   batchAsk: "Se renseigner sur ce groupe",
   admStudent: "Nom de l'élève",
   admGuardian: "Nom du parent ou du tuteur (facultatif)",

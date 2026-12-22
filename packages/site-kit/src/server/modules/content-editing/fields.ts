@@ -9,7 +9,7 @@ export interface Field {
   key: string;
   label: string;
   /** "text" and "long" exist once per language; the others are the same in every language */
-  kind: "text" | "long" | "plain" | "phone" | "email" | "url" | "choice";
+  kind: "text" | "long" | "plain" | "phone" | "email" | "url" | "choice" | "number";
   required?: boolean;
   /** For "choice": stored value and what the owner reads */
   options?: [string, string][];
@@ -197,7 +197,7 @@ export const SECTIONS: EditableSection[] = [
   contentList("areas", "Areas served (only real ones)", ["serviceareas", "servicerequest"], [text("name", "Area or locality", true), text("note", "Note")], { name: "", note: "" }),
   contentList("plans", "Plans and packages", "plans", [text("name", "Name", true), text("price", "Price"), text("period", "Price covers (such as per month)"), text("summary", "Short summary"), long("features", "What is included, one point per line")], { name: "", price: "", period: "", summary: "", features: "" }),
   contentList("classes", "Class timetable", "timetable", [text("day", "Day", true), text("time", "Time", true), text("name", "Class", true), text("trainer", "Trainer")], { day: "", time: "", name: "", trainer: "" }),
-  contentList("batches", "Batches", "batches", [text("name", "Batch name", true), text("course", "Course"), text("starts", "Starts (such as 5 January)"), text("days", "Days"), text("time", "Time"), text("teacher", "Teacher")], { name: "", course: "", starts: "", days: "", time: "", teacher: "" }),
+  contentList("batches", "Batches", "batches", [text("name", "Batch name", true), text("course", "Course"), text("starts", "Starts (such as 5 January)"), text("days", "Days"), text("time", "Time"), text("teacher", "Teacher"), { key: "seats", label: "Seats (a whole number; empty if not limited)", kind: "number" }], { name: "", course: "", starts: "", days: "", time: "", teacher: "", seats: "" }),
   contentList("properties", "Properties and projects", "properties", PROPERTY_FIELDS, { name: "", purpose: "", type: "", status: "", location: "", price: "", size: "", configuration: "", summary: "", description: "", features: "", registration: "", image: "" }, "property"),
   MENU,
   { ...contentList("products", "Products", ["products", "catalogue"], PRODUCT_FIELDS, { name: "", summary: "", price: "", category: "", image: "", description: "", options: "", code: "", features: "", availability: "" }, "product"), maxItems: 300 },
@@ -228,7 +228,7 @@ export function sectionsFor(site: SiteConfig): EditableSection[] {
 
 export const MAX_ITEMS = 100;
 export const maxItems = (section: EditableSection) => section.maxItems ?? MAX_ITEMS;
-const LIMIT = { text: 300, long: 3000, plain: 120, phone: 20, email: 254, url: 500, choice: 40 } as const;
+const LIMIT = { text: 300, long: 3000, plain: 120, phone: 20, email: 254, url: 500, choice: 40, number: 4 } as const;
 
 export const isLocalised = (field: Field) => field.kind === "text" || field.kind === "long";
 
@@ -262,6 +262,7 @@ function problemWith(field: Field, value: string): string {
   if (field.kind === "phone" && !phoneSchema.safeParse(value).success) return "is not a valid phone number";
   if (field.kind === "email" && !emailSchema.safeParse(value).success) return "is not a valid email address";
   if (field.kind === "url" && !webUrlSchema.safeParse(value).success) return "must start with http:// or https://";
+  if (field.kind === "number" && value && !/^[1-9]\d*$/.test(value)) return "must be a whole number above 0";
   if (field.kind === "choice" && !field.options?.some(([option]) => option === value)) return "is not one of the choices";
   return "";
 }

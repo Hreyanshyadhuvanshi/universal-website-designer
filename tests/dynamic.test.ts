@@ -293,7 +293,7 @@ describe("food packs", () => {
 });
 
 describe("education pack", () => {
-  const batches = [{ name: "Sample morning batch", course: "Sample course", starts: "Sample date", days: "Monday to Friday", time: "07:00 – 08:30" }];
+  const batches = [{ name: "Sample morning batch", course: "Sample course", starts: "Sample date", days: "Monday to Friday", time: "07:00 – 08:30", seats: "2" }];
   const make = async (industryId: string, templateId: string, change: object = {}) => {
     const { id } = projects.createProject({ ...dynamicInput, industryId, templateId, batches, ...change });
     await projects.generate(id);
@@ -315,6 +315,7 @@ describe("education pack", () => {
     const page = html(id, "admission");
     expect(page).toContain('action="../admission-enquiry"');
     expect(page).toContain('<option value="Sample morning batch · Sample course · Sample date">');
+    expect(html(id, "")).toMatch(/Seats<\/dt><dd>2</);
   });
 
   it("gives a static website WhatsApp and a call instead, and no empty batch block", async () => {

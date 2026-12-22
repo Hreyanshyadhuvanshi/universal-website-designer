@@ -26,7 +26,7 @@
 | plans | 1.0.0 | cards | Membership plans or packages with price, period and what is included. |
 | timetable | 1.0.0 | week | Weekly class timetable with day, time, class and trainer. |
 | foodrequest | 1.0.0 | table, order | Table request or order request: a stored form on dynamic websites, otherwise WhatsApp and call buttons. |
-| batches | 1.0.0 | cards | Batches with course, start date, days, time and teacher. |
+| batches | 1.1.0 | cards | Batches with course, start date, days, time, teacher and seats. |
 | admission | 1.0.0 | standard | Admission enquiry: a stored form on dynamic websites, otherwise WhatsApp and call buttons. |
 | travelrequest | 1.0.0 | stay, tour, ride | Booking, trip or ride request with dates: a stored form on dynamic websites, otherwise WhatsApp and call buttons. |
 | properties | 1.0.0 | list, featured, visit | Properties or projects with a page for each, a list that can be narrowed, and the site visit request. |

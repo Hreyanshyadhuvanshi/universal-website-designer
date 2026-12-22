@@ -247,7 +247,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
         ? [
             "## Admission enquiries",
             "",
-            "Open **Admissions**. An enquiry reserves no seat. Open it, call back, press the status that fits (**Contacted**, **Visit planned**, **Admitted**, **Closed**) and save a follow-up date and a short note. **Follow-up due** lists open enquiries whose date has arrived; look there every day, because the website sends **nothing** by itself. Enquiries may concern children: write only what you need in notes, and delete enquiries you no longer need.",
+            "Open **Admissions**. An enquiry reserves no seat for the visitor. Open it, call back, press the status that fits (**Contacted**, **Visit planned**, **Admitted**, **Closed**) and save a follow-up date and a short note. **Follow-up due** lists open enquiries whose date has arrived; look there every day, because the website sends **nothing** by itself. If the business gave a batch a number of seats, the list shows how many students are admitted and the website refuses to admit one more when the batch is full. Enquiries may concern children: write only what you need in notes, and delete enquiries you no longer need.",
             "",
           ]
         : []),
@@ -385,7 +385,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(has("consultation-requests") ? ["- Consultations are requests confirmed by staff: no fixed slots, staff calendars, automatic confirmation, reminders, fees or payment, document upload, client accounts or case files. The documents listed are what the business types."] : []),
       ...(has("event-enquiries") ? ["- Event and project enquiries only: no availability calendar for visitors, automatic booking, reminders, quotation, contract, invoice, deposit or payment, file upload, client galleries or downloads. Held and booked days that overlap are listed, not blocked."] : []),
       ...(has("service-requests") ? ["- Service requests are followed by staff only: no customer-side status, automatic confirmation or reminders, staff app or sign-off, price estimate, invoice, payment, map, route planning, shipment tracking or photo upload. Listed areas are not checked against the address."] : []),
-      ...(has("admission-enquiries") ? ["- Admission enquiries only: no application form, document upload, seat or fee management, student accounts or reminders."] : []),
+      ...(has("admission-enquiries") ? ["- Admission enquiries only: no application form, document upload, fee management, student accounts or reminders; seats are only counted for batches that have a limit."] : []),
       has("appointment-requests") || has("appointment-booking") || has("class-seats") || has("table-bookings") || has("room-bookings") || has("online-store") || has("food-requests") || has("admission-enquiries") || has("travel-requests") || has("site-visits") || has("product-enquiries") || has("consultation-requests") || has("service-requests") || has("event-enquiries") ? "- No online payment." : "- No online booking, shopping cart or payments.",
       messages ? "- Forms other than appointment booking send no notification; look in the admin area regularly." : "- No email or message notification when something arrives; look in the admin area regularly.",
       "- No password reset by email and no two-step sign-in; accounts are managed with commands on the server.",

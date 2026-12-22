@@ -135,7 +135,7 @@ export const planSchema = z.object({
 });
 export const classSchema = z.object({ day: textSchema, time: textSchema, name: textSchema, trainer: optionalText });
 /** A batch that can be joined. Every value is the institute's own wording; nothing is calculated from it. */
-export const batchSchema = z.object({ name: textSchema, course: optionalText, starts: optionalText, days: optionalText, time: optionalText, teacher: optionalText });
+export const batchSchema = z.object({ name: textSchema, course: optionalText, starts: optionalText, days: optionalText, time: optionalText, teacher: optionalText, seats: z.string().regex(/^([1-9]\d{0,3})?$/).default("") });
 /** An area or locality the business says it serves. Nothing is worked out from maps or distances. */
 export const areaSchema = z.object({ name: textSchema, note: optionalText });
 

@@ -47,7 +47,7 @@ const css = `
 .reviewbox .thanks{padding:1rem 1.25rem;border:2px solid var(--primary);border-radius:var(--radius);font-weight:600}
 `;
 
-export function Stars({ ctx, rating }: { ctx: RenderContext; rating: number }) {
+export function Stars({ rating }: { rating: number }) {
   const n = Math.min(5, Math.max(0, Math.round(rating)));
   return (
     <span className="stars" role="img" aria-label={`${n} / 5`}>
@@ -78,12 +78,12 @@ export function ReviewsView({ ctx, rows, count, average, values, errors, sent }:
         {count ? (
           <>
             <p className="summary">
-              {ctx.ui("reviewsAverage")}: <Stars ctx={ctx} rating={average} /> {average.toFixed(1)} / 5 · {count} {ctx.ui("reviewsCount")}
+              {ctx.ui("reviewsAverage")}: <Stars rating={average} /> {average.toFixed(1)} / 5 · {count} {ctx.ui("reviewsCount")}
             </p>
             <ul>
               {rows.map((r) => (
                 <li key={`${r.date}-${r.name}-${r.body.length}`}>
-                  <Stars ctx={ctx} rating={r.rating} />
+                  <Stars rating={r.rating} />
                   <blockquote>{r.body}</blockquote>
                   <p className="muted when">
                     <cite>{r.name}</cite> · {r.date}

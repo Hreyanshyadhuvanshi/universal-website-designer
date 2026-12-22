@@ -41,16 +41,20 @@ export interface Choice {
   parts: LText[];
 }
 
+const joined = (site: SiteConfig, parts: LText[]) => parts.map((text) => pick(text, site.locales.default, site.locales.default)).filter(Boolean).join(" · ");
+
 function choices(site: SiteConfig, lists: LText[][]): Choice[] {
-  const inDefault = (text: LText) => pick(text, site.locales.default, site.locales.default);
-  const all = lists.map((parts) => ({ value: parts.map(inDefault).filter(Boolean).join(" · "), parts }));
+  const all = lists.map((parts) => ({ value: joined(site, parts), parts }));
   // The same entry typed twice is offered once.
   return [...new Map(all.map((choice) => [choice.value, choice])).values()];
 }
 
 /** What can be chosen: the website's courses and its batches. */
 export const courseChoices = (site: SiteConfig) => choices(site, site.content.services.map((s) => [s.name]));
-export const batchChoices = (site: SiteConfig) => choices(site, site.content.batches.map((b) => [b.name, b.course, b.starts]));
+const batchParts = (b: SiteConfig["content"]["batches"][number]) => [b.name, b.course, b.starts];
+export const batchChoices = (site: SiteConfig) => choices(site, site.content.batches.map(batchParts));
+/** Batches whose seats the business limited, with the same text that is stored for an enquiry. */
+export const seatedBatches = (site: SiteConfig) => site.content.batches.filter((b) => b.seats).map((b) => ({ value: joined(site, batchParts(b)), seats: Number(b.seats) }));
 
 export const storesAdmissions = (ctx: RenderContext) => !!ctx.site.server?.modules.includes("admission-enquiries");
 

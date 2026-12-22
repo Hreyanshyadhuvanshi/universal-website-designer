@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { ui } from "../../../i18n";
-import { batchChoices, courseChoices } from "../../../sections/admission";
+import { batchChoices, courseChoices, seatedBatches } from "../../../sections/admission";
 import { type Browser, siteConfig, startTestServer, type TestServer } from "../../testing/harness";
 
 let site: TestServer;
@@ -132,6 +132,28 @@ describe("admin", () => {
     assert.equal(conflict.status, 409);
     assert.match(conflict.body, /Second note/, "the typed text is not lost");
     assert.equal((await row()).note, "First note");
+  });
+
+  // Only a website whose batches have a limit of seats can show this; the others have nothing to check.
+  const limited = seatedBatches(siteConfig())[0];
+  test("does not admit more students than the seats of a batch", { skip: !limited }, async () => {
+    const staff = await site.signedIn("manager");
+    const admit = async () => {
+      await send({ ...valid, batch: limited?.value ?? "" });
+      const { id } = await row();
+      return { id, reply: await act(staff, id, "status", { status: "admitted" }) };
+    };
+    for (let n = 1; n <= (limited?.seats ?? 0); n++) assert.equal((await admit()).reply.status, 303);
+    const extra = await admit();
+    assert.equal(extra.reply.headers.location, `/admin/admissions/${extra.id}?full=1`);
+    assert.equal((await row()).status, "new", "the student stays as asked");
+    assert.match((await staff.send(`/admin/admissions/${extra.id}?full=1`)).body, /This batch is full/);
+    assert.match((await staff.send("/admin/admissions")).body, /full/);
+    // Another status is still allowed, and a finished student frees a seat.
+    assert.equal((await act(staff, extra.id, "status", { status: "contacted" })).status, 303);
+    const first = await site.db.get<{ id: number }>("SELECT id FROM admission_enquiries WHERE status = 'admitted' ORDER BY id LIMIT 1");
+    assert.equal((await act(staff, first?.id ?? 0, "status", { status: "closed" })).status, 303);
+    assert.equal((await act(staff, extra.id, "status", { status: "admitted" })).headers.location, `/admin/admissions/${extra.id}?saved=1`);
   });
 
   test("lets only the owner delete", async () => {

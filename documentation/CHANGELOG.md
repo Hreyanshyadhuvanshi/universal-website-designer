@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-21: batch seats (course management, first part)
+
+- A batch can now have a limit of `seats` (a whole number, empty = no limit; the business's own figure, never calculated). The `batches` section (1.1.0) shows it as "Seats" (English, Hindi, Spanish, French). The owner can set it in the content editor (new "number" field kind: whole number above 0).
+- `admission-enquiries` 1.1.0: for a batch with seats, the admissions list shows how many students are admitted and how many seats are left, the enquiry shows the same line, and "Admitted" is refused when the batch is full. The check and the change are one SQL statement, so two staff pressing the button together cannot pass the last seat. Closing an admitted student frees a seat. Other batches and websites without seats behave as before.
+- Staff words for the new screens added to the Spanish and French tables (AI wording, not proof-read).
+- Not built: seats left shown to visitors (the pages are static; it would need a server page), a full course catalogue in the database, fees per batch, waiting list, student accounts.
+- Also fixed in the reviews admin screen: the star text had an `aria-label` without a role (now `role="img"`); an unused parameter removed.
+
 ## Unreleased — 2026-12-21: reviews module
 
 - New server module `reviews` (project input `reviews: true`, dynamic websites): visitors write a review on `/reviews` (name, 1 to 5 stars, 5 to 1000 characters, a tick that name and words may be shown); it waits until staff with the right (owner, manager) approve or hide it; employees may read. The words cannot be edited. Only approved reviews are listed (latest 50, with the average of all approved ones). Nothing is written, seeded or invented by the agency, and no star rating goes into the search-engine data. Abuse limits: form trap, per-visitor and total limits per hour, 500 waiting at most, server-side checks. The business gets the usual "new request" message. Only hidden reviews are cleared by the old-request clean-up.

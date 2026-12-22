@@ -82,7 +82,7 @@
   {
     "id": "admission-enquiries",
     "name": "Admission enquiries",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "status": "available",
     "phase": 3,
     "modes": [
@@ -98,7 +98,7 @@
     "tests": [
       "packages/site-kit/src/server/modules/admission-enquiries/admissions.test.ts"
     ],
-    "documentation": "A parent or adult student asks about a course or batch; staff set the status (new, contacted, visit planned, admitted, closed), keep a follow-up date and a private note, see what is due and can start a WhatsApp reply. No seat count, admission form, documents, marks, date of birth or fee payment."
+    "documentation": "A parent or adult student asks about a course or batch; staff set the status (new, contacted, visit planned, admitted, closed), keep a follow-up date and a private note, see what is due and can start a WhatsApp reply. A batch can have a limited number of seats: staff see how many students are admitted and one more cannot be admitted when it is full. No admission form, documents, marks, date of birth or fee payment."
   },
   {
     "id": "travel-requests",

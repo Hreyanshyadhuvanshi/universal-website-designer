@@ -182,9 +182,9 @@ Migrations: 0001_food_requests.sql.
 | FOOD_REQUEST_MAX_DAYS_AHEAD | 90 | How many days ahead a visitor may ask for. |
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
-### admission-enquiries 1.0.0
+### admission-enquiries 1.1.0
 
-A parent or adult student asks about a course or batch; staff set the status (new, contacted, visit planned, admitted, closed), keep a follow-up date and a private note, see what is due and can start a WhatsApp reply. No seat count, admission form, documents, marks, date of birth or fee payment.
+A parent or adult student asks about a course or batch; staff set the status (new, contacted, visit planned, admitted, closed), keep a follow-up date and a private note, see what is due and can start a WhatsApp reply. A batch can have a limited number of seats: staff see how many students are admitted and one more cannot be admitted when it is full. No admission form, documents, marks, date of birth or fee payment.
 
 Migrations: 0001_admissions.sql.
 

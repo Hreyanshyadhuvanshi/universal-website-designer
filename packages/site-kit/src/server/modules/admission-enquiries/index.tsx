@@ -1,13 +1,14 @@
 /**
  * Admission enquiries: a parent or adult student asks about a course; staff call back,
- * keep a follow-up date and a short note, and record how it ended. No seats are counted
- * or reserved, no fees are taken and no documents or marks are collected.
+ * keep a follow-up date and a short note, and record how it ended. A batch the business
+ * limited to a number of seats cannot be admitted beyond it; staff see the seats taken.
+ * Nothing is reserved for a visitor, no fees are taken and no documents or marks are collected.
  */
 import { z } from "zod";
 import { digitsForWhatsApp } from "../../../context";
 import { ui } from "../../../i18n";
 import { emailSchema, phoneSchema } from "../../../schema";
-import { type AdmissionErrors, AdmissionForm, type AdmissionValues, batchChoices, courseChoices } from "../../../sections/admission";
+import { type AdmissionErrors, AdmissionForm, type AdmissionValues, batchChoices, courseChoices, seatedBatches } from "../../../sections/admission";
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
@@ -158,12 +159,25 @@ async function list(request: AppRequest, app: AppContext): Promise<AppResponse> 
   const waiting = (await app.db.get<{ n: number }>(`SELECT COUNT(*) AS n FROM admission_enquiries WHERE ${dueWhere}`, today(app)))?.n ?? 0;
   const rows = await app.db.all<Admission>(`SELECT * FROM admission_enquiries ${where} ORDER BY ${order} LIMIT ? OFFSET ?`, ...params, PAGE_SIZE, (page - 1) * PAGE_SIZE);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const seats = await seatsTaken(app);
   const link = (n: number) => `/admin/admissions?${new URLSearchParams({ ...(view && { view }), page: String(n) })}`;
   return adminPage(app, request, {
     title: "Admission enquiries",
     main: (
       <>
         {request.query.has("deleted") ? <Notice kind="ok">The enquiry was deleted.</Notice> : null}
+        {seats.length ? (
+          <div className="panel">
+            <h2>Seats</h2>
+            <ul>
+              {seats.map((b) => (
+                <li key={b.value}>
+                  {b.value}: {b.taken} of {b.seats} admitted{b.taken >= b.seats ? ", full" : `, ${b.seats - b.taken} left`}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <p className="actions">
           <a href="/admin/admissions" aria-current={view ? undefined : "page"}>
             All
@@ -232,6 +246,12 @@ async function find(app: AppContext, id: number): Promise<Admission> {
   return row;
 }
 
+/** Seats of the batches the business limited, and how many students are admitted to each. */
+async function seatsTaken(app: AppContext) {
+  const batches = seatedBatches(app.website.current());
+  return Promise.all(batches.map(async (b) => ({ ...b, taken: (await app.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM admission_enquiries WHERE batch = ? AND status = 'admitted'", b.value))?.n ?? 0 })));
+}
+
 /** Changes whenever the follow-up date or note does, so that one window cannot silently overwrite another. */
 const version = (row: Admission) => digest(JSON.stringify([row.follow_up, row.note]));
 
@@ -254,6 +274,7 @@ interface Typed {
 async function show(request: AppRequest, app: AppContext, typed?: Typed): Promise<AppResponse> {
   const row = await find(app, request.id);
   const session = request.session!;
+  const seat = (await seatsTaken(app)).find((b) => b.value === row.batch);
   const mayUpdate = roleMay(app.modules, session.user.role, "admissions.update");
   const message = `${ui(row.locale, "admWaReply")} — ${app.website.current().business.name}`;
   return adminPage(app, request, {
@@ -266,6 +287,7 @@ async function show(request: AppRequest, app: AppContext, typed?: Typed): Promis
         </p>
         {typed ? <Notice kind="error">{typed.error}</Notice> : null}
         {request.query.has("saved") ? <Notice kind="ok">Saved.</Notice> : null}
+        {request.query.has("full") ? <Notice kind="error">This batch is full, so the student was not admitted. Admit this student only after a seat is free.</Notice> : null}
         <div className="panel">
           <dl>
             <Fact label="Status">
@@ -283,6 +305,11 @@ async function show(request: AppRequest, app: AppContext, typed?: Typed): Promis
             ) : null}
             {row.course ? <Fact label="Course">{row.course}</Fact> : null}
             {row.batch ? <Fact label="Batch">{row.batch}</Fact> : null}
+            {seat ? (
+              <Fact label="Seats in this batch">
+                {seat.taken} of {seat.seats} admitted
+              </Fact>
+            ) : null}
             {row.level ? <Fact label="Present class or qualification">{row.level}</Fact> : null}
             {row.message ? <Fact label="Question">{row.message}</Fact> : null}
             <Fact label="Received">{formatMoment(app, row.created_at)}</Fact>
@@ -340,7 +367,13 @@ async function change(request: AppRequest, app: AppContext): Promise<AppResponse
   const row = await find(app, request.id);
   const status = STATUSES.find((s) => s === request.form.get("status"));
   if (!status) throw new HttpError(400, "Unknown status");
-  await app.db.run("UPDATE admission_enquiries SET status = ?, updated_at = ? WHERE id = ?", status, app.now(), row.id);
+  // The seat check and the change are one statement, so two people admitting at once cannot pass the last seat.
+  const seats = status === "admitted" && row.status !== "admitted" ? seatedBatches(app.website.current()).find((b) => b.value === row.batch)?.seats : undefined;
+  const changed = await app.db.run(
+    `UPDATE admission_enquiries SET status = ?, updated_at = ? WHERE id = ?${seats ? " AND (SELECT COUNT(*) FROM admission_enquiries WHERE batch = ? AND status = 'admitted') < ?" : ""}`,
+    ...[status, app.now(), row.id, ...(seats ? [row.batch, seats] : [])],
+  );
+  if (!changed.changes) return redirect(`/admin/admissions/${row.id}?full=1`);
   await audit(app.db, request.session!.user.id, "admission.status", `${row.id} ${status}`, app.now());
   return redirect(`/admin/admissions/${row.id}?saved=1`);
 }
@@ -363,7 +396,7 @@ async function followUp(request: AppRequest, app: AppContext): Promise<AppRespon
 
 export const admissionEnquiries: ServerModule = {
   id: "admission-enquiries",
-  version: "1.0.0",
+  version: "1.1.0",
   tables: ["admission_enquiries"],
   permissions: [
     { id: "admissions.read", description: "See admission enquiries", roles: ["owner", "manager", "employee"] },

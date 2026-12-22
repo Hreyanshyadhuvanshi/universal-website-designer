@@ -17,17 +17,18 @@ const css = `
 .batches .actions{justify-content:center}
 `;
 
-const FACTS: ["starts" | "days" | "time" | "teacher", UiKey][] = [
+const FACTS: ["starts" | "days" | "time" | "teacher" | "seats", UiKey][] = [
   ["starts", "batchStarts"],
   ["days", "batchDays"],
   ["time", "batchTime"],
   ["teacher", "batchTeacher"],
+  ["seats", "batchSeats"],
 ];
 
 export const section: SectionDef = {
   type: "batches",
-  version: "1.0.0",
-  description: "Batches with course, start date, days, time and teacher.",
+  version: "1.1.0",
+  description: "Batches with course, start date, days, time, teacher and seats.",
   variants: ["cards"],
   css,
   hasContent: (site) => site.content.batches.length > 0,
