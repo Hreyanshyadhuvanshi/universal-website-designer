@@ -6,6 +6,7 @@
 - `admission-enquiries` 1.1.0: for a batch with seats, the admissions list shows how many students are admitted and how many seats are left, the enquiry shows the same line, and "Admitted" is refused when the batch is full. The check and the change are one SQL statement, so two staff pressing the button together cannot pass the last seat. Closing an admitted student frees a seat. Other batches and websites without seats behave as before.
 - Staff words for the new screens added to the Spanish and French tables (AI wording, not proof-read).
 - Not built: seats left shown to visitors (the pages are static; it would need a server page), a full course catalogue in the database, fees per batch, waiting list, student accounts.
+- Seen in a browser (local preview, coaching site, batch of 2 seats): the Seats fact on the batch card, two admissions accepted, the third refused with the notice, the list and enquiry in Spanish, and the list at 390 px phone size.
 - Also fixed in the reviews admin screen: the star text had an `aria-label` without a role (now `role="img"`); an unused parameter removed.
 
 ## Unreleased — 2026-12-21: reviews module
