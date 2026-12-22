@@ -2,7 +2,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { ENGINE_ROOT } from "@uwe/engine/paths";
 import type { Check } from "@uwe/quality-engine/report";
 import { unzipSync } from "fflate";
@@ -49,7 +49,7 @@ export function run(args: string[], cwd: string, timeoutMs = 300_000): Promise<{
 export function extractZip(zipFile: string, target: string): void {
   for (const [name, data] of Object.entries(unzipSync(readFileSync(zipFile)))) {
     const file = resolve(target, name);
-    if (!file.startsWith(resolve(target))) throw new Error("ZIP contains an unsafe path");
+    if (!file.startsWith(resolve(target) + sep)) throw new Error("ZIP contains an unsafe path");
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, data);
   }

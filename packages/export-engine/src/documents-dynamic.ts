@@ -337,7 +337,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "- Your data (accounts, enquiries, edits) is in the database file (default `website-source/data/site.db`). It contains personal data: protect backups.",
       "- Make a consistent copy at any time, also while the server runs: `npm run backup` (writes into `website-source/backups/`). Copy it to another place, regularly.",
       "- Do not copy the database file by hand while the server is running.",
-      "- To restore: stop the server, move the current `data` folder aside, copy the backup to `data/site.db`, start the server.",
+      "- To restore: stop the server, then run `npm run restore -- --from backups/<file>.db` (the database it replaces is kept in `backups/` as `before-restore-...db`), then `npm run migrate`, then start the server. It refuses a file that is not a healthy backup of this website.",
       "- Also keep `website-source/content`, `website-source/custom` and `website-source/public`.",
     ),
     "FEATURE_LIST.md": lines("# Features", "", ...features, "", "## Components included", "", ...components.map((c) => `- ${c}`), "", "## Server modules", "", ...modules.map((m) => `- ${m.id} ${m.version}`)),

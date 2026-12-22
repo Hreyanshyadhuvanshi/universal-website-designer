@@ -1,14 +1,16 @@
 /** Security tests for sign-in, sessions and the server itself. Run with the project's `npm test`. */
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
-import { listUsers, setActive } from "../../accounts";
+import { createUser, listUsers, setActive } from "../../accounts";
 import { loadConfig } from "../../config";
 import { openSqlite } from "../../db";
 import { listMigrations, migrate, pendingMigrations } from "../../migrate";
+import { restoreDatabase } from "../../restore";
 import { hashPassword, verifyPassword } from "../../security";
-import { modulesOfSite, password, siteRoot, startTestServer, type TestServer } from "../../testing/harness";
+import { hasModule, modulesOfSite, password, siteRoot, startTestServer, type TestServer } from "../../testing/harness";
 
 let site: TestServer;
 before(async () => {
@@ -29,6 +31,64 @@ describe("database", () => {
     await db.run("UPDATE schema_migrations SET checksum = 'different' WHERE id = ?", first[0] as string);
     await assert.rejects(pendingMigrations(db, modules), /was changed/);
     await db.close();
+  });
+});
+
+describe("restore", () => {
+  test("a backup is put back, the replaced database is kept, and a bad file changes nothing", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "restore-test-"));
+    try {
+      const live = join(dir, "site.db");
+      const copy = join(dir, "backup.db");
+      const modules = modulesOfSite();
+      let db = openSqlite(live);
+      await migrate(db, modules);
+      await createUser(db, { email: "first@example.test", name: "First", role: "owner", password: password() });
+      await db.backupTo(copy);
+      await createUser(db, { email: "second@example.test", name: "Second", role: "manager", password: password() });
+      await db.close();
+
+      // a file that is not a database, and a missing file, are refused before anything is replaced
+      const junk = join(dir, "junk.db");
+      writeFileSync(junk, "this is not a database");
+      await assert.rejects(restoreDatabase(live, junk, join(dir, "safe")), /not a usable backup/);
+      await assert.rejects(restoreDatabase(live, join(dir, "missing.db"), join(dir, "safe")), /does not exist/);
+      await assert.rejects(restoreDatabase(live, live, join(dir, "safe")), /not the database itself/);
+      db = openSqlite(live);
+      assert.equal((await listUsers(db)).length, 2, "a refused restore leaves the database as it was");
+      await db.close();
+
+      const safety = await restoreDatabase(live, copy, join(dir, "safe"));
+      assert.ok(safety && existsSync(safety), "the replaced database is kept");
+      db = openSqlite(live);
+      assert.deepEqual((await listUsers(db)).map((u) => u.email), ["first@example.test"]);
+      assert.deepEqual(await pendingMigrations(db, modules), [], "a backup of the same version needs no migration");
+      await db.close();
+      const kept = openSqlite(safety);
+      assert.equal((await listUsers(kept)).length, 2, "the safety copy holds what was replaced");
+      await kept.close();
+    } finally {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    }
+  });
+});
+
+describe("a form sent twice", () => {
+  test("is stored once within a few seconds, and again later", { skip: !hasModule("enquiry-management") }, async () => {
+    const guarded = await startTestServer({ DUPLICATE_SECONDS: "15" });
+    try {
+      const form = { name: "Test Visitor", phone: "+91 00000 00000", email: "", message: "Please call", website: "" };
+      const send = () => guarded.browser().send("/enquiry", { form });
+      const count = async () => (await guarded.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM enquiries"))?.n;
+      const [first, second] = await Promise.all([send(), send()]);
+      assert.deepEqual([first.status, second.status, second.headers.location], [303, 303, first.headers.location]);
+      assert.equal(await count(), 1);
+      guarded.clock.now += 16_000;
+      await send();
+      assert.equal(await count(), 2);
+    } finally {
+      await guarded.close();
+    }
   });
 });
 

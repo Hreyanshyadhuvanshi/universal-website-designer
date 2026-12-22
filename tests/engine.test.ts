@@ -1,8 +1,9 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { importList, parseCsv } from "@uwe/engine/importers";
 import { fillPhrases, PHRASES } from "@uwe/engine/phrases";
 import { parseInput } from "@uwe/engine/input";
+import { projectDir } from "@uwe/engine/paths";
 import * as projects from "@uwe/engine/project";
 import { assertModulesAvailable, componentCatalogue, getPack, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
 import { scanTree } from "@uwe/quality-engine/scan";
@@ -15,6 +16,7 @@ import { directionOf, hasInterface, interfaceKeys, LOCALE_NAMES, sentenceEnd, ui
 import { formatPrice, numberLocale, postalOk, postalRule } from "@uwe/site-kit/regions";
 import { moneyAmount, parseSite } from "@uwe/site-kit/schema";
 import { contrastRatio, withBrandColors } from "@uwe/site-kit/theme";
+import { strToU8, unzipSync, zipSync } from "fflate";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { formatBooking, formatList, formatMenu, fromText, listReplaced, parseBooking, parseList, parseMenu, parseSeats, formatSeats, parseTables, formatTables, parseRooms, formatRooms, parseStore, formatStore, setTextLanguages, toText } from "../apps/agency-dashboard/web/form";
 import { fullInput, minimalInput, tempData } from "./helpers";
@@ -169,6 +171,42 @@ describe("projects", () => {
     projects.updateInput(id, { ...fullInput, businessName: "Changed" });
     projects.restoreBackup(id, backup);
     expect(projects.getProject(id).businessName).toBe("Test Traders");
+  });
+
+  it("keeps customers apart: nothing of one appears in the other's files", async () => {
+    const make = async (word: string, phone: string) => {
+      const { id } = projects.createProject({ ...fullInput, customerName: `${word} Owner`, businessName: `${word} Traders`, email: `${word.toLowerCase()}@example.com`, phone });
+      projects.addUpload(id, `${word.toLowerCase()}.svg`, Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><!--${word}--></svg>`));
+      projects.updateInput(id, { ...projects.getInput(id), logo: `${word.toLowerCase()}.svg` });
+      await projects.generate(id);
+      projects.buildPreview(id);
+      return id;
+    };
+    const first = await make("Zephyr", "+91 11111 11111");
+    const second = await make("Quartz", "+91 22222 22222");
+    const everything = (id: string) =>
+      readdirSync(projectDir(id), { recursive: true, withFileTypes: true })
+        .filter((f) => f.isFile())
+        .map((f) => `${f.name}\n${readFileSync(join(f.parentPath, f.name), "utf8")}`)
+        .join("\n");
+    for (const [mine, other, words] of [[first, second, /quartz|22222 22222/i], [second, first, /zephyr|11111 11111/i]] as const) {
+      const text = everything(mine);
+      expect(text).not.toMatch(words);
+      expect(text).not.toContain(other);
+    }
+  }, 120_000);
+
+  it("refuses a backup that reaches into another customer's folder, and removes nothing", () => {
+    const { id } = projects.createProject(fullInput);
+    projects.backupProject(id);
+    const name = projects.listBackups(id)[0] as string;
+    const file = join(data.dir, "backups", id, name);
+    const archive = unzipSync(readFileSync(file));
+    archive[`../${id}1/stolen.txt`] = strToU8("x");
+    writeFileSync(file, zipSync(archive));
+    expect(() => projects.restoreBackup(id, name)).toThrow(/unsafe path/);
+    expect(projects.getProject(id).businessName).toBe("Test Traders");
+    expect(existsSync(join(data.dir, "clients", `${id}1`))).toBe(false);
   });
 });
 

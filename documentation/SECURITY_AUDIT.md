@@ -58,8 +58,8 @@ A cross-customer leak would be a release blocker; none was found, none was dispr
 |---|---|---|
 | Signature verification | PASS (fake servers) | HMAC-SHA256, constant-time compare (`razorpay.ts:85`, `stripe.ts:95`); Stripe checks the `t=` timestamp against a tolerance (`stripe.ts:94`). |
 | Webhook route closed until configured | PASS | Server smoke test: `/payments/razorpay/webhook` answers 404 until its secret is set. |
-| Duplicate webhook and idempotency | WARNING | Payment `reference` is `UNIQUE`; Stripe calls send an `Idempotency-Key`. A test that replays the same signed notice twice and expects one effect was not found by search. |
-| Status transitions | WARNING | Handled in `payments/engine.ts`; no table-driven test of every transition (paid → refunded, failed → paid, paid after release). The store has a test for "payment after pieces were released". |
+| Duplicate webhook and idempotency | PASS (fake servers) | Corrected on the day of the audit: `booking-payments.test.ts` sends the same signed notice twice and expects "already handled", and repeats the visitor's return with no second effect. Payment `reference` is `UNIQUE`; Stripe calls send an `Idempotency-Key`. |
+| Status transitions | PASS (fake servers) | `payments/engine.ts` changes state only from the states it expects. Tests cover paid, lapsed, paid after release, wrong amount, cancel after payment, and marking refunded twice (409). |
 | Amount and currency validation | PASS (read) | The store allows online payment only if the gateway's currency equals the website's and the currency has two decimals. |
 | Frontend success message trusted? | PASS (read) | Orders and bookings become paid by signed notice or by a server-side check with the provider, not by the page. |
 | Refunds, reconciliation | NOT TESTED | Refunds are made by hand at the provider (known issues 1w, 1v). |
@@ -85,7 +85,7 @@ A cross-customer leak would be a release blocker; none was found, none was dispr
 
 1. WARNING, reliability: restore test and CLI restore (R2).
 2. WARNING, isolation: engine-level cross-customer tests (section 3).
-3. WARNING, payments: replay-the-same-webhook test and transition table test.
+3. Payments: the replay and transition tests asked for here already exist (corrected above); what is left is a real sandbox run (NOT TESTED).
 4. WARNING, data integrity: transaction helper for multi-statement writes (R1; needs approval because it changes the database layer).
 5. WARNING, abuse: duplicate-submit guard for public forms (R3).
 6. WARNING, operations: document `TRUST_PROXY` behind two proxies; run `npm audit`.

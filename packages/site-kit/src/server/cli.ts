@@ -1,7 +1,7 @@
 /**
  * Commands of a dynamic website, run from the project folder:
  * serve, migrate, create-user, set-password, enable-user, disable-user, list-users,
- * backup, export-content.
+ * backup, restore, export-content.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -17,6 +17,7 @@ import type { ServerModule } from "./contract";
 import { openSqlite } from "./db";
 import { migrate } from "./migrate";
 import { serverModules } from "./modules/index";
+import { restoreDatabase } from "./restore";
 import { openWebsite } from "./website";
 
 const HELP = `Commands:
@@ -27,6 +28,7 @@ const HELP = `Commands:
   disable-user --email E | enable-user --email E
   list-users
   backup [--to FILE]                     consistent copy of the database
+  restore --from FILE                    put a backup back (stop the website first; the old database is kept in backups/)
   export-content --to FILE               current content, including admin edits`;
 
 /** Typed passwords are not shown. Without a keyboard, ADMIN_PASSWORD or one input line is used. */
@@ -48,7 +50,7 @@ async function askPassword(): Promise<string> {
 }
 
 export async function run(argv: string[], root = process.cwd()): Promise<void> {
-  const { positionals, values } = parseArgs({ args: argv, allowPositionals: true, options: { email: { type: "string" }, name: { type: "string" }, role: { type: "string" }, to: { type: "string" } } });
+  const { positionals, values } = parseArgs({ args: argv, allowPositionals: true, options: { email: { type: "string" }, name: { type: "string" }, role: { type: "string" }, to: { type: "string" }, from: { type: "string" } } });
   const command = positionals[0] ?? "";
   const envFile = join(root, ".env");
   if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -60,6 +62,12 @@ export async function run(argv: string[], root = process.cwd()): Promise<void> {
   });
   if (!modules.length) throw new Error("content/site.json has no server modules; this is a static website");
   const config = loadConfig(process.env, modules, root);
+  if (command === "restore") {
+    if (!values.from) throw new Error(`Missing --from\n${HELP}`);
+    const safety = await restoreDatabase(config.databaseFile, resolve(root, values.from), join(root, "backups"));
+    console.log(`Database restored from ${values.from}.${safety ? ` The database that was replaced is kept at ${safety}.` : ""}\nNow run the migrate command, then start the website.`);
+    return;
+  }
   const db = openSqlite(config.databaseFile);
   const need = (value: string | undefined, what: string) => {
     if (!value) throw new Error(`Missing --${what}\n${HELP}`);

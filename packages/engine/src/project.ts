@@ -1,6 +1,6 @@
 /** Customer project manager. Every project lives in its own folder under clients/. */
 import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve, sep } from "node:path";
 import { buildSite } from "@uwe/site-kit/node/build";
 import { registry } from "@uwe/site-kit/sections/index";
 import { parseSite, type SiteConfig } from "@uwe/site-kit/schema";
@@ -341,12 +341,13 @@ export function restoreBackup(id: string, name: string): ProjectRecord {
   const archive = unzipSync(readFileSync(join(backupsDir(), id, name)));
   const record = JSON.parse(Buffer.from(archive["project.json"] as Uint8Array).toString("utf8")) as ProjectRecord;
   if (record.id !== id) throw new Error("Backup belongs to a different project");
-  backupProject(id);
   const root = projectDir(id);
+  // Every path is checked before anything is removed; "CLIENT-00011" also starts with "CLIENT-0001", hence the separator.
+  const files = Object.entries(archive).map(([file, data]) => [resolve(root, file), data] as const);
+  if (files.some(([target]) => !target.startsWith(resolve(root) + sep))) throw new Error("Backup contains an unsafe path");
+  backupProject(id);
   rmSync(root, { recursive: true, force: true });
-  for (const [file, data] of Object.entries(archive)) {
-    const target = resolve(root, file);
-    if (!target.startsWith(resolve(root))) throw new Error("Backup contains an unsafe path");
+  for (const [target, data] of files) {
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, data);
   }

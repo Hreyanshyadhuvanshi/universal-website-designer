@@ -33,6 +33,7 @@ Done: new-request emails (`request-notice.ts`), staff accounts and activity log 
 Module `custom-forms` (`server/modules/custom-forms/`: `index.tsx`, `answers.ts`, migration `0001_custom_forms.sql`), section `customform`, schema `customFormSchema` (site `customForms`, input `customForms`), generator adds a page per form (before the contact page) and the module. The old planned entry in `modules/planned.json` was removed. Demo: `Sample Bijli Services` (electrician).
 
 ## Next exact task
+-11. Audit P1 done: restore command, double-submit guard, isolation tests, path fix. 160/160, demos re-exported. Open: transaction helper (needs approval), designs (owner picks).
 -10. Phase 0 audit written (four documents in `documentation/`, no code changed). It waits for the owner to choose the order; P1 items are restore test, isolation tests, duplicate-submit guard; the transaction helper and any new design need approval.
 -9. Demos CLIENT-0005, 0007, 0011 now use membership, seats and quotations; all 20 re-exported, regression 20/20 PASS. Next: owner picks (CRM, or merge the quotation and invoice line forms).
 -8. Quotations module is in (input `quotations: true`, brings invoicing; owner and manager only). Not built: sending by email, a customer link to accept online. Demos not changed.

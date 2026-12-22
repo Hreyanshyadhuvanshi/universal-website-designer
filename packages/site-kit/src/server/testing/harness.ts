@@ -127,7 +127,7 @@ export async function startTestServer(env: Record<string, string> = {}, options:
 
   const state = { dir, databaseFile, clock } as TestServer;
   const start = async () => {
-    const config = loadConfig({ DATABASE_FILE: databaseFile, PORT: "0", STAFF_LANGUAGE: process.env.STAFF_LANGUAGE || "en", ...env }, modules, siteRoot);
+    const config = loadConfig({ DATABASE_FILE: databaseFile, PORT: "0", STAFF_LANGUAGE: process.env.STAFF_LANGUAGE || "en", DUPLICATE_SECONDS: "0", ...env }, modules, siteRoot);
     state.db = openSqlite(config.databaseFile);
     await migrate(state.db, modules);
     const created = await createApp({ siteDir: options.siteDir ?? siteRoot, registry, modules, db: state.db, config, now: () => clock.now, log: () => {} });

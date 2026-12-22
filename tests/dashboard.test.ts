@@ -50,3 +50,11 @@ it("does not serve files outside its folders", async () => {
     expect(result.body).not.toContain("customerName");
   }
 });
+
+it("accepts only a plain project id, so one project's address cannot reach another", async () => {
+  for (const id of ["CLIENT-0001%2f..%2fCLIENT-0002", "..%2fCLIENT-0001", "CLIENT-0001x", "CLIENT-1", "%2e%2e"]) {
+    const result = await call(`/api/projects/${id}`);
+    expect(result.status, id).toBeGreaterThanOrEqual(400);
+    expect(result.body).not.toContain("customerName");
+  }
+});

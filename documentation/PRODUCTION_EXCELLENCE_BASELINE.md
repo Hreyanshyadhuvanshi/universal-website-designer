@@ -22,6 +22,10 @@ The audit asked for `docs/`; this repository keeps its documents in `documentati
 
 Three layers are already separate in code: design (templates, sections, themes) / functionality (server modules) / infrastructure (server core, db, export). Direct module-to-module imports: only `quotations` imports from `invoicing` (calculation, printable document, seller settings); payments and notifications are reached through interfaces. See `MODULE_RELIABILITY_MATRIX.md`.
 
+## Update after the P1 work (same day)
+
+Done: R2 (restore command and test), R3 (duplicate-submit guard), customer-isolation tests, unsafe-path fix in project restore. R4 was wrong (payments are tested through other modules). Still open: R1 (transaction helper, needs approval), design items, and everything marked NOT TESTED. The findings below are as first audited.
+
 ## 1. What currently works (evidence)
 
 | Area | Status | Evidence |
@@ -67,7 +71,7 @@ Real Razorpay and Stripe accounts, real email sending, real WhatsApp (Meta), pub
 | R1 | **No multi-statement transaction API for modules.** The database wrapper is `async` but runs on one synchronous `node:sqlite` connection. Only migrations use `BEGIN IMMEDIATE ... COMMIT` (`atomically`). Order, stock, invoice-with-lines and quotation-with-lines writes are several statements with manual compensation (for example `takeStock` puts pieces back when one product is short). A process crash between two statements can leave stock taken without an order, or an invoice header without lines. | WARNING | Rare, real. Fix needs a transaction helper that cannot be interleaved by other requests (a lock around `BEGIN`...`COMMIT`). Architectural change: needs the owner's approval. |
 | R2 | **No restore test** for the site database. | WARNING | A backup that was never restored is not verified. |
 | R3 | **No duplicate-submit guard** on 12 public request modules; two quick submissions create two requests. | WARNING (code read, not exercised) | Staff see duplicates; low data risk. |
-| R4 | Payments module has no test file of its own. | WARNING | Covered indirectly by six other test files. |
+| R4 | Payments module has no test file of its own. | PASS (corrected) | Replayed notices, status changes and refunds are tested in six other test files; no separate file is needed. |
 | R5 | Dynamic exports start with `tsx` (TypeScript at start-up). | WARNING | Slower start, one more runtime dependency. Listed in `TECHNICAL_DEBT.md`. |
 | R6 | Long tasks (QC, export) run inside the dashboard request and block it briefly. | WARNING | `KNOWN_ISSUES.md` 11. |
 | R7 | Quotation and invoice line forms are duplicated code. | WARNING | Maintenance risk only. |

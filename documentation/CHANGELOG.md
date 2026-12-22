@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2026-12-22: audit P1 fixes
+
+- `restore --from <file>` (`npm run restore`) for dynamic websites: refuses a file that is not a healthy backup, keeps the replaced database in `backups/`; tested by restoring a backup.
+- A public form sent twice unchanged within `DUPLICATE_SECONDS` (default 15) from the same visitor is stored once. The automated browser check and the test harness switch this off; the guard has its own test.
+- Project restore and ZIP unpacking refuse paths that only share a name prefix with the folder (for example `CLIENT-00011` for `CLIENT-0001`), and a refused project restore removes nothing.
+- New tests: two customers' files never mix, dashboard accepts only plain project ids.
+- Full run: 160 of 160 pass; 20 demo ZIPs re-exported and verified.
+
 ## Unreleased — 2026-12-22: Phase 0 production audit (documents only)
 
 - Read-only audit of reliability, the 24 modules, security, designs and delivery. New documents: `PRODUCTION_EXCELLENCE_BASELINE.md` (architecture map, findings R1 to R10, measured delivery times, prioritised plan, release status READY FOR INTERNAL TESTING), `MODULE_RELIABILITY_MATRIX.md`, `SECURITY_AUDIT.md`, `PROFESSION_DESIGN_MATRIX.md`. No code, test, migration, template or demo was changed. No critical defect found by reading; restore never tested, no transaction helper, no engine-level isolation tests, no design scores, real payments and Lighthouse NOT TESTED.

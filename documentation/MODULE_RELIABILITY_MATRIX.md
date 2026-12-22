@@ -47,7 +47,7 @@ Statuses: PASS = tests exist and passed, no finding in this audit. WARNING = wor
 | invoicing | WARNING | R1: invoice header and lines are written in separate statements; concurrency tests for numbering (2); NOT TESTED against any country's tax rules (known issue 1zb) |
 | quotations | WARNING | R1 as invoicing (a failed line insert deletes the draft header by hand); concurrency of numbering not tested (single statement plus UNIQUE on `seq`); 10 tests |
 | notifications | WARNING | Real email and WhatsApp never tried (NOT TESTED); tested against local fake servers only |
-| payments | WARNING | No test file of its own (R4); signatures, tolerance and unique references read in code; real Razorpay and Stripe NOT TESTED |
+| payments | WARNING | No test file of its own, but it is tested through the booking, seats, rooms, tables and store tests (replayed notice, lapsed, late payment, refund); real Razorpay and Stripe NOT TESTED |
 | appointment-booking, class-seats, table-bookings, room-bookings | WARNING | Atomic conditional updates and concurrency tests exist (63, 25, 29, 28 tests); R1 for the steps around payment confirmation; real payment NOT TESTED |
 | online-store | WARNING | 56 tests, seven concurrency tests (stock, last piece, discount-code use); R1: stock is taken line by line and put back by hand on failure, so a crash between statements can lose stock; real payment NOT TESTED |
 

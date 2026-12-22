@@ -79,7 +79,7 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
     const email = "qc-owner@example.test";
     const secret = randomBytes(18).toString("base64url");
     await createUser(db, { email, name: "Quality Check", role: "owner", password: secret });
-    const config = loadConfig({ DATABASE_FILE: join(work, "qc.db"), PORT: "0", STAFF_LANGUAGE: "en" }, modules, siteDir);
+    const config = loadConfig({ DATABASE_FILE: join(work, "qc.db"), PORT: "0", STAFF_LANGUAGE: "en", DUPLICATE_SECONDS: "0" }, modules, siteDir);
     const { server } = await createApp({ siteDir, registry, modules, db, config, log: (m) => problems.push(m.slice(0, 200)) });
     await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
     close = async () => {

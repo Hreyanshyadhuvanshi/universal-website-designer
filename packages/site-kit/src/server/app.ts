@@ -10,7 +10,7 @@ import { checkModule, PUBLIC, type Route, roleMay, SIGNED_IN, type ServerModule 
 import type { Database } from "./db";
 import { type AppRequest, type AppResponse, cookieName, HttpError, parseCookies, readForm, readRaw, redirect } from "./http";
 import { pendingMigrations } from "./migrate";
-import { sameToken } from "./security";
+import { digest, sameToken } from "./security";
 import { openWebsite, type Website } from "./website";
 
 export interface AppContext {
@@ -95,6 +95,25 @@ export async function createApp(options: AppOptions): Promise<{ server: Server; 
     ...(secure && { "Strict-Transport-Security": "max-age=31536000" }),
   };
 
+  /** Public forms accepted a moment ago, so that a double click is stored once. */
+  const repeatMs = envNumber(config, "DUPLICATE_SECONDS", 0, 300) * 1000;
+  const recent = new Map<string, { at: number; reply: Promise<AppResponse> }>();
+  function once(key: string, work: () => Promise<AppResponse>): Promise<AppResponse> {
+    const now = app.now();
+    // Oldest first: entries are added in time order.
+    for (const [old, entry] of recent) {
+      if (now - entry.at < repeatMs && recent.size < 1000) break;
+      recent.delete(old);
+    }
+    const first = recent.get(key);
+    if (first) return first.reply;
+    const reply = work();
+    recent.set(key, { at: now, reply });
+    // Only a form that was accepted is remembered; a refused one may be sent again.
+    reply.then((r) => void (r.status === 303 || recent.delete(key)), () => void recent.delete(key));
+    return reply;
+  }
+
   function clientIp(request: IncomingMessage): string {
     if (config.trustProxy) {
       const forwarded = String(request.headers["x-forwarded-for"] ?? "").split(",").pop()?.trim();
@@ -168,7 +187,10 @@ export async function createApp(options: AppOptions): Promise<{ server: Server; 
 
     const headers = Object.fromEntries(Object.entries(request.headers).flatMap(([name, value]) => (typeof value === "string" ? [[name, value]] : [])));
     const appRequest: AppRequest = { method: route.method, path, id: match.id, query: url.searchParams, form, raw, headers, cookies, ip: clientIp(request), secure, session };
-    send(request, response, await route.handler(appRequest, app));
+    const run = async () => route.handler(appRequest, app);
+    // The cookie is part of the key: adding to a cart twice changes it, a double click does not.
+    const repeatable = repeatMs && route.method === "POST" && route.access === PUBLIC && route.csrf === "origin";
+    send(request, response, await (repeatable ? once(digest(JSON.stringify([appRequest.ip, path, url.search, headers.cookie, form.toString()])), run) : run()));
   }
 
   const server = createServer((request, response) => {
