@@ -64,7 +64,7 @@ export const AGENCY = {
     plan("custom", ["Custom", "कस्टम"], ["For unusual or larger projects.", "अलग या बड़े प्रोजेक्ट।"], ["Scope written for you\nFeatures outside the list\nQuoted after discussion", "आपके लिए लिखा स्कोप\nसूची से बाहर की सुविधाएँ\nबातचीत के बाद कोटेशन"]),
   ],
   // quotations: the agency's own back office (it brings invoicing with it).
-  modules: ["contact-enquiry", "services", "project-enquiries", "quotations"],
+  modules: ["contact-enquiry", "services", "project-enquiries", "quotations", "content-editing"],
   languages: ["en", "hi"],
 };
 

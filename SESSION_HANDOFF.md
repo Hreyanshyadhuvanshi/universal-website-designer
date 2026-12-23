@@ -6,7 +6,7 @@
 
 - The commit after `f83a773` holds the agency website, the readiness reports and operations items 1, 3, 4 (quotations and invoicing on the agency site, repeat-enquiry list, lead to quotation). Committed locally, not pushed.
 - Agency name "Webora Studio" is temporary; change it in `agency/config.json`. Phone missing, so quality control still fails on purpose.
-- `npm run check`: 160/160 before items 1, 3, 4; not re-run after. Agency draft export verified after them.
+- Content editor added to the agency site . `npm run check` 160/160 and agency draft export verified after it. Quality control fails only on the missing phone number.
 - Next: demo regression: 20 of 20 demos pass, the agency site fails on known points (`documentation/KNOWN_ISSUES.md`), then owner review and backup copy (plan item 2). See `documentation/AGENCY_OPERATIONS_GAP_REPORT.md`.
 
 ## Where things stand

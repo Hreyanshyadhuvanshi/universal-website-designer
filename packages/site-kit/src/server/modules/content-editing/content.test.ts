@@ -217,9 +217,11 @@ describe("content editing", () => {
     const other = rows.findIndex((r) => PAGE_TEXTS.groupOf?.(r) !== pageId && r.text !== undefined);
     if (other >= 0) form.set(`i${other}.text.${config.locales.default}`, "Forged text of another page");
     form.set(name, "A brand new heading");
+    // Some designs put the last words of a heading in their own <em> for colour; the visitor still reads one sentence.
+    const shown = async () => (await site.browser().send(page.slug ? `/${page.slug}/` : "/")).body.replace(/<\/?em\b[^>]*>/g, "");
     const original = file();
     assert.equal((await owner.send(TEXTS, { form })).status, 303);
-    assert.match((await site.browser().send(page.slug ? `/${page.slug}/` : "/")).body, /A brand new heading/);
+    assert.match(await shown(), /A brand new heading/);
     const saved = (await latestOverrides(site.db)).texts?.items ?? [];
     assert.deepEqual(
       saved.map((item) => item.slot),
@@ -228,7 +230,7 @@ describe("content editing", () => {
     );
     assert.equal(file(), original);
     await site.restart();
-    assert.match((await site.browser().send(page.slug ? `/${page.slug}/` : "/")).body, /A brand new heading/);
+    assert.match(await shown(), /A brand new heading/);
 
     const long = await formOf(owner, group, TEXTS);
     long.set(`i${rows.findIndex((r) => String(r.slot) === pageId)}.title.${config.locales.default}`, "x".repeat(301));

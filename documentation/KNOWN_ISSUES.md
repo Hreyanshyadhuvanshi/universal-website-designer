@@ -51,6 +51,6 @@
 
 ## Agency site (2026-12-23)
 
-- No content editor in the agency site: its modules are chosen by hand and `content-editing` is not among them. Text changes go through `agency/config.json` and `scripts/agency-content.ts`.
+- The agency site has the content editor. `scripts/agency-site.ts` rebuilds the site file; texts edited in the admin area stay in the database on top of it.
 - The regression script treats the sample sites inside the agency site as agency pages (contact bar check), and reports no language link when the site has no address set.
 - Regression: the photo viewer check of `CLIENT-0021` timed out once and passed on a second run.

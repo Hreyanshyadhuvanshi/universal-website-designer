@@ -36,6 +36,9 @@ Not proposed: a separate CRM, a project management application, task boards, cus
 | 20 demo draft re-exports | PASS, 20 of 20 |
 | `npm run regression`, 20 demos | PASS: 19 in the full run; `CLIENT-0021` timed out on its photo viewer and passed when run alone |
 | `npm run regression`, agency site `CLIENT-0023` (first time) | FAIL: no content editor in the site (edit, restart, console checks); contact bar on the embedded sample sites; language link check (links are present) |
+| After adding the content editor: `npm run check` | PASS, 160 of 160 |
+| Agency draft export and its server smoke (includes a content edit and restart) | PASS |
+| Agency regression | FAIL on two checks only: language link and contact bar (checker limits, `KNOWN_ISSUES.md`) |
 | Deployment, real payments, real messages, Lighthouse, real phone, attack testing | NOT TESTED |
 
 ## Risks for the owner to decide
