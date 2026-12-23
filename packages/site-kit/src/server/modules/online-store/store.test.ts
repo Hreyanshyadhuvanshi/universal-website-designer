@@ -163,6 +163,23 @@ describe("ordering on the website", { skip }, () => {
     assert.ok(!String(reply.headers["set-cookie"]).includes(stored?.digest ?? "x"), "only a fingerprint of the cookie is stored");
   });
 
+  test("the guard against a form sent twice leaves the cart alone", async () => {
+    const guarded = await startTestServer({ DUPLICATE_SECONDS: "15", SHOP_CARTS_PER_HOUR: "1000" });
+    try {
+      await reset(guarded, {});
+      const put = (browser: ReturnType<TestServer["browser"]>) => browser.send("/shop/add", { form: { product: A, option: choiceOf(first as never), quantity: "1", lang: language } });
+      const [one, other] = [guarded.browser(), guarded.browser()];
+      const [mine, theirs] = [await put(one), await put(other)];
+      assert.notEqual(String(theirs.headers["set-cookie"]), String(mine.headers["set-cookie"]), "another visitor gets an own cart");
+      await put(one);
+      await put(one);
+      const quantities = await guarded.db.all<{ qty: number }>("SELECT qty FROM store_cart_lines ORDER BY qty");
+      assert.deepEqual(quantities.map((l) => l.qty), [1, 3], "each press adds one more");
+    } finally {
+      await guarded.close();
+    }
+  });
+
   test("a product is added to the cart only as the shop sells it", async () => {
     const browser = site.browser();
     assert.equal((await add(browser, "nothing")).status, 404, "not in the shop");

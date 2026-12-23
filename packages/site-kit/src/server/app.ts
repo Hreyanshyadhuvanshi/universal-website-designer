@@ -109,8 +109,8 @@ export async function createApp(options: AppOptions): Promise<{ server: Server; 
     if (first) return first.reply;
     const reply = work();
     recent.set(key, { at: now, reply });
-    // Only a form that was accepted is remembered; a refused one may be sent again.
-    reply.then((r) => void (r.status === 303 || recent.delete(key)), () => void recent.delete(key));
+    // Only an accepted form is remembered, and never a reply that hands out a cookie: it belongs to one visitor.
+    reply.then((r) => void ((r.status === 303 && !r.headers?.["Set-Cookie"]) || recent.delete(key)), () => void recent.delete(key));
     return reply;
   }
 
@@ -188,8 +188,8 @@ export async function createApp(options: AppOptions): Promise<{ server: Server; 
     const headers = Object.fromEntries(Object.entries(request.headers).flatMap(([name, value]) => (typeof value === "string" ? [[name, value]] : [])));
     const appRequest: AppRequest = { method: route.method, path, id: match.id, query: url.searchParams, form, raw, headers, cookies, ip: clientIp(request), secure, session };
     const run = async () => route.handler(appRequest, app);
-    // The cookie is part of the key: adding to a cart twice changes it, a double click does not.
-    const repeatable = repeatMs && route.method === "POST" && route.access === PUBLIC && route.csrf === "origin";
+    // The cookie is part of the key, so two visitors with different cookies are never taken for one.
+    const repeatable = repeatMs && route.method === "POST" && route.access === PUBLIC && route.csrf === "origin" && !route.again;
     send(request, response, await (repeatable ? once(digest(JSON.stringify([appRequest.ip, path, url.search, headers.cookie, form.toString()])), run) : run()));
   }
 

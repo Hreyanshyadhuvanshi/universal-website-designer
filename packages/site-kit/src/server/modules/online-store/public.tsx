@@ -880,9 +880,9 @@ async function cancel(request: AppRequest, app: AppContext): Promise<AppResponse
 
 export const publicRoutes: Route[] = [
   { method: "GET", path: "/shop/cart", access: PUBLIC, csrf: "none", description: "The visitor's cart", handler: (request, app) => showCart(request, app, request.query.has("added") ? "added" : undefined) },
-  { method: "POST", path: "/shop/add", access: PUBLIC, csrf: "origin", description: "Put a product in the cart", handler: add },
-  { method: "POST", path: "/shop/coupon", access: PUBLIC, csrf: "origin", description: "Hold a discount code in the cart, or remove it", handler: applyCoupon },
-  { method: "POST", path: "/shop/update", access: PUBLIC, csrf: "origin", description: "Change the numbers in the cart", handler: update },
+  { method: "POST", path: "/shop/add", access: PUBLIC, csrf: "origin", again: true, description: "Put a product in the cart", handler: add },
+  { method: "POST", path: "/shop/coupon", access: PUBLIC, csrf: "origin", again: true, description: "Hold a discount code in the cart, or remove it", handler: applyCoupon },
+  { method: "POST", path: "/shop/update", access: PUBLIC, csrf: "origin", again: true, description: "Change the numbers in the cart", handler: update },
   { method: "GET", path: "/shop/checkout", access: PUBLIC, csrf: "none", description: "Address, how to receive and pay", handler: (request, app) => showCheckout(request, app) },
   { method: "POST", path: "/shop/checkout", access: PUBLIC, csrf: "origin", description: "Place the order", handler: checkout },
   { method: "GET", path: "/shop/order", access: PUBLIC, csrf: "none", description: "One order, through its private address", handler: mine },

@@ -76,6 +76,8 @@ export type ModuleContract = z.infer<typeof moduleContractSchema>;
 export interface Route extends RouteSpec {
   /** Largest accepted form in bytes, when the default is too small */
   maxBody?: number;
+  /** Sending the same form again is meant (one more in the cart), so the double-submit guard leaves it alone */
+  again?: boolean;
   handler: (request: AppRequest, app: AppContext) => Promise<AppResponse> | AppResponse;
 }
 
