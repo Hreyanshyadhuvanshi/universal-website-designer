@@ -1,5 +1,9 @@
 # Known issues and limitations (2026-12-03), highest priority first
 
+1zd. A public form sent twice unchanged within `DUPLICATE_SECONDS` (15) from the same address and cookie is stored once; the memory is lost on restart. Cart forms are left out of this.
+
+1zc. Demo headers were checked for wrapping at 1024, 1200 and 1440 px in the default language only; long menu words in other languages were not measured.
+
 1zb. Invoicing (module `invoicing`, 2026-12-16; invoices from online-store orders are drafts written from the order as it is when the button is pressed, with the usual tax percentage on every line, and are not changed when the order changes later): the website knows **no country's tax rules** and checks no tax number: the owner types the tax name, number and wording, and their accountant must confirm what an invoice has to show. Prices are with or without tax as the owner chooses (one percentage per line, no product-based rules); currencies without decimals (the yen), credit notes, sending by email or WhatsApp, an online payment link and e-invoicing portals are not built. Printing and PDF use the browser's print command. The quality check has no automatic browser flow for invoices; it was looked at by hand on a preview and the server tests ship with every website that has the module.
 1. Dynamic websites are a foundation only: enquiries, sign-in, basic text editing and requests that staff confirm. No booking slots, cart or payments.
 1h. The appointment request form (`appointment-requests`; for fixed times see 1t) has no time slots, doctor calendars, holiday list, automatic confirmation, reminders or payment. Staff confirm each one and tell the visitor themselves. Two appointments at one moment are warned about, not blocked. Old requests are not deleted automatically.

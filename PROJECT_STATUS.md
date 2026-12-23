@@ -199,6 +199,7 @@
 | Dynamic quality check for the other templates (except demo and clinic designs above) | NOT TESTED (static QC only) |
 | Public server with HTTPS, nginx, Docker, Node 24, Linux/macOS, load, security audit | NOT TESTED |
 | Lighthouse | NOT TESTED |
+| Audit fixes, transaction helper, missing-information list, header fix (2026-12-23) | PASS: 160 tests, template check, 20/20 regression |
 
 Measured on the demo: quality check about 11 s static, 31 s dynamic; export with verification about 9 s static, 25 s dynamic.
 

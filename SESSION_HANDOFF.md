@@ -33,6 +33,7 @@ Done: new-request emails (`request-notice.ts`), staff accounts and activity log 
 Module `custom-forms` (`server/modules/custom-forms/`: `index.tsx`, `answers.ts`, migration `0001_custom_forms.sql`), section `customform`, schema `customFormSchema` (site `customForms`, input `customForms`), generator adds a page per form (before the contact page) and the module. The old planned entry in `modules/planned.json` was removed. Demo: `Sample Bijli Services` (electrician).
 
 ## Next exact task
+-13. 2026-12-23: cart fault in the double-submit guard fixed (the faulty version is on public GitHub until pushed), transaction helper, "ask the customer for" list, header wrap fix; 160/160, template check, 20/20 regression. Next: owner approves the push, then picks what to do from `documentation/DESIGN_REVIEW_2026-12-23.md`.
 -12. Transaction helper done (R1). Open: designs (owner picks).
 -11. Audit P1 done: restore command, double-submit guard, isolation tests, path fix. 160/160, demos re-exported. Open: transaction helper (needs approval), designs (owner picks).
 -10. Phase 0 audit written (four documents in `documentation/`, no code changed). It waits for the owner to choose the order; P1 items are restore test, isolation tests, duplicate-submit guard; the transaction helper and any new design need approval.

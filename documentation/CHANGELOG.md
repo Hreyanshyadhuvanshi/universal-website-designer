@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — 2026-12-23: header on wide screens
+
+- The menu and the header button no longer break onto a second line: tighter menu spacing, and between 960 and 1279 px the menu takes its own row. See `DESIGN_REVIEW_2026-12-23.md`.
+
 ## Unreleased — 2026-12-23: what to ask the customer for
 
 - The quality report, and the Quality tab of the dashboard, list the missing information in plain words with the pages that show the gap.
