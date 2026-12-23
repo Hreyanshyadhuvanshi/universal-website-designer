@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — 2026-12-23: gym design
+
+- New design `gym-ironclad` for gyms and yoga centres, first in their list: dark, condensed capital headings, deep orange; home page with programmes, class timetable, membership plans and team. Preview drawings are original (`scripts/gym-art.ts`) and labelled as samples. Not yet approved by the owner; see `GYM_DESIGN_IRONCLAD.md`.
+- New section variants used by it: hero `charge`, timetable `board`, plans `tiers`, team `lineup`.
+- All designs: FAQ questions are now at least 44 px tall to tap.
+
 ## Unreleased — 2026-12-23: header on wide screens
 
 - The menu and the header button no longer break onto a second line: tighter menu spacing, and between 960 and 1279 px the menu takes its own row. See `DESIGN_REVIEW_2026-12-23.md`.

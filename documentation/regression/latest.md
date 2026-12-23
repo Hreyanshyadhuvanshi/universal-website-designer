@@ -1,6 +1,6 @@
 # Regression of the 20 demo websites
 
-Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from its delivered draft ZIP in a clean folder, installed, built and started on its own port with its own empty database. The generator was run again before the check.
+Run: 2026-12-23T04:32:10.105Z on commit 3a8861d. Each website was unpacked from its delivered draft ZIP in a clean folder, installed, built and started on its own port with its own empty database. The generator was run again before the check.
 
 **Result: 20 PASS, 0 FAIL, 0 BLOCKED** (n/a rows are not counted: a check that does not apply to a website is not a failure).
 
@@ -63,7 +63,7 @@ Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from 
 
 ### CLIENT-0001 Navkiran Business Services — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): npm ci 6 s; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): npm ci 7 s; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: static website: no server modules, as declared
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
@@ -103,7 +103,7 @@ Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from 
 
 ### CLIENT-0004 Sample Sehat Clinic — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: appointment-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template clinic-calm: colours, header, footer and built CSS agree
@@ -149,7 +149,7 @@ Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from 
 
 ### CLIENT-0006 Sample Swad Kitchen — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: food-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template table-restaurant: colours, header, footer and built CSS agree
@@ -172,7 +172,7 @@ Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from 
 
 ### CLIENT-0007 Sample Gyan Classes — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 7 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: admission-enquiries (plus the common ones)
 - PASS · 3. Correct design is applied: template academy-bright: colours, header, footer and built CSS agree
@@ -218,7 +218,7 @@ Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from 
 
 ### CLIENT-0009 Sample Aangan Estates — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 3 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: site-visits (plus the common ones)
 - PASS · 3. Correct design is applied: template estate-prime: colours, header, footer and built CSS agree
@@ -267,7 +267,7 @@ Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from 
 
 ### CLIENT-0011 Sample Hisab Associates — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: consultation-requests, invoicing (plus the common ones)
 - PASS · 3. Correct design is applied: template counsel-classic: colours, header, footer and built CSS agree
@@ -313,7 +313,7 @@ Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from 
 
 ### CLIENT-0013 Sample Tasveer Studio — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 3 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: event-enquiries (plus the common ones)
 - PASS · 3. Correct design is applied: template lens-portfolio: colours, header, footer and built CSS agree
@@ -360,7 +360,7 @@ Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from 
 
 ### CLIENT-0015 Sample Dum Fitness — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 3 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: appointment-requests, class-seats, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template atelier-salon: colours, header, footer and built CSS agree
@@ -384,7 +384,7 @@ Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from 
 
 ### CLIENT-0016 Sample Swad Tables — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 7 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: food-requests, table-bookings, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template table-restaurant: colours, header, footer and built CSS agree
@@ -408,7 +408,7 @@ Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from 
 
 ### CLIENT-0017 Sample Pahadi Rooms — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: travel-requests, room-bookings, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template stay-resort: colours, header, footer and built CSS agree
@@ -432,7 +432,7 @@ Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from 
 
 ### CLIENT-0018 Sample Rang Store — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries, online-store, payments, invoicing (plus the common ones)
 - PASS · 3. Correct design is applied: template boutique-saree: colours, header, footer and built CSS agree
@@ -457,7 +457,7 @@ Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from 
 
 ### CLIENT-0019 Sample Maple Gifts — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries, online-store, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
@@ -482,7 +482,7 @@ Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from 
 
 ### CLIENT-0020 Exemple Cadeaux Lyon — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 3 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries, online-store, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
@@ -507,7 +507,7 @@ Run: 2026-12-22T21:17:39.789Z on commit 5d66b40. Each website was unpacked from 
 
 ### CLIENT-0021 Sample Safar Journeys — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: travel-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template voyage-trails: colours, header, footer and built CSS agree

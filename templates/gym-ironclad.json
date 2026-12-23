@@ -1,0 +1,502 @@
+{
+  "id": "gym-ironclad",
+  "name": "Ironclad",
+  "version": "1.0.0",
+  "description": "Dark, high-energy design with condensed capital headings for gyms and training studios: programmes, class timetable, membership plans and trainers.",
+  "style": "modern",
+  "supportedIndustries": [
+    "gym",
+    "yoga-centre"
+  ],
+  "supportedModes": [
+    "static",
+    "dynamic",
+    "catalogue"
+  ],
+  "optionalModules": [
+    "services",
+    "portfolio"
+  ],
+  "theme": {
+    "mode": "dark",
+    "colors": {
+      "bg": "#0f1012",
+      "surface": "#191b1f",
+      "text": "#f4f4f2",
+      "muted": "#a9abb2",
+      "primary": "#c2370a",
+      "onPrimary": "#ffffff",
+      "accent": "#f4f4f2",
+      "border": "#2e3138"
+    },
+    "fonts": {
+      "heading": "oswald",
+      "body": "manrope"
+    },
+    "radius": 4,
+    "shadow": "none",
+    "density": "comfortable",
+    "buttons": "square",
+    "headingWeight": 700,
+    "headingCase": "uppercase",
+    "backdrop": "plain"
+  },
+  "header": {
+    "variant": "classic",
+    "cta": {
+      "label": {
+        "en": "Contact us",
+        "hi": "संपर्क करें"
+      },
+      "href": "page:contact"
+    }
+  },
+  "footer": {
+    "variant": "centered",
+    "note": ""
+  },
+  "features": {
+    "serviceDetailPages": false
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": "",
+      "navLabel": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "title": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "variant": "charge",
+          "props": {
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "Services and prices",
+                "hi": "सेवाएँ और दाम"
+              },
+              "href": "page:services"
+            }
+          }
+        },
+        {
+          "id": "offer",
+          "type": "services",
+          "variant": "index",
+          "props": {
+            "title": {
+              "en": "Services and prices",
+              "hi": "सेवाएँ और दाम"
+            },
+            "limit": 6,
+            "primary": {
+              "label": {
+                "en": "See all",
+                "hi": "सभी देखें"
+              },
+              "href": "page:services"
+            }
+          }
+        },
+        {
+          "id": "timetable",
+          "type": "timetable",
+          "variant": "board",
+          "props": {
+            "title": {
+              "en": "Class timetable",
+              "hi": "कक्षाओं का समय"
+            }
+          }
+        },
+        {
+          "id": "plans",
+          "type": "plans",
+          "variant": "tiers",
+          "props": {
+            "title": {
+              "en": "Membership plans",
+              "hi": "सदस्यता प्लान"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "team",
+          "type": "team",
+          "variant": "lineup",
+          "props": {
+            "title": {
+              "en": "Our team",
+              "hi": "हमारी टीम"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "split",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "primary": {
+              "label": {
+                "en": "More about us",
+                "hi": "हमारे बारे में और"
+              },
+              "href": "page:about"
+            },
+            "tone": "default"
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "variant": "grid",
+          "props": {
+            "title": {
+              "en": "Gallery",
+              "hi": "गैलरी"
+            },
+            "limit": 6
+          }
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "variant": "quote",
+          "props": {
+            "title": {
+              "en": "What people say",
+              "hi": "लोग क्या कहते हैं"
+            }
+          }
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "variant": "accordion",
+          "props": {
+            "title": {
+              "en": "Common questions",
+              "hi": "आम सवाल"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "slug": "about",
+      "navLabel": {
+        "en": "About",
+        "hi": "परिचय"
+      },
+      "title": {
+        "en": "About us",
+        "hi": "हमारे बारे में"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "band",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "title": {
+              "en": "About us",
+              "hi": "हमारे बारे में"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "split",
+          "props": {}
+        },
+        {
+          "id": "highlights",
+          "type": "highlights",
+          "variant": "grid",
+          "props": {}
+        },
+        {
+          "id": "team",
+          "type": "team",
+          "variant": "lineup",
+          "props": {
+            "title": {
+              "en": "Our team",
+              "hi": "हमारी टीम"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "slug": "services",
+      "navLabel": {
+        "en": "Services and prices",
+        "hi": "सेवाएँ और दाम"
+      },
+      "title": {
+        "en": "Services and prices",
+        "hi": "सेवाएँ और दाम"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Services and prices",
+              "hi": "सेवाएँ और दाम"
+            }
+          }
+        },
+        {
+          "id": "offer",
+          "type": "services",
+          "variant": "list",
+          "props": {}
+        },
+        {
+          "id": "timetable",
+          "type": "timetable",
+          "variant": "board",
+          "props": {
+            "title": {
+              "en": "Class timetable",
+              "hi": "कक्षाओं का समय"
+            }
+          }
+        },
+        {
+          "id": "plans",
+          "type": "plans",
+          "variant": "tiers",
+          "props": {
+            "title": {
+              "en": "Membership plans",
+              "hi": "सदस्यता प्लान"
+            }
+          }
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "variant": "accordion",
+          "props": {
+            "title": {
+              "en": "Common questions",
+              "hi": "आम सवाल"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "slug": "gallery",
+      "navLabel": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "title": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Gallery",
+              "hi": "गैलरी"
+            }
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "variant": "grid",
+          "props": {}
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Contact us",
+                "hi": "संपर्क करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ],
+      "requires": "gallery"
+    },
+    {
+      "id": "contact",
+      "slug": "contact",
+      "navLabel": {
+        "en": "Contact",
+        "hi": "संपर्क"
+      },
+      "title": {
+        "en": "Contact us",
+        "hi": "संपर्क करें"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "band",
+          "props": {
+            "title": {
+              "en": "Contact us",
+              "hi": "संपर्क करें"
+            }
+          }
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "variant": "cards",
+          "props": {}
+        }
+      ]
+    }
+  ]
+}

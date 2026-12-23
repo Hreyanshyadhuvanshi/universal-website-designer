@@ -15,13 +15,20 @@ const css = `
 .plans li::before{content:"✓";position:absolute;left:0;color:var(--link);font-weight:700}
 .plans .btn{margin-top:auto}
 .plans .actions{justify-content:center}
+.plans-tiers .grid{counter-reset:tier;gap:2px;background:var(--border);border:2px solid var(--border)}
+.plans-tiers .plan{counter-increment:tier;border:0;border-radius:0;box-shadow:none}
+.plans-tiers .plan::before{content:counter(tier,decimal-leading-zero);font-family:var(--font-heading);font-size:3.5rem;line-height:1;color:var(--link);border-bottom:6px solid var(--primary);align-self:flex-start;padding-bottom:.5rem}
+.plans-tiers .plan:nth-child(3n+2)::before{padding-right:2.5rem}
+.plans-tiers .plan:nth-child(3n)::before{padding-right:5rem}
+.plans-tiers .cost strong{font-size:2.75rem}
+@media(prefers-reduced-motion:no-preference){.plans-tiers .plan{transition:background-color .15s}.plans-tiers .plan:hover,.plans-tiers .plan:focus-within{background:var(--surface)}}
 `;
 
 export const section: SectionDef = {
   type: "plans",
-  version: "1.0.0",
+  version: "1.1.0",
   description: "Membership plans or packages with price, period and what is included.",
-  variants: ["cards"],
+  variants: ["cards", "tiers"],
   css,
   hasContent: (site) => site.content.plans.length > 0,
   render(ctx, s) {

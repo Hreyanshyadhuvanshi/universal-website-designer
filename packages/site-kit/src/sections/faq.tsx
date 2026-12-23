@@ -2,8 +2,8 @@ import type { SectionDef } from "../context";
 import { Head, sectionClass } from "../parts";
 
 const css = `
-.faq details{border-bottom:1px solid var(--border);padding:1.1rem 0}
-.faq summary{cursor:pointer;font-weight:700;font-size:1.08rem}
+.faq details{border-bottom:1px solid var(--border);padding:.5rem 0}
+.faq summary{cursor:pointer;font-weight:700;font-size:1.08rem;padding-block:.6rem}
 .faq details p{margin:.75rem 0 0}
 .faq-accordion .wrap{max-width:52rem}
 .faq-columns dl{display:grid;gap:2rem 3rem;margin:0}

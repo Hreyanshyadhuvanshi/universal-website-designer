@@ -2,6 +2,7 @@
 import { loadIndustries, type Template } from "@uwe/engine/registries";
 import { BAKERY_PRODUCTS, bakeryArt } from "./bakery-art";
 import { CLINIC_DESIGNS, clinicArt } from "./clinic-art";
+import { gymArt } from "./gym-art";
 
 const NAMES: Record<string, [string, string]> = {
   "bakery-celebration": ["Sample Cake Studio", "Cakes made for your special days"],
@@ -13,6 +14,7 @@ const NAMES: Record<string, [string, string]> = {
   "clinic-meadow": ["Sample Meadow Clinic", "Gentle care for your whole family"],
   "clinic-coral": ["Sample Smile Studio", "Dental care that feels at ease"],
   "counsel-classic": ["Sample & Associates", "Considered advice, plainly explained"],
+  "gym-ironclad": ["Sample Iron Works", "Train stronger every week"],
   "atelier-salon": ["Sample Atelier", "Unhurried care for hair and skin"],
   "boutique-saree": ["Sample Weaves", "Sarees chosen for every occasion"],
   "table-restaurant": ["Sample Kitchen", "Home-style food, freshly made"],
@@ -36,7 +38,8 @@ export function sampleInput(template: Template): Record<string, unknown> {
   const productNames = bakery?.map((p) => p.name) ?? items;
   const clinic = CLINIC_DESIGNS.includes(template.id);
   const salon = template.id === "atelier-salon";
-  const serviceNames = clinic ? ["General consultation", "Child health", "Dental care", "Skin care", "Physiotherapy"] : salon ? ["Haircut", "Hair colour", "Facial", "Manicure"] : items;
+  const gym = template.id === "gym-ironclad";
+  const serviceNames = clinic ? ["General consultation", "Child health", "Dental care", "Skin care", "Physiotherapy"] : salon ? ["Haircut", "Hair colour", "Facial", "Manicure"] : gym ? ["Strength training", "Group classes", "Personal training", "Mobility"] : items;
   const points = clinic ? ["Clear explanations", "Time for questions", "Written instructions", "Follow-up reminders"] : bakery ? ["New flavour", "Order ahead", "Sample offer", ...(template.id === "bakery-cocoa" ? ["Gift boxes"] : [])] : ["Sample point one", "Sample point two", "Sample point three"];
   return {
     customerName: "Template preview",
@@ -52,7 +55,8 @@ export function sampleInput(template: Template): Record<string, unknown> {
     city: "Demo Nagar",
     hours: [{ days: "Monday to Saturday", time: "10:00 – 19:00" }],
     services: serviceNames.map((n, i) => ({ name: n, summary: text, price: "₹000", ...(template.id === "stay-resort" && { capacity: "Sample number of guests", features: "Sample facility one\nSample facility two" }), ...(salon && { duration: "00 minutes", category: i < 2 ? "Hair" : "Skin and nails" }), ...(template.id === "counsel-classic" && i < 3 && { documents: "Sample document one\nSample document two" }) })),
-    ...(salon && { plans: ["Sample package one", "Sample package two", "Sample package three"].map((n) => ({ name: n, price: "₹0,000", period: "sample period", features: "Sample point one\nSample point two" })) }),
+    ...(gym && { classes: ["Monday", "Wednesday", "Friday"].flatMap((day) => [{ day, time: "07:00", name: "Sample strength class" }, { day, time: "18:30", name: "Sample group class", trainer: "Sample Person One" }]) }),
+    ...((salon || gym) && { plans: ["Sample package one", "Sample package two", "Sample package three"].map((n) => ({ name: n, price: "₹0,000", period: "sample period", features: "Sample point one\nSample point two" })) }),
     ...(template.id === "academy-bright" && { batches: ["Sample morning batch", "Sample evening batch", "Sample weekend batch"].map((n) => ({ name: n, course: "First sample item", starts: "Sample date", days: "Sample days", time: "00:00 – 00:00" })) }),
     ...(template.id === "lens-portfolio" && {
       works: [
@@ -92,7 +96,7 @@ export function sampleInput(template: Template): Record<string, unknown> {
 }
 
 export function sampleArt(template: Template): [string, string][] {
-  const drawings = [...bakeryArt(template.id), ...clinicArt(template.id, template.theme.colors)];
+  const drawings = [...bakeryArt(template.id), ...gymArt(template.id), ...clinicArt(template.id, template.theme.colors)];
   if (drawings.length) return drawings;
   const { primary, accent, surface } = template.theme.colors;
   const art = (w: number, h: number, seed: number) =>

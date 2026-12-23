@@ -38,15 +38,24 @@ ${requestCss(".seatbox")}
 .seatbox dt{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .seatbox dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .seatbox .policy{white-space:pre-line}
+.timetable-board .head{margin-inline:0;text-align:left}
+.timetable-board .grid{grid-template-columns:1fr;gap:0;border-top:2px solid var(--text)}
+.timetable-board .day{display:grid;background:none;border:0;border-bottom:1px solid var(--border);border-radius:0}
+.timetable-board h3{background:none;color:var(--text);padding:1.1rem 0 .4rem;font-size:1.6rem}
+.timetable-board ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:.5rem;padding-bottom:1rem}
+.timetable-board li{border-top:0;border-left:4px solid var(--primary);background:var(--surface);color:var(--text)}
+.timetable-board .time{font-family:var(--font-heading);font-size:1.5rem;line-height:1.2}
+@media(min-width:760px){.timetable-board .day{grid-template-columns:12rem 1fr;align-items:center}.timetable-board h3{padding:1rem 0}.timetable-board ul{padding:1rem 0}}
+@media(prefers-reduced-motion:no-preference){.timetable-board li{transition:border-left-width .15s}.timetable-board li:hover{border-left-width:10px}}
 `;
 
 type Class = SiteConfig["content"]["classes"][number];
 
 export const section: SectionDef = {
   type: "timetable",
-  version: "1.0.0",
+  version: "1.1.0",
   description: "Weekly class timetable with day, time, class and trainer.",
-  variants: ["week"],
+  variants: ["week", "board"],
   css,
   hasContent: (site) => site.content.classes.length > 0,
   render(ctx, s) {

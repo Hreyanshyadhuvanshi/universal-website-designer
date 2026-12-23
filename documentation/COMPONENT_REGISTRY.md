@@ -57,6 +57,7 @@
 | counsel-classic | corporate | about/statement, contact/split, cta/card, faq/columns, gallery/grid, hero/editorial, highlights/grid, pagehead/simple, services/list, team/rows, testimonials/quote |
 | estate-prime | premium | about/split, contact/split, cta/card, faq/accordion, gallery/grid, hero/split, highlights/grid, pagehead/band, products/showcase, steps/numbered, team/cards |
 | fix-pro | modern | about/split, contact/cards, cta/band, faq/accordion, gallery/grid, hero/panel, highlights/grid, pagehead/band, services/cards, steps/numbered, team/cards, testimonials/cards |
+| gym-ironclad | modern | about/split, contact/cards, cta/band, faq/accordion, gallery/grid, hero/statement, highlights/grid, pagehead/band, plans/cards, services/index, services/list, team/portrait, testimonials/quote, timetable/week |
 | industry-forge | industrial | about/split, contact/split, cta/band, faq/accordion, gallery/grid, hero/split, highlights/grid, pagehead/band, products/grid, steps/numbered, team/cards |
 | lens-portfolio | portfolio | about/statement, contact/cards, cta/card, faq/accordion, gallery/mosaic, hero/editorial, highlights/grid, pagehead/simple, services/list, team/cards, testimonials/quote |
 | paper-studio | minimal | about/statement, about/story, contact/split, cta/band, cta/card, faq/accordion, faq/columns, gallery/feature, gallery/mosaic, hero/editorial, highlights/numbered, pagehead/center, services/index, steps/numbered, team/rows, testimonials/quote |

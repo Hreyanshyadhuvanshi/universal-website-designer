@@ -60,6 +60,7 @@
     "category": "Beauty and Fitness",
     "schemaType": "ExerciseGym",
     "templates": [
+      "gym-ironclad",
       "atelier-salon",
       "business-modern"
     ],
@@ -79,6 +80,7 @@
     "category": "Beauty and Fitness",
     "schemaType": "SportsActivityLocation",
     "templates": [
+      "gym-ironclad",
       "atelier-salon",
       "business-modern"
     ],

@@ -185,13 +185,17 @@ const css = `
 .hero-panel .wrap{grid-template-columns:1.3fr .7fr;gap:1.25rem;align-items:stretch}
 .hero-panel .hero-media{margin:0}
 }
+.hero-charge{position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 2.5vw),0 100%);padding-bottom:2.5vw}
+.hero-charge h1{font-size:clamp(3rem,8vw,6.5rem);line-height:.98;letter-spacing:-.01em}
+:lang(hi) .hero-charge h1{line-height:1.35}
+@media(max-width:600px){.hero-charge .float-card{margin-top:.75rem}}
 `;
 
 export const section: SectionDef = {
   type: "hero",
-  version: "1.3.0",
+  version: "1.4.0",
   description: "Opening banner with the page heading (h1) and call-to-action buttons.",
-  variants: ["split", "centered", "cover", "editorial", "panel", "feature", "overlap", "poster", "spotlight", "statement", "framed", "bloom"],
+  variants: ["split", "centered", "cover", "editorial", "panel", "feature", "overlap", "poster", "spotlight", "statement", "framed", "bloom", "charge"],
   css,
   render(ctx, s) {
     const { site } = ctx;
@@ -292,7 +296,7 @@ export const section: SectionDef = {
         </section>
       );
     }
-    if (s.variant === "statement" || s.variant === "framed" || s.variant === "bloom") {
+    if (s.variant === "statement" || s.variant === "charge" || s.variant === "framed" || s.variant === "bloom") {
       const cutout = ctx.asset(s.props.image)?.cutout ? " is-cutout" : "";
       const { services, highlights, gallery } = site.content;
       const copy = (
@@ -306,9 +310,10 @@ export const section: SectionDef = {
         </>
       );
       const serviceHref = (id: string) => ctx.pathUrl(`${ctx.locale === site.locales.default ? "" : `${ctx.locale}/`}service/${id}/`);
-      if (s.variant === "statement") {
+      if (s.variant === "statement" || s.variant === "charge") {
+        // "charge" is the statement layout with poster-sized type and a slanted foot.
         return (
-          <section className={sectionClass("hero", s)}>
+          <section className={sectionClass("hero", s, s.variant === "charge" ? "hero-statement" : "")}>
             <div className="wrap">
               <div className="statement-stage">
                 <div className="statement-copy">{copy}</div>
