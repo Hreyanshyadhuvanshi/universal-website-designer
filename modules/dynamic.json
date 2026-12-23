@@ -472,5 +472,26 @@
       "packages/site-kit/src/server/modules/content-editing/content.test.ts"
     ],
     "documentation": "Owner edits the words on the pages (titles, headings, paragraphs, buttons, footer note), business details, hours, social links, services, menu, products, team, plans, class timetable, batches, questions, highlights and quotes. Versions can be restored. Pictures, page layout and design are not editable."
+  },
+  {
+    "id": "project-enquiries",
+    "name": "Project enquiries (agency)",
+    "version": "1.0.0",
+    "status": "available",
+    "phase": 3,
+    "modes": [
+      "dynamic"
+    ],
+    "dependencies": [
+      "customer-accounts"
+    ],
+    "components": [
+      "leadform",
+      "works"
+    ],
+    "tests": [
+      "packages/site-kit/src/server/modules/project-enquiries/leads.test.ts"
+    ],
+    "documentation": "Five-step website enquiry without scripts, demo search, and an admin list with pipeline status, internal note, search and filters. The business is told of each new enquiry through the notifications module when a mail account is set up."
   }
 ]

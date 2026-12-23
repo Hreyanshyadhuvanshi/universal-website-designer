@@ -10,6 +10,9 @@ const css = `
 .cta-band .lead{color:var(--on-primary)}
 .cta-band .btn-solid{background:var(--on-primary);color:var(--primary);border-color:var(--on-primary)}
 .cta-band .btn-ghost{color:var(--on-primary);border-color:currentColor}
+.cta-band.tone-ink{background:var(--text);color:var(--bg)}
+.cta-band.tone-ink .lead{color:var(--bg)}
+.cta-band.tone-ink .btn-solid{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .cta-panel .box{padding:clamp(2.25rem,6vw,4.5rem) clamp(1.5rem,5vw,4rem);background:var(--primary);color:var(--on-primary);border-radius:calc(var(--radius) * 2)}
 .cta-panel .lead{color:var(--on-primary)}
 .cta-panel .btn-solid{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}

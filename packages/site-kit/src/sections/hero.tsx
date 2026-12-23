@@ -77,6 +77,15 @@ const css = `
 .hero-overlap .hero-media img,.hero-overlap .hero-media .art{width:100%;height:100%;aspect-ratio:4/3;max-height:none;border-radius:var(--radius)}
 .hero-overlap .hero-note{position:relative;z-index:1;margin:-3rem .75rem 0;padding:clamp(1.5rem,3.5vw,3rem);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
 .hero-overlap h1{font-size:clamp(2.2rem,4.4vw,3.7rem)}
+.hero-collage{padding-block:clamp(3.5rem,8vw,7rem)}
+.hero-collage .wrap{display:grid;gap:3rem;align-items:center}
+.hero-collage h1{font-size:clamp(2.3rem,4.8vw,4rem)}
+.hero-collage .eyebrow{color:var(--accent)!important}
+.hero-collage .shots{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start}
+.hero-collage .shots img{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:top left;border-radius:var(--radius);border:1px solid rgb(255 255 255 / .16);box-shadow:0 30px 60px -30px rgb(0 0 0 / .7)}
+.hero-collage .shots>*:first-child{grid-column:1/-1}
+@media(min-width:960px){.hero-collage .wrap{grid-template-columns:1fr 1.05fr;gap:4rem}}
+@media(prefers-reduced-motion:no-preference){.hero-collage .shots img{animation:rise .7s ease both}.hero-collage .shots img:nth-child(2){animation-delay:.12s}.hero-collage .shots img:nth-child(3){animation-delay:.24s}@keyframes rise{from{opacity:0;transform:translateY(1.25rem)}}}
 .hero-poster{text-align:center;padding-block:clamp(2.25rem,5vw,3.5rem) clamp(2.5rem,6vw,4.5rem)}
 .hero-poster h1{margin:0;color:var(--link);line-height:.98;font-size:clamp(4rem,22vw,12rem)}
 .hero-poster h1.len-m{font-size:clamp(3rem,15vw,9.5rem)}
@@ -195,7 +204,7 @@ export const section: SectionDef = {
   type: "hero",
   version: "1.4.0",
   description: "Opening banner with the page heading (h1) and call-to-action buttons.",
-  variants: ["split", "centered", "cover", "editorial", "panel", "feature", "overlap", "poster", "spotlight", "statement", "framed", "bloom", "charge"],
+  variants: ["collage", "split", "centered", "cover", "editorial", "panel", "feature", "overlap", "poster", "spotlight", "statement", "framed", "bloom", "charge"],
   css,
   render(ctx, s) {
     const { site } = ctx;
@@ -219,6 +228,45 @@ export const section: SectionDef = {
             {heading}
             {lead}
             <Actions ctx={ctx} section={s} />
+          </div>
+        </section>
+      );
+    }
+    if (s.variant === "collage") {
+      const shots = site.content.works.filter((w) => w.image).slice(0, 3);
+      const kinds = [...new Set(site.content.works.filter((w) => w.url).map((w) => ctx.t(w.category)))];
+      return (
+        <section className={sectionClass("hero", s)}>
+          <div className="wrap">
+            <div>
+              <p className="eyebrow">{eyebrow}</p>
+              <h1>
+                <Accent ctx={ctx} text={title} />
+              </h1>
+              {lead}
+              <Actions ctx={ctx} section={s} />
+            </div>
+            <div className="shots">
+              {shots.length
+                ? shots.map((w) => (
+                    <span className="frame" key={w.id}>
+                      <Picture ctx={ctx} image={w.image} eager sizes="(min-width: 960px) 40vw, 100vw" />
+                    </span>
+                  ))
+                : media}
+            </div>
+            {kinds.length > 3 ? (
+              <div className="ticker">
+                {/* Listed twice so that the row can run round without a gap; the copy is not read out. */}
+                {[false, true].map((copy) => (
+                  <ul key={String(copy)} aria-hidden={copy || undefined}>
+                    {kinds.map((kind) => (
+                      <li key={kind}>{kind}</li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+            ) : null}
           </div>
         </section>
       );

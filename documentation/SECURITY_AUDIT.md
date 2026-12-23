@@ -1,5 +1,22 @@
 # Security audit (Phase 0, read-only)
 
+## Update 2026-12-23 (first-customer readiness)
+
+This section replaces what the older text below says about restore, transactions, the double-send guard, isolation tests and `npm audit`.
+
+| Item | Status | Evidence |
+|---|---|---|
+| Restore command (R2) | PASS (test) | `restore --from`, refuses a damaged file, keeps the replaced database. Never rehearsed on a server. |
+| Transactions for orders, stock, invoices, quotations (R1) | PASS (tests) | `db.transaction` (`6991eff`). |
+| Form sent twice (R3) | PASS (tests) | In-memory, one server copy (`c92de28`). |
+| Production dependencies | PASS | `npm audit --omit=dev`: 0 vulnerabilities. Development tools and licences: NOT TESTED. |
+| New public route `POST /start` (agency enquiry form) | PASS (module tests) | Same-origin check, hidden spam field, limits per address and in total, every step checked again before saving. |
+| Admin list of enquiries | PASS (module tests) | Signed-in staff with `leads.*` permissions; old finished rows follow the retention setting. |
+| Module tests of `project-enquiries` in `npm run check` | WARNING | The main suite runs module tests only for the modules of its test websites, not this one. These run when a website with the module is exported and verified. |
+| Backups | **FAIL for production** | Manual only; no schedule, no copy off the server. |
+| Monitoring and error records | WARNING | `/healthz` exists; nothing watches it; errors go to the server output only. |
+| Attack testing, independent review | NOT TESTED | |
+
 Date: 2026-12-22, commit `dde607e`. Method: reading the server core (`app.ts`, `contract.ts`, `http.ts`, `security.ts`, `accounts.ts`, `db.ts`, `migrate.ts`, `cli.ts`), the payment gateways, the dashboard server, the export checks, and searching all modules for patterns (dynamic SQL, raw HTML, unauthenticated routes, rate limits). Existing plan: `SECURITY_PLAN.md`. **No attack was run against a live server in this audit and no independent audit exists**, so everything below is "read" evidence plus what the existing tests cover. Anything that needs an attack to confirm is NOT TESTED.
 
 Result: **no critical or high defect was found by reading.** Several protections are missing or unproven; they are listed as WARNING with the fix in `PRODUCTION_EXCELLENCE_BASELINE.md`, section 8.

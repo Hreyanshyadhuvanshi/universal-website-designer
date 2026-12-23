@@ -1,5 +1,7 @@
 # Known issues and limitations (2026-12-03), highest priority first
 
+0a. Agency website (2026-12-23): agency name and contacts are placeholders, so delivery is blocked. Demos are static: no cart, checkout or live booking, and pictures are drawn sample art, not photographs; clinic, education, travel, photography, corporate and appointment demos still have generic sample wording. No automotive demo. Words are regenerated from `scripts/agency-content.ts` (edits in `site.json` are replaced). Hindi needs a proof-read. Demo pages are not marked noindex. Public hosting, real email and WhatsApp, and Lighthouse are NOT TESTED.
+
 1zd. A public form sent twice unchanged within `DUPLICATE_SECONDS` (15) from the same address and cookie is stored once; the memory is lost on restart. Cart forms are left out of this.
 
 1zc. Demo headers were checked for wrapping at 1024, 1200 and 1440 px in the default language only; long menu words in other languages were not measured.
@@ -46,3 +48,9 @@
 9. No terms/privacy page templates; no dedicated social sharing image size.
 10. Dashboard: no login; quotations, invoices, deployment, analytics and updates screens do not exist; editing the wizard cannot reorder individual gallery images or edit long service descriptions (use JSON).
 11. Quality check and export block the dashboard server briefly while building; one task per project at a time.
+
+## Agency site (2026-12-23)
+
+- No content editor in the agency site: its modules are chosen by hand and `content-editing` is not among them. Text changes go through `agency/config.json` and `scripts/agency-content.ts`.
+- The regression script treats the sample sites inside the agency site as agency pages (contact bar check), and reports no language link when the site has no address set.
+- Regression: the photo viewer check of `CLIENT-0021` timed out once and passed on a second run.

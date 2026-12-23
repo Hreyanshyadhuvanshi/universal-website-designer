@@ -29,7 +29,7 @@ const css = `
 .team-lineup img{object-position:top;background:var(--surface)}
 .team-lineup .avatar{background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--bg) 14px 28px);color:var(--muted);font-size:5rem}
 .team-lineup h3{font-size:1.5rem}
-@media(max-width:600px){.team-lineup .avatar{aspect-ratio:16/9;font-size:3.5rem}}
+@media(max-width:600px){.team-lineup .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem .75rem}.team-lineup h3{font-size:1.15rem}.team-lineup .avatar{aspect-ratio:1;font-size:2.5rem}}
 .team-rows .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
 .team-rows .person{display:flex;gap:1.1rem;align-items:flex-start}
 .team-rows img,.team-rows .avatar{width:5.5rem;height:5.5rem;flex:none;border-radius:50%;font-size:1.8rem}
@@ -37,7 +37,7 @@ const css = `
 
 export const section: SectionDef = {
   type: "team",
-  version: "1.3.0",
+  version: "1.4.0",
   description: "Team, doctor or staff profiles supplied by the customer.",
   variants: ["cards", "rows", "portrait", "lineup"],
   css,

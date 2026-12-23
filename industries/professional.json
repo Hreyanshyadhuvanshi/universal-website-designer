@@ -193,5 +193,24 @@
       "Confirm with the customer that a consultation request form and its wording are allowed under their professional rules, and that every listed document is correct."
     ],
     "pack": "professional"
+  },
+  {
+    "id": "web-agency",
+    "name": "Web design agency",
+    "category": "Professional Services",
+    "schemaType": "ProfessionalService",
+    "templates": [
+      "agency-studio",
+      "paper-studio",
+      "business-modern"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "services",
+      "project-enquiries"
+    ],
+    "complianceNotes": [
+      "Publish only prices, timelines and claims the agency really offers, and have the privacy notice and terms checked."
+    ]
   }
 ]

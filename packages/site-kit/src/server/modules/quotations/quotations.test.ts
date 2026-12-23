@@ -161,3 +161,12 @@ describe("printing and access", () => {
     assert.equal((await owner.send("/admin/quotations?view=x%27%20OR%201=1")).status, 200);
   });
 });
+
+test("fills the customer into a new quotation without saving anything", async () => {
+  const reply = await post(owner, "/admin/quotations/new", "/admin/quotations/start", { customer_name: "Filled Customer", customer_email: "filled@example.test" });
+  assert.equal(reply.status, 200);
+  assert.ok(reply.body.includes('value="Filled Customer"') && reply.body.includes('value="filled@example.test"'));
+  assert.equal((await site.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM quotations"))?.n, 0);
+  const employee = await site.signedIn("employee");
+  assert.equal((await employee.send("/admin/quotations/new")).status, 403);
+});

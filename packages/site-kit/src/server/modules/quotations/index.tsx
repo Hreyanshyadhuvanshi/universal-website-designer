@@ -253,6 +253,14 @@ async function formFor(request: AppRequest, app: AppContext, id: number | null):
   return formPage(app, request, { id, values: valuesOf(app, row, await linesOf(app, id), settings.inclusive, settings.default_rate) });
 }
 
+/** The new-quotation form with the customer already filled in, for example from an enquiry. Sent as a POST so that no name or address is put in a web address. Saves nothing. */
+async function startFor(request: AppRequest, app: AppContext): Promise<AppResponse> {
+  const settings = await settingsOf(app);
+  const values = valuesOf(app, null, [], settings.inclusive, settings.default_rate);
+  for (const name of ["customer_name", "customer_address", "customer_email"]) values[name] = (request.form.get(name) ?? "").slice(0, 500);
+  return formPage(app, request, { id: null, values });
+}
+
 async function write(request: AppRequest, app: AppContext, id: number | null): Promise<AppResponse> {
   const parsed = parseForm(app, request.form);
   if (!parsed.ok) return formPage(app, request, { id, values: Object.fromEntries(request.form), errors: parsed.errors, status: 400 });
@@ -562,7 +570,7 @@ async function toInvoice(request: AppRequest, app: AppContext): Promise<AppRespo
 
 export const quotations: ServerModule = {
   id: "quotations",
-  version: "1.0.0",
+  version: "1.1.0",
   tables: ["quotations", "quotation_lines"],
   permissions: [
     { id: "quotations.read", description: "See quotations and print them", roles: ["owner", "manager"] },
@@ -585,6 +593,7 @@ export const quotations: ServerModule = {
   routes: [
     { method: "GET", path: "/admin/quotations", access: "quotations.read", csrf: "none", description: "List of quotations", handler: list },
     { method: "GET", path: "/admin/quotations/new", access: "quotations.write", csrf: "none", description: "Form for a new quotation", handler: (request, app) => formFor(request, app, null) },
+    { method: "POST", path: "/admin/quotations/start", access: "quotations.write", csrf: "session", description: "New quotation form with the customer filled in", handler: startFor },
     { method: "POST", path: "/admin/quotations/create", access: "quotations.write", csrf: "session", description: "Save a new draft quotation", handler: (request, app) => write(request, app, null) },
     { method: "GET", path: "/admin/quotations/:id", access: "quotations.read", csrf: "none", description: "One quotation", handler: (request, app) => show(request, app) },
     { method: "GET", path: "/admin/quotations/:id/edit", access: "quotations.write", csrf: "none", description: "Form for a draft quotation", handler: (request, app) => formFor(request, app, request.id) },

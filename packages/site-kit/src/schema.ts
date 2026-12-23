@@ -139,6 +139,7 @@ export const batchSchema = z.object({ name: textSchema, course: optionalText, st
 /** An area or locality the business says it serves. Nothing is worked out from maps or distances. */
 export const areaSchema = z.object({ name: textSchema, note: optionalText });
 
+export const demoUrlSchema = z.string().max(300).regex(/^$|^demo\/[a-z0-9-]+\/$|^https:\/\/[^\s"<>]+$/, "a demo address is demo/name/ or an https address");
 export const MAX_PHOTOS = 12;
 /** A piece of work the business made. A video stays where it is published; only its address is kept. */
 export const workSchema = z.object({
@@ -150,6 +151,8 @@ export const workSchema = z.object({
   location: optionalText,
   summary: optionalText,
   description: optionalText,
+  /** A live example of the piece: a folder of this website ("demo/name/") or an https address */
+  url: demoUrlSchema.default(""),
   video: webUrlSchema.default(""),
   image: imageKey,
   /** Further pictures shown on the page of this piece */
@@ -573,7 +576,7 @@ export const themeSchema = z.object({
   buttons: z.enum(["rounded", "pill", "square"]).default("rounded"),
   headingWeight: z.number().int().min(300).max(900).default(700),
   headingCase: z.enum(["none", "uppercase"]).default("none"),
-  backdrop: z.enum(["plain", "dots", "grid", "glow"]).default("plain"),
+  backdrop: z.enum(["plain", "dots", "grid", "glow", "studio"]).default("plain"),
 });
 export type Theme = z.infer<typeof themeSchema>;
 
@@ -596,7 +599,7 @@ export const sectionPropsSchema = z
     /** The id of one of the website's own forms (section "customform") */
     form: idSchema,
     limit: z.number().int().positive(),
-    tone: z.enum(["default", "surface", "primary"]),
+    tone: z.enum(["default", "surface", "primary", "ink"]),
   })
   .partial()
   .strict();

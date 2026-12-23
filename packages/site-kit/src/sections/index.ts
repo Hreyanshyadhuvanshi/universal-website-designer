@@ -28,6 +28,7 @@ import { section as reviews } from "./reviews";
 import { section as ratelist } from "./ratelist";
 import { section as serviceareas } from "./serviceareas";
 import { section as servicerequest } from "./servicerequest";
+import { section as leadform } from "./leadform";
 import { section as legal } from "./legal";
 import { section as services } from "./services";
 import { section as steps } from "./steps";
@@ -38,5 +39,5 @@ import { section as travelrequest } from "./travelrequest";
 import { section as works } from "./works";
 
 export const registry: Record<string, SectionDef> = Object.fromEntries(
-  [hero, pagehead, legal, customform, reviews, about, services, products, menu, highlights, steps, gallery, team, testimonials, faq, cta, contact, appointment, ratelist, plans, timetable, foodrequest, batches, admission, travelrequest, properties, catalogue, consultation, serviceareas, servicerequest, works, eventenquiry, booking].map((s) => [s.type, s]),
+  [hero, pagehead, legal, customform, reviews, about, services, products, menu, highlights, steps, gallery, team, testimonials, faq, cta, contact, appointment, ratelist, plans, timetable, foodrequest, batches, admission, travelrequest, properties, catalogue, consultation, serviceareas, servicerequest, works, eventenquiry, booking, leadform].map((s) => [s.type, s]),
 );

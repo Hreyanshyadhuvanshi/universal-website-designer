@@ -28,6 +28,8 @@ export interface Website {
   refresh(): void;
   /** Set when saved changes could not be applied and the delivered content is shown instead. */
   problem: string;
+  /** Set by a module that shows the static websites under public/ in other colours, at an address of its own. */
+  skin?: (path: string, site: SiteConfig) => { path: string; css: string } | null;
   serve(path: string, request: IncomingMessage, response: ServerResponse, headers: Record<string, string>): void;
 }
 
@@ -62,6 +64,8 @@ export function openWebsite(siteDir: string, registry: Record<string, SectionDef
         response.end(request.method === "HEAD" ? undefined : body);
       };
       const notFound = () => send(404, "text/html; charset=utf-8", files.get("404.html") ?? "Not found");
+      const skinned = website.skin?.(path, site);
+      if (skinned) path = skinned.path;
       let name: string;
       try {
         name = decodeURIComponent(path).slice(1);
@@ -76,8 +80,10 @@ export function openWebsite(siteDir: string, registry: Record<string, SectionDef
         response.writeHead(301, { Location: `./${name.split("/").pop()}/`, ...headers }).end();
         return;
       }
-      const file = safeResolve(publicDir, path);
+      // A folder under public/ with its own index.html is a whole static website kept beside this one.
+      const file = safeResolve(publicDir, path.endsWith("/") ? `${path}index.html` : path);
       if (!file || !existsSync(file) || !statSync(file).isFile()) return notFound();
+      if (skinned?.css && file.endsWith("site.css")) return send(200, "text/css; charset=utf-8", readFileSync(file, "utf8") + skinned.css);
       response.writeHead(200, { "Content-Type": MIME[extname(file).toLowerCase()] ?? "application/octet-stream", "Cache-Control": "no-cache", ...SECURITY_HEADERS, ...headers });
       if (request.method === "HEAD") response.end();
       else createReadStream(file).pipe(response);

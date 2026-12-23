@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-23T04:32:10.105Z",
-  "engineCommit": "3a8861d",
+  "generatedAt": "2026-12-23T10:43:32.579Z",
+  "engineCommit": "f83a773",
   "regenerated": true,
   "summary": {
-    "PASS": 20,
-    "FAIL": 0,
+    "PASS": 19,
+    "FAIL": 2,
     "BLOCKED": 0,
     "NOT APPLICABLE": 0
   },
@@ -16,7 +16,7 @@
       "template": "business-modern",
       "mode": "static",
       "result": "PASS",
-      "seconds": 19,
+      "seconds": 30,
       "rows": [
         {
           "id": "install",
@@ -112,7 +112,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 38 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 39 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -190,13 +190,13 @@
       "template": "business-modern",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 48,
+      "seconds": 20,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -274,7 +274,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -286,7 +286,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 86 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 87 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -364,7 +364,7 @@
       "template": "clinic-calm",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 44,
+      "seconds": 21,
       "rows": [
         {
           "id": "install",
@@ -448,529 +448,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
-        },
-        {
-          "id": "restart",
-          "name": "14. Server restart preserves data",
-          "result": "PASS",
-          "detail": "the edit, the sign-in and the enquiry are all still there after a restart"
-        },
-        {
-          "id": "independent",
-          "name": "15. No unexpected external engine dependency",
-          "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 86 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
-        },
-        {
-          "id": "console",
-          "name": "16. No critical browser console errors",
-          "result": "PASS",
-          "detail": "18 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request"
-        },
-        {
-          "id": "links",
-          "name": "17. No broken links",
-          "result": "PASS",
-          "detail": "18 different internal links on 18 pages all open"
-        },
-        {
-          "id": "mobile",
-          "name": "18. Mobile layout works",
-          "result": "PASS",
-          "detail": "18 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)"
-        },
-        {
-          "id": "bar",
-          "name": "19. Contact bar and photo viewer work",
-          "result": "PASS",
-          "detail": "contact buttons match the website's own phone, WhatsApp and map on 18 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 4 photo viewer(s) opened, showed the picture and closed"
-        },
-        {
-          "id": "booking",
-          "name": "A. Appointment booking",
-          "result": "NOT APPLICABLE",
-          "detail": "no appointment-booking module on this website"
-        },
-        {
-          "id": "seats",
-          "name": "B. Class booking",
-          "result": "NOT APPLICABLE",
-          "detail": "no class-seats module on this website"
-        },
-        {
-          "id": "tables",
-          "name": "C. Table reservation",
-          "result": "NOT APPLICABLE",
-          "detail": "no table-bookings module on this website"
-        },
-        {
-          "id": "rooms",
-          "name": "D. Room booking",
-          "result": "NOT APPLICABLE",
-          "detail": "no room-bookings module on this website"
-        },
-        {
-          "id": "property",
-          "name": "E. Property enquiries",
-          "result": "NOT APPLICABLE",
-          "detail": "no site-visits module on this website"
-        },
-        {
-          "id": "catalogue",
-          "name": "F. Product catalogue",
-          "result": "NOT APPLICABLE",
-          "detail": "this website has no product or property list"
-        },
-        {
-          "id": "cart",
-          "name": "G. Cart and checkout",
-          "result": "NOT APPLICABLE",
-          "detail": "no online store on this website"
-        }
-      ],
-      "notes": []
-    },
-    {
-      "id": "CLIENT-0005",
-      "business": "Sample Kadam Fitness",
-      "industry": "gym",
-      "template": "atelier-salon",
-      "mode": "dynamic",
-      "result": "PASS",
-      "seconds": 27,
-      "rows": [
-        {
-          "id": "install",
-          "name": "Clean install and build of the delivered package (prerequisite)",
-          "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
-        },
-        {
-          "id": "generate",
-          "name": "1. Website generation succeeds",
-          "result": "PASS",
-          "detail": "generated again without error; the result is identical to the earlier one"
-        },
-        {
-          "id": "modules",
-          "name": "2. Correct profession modules are loaded",
-          "result": "PASS",
-          "detail": "loaded: appointment-requests (plus the common ones)"
-        },
-        {
-          "id": "design",
-          "name": "3. Correct design is applied",
-          "result": "PASS",
-          "detail": "template atelier-salon: colours, header, footer and built CSS agree"
-        },
-        {
-          "id": "home",
-          "name": "4. Public homepage loads",
-          "result": "PASS",
-          "detail": "status 200 with business name, title and main heading"
-        },
-        {
-          "id": "nav",
-          "name": "5. Navigation works",
-          "result": "PASS",
-          "detail": "10 menu links open and every menu page is linked"
-        },
-        {
-          "id": "pages",
-          "name": "6. All configured pages load",
-          "result": "PASS",
-          "detail": "14 pages (the configured pages in every language, plus product, property and form pages) answer 200"
-        },
-        {
-          "id": "assets",
-          "name": "7. Images and assets load",
-          "result": "PASS",
-          "detail": "13 files requested by the pages answer 200 and no image is broken in the browser"
-        },
-        {
-          "id": "languages",
-          "name": "8. Languages display correctly",
-          "result": "PASS",
-          "detail": "en, hi: lang attribute, script of the text and form wording agree"
-        },
-        {
-          "id": "formsRender",
-          "name": "9. Forms render correctly",
-          "result": "PASS",
-          "detail": "4 forms on desktop pages (and on phone): action, send button and a label for every field"
-        },
-        {
-          "id": "formsSubmit",
-          "name": "10. Forms submit successfully",
-          "result": "PASS",
-          "detail": "sent from the page in the browser: contact enquiry; the profession forms are sent in the checks A to G below"
-        },
-        {
-          "id": "login",
-          "name": "11. Admin login works",
-          "result": "PASS",
-          "detail": "a wrong password is refused; the right one opens \"Admin\""
-        },
-        {
-          "id": "edit",
-          "name": "12. Content editing persists",
-          "result": "PASS",
-          "detail": "a changed city shows on the public home page straight away"
-        },
-        {
-          "id": "isolation",
-          "name": "13. Database is isolated",
-          "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
-        },
-        {
-          "id": "restart",
-          "name": "14. Server restart preserves data",
-          "result": "PASS",
-          "detail": "the edit, the sign-in and the enquiry are all still there after a restart"
-        },
-        {
-          "id": "independent",
-          "name": "15. No unexpected external engine dependency",
-          "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 89 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
-        },
-        {
-          "id": "console",
-          "name": "16. No critical browser console errors",
-          "result": "PASS",
-          "detail": "14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request"
-        },
-        {
-          "id": "links",
-          "name": "17. No broken links",
-          "result": "PASS",
-          "detail": "14 different internal links on 14 pages all open"
-        },
-        {
-          "id": "mobile",
-          "name": "18. Mobile layout works",
-          "result": "PASS",
-          "detail": "14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)"
-        },
-        {
-          "id": "bar",
-          "name": "19. Contact bar and photo viewer work",
-          "result": "PASS",
-          "detail": "contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed"
-        },
-        {
-          "id": "booking",
-          "name": "A. Appointment booking",
-          "result": "NOT APPLICABLE",
-          "detail": "no appointment-booking module on this website"
-        },
-        {
-          "id": "seats",
-          "name": "B. Class booking",
-          "result": "NOT APPLICABLE",
-          "detail": "no class-seats module on this website"
-        },
-        {
-          "id": "tables",
-          "name": "C. Table reservation",
-          "result": "NOT APPLICABLE",
-          "detail": "no table-bookings module on this website"
-        },
-        {
-          "id": "rooms",
-          "name": "D. Room booking",
-          "result": "NOT APPLICABLE",
-          "detail": "no room-bookings module on this website"
-        },
-        {
-          "id": "property",
-          "name": "E. Property enquiries",
-          "result": "NOT APPLICABLE",
-          "detail": "no site-visits module on this website"
-        },
-        {
-          "id": "catalogue",
-          "name": "F. Product catalogue",
-          "result": "NOT APPLICABLE",
-          "detail": "this website has no product or property list"
-        },
-        {
-          "id": "cart",
-          "name": "G. Cart and checkout",
-          "result": "NOT APPLICABLE",
-          "detail": "no online store on this website"
-        }
-      ],
-      "notes": []
-    },
-    {
-      "id": "CLIENT-0006",
-      "business": "Sample Swad Kitchen",
-      "industry": "restaurant",
-      "template": "table-restaurant",
-      "mode": "dynamic",
-      "result": "PASS",
-      "seconds": 30,
-      "rows": [
-        {
-          "id": "install",
-          "name": "Clean install and build of the delivered package (prerequisite)",
-          "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
-        },
-        {
-          "id": "generate",
-          "name": "1. Website generation succeeds",
-          "result": "PASS",
-          "detail": "generated again without error; the result is identical to the earlier one"
-        },
-        {
-          "id": "modules",
-          "name": "2. Correct profession modules are loaded",
-          "result": "PASS",
-          "detail": "loaded: food-requests (plus the common ones)"
-        },
-        {
-          "id": "design",
-          "name": "3. Correct design is applied",
-          "result": "PASS",
-          "detail": "template table-restaurant: colours, header, footer and built CSS agree"
-        },
-        {
-          "id": "home",
-          "name": "4. Public homepage loads",
-          "result": "PASS",
-          "detail": "status 200 with business name, title and main heading"
-        },
-        {
-          "id": "nav",
-          "name": "5. Navigation works",
-          "result": "PASS",
-          "detail": "10 menu links open and every menu page is linked"
-        },
-        {
-          "id": "pages",
-          "name": "6. All configured pages load",
-          "result": "PASS",
-          "detail": "14 pages (the configured pages in every language, plus product, property and form pages) answer 200"
-        },
-        {
-          "id": "assets",
-          "name": "7. Images and assets load",
-          "result": "PASS",
-          "detail": "13 files requested by the pages answer 200 and no image is broken in the browser"
-        },
-        {
-          "id": "languages",
-          "name": "8. Languages display correctly",
-          "result": "PASS",
-          "detail": "en, hi: lang attribute, script of the text and form wording agree"
-        },
-        {
-          "id": "formsRender",
-          "name": "9. Forms render correctly",
-          "result": "PASS",
-          "detail": "6 forms on desktop pages (and on phone): action, send button and a label for every field"
-        },
-        {
-          "id": "formsSubmit",
-          "name": "10. Forms submit successfully",
-          "result": "PASS",
-          "detail": "sent from the page in the browser: contact enquiry; the profession forms are sent in the checks A to G below"
-        },
-        {
-          "id": "login",
-          "name": "11. Admin login works",
-          "result": "PASS",
-          "detail": "a wrong password is refused; the right one opens \"Admin\""
-        },
-        {
-          "id": "edit",
-          "name": "12. Content editing persists",
-          "result": "PASS",
-          "detail": "a changed city shows on the public home page straight away"
-        },
-        {
-          "id": "isolation",
-          "name": "13. Database is isolated",
-          "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
-        },
-        {
-          "id": "restart",
-          "name": "14. Server restart preserves data",
-          "result": "PASS",
-          "detail": "the edit, the sign-in and the enquiry are all still there after a restart"
-        },
-        {
-          "id": "independent",
-          "name": "15. No unexpected external engine dependency",
-          "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 85 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
-        },
-        {
-          "id": "console",
-          "name": "16. No critical browser console errors",
-          "result": "PASS",
-          "detail": "14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request"
-        },
-        {
-          "id": "links",
-          "name": "17. No broken links",
-          "result": "PASS",
-          "detail": "14 different internal links on 14 pages all open"
-        },
-        {
-          "id": "mobile",
-          "name": "18. Mobile layout works",
-          "result": "PASS",
-          "detail": "14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)"
-        },
-        {
-          "id": "bar",
-          "name": "19. Contact bar and photo viewer work",
-          "result": "PASS",
-          "detail": "contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed"
-        },
-        {
-          "id": "booking",
-          "name": "A. Appointment booking",
-          "result": "NOT APPLICABLE",
-          "detail": "no appointment-booking module on this website"
-        },
-        {
-          "id": "seats",
-          "name": "B. Class booking",
-          "result": "NOT APPLICABLE",
-          "detail": "no class-seats module on this website"
-        },
-        {
-          "id": "tables",
-          "name": "C. Table reservation",
-          "result": "NOT APPLICABLE",
-          "detail": "no table-bookings module on this website"
-        },
-        {
-          "id": "rooms",
-          "name": "D. Room booking",
-          "result": "NOT APPLICABLE",
-          "detail": "no room-bookings module on this website"
-        },
-        {
-          "id": "property",
-          "name": "E. Property enquiries",
-          "result": "NOT APPLICABLE",
-          "detail": "no site-visits module on this website"
-        },
-        {
-          "id": "catalogue",
-          "name": "F. Product catalogue",
-          "result": "NOT APPLICABLE",
-          "detail": "this website has no product or property list"
-        },
-        {
-          "id": "cart",
-          "name": "G. Cart and checkout",
-          "result": "NOT APPLICABLE",
-          "detail": "no online store on this website"
-        }
-      ],
-      "notes": []
-    },
-    {
-      "id": "CLIENT-0007",
-      "business": "Sample Gyan Classes",
-      "industry": "coaching-institute",
-      "template": "academy-bright",
-      "mode": "dynamic",
-      "result": "PASS",
-      "seconds": 28,
-      "rows": [
-        {
-          "id": "install",
-          "name": "Clean install and build of the delivered package (prerequisite)",
-          "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 7 s"
-        },
-        {
-          "id": "generate",
-          "name": "1. Website generation succeeds",
-          "result": "PASS",
-          "detail": "generated again without error; the result is identical to the earlier one"
-        },
-        {
-          "id": "modules",
-          "name": "2. Correct profession modules are loaded",
-          "result": "PASS",
-          "detail": "loaded: admission-enquiries (plus the common ones)"
-        },
-        {
-          "id": "design",
-          "name": "3. Correct design is applied",
-          "result": "PASS",
-          "detail": "template academy-bright: colours, header, footer and built CSS agree"
-        },
-        {
-          "id": "home",
-          "name": "4. Public homepage loads",
-          "result": "PASS",
-          "detail": "status 200 with business name, title and main heading"
-        },
-        {
-          "id": "nav",
-          "name": "5. Navigation works",
-          "result": "PASS",
-          "detail": "10 menu links open and every menu page is linked"
-        },
-        {
-          "id": "pages",
-          "name": "6. All configured pages load",
-          "result": "PASS",
-          "detail": "18 pages (the configured pages in every language, plus product, property and form pages) answer 200"
-        },
-        {
-          "id": "assets",
-          "name": "7. Images and assets load",
-          "result": "PASS",
-          "detail": "13 files requested by the pages answer 200 and no image is broken in the browser"
-        },
-        {
-          "id": "languages",
-          "name": "8. Languages display correctly",
-          "result": "PASS",
-          "detail": "en, hi: lang attribute, script of the text and form wording agree"
-        },
-        {
-          "id": "formsRender",
-          "name": "9. Forms render correctly",
-          "result": "PASS",
-          "detail": "4 forms on desktop pages (and on phone): action, send button and a label for every field"
-        },
-        {
-          "id": "formsSubmit",
-          "name": "10. Forms submit successfully",
-          "result": "PASS",
-          "detail": "sent from the page in the browser: contact enquiry; the profession forms are sent in the checks A to G below"
-        },
-        {
-          "id": "login",
-          "name": "11. Admin login works",
-          "result": "PASS",
-          "detail": "a wrong password is refused; the right one opens \"Admin\""
-        },
-        {
-          "id": "edit",
-          "name": "12. Content editing persists",
-          "result": "PASS",
-          "detail": "a changed city shows on the public home page straight away"
-        },
-        {
-          "id": "isolation",
-          "name": "13. Database is isolated",
-          "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -1054,10 +532,358 @@
       "notes": []
     },
     {
-      "id": "CLIENT-0008",
-      "business": "Sample Pahadi Stay",
-      "industry": "hotel",
-      "template": "stay-resort",
+      "id": "CLIENT-0005",
+      "business": "Sample Kadam Fitness",
+      "industry": "gym",
+      "template": "atelier-salon",
+      "mode": "dynamic",
+      "result": "PASS",
+      "seconds": 22,
+      "rows": [
+        {
+          "id": "install",
+          "name": "Clean install and build of the delivered package (prerequisite)",
+          "result": "PASS",
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
+        },
+        {
+          "id": "generate",
+          "name": "1. Website generation succeeds",
+          "result": "PASS",
+          "detail": "generated again without error; the result is identical to the earlier one"
+        },
+        {
+          "id": "modules",
+          "name": "2. Correct profession modules are loaded",
+          "result": "PASS",
+          "detail": "loaded: appointment-requests (plus the common ones)"
+        },
+        {
+          "id": "design",
+          "name": "3. Correct design is applied",
+          "result": "PASS",
+          "detail": "template atelier-salon: colours, header, footer and built CSS agree"
+        },
+        {
+          "id": "home",
+          "name": "4. Public homepage loads",
+          "result": "PASS",
+          "detail": "status 200 with business name, title and main heading"
+        },
+        {
+          "id": "nav",
+          "name": "5. Navigation works",
+          "result": "PASS",
+          "detail": "10 menu links open and every menu page is linked"
+        },
+        {
+          "id": "pages",
+          "name": "6. All configured pages load",
+          "result": "PASS",
+          "detail": "14 pages (the configured pages in every language, plus product, property and form pages) answer 200"
+        },
+        {
+          "id": "assets",
+          "name": "7. Images and assets load",
+          "result": "PASS",
+          "detail": "13 files requested by the pages answer 200 and no image is broken in the browser"
+        },
+        {
+          "id": "languages",
+          "name": "8. Languages display correctly",
+          "result": "PASS",
+          "detail": "en, hi: lang attribute, script of the text and form wording agree"
+        },
+        {
+          "id": "formsRender",
+          "name": "9. Forms render correctly",
+          "result": "PASS",
+          "detail": "4 forms on desktop pages (and on phone): action, send button and a label for every field"
+        },
+        {
+          "id": "formsSubmit",
+          "name": "10. Forms submit successfully",
+          "result": "PASS",
+          "detail": "sent from the page in the browser: contact enquiry; the profession forms are sent in the checks A to G below"
+        },
+        {
+          "id": "login",
+          "name": "11. Admin login works",
+          "result": "PASS",
+          "detail": "a wrong password is refused; the right one opens \"Admin\""
+        },
+        {
+          "id": "edit",
+          "name": "12. Content editing persists",
+          "result": "PASS",
+          "detail": "a changed city shows on the public home page straight away"
+        },
+        {
+          "id": "isolation",
+          "name": "13. Database is isolated",
+          "result": "PASS",
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
+        },
+        {
+          "id": "restart",
+          "name": "14. Server restart preserves data",
+          "result": "PASS",
+          "detail": "the edit, the sign-in and the enquiry are all still there after a restart"
+        },
+        {
+          "id": "independent",
+          "name": "15. No unexpected external engine dependency",
+          "result": "PASS",
+          "detail": "only react, react-dom, zod and tooling; 90 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+        },
+        {
+          "id": "console",
+          "name": "16. No critical browser console errors",
+          "result": "PASS",
+          "detail": "14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request"
+        },
+        {
+          "id": "links",
+          "name": "17. No broken links",
+          "result": "PASS",
+          "detail": "14 different internal links on 14 pages all open"
+        },
+        {
+          "id": "mobile",
+          "name": "18. Mobile layout works",
+          "result": "PASS",
+          "detail": "14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)"
+        },
+        {
+          "id": "bar",
+          "name": "19. Contact bar and photo viewer work",
+          "result": "PASS",
+          "detail": "contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed"
+        },
+        {
+          "id": "booking",
+          "name": "A. Appointment booking",
+          "result": "NOT APPLICABLE",
+          "detail": "no appointment-booking module on this website"
+        },
+        {
+          "id": "seats",
+          "name": "B. Class booking",
+          "result": "NOT APPLICABLE",
+          "detail": "no class-seats module on this website"
+        },
+        {
+          "id": "tables",
+          "name": "C. Table reservation",
+          "result": "NOT APPLICABLE",
+          "detail": "no table-bookings module on this website"
+        },
+        {
+          "id": "rooms",
+          "name": "D. Room booking",
+          "result": "NOT APPLICABLE",
+          "detail": "no room-bookings module on this website"
+        },
+        {
+          "id": "property",
+          "name": "E. Property enquiries",
+          "result": "NOT APPLICABLE",
+          "detail": "no site-visits module on this website"
+        },
+        {
+          "id": "catalogue",
+          "name": "F. Product catalogue",
+          "result": "NOT APPLICABLE",
+          "detail": "this website has no product or property list"
+        },
+        {
+          "id": "cart",
+          "name": "G. Cart and checkout",
+          "result": "NOT APPLICABLE",
+          "detail": "no online store on this website"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "CLIENT-0006",
+      "business": "Sample Swad Kitchen",
+      "industry": "restaurant",
+      "template": "table-restaurant",
+      "mode": "dynamic",
+      "result": "PASS",
+      "seconds": 17,
+      "rows": [
+        {
+          "id": "install",
+          "name": "Clean install and build of the delivered package (prerequisite)",
+          "result": "PASS",
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
+        },
+        {
+          "id": "generate",
+          "name": "1. Website generation succeeds",
+          "result": "PASS",
+          "detail": "generated again without error; the result is identical to the earlier one"
+        },
+        {
+          "id": "modules",
+          "name": "2. Correct profession modules are loaded",
+          "result": "PASS",
+          "detail": "loaded: food-requests (plus the common ones)"
+        },
+        {
+          "id": "design",
+          "name": "3. Correct design is applied",
+          "result": "PASS",
+          "detail": "template table-restaurant: colours, header, footer and built CSS agree"
+        },
+        {
+          "id": "home",
+          "name": "4. Public homepage loads",
+          "result": "PASS",
+          "detail": "status 200 with business name, title and main heading"
+        },
+        {
+          "id": "nav",
+          "name": "5. Navigation works",
+          "result": "PASS",
+          "detail": "10 menu links open and every menu page is linked"
+        },
+        {
+          "id": "pages",
+          "name": "6. All configured pages load",
+          "result": "PASS",
+          "detail": "14 pages (the configured pages in every language, plus product, property and form pages) answer 200"
+        },
+        {
+          "id": "assets",
+          "name": "7. Images and assets load",
+          "result": "PASS",
+          "detail": "13 files requested by the pages answer 200 and no image is broken in the browser"
+        },
+        {
+          "id": "languages",
+          "name": "8. Languages display correctly",
+          "result": "PASS",
+          "detail": "en, hi: lang attribute, script of the text and form wording agree"
+        },
+        {
+          "id": "formsRender",
+          "name": "9. Forms render correctly",
+          "result": "PASS",
+          "detail": "6 forms on desktop pages (and on phone): action, send button and a label for every field"
+        },
+        {
+          "id": "formsSubmit",
+          "name": "10. Forms submit successfully",
+          "result": "PASS",
+          "detail": "sent from the page in the browser: contact enquiry; the profession forms are sent in the checks A to G below"
+        },
+        {
+          "id": "login",
+          "name": "11. Admin login works",
+          "result": "PASS",
+          "detail": "a wrong password is refused; the right one opens \"Admin\""
+        },
+        {
+          "id": "edit",
+          "name": "12. Content editing persists",
+          "result": "PASS",
+          "detail": "a changed city shows on the public home page straight away"
+        },
+        {
+          "id": "isolation",
+          "name": "13. Database is isolated",
+          "result": "PASS",
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
+        },
+        {
+          "id": "restart",
+          "name": "14. Server restart preserves data",
+          "result": "PASS",
+          "detail": "the edit, the sign-in and the enquiry are all still there after a restart"
+        },
+        {
+          "id": "independent",
+          "name": "15. No unexpected external engine dependency",
+          "result": "PASS",
+          "detail": "only react, react-dom, zod and tooling; 86 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+        },
+        {
+          "id": "console",
+          "name": "16. No critical browser console errors",
+          "result": "PASS",
+          "detail": "14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request"
+        },
+        {
+          "id": "links",
+          "name": "17. No broken links",
+          "result": "PASS",
+          "detail": "14 different internal links on 14 pages all open"
+        },
+        {
+          "id": "mobile",
+          "name": "18. Mobile layout works",
+          "result": "PASS",
+          "detail": "14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)"
+        },
+        {
+          "id": "bar",
+          "name": "19. Contact bar and photo viewer work",
+          "result": "PASS",
+          "detail": "contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed"
+        },
+        {
+          "id": "booking",
+          "name": "A. Appointment booking",
+          "result": "NOT APPLICABLE",
+          "detail": "no appointment-booking module on this website"
+        },
+        {
+          "id": "seats",
+          "name": "B. Class booking",
+          "result": "NOT APPLICABLE",
+          "detail": "no class-seats module on this website"
+        },
+        {
+          "id": "tables",
+          "name": "C. Table reservation",
+          "result": "NOT APPLICABLE",
+          "detail": "no table-bookings module on this website"
+        },
+        {
+          "id": "rooms",
+          "name": "D. Room booking",
+          "result": "NOT APPLICABLE",
+          "detail": "no room-bookings module on this website"
+        },
+        {
+          "id": "property",
+          "name": "E. Property enquiries",
+          "result": "NOT APPLICABLE",
+          "detail": "no site-visits module on this website"
+        },
+        {
+          "id": "catalogue",
+          "name": "F. Product catalogue",
+          "result": "NOT APPLICABLE",
+          "detail": "this website has no product or property list"
+        },
+        {
+          "id": "cart",
+          "name": "G. Cart and checkout",
+          "result": "NOT APPLICABLE",
+          "detail": "no online store on this website"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "CLIENT-0007",
+      "business": "Sample Gyan Classes",
+      "industry": "coaching-institute",
+      "template": "academy-bright",
       "mode": "dynamic",
       "result": "PASS",
       "seconds": 19,
@@ -1067,6 +893,180 @@
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
           "detail": "dependencies shared with an identical earlier install; build 1 s"
+        },
+        {
+          "id": "generate",
+          "name": "1. Website generation succeeds",
+          "result": "PASS",
+          "detail": "generated again without error; the result is identical to the earlier one"
+        },
+        {
+          "id": "modules",
+          "name": "2. Correct profession modules are loaded",
+          "result": "PASS",
+          "detail": "loaded: admission-enquiries (plus the common ones)"
+        },
+        {
+          "id": "design",
+          "name": "3. Correct design is applied",
+          "result": "PASS",
+          "detail": "template academy-bright: colours, header, footer and built CSS agree"
+        },
+        {
+          "id": "home",
+          "name": "4. Public homepage loads",
+          "result": "PASS",
+          "detail": "status 200 with business name, title and main heading"
+        },
+        {
+          "id": "nav",
+          "name": "5. Navigation works",
+          "result": "PASS",
+          "detail": "10 menu links open and every menu page is linked"
+        },
+        {
+          "id": "pages",
+          "name": "6. All configured pages load",
+          "result": "PASS",
+          "detail": "18 pages (the configured pages in every language, plus product, property and form pages) answer 200"
+        },
+        {
+          "id": "assets",
+          "name": "7. Images and assets load",
+          "result": "PASS",
+          "detail": "13 files requested by the pages answer 200 and no image is broken in the browser"
+        },
+        {
+          "id": "languages",
+          "name": "8. Languages display correctly",
+          "result": "PASS",
+          "detail": "en, hi: lang attribute, script of the text and form wording agree"
+        },
+        {
+          "id": "formsRender",
+          "name": "9. Forms render correctly",
+          "result": "PASS",
+          "detail": "4 forms on desktop pages (and on phone): action, send button and a label for every field"
+        },
+        {
+          "id": "formsSubmit",
+          "name": "10. Forms submit successfully",
+          "result": "PASS",
+          "detail": "sent from the page in the browser: contact enquiry; the profession forms are sent in the checks A to G below"
+        },
+        {
+          "id": "login",
+          "name": "11. Admin login works",
+          "result": "PASS",
+          "detail": "a wrong password is refused; the right one opens \"Admin\""
+        },
+        {
+          "id": "edit",
+          "name": "12. Content editing persists",
+          "result": "PASS",
+          "detail": "a changed city shows on the public home page straight away"
+        },
+        {
+          "id": "isolation",
+          "name": "13. Database is isolated",
+          "result": "PASS",
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
+        },
+        {
+          "id": "restart",
+          "name": "14. Server restart preserves data",
+          "result": "PASS",
+          "detail": "the edit, the sign-in and the enquiry are all still there after a restart"
+        },
+        {
+          "id": "independent",
+          "name": "15. No unexpected external engine dependency",
+          "result": "PASS",
+          "detail": "only react, react-dom, zod and tooling; 88 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+        },
+        {
+          "id": "console",
+          "name": "16. No critical browser console errors",
+          "result": "PASS",
+          "detail": "18 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request"
+        },
+        {
+          "id": "links",
+          "name": "17. No broken links",
+          "result": "PASS",
+          "detail": "18 different internal links on 18 pages all open"
+        },
+        {
+          "id": "mobile",
+          "name": "18. Mobile layout works",
+          "result": "PASS",
+          "detail": "18 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)"
+        },
+        {
+          "id": "bar",
+          "name": "19. Contact bar and photo viewer work",
+          "result": "PASS",
+          "detail": "contact buttons match the website's own phone, WhatsApp and map on 18 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 4 photo viewer(s) opened, showed the picture and closed"
+        },
+        {
+          "id": "booking",
+          "name": "A. Appointment booking",
+          "result": "NOT APPLICABLE",
+          "detail": "no appointment-booking module on this website"
+        },
+        {
+          "id": "seats",
+          "name": "B. Class booking",
+          "result": "NOT APPLICABLE",
+          "detail": "no class-seats module on this website"
+        },
+        {
+          "id": "tables",
+          "name": "C. Table reservation",
+          "result": "NOT APPLICABLE",
+          "detail": "no table-bookings module on this website"
+        },
+        {
+          "id": "rooms",
+          "name": "D. Room booking",
+          "result": "NOT APPLICABLE",
+          "detail": "no room-bookings module on this website"
+        },
+        {
+          "id": "property",
+          "name": "E. Property enquiries",
+          "result": "NOT APPLICABLE",
+          "detail": "no site-visits module on this website"
+        },
+        {
+          "id": "catalogue",
+          "name": "F. Product catalogue",
+          "result": "NOT APPLICABLE",
+          "detail": "this website has no product or property list"
+        },
+        {
+          "id": "cart",
+          "name": "G. Cart and checkout",
+          "result": "NOT APPLICABLE",
+          "detail": "no online store on this website"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "CLIENT-0008",
+      "business": "Sample Pahadi Stay",
+      "industry": "hotel",
+      "template": "stay-resort",
+      "mode": "dynamic",
+      "result": "PASS",
+      "seconds": 20,
+      "rows": [
+        {
+          "id": "install",
+          "name": "Clean install and build of the delivered package (prerequisite)",
+          "result": "PASS",
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -1144,7 +1144,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -1156,7 +1156,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 85 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 86 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -1234,13 +1234,13 @@
       "template": "estate-prime",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 36,
+      "seconds": 33,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 3 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -1318,7 +1318,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -1330,7 +1330,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 84 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 85 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -1408,13 +1408,13 @@
       "template": "boutique-saree",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 24,
+      "seconds": 21,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 3 s"
         },
         {
           "id": "generate",
@@ -1492,7 +1492,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -1504,7 +1504,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 84 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 85 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -1582,7 +1582,7 @@
       "template": "counsel-classic",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 20,
+      "seconds": 19,
       "rows": [
         {
           "id": "install",
@@ -1666,7 +1666,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -1678,7 +1678,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 91 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 92 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -1756,13 +1756,13 @@
       "template": "fix-pro",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 16,
+      "seconds": 17,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -1840,7 +1840,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -1852,7 +1852,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 92 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 93 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -1930,19 +1930,19 @@
       "template": "lens-portfolio",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 26,
+      "seconds": 20,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 3 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
           "name": "1. Website generation succeeds",
           "result": "PASS",
-          "detail": "generated again without error; the result is identical to the earlier one"
+          "detail": "generated again without error; the result differs from the earlier one (f6c52b to 8df08c), so the delivered package may be out of date"
         },
         {
           "id": "modules",
@@ -2014,7 +2014,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -2026,7 +2026,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 86 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 87 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -2104,7 +2104,7 @@
       "template": "atelier-salon",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 57,
+      "seconds": 31,
       "rows": [
         {
           "id": "install",
@@ -2188,7 +2188,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -2200,7 +2200,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 109 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 110 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -2278,13 +2278,13 @@
       "template": "atelier-salon",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 50,
+      "seconds": 30,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 3 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -2362,7 +2362,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -2374,7 +2374,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 108 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 109 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -2452,13 +2452,13 @@
       "template": "table-restaurant",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 43,
+      "seconds": 25,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 7 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -2536,7 +2536,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -2548,7 +2548,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 106 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 107 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -2626,7 +2626,7 @@
       "template": "stay-resort",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 35,
+      "seconds": 30,
       "rows": [
         {
           "id": "install",
@@ -2710,7 +2710,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -2722,7 +2722,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 106 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 107 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -2800,13 +2800,13 @@
       "template": "boutique-saree",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 44,
+      "seconds": 32,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -2884,7 +2884,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -2896,7 +2896,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 108 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 109 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -2974,13 +2974,13 @@
       "template": "business-modern",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 45,
+      "seconds": 29,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 3 s"
         },
         {
           "id": "generate",
@@ -3058,7 +3058,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -3070,7 +3070,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 106 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 107 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -3148,13 +3148,13 @@
       "template": "business-modern",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 46,
+      "seconds": 30,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 3 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -3232,7 +3232,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -3244,7 +3244,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 106 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 107 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -3321,8 +3321,8 @@
       "industry": "travel-agency",
       "template": "voyage-trails",
       "mode": "dynamic",
-      "result": "PASS",
-      "seconds": 26,
+      "result": "FAIL",
+      "seconds": 78,
       "rows": [
         {
           "id": "install",
@@ -3406,7 +3406,7 @@
           "id": "isolation",
           "name": "13. Database is isolated",
           "result": "PASS",
-          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (19 databases compared)"
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
         },
         {
           "id": "restart",
@@ -3418,7 +3418,7 @@
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 86 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 87 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
@@ -3441,8 +3441,182 @@
         {
           "id": "bar",
           "name": "19. Contact bar and photo viewer work",
+          "result": "FAIL",
+          "detail": "1: desktop /gallery/: the photo viewer failed: locator.click: Timeout 8000ms exceeded."
+        },
+        {
+          "id": "booking",
+          "name": "A. Appointment booking",
+          "result": "NOT APPLICABLE",
+          "detail": "no appointment-booking module on this website"
+        },
+        {
+          "id": "seats",
+          "name": "B. Class booking",
+          "result": "NOT APPLICABLE",
+          "detail": "no class-seats module on this website"
+        },
+        {
+          "id": "tables",
+          "name": "C. Table reservation",
+          "result": "NOT APPLICABLE",
+          "detail": "no table-bookings module on this website"
+        },
+        {
+          "id": "rooms",
+          "name": "D. Room booking",
+          "result": "NOT APPLICABLE",
+          "detail": "no room-bookings module on this website"
+        },
+        {
+          "id": "property",
+          "name": "E. Property enquiries",
+          "result": "NOT APPLICABLE",
+          "detail": "no site-visits module on this website"
+        },
+        {
+          "id": "catalogue",
+          "name": "F. Product catalogue",
+          "result": "NOT APPLICABLE",
+          "detail": "this website has no product or property list"
+        },
+        {
+          "id": "cart",
+          "name": "G. Cart and checkout",
+          "result": "NOT APPLICABLE",
+          "detail": "no online store on this website"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "CLIENT-0023",
+      "business": "Webora Studio",
+      "industry": "web-agency",
+      "template": "agency-studio",
+      "mode": "dynamic",
+      "result": "FAIL",
+      "seconds": 96,
+      "rows": [
+        {
+          "id": "install",
+          "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed"
+          "detail": "dependencies shared with an identical earlier install; build 3 s"
+        },
+        {
+          "id": "generate",
+          "name": "1. Website generation succeeds",
+          "result": "PASS",
+          "detail": "generated again without error; the result is identical to the earlier one"
+        },
+        {
+          "id": "modules",
+          "name": "2. Correct profession modules are loaded",
+          "result": "BLOCKED",
+          "detail": "this website is not in the declared list of the regression script"
+        },
+        {
+          "id": "design",
+          "name": "3. Correct design is applied",
+          "result": "PASS",
+          "detail": "template agency-studio: colours, header, footer and built CSS agree"
+        },
+        {
+          "id": "home",
+          "name": "4. Public homepage loads",
+          "result": "PASS",
+          "detail": "status 200 with business name, title and main heading"
+        },
+        {
+          "id": "nav",
+          "name": "5. Navigation works",
+          "result": "PASS",
+          "detail": "16 menu links open and every menu page is linked"
+        },
+        {
+          "id": "pages",
+          "name": "6. All configured pages load",
+          "result": "PASS",
+          "detail": "144 pages (the configured pages in every language, plus product, property and form pages) answer 200"
+        },
+        {
+          "id": "assets",
+          "name": "7. Images and assets load",
+          "result": "PASS",
+          "detail": "201 files requested by the pages answer 200 and no image is broken in the browser"
+        },
+        {
+          "id": "languages",
+          "name": "8. Languages display correctly",
+          "result": "FAIL",
+          "detail": "/en has no link to the other language; /hi has no link to the other language"
+        },
+        {
+          "id": "formsRender",
+          "name": "9. Forms render correctly",
+          "result": "PASS",
+          "detail": "81 forms on desktop pages (and on phone): action, send button and a label for every field"
+        },
+        {
+          "id": "formsSubmit",
+          "name": "10. Forms submit successfully",
+          "result": "NOT APPLICABLE",
+          "detail": "no enquiry or custom form to send here"
+        },
+        {
+          "id": "login",
+          "name": "11. Admin login works",
+          "result": "PASS",
+          "detail": "a wrong password is refused; the right one opens \"Admin\""
+        },
+        {
+          "id": "edit",
+          "name": "12. Content editing persists",
+          "result": "FAIL",
+          "detail": "crashed: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[name=\"i0.city\"]')\u001b[22m\n"
+        },
+        {
+          "id": "isolation",
+          "name": "13. Database is isolated",
+          "result": "PASS",
+          "detail": "own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)"
+        },
+        {
+          "id": "restart",
+          "name": "14. Server restart preserves data",
+          "result": "FAIL",
+          "detail": "the edited city is gone"
+        },
+        {
+          "id": "independent",
+          "name": "15. No unexpected external engine dependency",
+          "result": "PASS",
+          "detail": "only react, react-dom, zod and tooling; 222 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+        },
+        {
+          "id": "console",
+          "name": "16. No critical browser console errors",
+          "result": "FAIL",
+          "detail": "1 console errors, 0 failed requests: admin /admin/content/business: Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "id": "links",
+          "name": "17. No broken links",
+          "result": "PASS",
+          "detail": "144 different internal links on 144 pages all open"
+        },
+        {
+          "id": "mobile",
+          "name": "18. Mobile layout works",
+          "result": "PASS",
+          "detail": "144 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)"
+        },
+        {
+          "id": "bar",
+          "name": "19. Contact bar and photo viewer work",
+          "result": "FAIL",
+          "detail": "208: desktop /demo/appointments/about/: a contact bar is shown although the website has no contact for it; desktop /demo/appointments/appointment/: a contact bar is shown although the website has no contact for it; desktop /demo/appointments/contact/: a contact bar is shown although the website has no contact for it; desktop /demo/appointments/gallery/: a contact bar is shown although the website has no contact for it"
         },
         {
           "id": "booking",

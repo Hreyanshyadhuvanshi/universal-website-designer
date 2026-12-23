@@ -21,12 +21,13 @@ const css = `
 .plans-tiers .plan:nth-child(3n+2)::before{padding-right:2.5rem}
 .plans-tiers .plan:nth-child(3n)::before{padding-right:5rem}
 .plans-tiers .cost strong{font-size:2.75rem}
+@media(max-width:600px){.plans-tiers .plan::before{font-size:2rem;border-bottom-width:4px;padding-bottom:.25rem}.plans-tiers .cost strong{font-size:2.25rem}}
 @media(prefers-reduced-motion:no-preference){.plans-tiers .plan{transition:background-color .15s}.plans-tiers .plan:hover,.plans-tiers .plan:focus-within{background:var(--surface)}}
 `;
 
 export const section: SectionDef = {
   type: "plans",
-  version: "1.1.0",
+  version: "1.2.0",
   description: "Membership plans or packages with price, period and what is included.",
   variants: ["cards", "tiers"],
   css,

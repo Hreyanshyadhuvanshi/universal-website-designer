@@ -100,6 +100,12 @@ export function Footer({ ctx, year }: { ctx: RenderContext; year: number }) {
           <a href={ctx.pageUrl("privacy")}>{ctx.ui("legalPrivacy")}</a>
         </>
       ) : null}
+      {ctx.site.pages.some((p) => p.id === "terms") ? (
+        <>
+          {" "}
+          <a href={ctx.pageUrl("terms")}>{ctx.locale === "hi" ? "नियम और शर्तें" : "Terms and Conditions"}</a>
+        </>
+      ) : null}
       {ctx.site.server?.modules.includes("reviews") ? (
         <>
           {" "}
@@ -136,6 +142,8 @@ export function Footer({ ctx, year }: { ctx: RenderContext; year: number }) {
       </footer>
     );
   }
+  // A website that shows openable designs (an agency) also lists its services and design types.
+  const demoTypes = ctx.site.content.works.some((w) => w.url) ? [...new Set(ctx.site.content.works.filter((w) => w.url).map((w) => ctx.t(w.category)))].filter(Boolean) : [];
   return (
     <footer className={footer.variant === "solid" ? "site-footer footer-columns footer-solid" : "site-footer footer-columns"}>
       <div className="wrap">
@@ -148,6 +156,26 @@ export function Footer({ ctx, year }: { ctx: RenderContext; year: number }) {
             <h2>{ctx.ui("pages")}</h2>
             <NavLinks ctx={ctx} />
           </nav>
+          {demoTypes.length ? (
+            <>
+              <div>
+                <h2>{ctx.locale === "hi" ? "सेवाएँ" : "Services"}</h2>
+                <ul>
+                  {ctx.site.content.services.map((s) => (
+                    <li key={s.id}>{ctx.t(s.name)}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h2>{ctx.locale === "hi" ? "डेमो के प्रकार" : "Demo types"}</h2>
+                <ul>
+                  {demoTypes.map((type) => (
+                    <li key={type}>{type}</li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          ) : null}
           <div>
             <h2>{ctx.ui("contact")}</h2>
             <p>{business.phone ? <a href={ctx.telUrl()}>{business.phone}</a> : <Placeholder ctx={ctx} k="addPhone" />}</p>

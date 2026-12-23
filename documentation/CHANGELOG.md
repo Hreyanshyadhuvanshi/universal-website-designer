@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-23 — agency operations
+
+- Agency site includes quotations and invoicing; temporary name "Webora Studio" (`agency/config.json`).
+- A lead shows other enquiries with the same email or phone, and can start a quotation with the customer filled in.
+- Exports include the sample websites in `public/demo`; phone layouts of the gym design and demo cards tightened.
+- Operations audit, workflow, onboarding, revision policy, delivery checklist and readiness reports.
+
+## Unreleased — 2026-12-23: the agency's own website
+
+- Template `agency-studio`, industry `web-agency`, module `project-enquiries` (five-step enquiry without scripts, demo search, admin pipeline), demo showcase in the works section, `works[].url`, hero `collage`, section tone `ink`, terms page, template `wedding-invite`.
+- A folder under a dynamic site's `public/` with its own `index.html` is now served (used for the demos).
+- `npx tsx scripts/agency-site.ts` builds the demos and the site. See `AGENCY_WEBSITE.md`.
+
 ## Unreleased — 2026-12-23: gym design
 
 - New design `gym-ironclad` for gyms and yoga centres, first in their list: dark, condensed capital headings, deep orange; home page with programmes, class timetable, membership plans and team. Preview drawings are original (`scripts/gym-art.ts`) and labelled as samples. Not yet approved by the owner; see `GYM_DESIGN_IRONCLAD.md`.

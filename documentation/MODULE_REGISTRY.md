@@ -28,6 +28,7 @@ Contract: `moduleSchema` in `packages/engine/src/registries.ts`. A module with a
 | reviews | available | 10 | yes | customer-accounts, enquiry-management | reviews |
 | membership | available | 10 | yes | customer-accounts | members |
 | content-editing | available | 3 | yes | customer-accounts | content_revisions |
+| project-enquiries | available | 3 | yes | customer-accounts | project_enquiries |
 | cms | planned | 3 |  | content-editing | pages, posts, media |
 | customer-management | planned | 3 |  | customer-accounts | customers |
 | staff-management | planned | 5 |  | customer-accounts | staff, availability |
@@ -689,7 +690,7 @@ Migrations: 0001_invoicing.sql.
 |---|---|---|
 | DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |
 
-### quotations 1.0.0
+### quotations 1.1.0
 
 Staff (owner and manager) write a quotation for a customer: name, address, email, tax number, a date, a last day it is valid, a language and lines (description, quantity, price of one with a minus sign for a discount, tax percent), with the same whole-number money rules as the invoices and the seller's details from the invoice settings. Issuing gives it the next number (a prefix and four digits, never given twice) and locks it; it is then only accepted or declined, and one that is past its last day reads as expired. It is printed or saved as PDF with the browser. A draft invoice with the same customer and lines can be made from an accepted quotation; staff check and issue it. Nothing is sent by the website, nothing is reserved and no price is promised by the engine: the figures are the ones staff type.
 
@@ -699,6 +700,7 @@ Migrations: 0001_quotations.sql.
 |---|---|---|---|---|
 | GET | /admin/quotations | quotations.read | none | List of quotations |
 | GET | /admin/quotations/new | quotations.write | none | Form for a new quotation |
+| POST | /admin/quotations/start | quotations.write | session | New quotation form with the customer filled in |
 | POST | /admin/quotations/create | quotations.write | session | Save a new draft quotation |
 | GET | /admin/quotations/:id | quotations.read | none | One quotation |
 | GET | /admin/quotations/:id/edit | quotations.write | none | Form for a draft quotation |
@@ -869,3 +871,33 @@ Migrations: 0001_content.sql.
 | Permission | Roles | Meaning |
 |---|---|---|
 | content.edit | owner, manager | Change the website's text and lists |
+
+### project-enquiries 1.1.0
+
+Five-step website enquiry without scripts, demo search, and an admin list with pipeline status, internal note, search and filters. The business is told of each new enquiry through the notifications module when a mail account is set up.
+
+Migrations: 0001_project_enquiries.sql.
+
+| Method | Path | Access | Protection | Purpose |
+|---|---|---|---|---|
+| GET | /palette-demos | public | none | The designs in one colour palette |
+| GET | /start | public | none | First step of the form, with a design already chosen |
+| POST | /start | public | origin | Next step of the form, or save the enquiry |
+| GET | /start/sent | public | none | Thank-you page |
+| GET | /demo-search | public | none | Search the designs |
+| GET | /admin/leads | leads.read | none | List of project enquiries |
+| GET | /admin/leads/:id | leads.read | none | One enquiry |
+| POST | /admin/leads/:id/update | leads.update | session | Save status and note |
+| POST | /admin/leads/:id/delete | leads.delete | session | Delete an enquiry |
+
+| Permission | Roles | Meaning |
+|---|---|---|
+| leads.read | owner, manager, employee | See project enquiries |
+| leads.update | owner, manager, employee | Change the status of an enquiry and keep internal notes |
+| leads.delete | owner | Delete enquiries permanently |
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| PROJECT_ENQUIRY_LIMIT_PER_HOUR | 5 | Most project enquiries accepted from one network address in an hour. |
+| PROJECT_ENQUIRY_TOTAL_PER_HOUR | 200 | Most project enquiries accepted from everyone in an hour. |
+| DISPLAY_TIME_ZONE | Asia/Kolkata | Time zone used to show dates in the admin area. |

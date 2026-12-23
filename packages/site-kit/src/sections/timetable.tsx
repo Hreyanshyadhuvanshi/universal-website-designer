@@ -47,13 +47,14 @@ ${requestCss(".seatbox")}
 .timetable-board .time{font-family:var(--font-heading);font-size:1.5rem;line-height:1.2}
 @media(min-width:760px){.timetable-board .day{grid-template-columns:12rem 1fr;align-items:center}.timetable-board h3{padding:1rem 0}.timetable-board ul{padding:1rem 0}}
 @media(prefers-reduced-motion:no-preference){.timetable-board li{transition:border-left-width .15s}.timetable-board li:hover{border-left-width:10px}}
+@media(max-width:600px){.timetable-board h3{padding:.75rem 0 .25rem;font-size:1.3rem}.timetable-board ul{gap:.35rem;padding-bottom:.75rem}.timetable-board li{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.75rem;padding-block:.5rem}.timetable-board .time{font-size:1.15rem}}
 `;
 
 type Class = SiteConfig["content"]["classes"][number];
 
 export const section: SectionDef = {
   type: "timetable",
-  version: "1.1.0",
+  version: "1.2.0",
   description: "Weekly class timetable with day, time, class and trainer.",
   variants: ["week", "board"],
   css,

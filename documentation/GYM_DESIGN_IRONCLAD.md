@@ -35,6 +35,10 @@ Against `DESIGN_QUALITY_STANDARDS.md`, from screenshots at 1440, 1024, 390 and 3
 
 **Below the 85 needed to pass**, mainly because there are no real photographs. No critical failure found. The score is my own judgement, not an outside review.
 
+## Update (2026-12-23, readiness milestone)
+
+Phone layout tightened (max-width 600 px): trainers in two columns, a compact timetable board, smaller plan numbers and prices. Mobile goes from 8 to 9, total **82 / 100: still not a PASS** (below 85). Imagery stays 4/10 until real photographs arrive. At 1440, 1280, 768, 390 and 360 px: HTTP 200, no horizontal overflow; only the 390 px screenshot was looked at after the change. Home page height at 390 px is now 7355 px.
+
 ## Open points
 
 - Home page is long on a phone (timetable, three plans, three trainers).

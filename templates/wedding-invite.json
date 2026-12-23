@@ -1,0 +1,139 @@
+{
+  "id": "wedding-invite",
+  "name": "Wedding Invitation",
+  "version": "1.0.0",
+  "description": "A couple's wedding website: introduction, schedule, photographs, venue and RSVP by WhatsApp.",
+  "style": "elegant",
+  "supportedIndustries": [
+    "wedding-couple"
+  ],
+  "supportedModes": [
+    "static",
+    "dynamic"
+  ],
+  "optionalModules": [
+    "portfolio"
+  ],
+  "theme": {
+    "mode": "light",
+    "colors": {
+      "bg": "#fbf6f3",
+      "surface": "#f3e8e4",
+      "text": "#2b1a1f",
+      "muted": "#6b545a",
+      "primary": "#7a2e45",
+      "onPrimary": "#ffffff",
+      "accent": "#b98b4a",
+      "border": "#e6d5d0"
+    },
+    "fonts": {
+      "heading": "playfair-display",
+      "body": "lora"
+    },
+    "radius": 6,
+    "shadow": "none",
+    "density": "airy",
+    "buttons": "pill",
+    "headingWeight": 500,
+    "headingCase": "none",
+    "backdrop": "plain"
+  },
+  "header": {
+    "variant": "centered",
+    "cta": {
+      "label": {
+        "en": "Send an RSVP",
+        "hi": "आने की सूचना दें"
+      },
+      "href": "whatsapp"
+    }
+  },
+  "footer": {
+    "variant": "centered",
+    "note": ""
+  },
+  "features": {
+    "serviceDetailPages": false
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": "",
+      "navLabel": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "title": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "variant": "centered",
+          "props": {
+            "primary": {
+              "label": {
+                "en": "Send an RSVP",
+                "hi": "आने की सूचना दें"
+              },
+              "href": "whatsapp"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "statement",
+          "props": {}
+        },
+        {
+          "id": "schedule",
+          "type": "highlights",
+          "variant": "numbered",
+          "props": {
+            "title": {
+              "en": "The celebrations",
+              "hi": "समारोह"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "photos",
+          "type": "gallery",
+          "variant": "mosaic",
+          "props": {
+            "title": {
+              "en": "Our photographs",
+              "hi": "हमारी तस्वीरें"
+            }
+          }
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "variant": "accordion",
+          "props": {
+            "title": {
+              "en": "Good to know",
+              "hi": "जानने योग्य बातें"
+            }
+          }
+        },
+        {
+          "id": "venue",
+          "type": "contact",
+          "variant": "split",
+          "props": {
+            "title": {
+              "en": "Venue and RSVP",
+              "hi": "स्थान और सूचना"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

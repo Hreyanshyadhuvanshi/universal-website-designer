@@ -39,7 +39,84 @@ function Card({ ctx, work, className }: { ctx: RenderContext; work: Work; classN
   );
 }
 
-function Listing({ ctx }: { ctx: RenderContext }) {
+const DEMO = {
+  preview: { en: "Live preview", hi: "लाइव देखें" },
+  request: { en: "Request this design", hi: "यह डिज़ाइन चाहिए" },
+  soon: { en: "Coming soon", hi: "जल्द आ रहा है" },
+  search: { en: "Search designs", hi: "डिज़ाइन खोजें" },
+  find: { en: "Search", hi: "खोजें" },
+};
+
+/** A design that can be opened and asked for; one without an address is only announced. */
+function DemoCard({ ctx, work, className }: { ctx: RenderContext; work: Work; className?: string }) {
+  const external = work.url.startsWith("https://");
+  const asks = ctx.site.server?.modules.includes("project-enquiries");
+  return (
+    <li className={className ? `entry piece ${className}` : "entry piece"}>
+      <article className="card">
+        {work.image ? (
+          <span className="frame">
+            <Picture ctx={ctx} image={work.image} sizes="(min-width: 900px) 50vw, 100vw" />
+          </span>
+        ) : (
+          <div className="tile" aria-hidden="true">
+            {ctx.t(work.category)}
+          </div>
+        )}
+        <p className="eyebrow">{ctx.t(work.category)}</p>
+        <h3>{ctx.t(work.name)}</h3>
+        <p className="muted">{ctx.t(work.summary)}</p>
+        {work.url ? (
+          <div className="demo-actions">
+            {/* A demo is a whole website of its own, built beside this one. */}
+            <a className="btn btn-solid" href={external ? work.url : ctx.pathUrl(work.url)} target="_blank" rel="noopener noreferrer" aria-label={`${ctx.t(DEMO.preview)}: ${ctx.t(work.name)}`}>
+              {ctx.t(DEMO.preview)}
+            </a>
+            {asks ? (
+              <form action={ctx.pathUrl("start")} method="get">
+                <input type="hidden" name="demo" value={work.id} />
+                <input type="hidden" name="lang" value={ctx.locale} />
+                <button className="btn btn-ghost" type="submit" aria-label={`${ctx.t(DEMO.request)}: ${ctx.t(work.name)}`}>
+                  {ctx.t(DEMO.request)}
+                </button>
+              </form>
+            ) : null}
+          </div>
+        ) : (
+          <p className="soon">{ctx.t(DEMO.soon)}</p>
+        )}
+      </article>
+    </li>
+  );
+}
+
+export function DemoCards({ ctx, works }: { ctx: RenderContext; works: Work[] }) {
+  return (
+    <ul className="grid listings">
+      {works.map((w) => (
+        <DemoCard key={w.id} ctx={ctx} work={w} />
+      ))}
+    </ul>
+  );
+}
+
+export function DemoSearch({ ctx, value = "" }: { ctx: RenderContext; value?: string }) {
+  return ctx.site.server?.modules.includes("project-enquiries") ? (
+    <form className="demo-search" action={ctx.pathUrl("demo-search")} method="get" aria-label={ctx.t(DEMO.search)}>
+      <input type="hidden" name="lang" value={ctx.locale} />
+      <label>
+        <span className="sr-only">{ctx.t(DEMO.search)}</span>
+        <input type="search" name="q" defaultValue={value} maxLength={80} placeholder={ctx.t(DEMO.search)} />
+      </label>
+      <button className="btn btn-ghost" type="submit">
+        {ctx.t(DEMO.find)}
+      </button>
+    </form>
+  ) : null;
+}
+
+function Listing({ ctx, demos = false }: { ctx: RenderContext; demos?: boolean }) {
+  const Item = demos ? DemoCard : Card;
   const all = ctx.site.content.works;
   const categories = [...new Set(all.map((w) => inDefault(ctx.site, w.category)).filter(Boolean))];
   const options = categories.length > MAX_CATEGORIES ? [] : categories.map((category, i) => ({ key: `at${i}`, text: ctx.t(all.find((w) => inDefault(ctx.site, w.category) === category)?.category) }));
@@ -53,7 +130,7 @@ function Listing({ ctx }: { ctx: RenderContext }) {
       <Finder ctx={ctx} groups={groups} />
       <Shelf ctx={ctx} counted={groups.length > 0}>
         {all.map((w) => (
-          <Card key={w.id} ctx={ctx} work={w} className={mark(w)} />
+          <Item key={w.id} ctx={ctx} work={w} className={mark(w)} />
         ))}
       </Shelf>
     </>
@@ -102,7 +179,7 @@ function Detail({ ctx, work }: { ctx: RenderContext; work: Work }) {
 }
 
 const details = (site: SiteConfig): DetailPage[] =>
-  site.content.works.map((work) => ({
+  site.content.works.filter((work) => !work.url).map((work) => ({
     slug: workSlug(work),
     image: work.image || work.photos[0] || "",
     title: (ctx) => ctx.t(work.name),
@@ -113,6 +190,15 @@ const details = (site: SiteConfig): DetailPage[] =>
 const css = `
 ${listingCss(".works", Array.from({ length: MAX_CATEGORIES }, (_, i) => `at${i}`))}
 ${detailCss(".works-detail")}
+.works.works-showcase .card>img{aspect-ratio:3/2;object-position:top;border:1px solid var(--border)}
+.demo-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:auto;padding-top:.75rem}
+.demo-actions form{margin:0}
+.demo-actions>*{flex:1 1 11rem}
+.demo-actions .btn{width:100%;justify-content:center;text-align:center;min-height:2.75rem;padding:.5rem .9rem;font-size:.95rem}
+.soon{margin-top:auto!important;font-weight:700;color:var(--link)}
+.demo-search{display:flex;gap:.6rem;margin-bottom:1.5rem;max-width:30rem}
+.demo-search label{flex:1}
+.demo-search input{width:100%;min-height:3rem;padding:.6rem .9rem;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--muted);border-radius:var(--radius-button)}
 .works .listings{grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
 .works .card>img,.works .card>.tile{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius);margin-bottom:.35rem}
 .works .card>.tile{display:grid;place-items:center;padding:1rem;text-align:center;background:var(--surface);border:1px solid var(--border);font-family:var(--font-heading);font-size:1.35rem;color:var(--link)}
@@ -126,9 +212,9 @@ ${detailCss(".works-detail")}
 
 export const section: SectionDef = {
   type: "works",
-  version: "1.0.0",
+  version: "1.1.0",
   description: "Pieces of creative work with a page for each and a list that can be narrowed by category.",
-  variants: ["list", "featured"],
+  variants: ["showcase", "list", "featured"],
   css,
   details,
   hasContent: (site) => site.content.works.length > 0,
@@ -140,7 +226,16 @@ export const section: SectionDef = {
       <section className={sectionClass("works", s)}>
         <div className="wrap">
           <Head ctx={ctx} section={s} />
-          {s.variant === "featured" ? (
+          {s.variant === "showcase" ? (
+            s.props.limit ? (
+              <DemoCards ctx={ctx} works={all.filter((w) => w.url).slice(0, s.props.limit)} />
+            ) : (
+              <>
+                <DemoSearch ctx={ctx} />
+                <Listing ctx={ctx} demos />
+              </>
+            )
+          ) : s.variant === "featured" ? (
             <ul className="grid listings">
               {shown.map((w) => (
                 <Card key={w.id} ctx={ctx} work={w} />

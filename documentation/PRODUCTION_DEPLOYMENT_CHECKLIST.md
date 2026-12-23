@@ -1,0 +1,37 @@
+# Production deployment checklist (dynamic website)
+
+No hosting service is chosen and nothing has been deployed. Every item below is **NOT TESTED** on a server until ticked there. Buying hosting or a domain needs the owner's yes. Settings and commands: the exported `DEPLOYMENT.md`; agency notes: `DEPLOYMENT_GUIDE.md`.
+
+## Server
+- [ ] A host with Node.js 24+ and a disk that survives restarts and redeploys (a VPS, or Docker with a volume). Static and serverless hosting do not work.
+- [ ] One running copy only: SQLite and the limit on forms sent twice live in that one process.
+- [ ] The program runs as its own user; only that user can read `data/`, `.env` and `backups/`.
+- [ ] A service manager restarts it after a crash and after a reboot. Test both.
+
+## Address and HTTPS
+- [ ] Domain points to the server; the site is at the root of the domain.
+- [ ] Reverse proxy with a valid certificate that renews itself (`deploy/nginx.conf` is an untested template).
+- [ ] `.env`: `PUBLIC_ORIGIN=https://…`, and `TRUST_PROXY=1` only behind your own proxy.
+- [ ] `seo.siteUrl` set before the final quality check.
+
+## First start
+- [ ] `npm ci`, `npm run build`, `npm run migrate`, create the owner account, sign in, change nothing else until this works.
+- [ ] Send one enquiry from a phone; see it in the admin screen; delete it.
+- [ ] `https://…/healthz` answers `ok`.
+
+## Backups (nothing is automatic)
+- [ ] Schedule `npm run backup` daily with the host's scheduler (cron or similar).
+- [ ] Copy each backup to a second place that is not this server, encrypted: it holds customer data.
+- [ ] Decide how long backups are kept and delete older ones.
+- [ ] Rehearse a restore on the server: stop the site, `npm run restore -- --from <file>`, `npm run migrate`, start, sign in, check the last enquiry.
+- [ ] Note who does the restore and how long it took.
+
+## Watching and recovery
+- [ ] An outside monitor calls `/healthz` every few minutes and tells a person.
+- [ ] Server output is kept (journal or log file with rotation). Errors are written there only.
+- [ ] Disk space alert.
+- [ ] Rollback written down: previous source plus the backup taken before the update.
+
+## Before handing over
+- [ ] Privacy policy and terms read and accepted by the customer.
+- [ ] Payments, email and WhatsApp tested as in `INTEGRATION_TEST_MATRIX.md`, or switched off.

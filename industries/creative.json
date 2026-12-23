@@ -93,5 +93,21 @@
       "Publish only work you made or may show; get permission from the people in photographs and videos, and take particular care with pictures of children."
     ],
     "pack": "portfolio"
+  },
+  {
+    "id": "wedding-couple",
+    "name": "Wedding website for a couple",
+    "category": "Creative and Entertainment",
+    "schemaType": "Organization",
+    "templates": [
+      "wedding-invite"
+    ],
+    "modules": [
+      "contact-enquiry",
+      "portfolio"
+    ],
+    "complianceNotes": [
+      "Publish guests' or family names, addresses and photographs only with their permission."
+    ]
   }
 ]

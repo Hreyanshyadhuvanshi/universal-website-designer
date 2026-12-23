@@ -1,0 +1,887 @@
+{
+  "id": "agency-studio",
+  "name": "Agency Studio",
+  "version": "1.0.0",
+  "description": "A web agency's own site: charcoal opening with screenshots of its designs, warm off-white pages, orange buttons, a demo gallery and a five-step enquiry.",
+  "style": "bold",
+  "supportedIndustries": [
+    "web-agency"
+  ],
+  "supportedModes": [
+    "dynamic"
+  ],
+  "optionalModules": [
+    "services"
+  ],
+  "theme": {
+    "mode": "light",
+    "colors": {
+      "bg": "#faf7f2",
+      "surface": "#f1ebe0",
+      "text": "#181716",
+      "muted": "#57524a",
+      "primary": "#ff6a1f",
+      "onPrimary": "#181716",
+      "accent": "#ff8a4c",
+      "border": "#e3dbcd"
+    },
+    "fonts": {
+      "heading": "manrope",
+      "body": "inter",
+      "accent": "fraunces"
+    },
+    "radius": 16,
+    "shadow": "soft",
+    "density": "comfortable",
+    "buttons": "pill",
+    "headingWeight": 800,
+    "headingCase": "none",
+    "backdrop": "studio"
+  },
+  "header": {
+    "variant": "classic",
+    "cta": {
+      "label": {
+        "en": "Get Your Website",
+        "hi": "वेबसाइट बनवाएँ"
+      },
+      "href": "page:start"
+    }
+  },
+  "footer": {
+    "variant": "solid",
+    "note": ""
+  },
+  "features": {
+    "serviceDetailPages": true
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": "",
+      "navLabel": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "title": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "variant": "collage",
+          "props": {
+            "tone": "ink",
+            "eyebrow": {
+              "en": "Website design and development",
+              "hi": "वेबसाइट डिज़ाइन और निर्माण"
+            },
+            "title": {
+              "en": "Your Business Deserves More Than Just a Website.",
+              "hi": "आपके कारोबार को सिर्फ़ एक वेबसाइट से ज़्यादा चाहिए।"
+            },
+            "text": {
+              "en": "We design and build powerful, modern websites that help businesses grow, attract customers and establish a strong digital presence.",
+              "hi": "हम आधुनिक और दमदार वेबसाइट बनाते हैं जो कारोबार को बढ़ने, ग्राहक तक पहुँचने और अपनी ऑनलाइन पहचान बनाने में मदद करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Get Your Website",
+                "hi": "वेबसाइट बनवाएँ"
+              },
+              "href": "page:start"
+            },
+            "secondary": {
+              "label": {
+                "en": "Explore Live Demos",
+                "hi": "लाइव डेमो देखें"
+              },
+              "href": "page:demos"
+            }
+          }
+        },
+        {
+          "id": "value",
+          "type": "highlights",
+          "variant": "grid",
+          "props": {
+            "title": {
+              "en": "What every website gets",
+              "hi": "हर वेबसाइट में क्या मिलता है"
+            }
+          }
+        },
+        {
+          "id": "services",
+          "type": "services",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "Services",
+              "hi": "सेवाएँ"
+            },
+            "primary": {
+              "label": {
+                "en": "All services",
+                "hi": "सभी सेवाएँ"
+              },
+              "href": "page:services"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "featured",
+          "type": "works",
+          "variant": "showcase",
+          "props": {
+            "title": {
+              "en": "Featured Website Demos",
+              "hi": "चुनिंदा डेमो वेबसाइट"
+            },
+            "limit": 6,
+            "primary": {
+              "label": {
+                "en": "Explore Live Demos",
+                "hi": "लाइव डेमो देखें"
+              },
+              "href": "page:demos"
+            },
+            "tone": "ink"
+          }
+        },
+        {
+          "id": "steps",
+          "type": "steps",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "How It Works",
+              "hi": "काम कैसे होता है"
+            },
+            "items": [
+              {
+                "title": {
+                  "en": "Explore website demos",
+                  "hi": "डेमो वेबसाइट देखें"
+                },
+                "text": {
+                  "en": "Open the live demos and see what suits your work.",
+                  "hi": "लाइव डेमो खोलें और देखें कि आपके काम के लिए क्या सही है।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Choose a design or describe your idea",
+                  "hi": "डिज़ाइन चुनें या अपना आइडिया बताएँ"
+                },
+                "text": {
+                  "en": "Pick a demo, or tell us what you have in mind.",
+                  "hi": "कोई डेमो चुनें, या अपनी सोच बताएँ।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Send your enquiry",
+                  "hi": "पूछताछ भेजें"
+                },
+                "text": {
+                  "en": "Five short steps with your details and requirements.",
+                  "hi": "पाँच छोटे चरणों में अपनी जानकारी और ज़रूरत भेजें।"
+                }
+              },
+              {
+                "title": {
+                  "en": "We discuss your requirements",
+                  "hi": "हम आपकी ज़रूरत पर बात करते हैं"
+                },
+                "text": {
+                  "en": "Scope, price and timing are agreed before work starts.",
+                  "hi": "काम, कीमत और समय पहले तय होते हैं।"
+                }
+              },
+              {
+                "title": {
+                  "en": "We customise and build",
+                  "hi": "हम बदलाव करके वेबसाइट बनाते हैं"
+                },
+                "text": {
+                  "en": "Your content, colours and features.",
+                  "hi": "आपकी जानकारी, रंग और सुविधाएँ।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Review and launch",
+                  "hi": "जाँचें और लॉन्च करें"
+                },
+                "text": {
+                  "en": "You check the site. It goes live after your approval.",
+                  "hi": "आप वेबसाइट जाँचते हैं। आपकी मंज़ूरी के बाद ही यह लाइव होती है।"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "why",
+          "type": "faq",
+          "variant": "columns",
+          "props": {
+            "title": {
+              "en": "Why Choose Us",
+              "hi": "हमें क्यों चुनें"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "tone": "ink",
+            "title": {
+              "en": "Ready to Build Your Online Presence?",
+              "hi": "अपनी ऑनलाइन पहचान बनाने के लिए तैयार?"
+            },
+            "text": {
+              "en": "Tell us what you need. We build it for you.",
+              "hi": "बताइए आपको क्या चाहिए। बनाकर हम देंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Start Your Project",
+                "hi": "काम शुरू करें"
+              },
+              "href": "page:start"
+            },
+            "secondary": {
+              "label": {
+                "en": "Ask on WhatsApp",
+                "hi": "व्हाट्सऐप पर पूछें"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "slug": "services",
+      "navLabel": {
+        "en": "Services",
+        "hi": "सेवाएँ"
+      },
+      "title": {
+        "en": "Services",
+        "hi": "सेवाएँ"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Services",
+              "hi": "सेवाएँ"
+            }
+          }
+        },
+        {
+          "id": "offer",
+          "type": "services",
+          "variant": "rows",
+          "props": {
+            "primary": {
+              "label": {
+                "en": "Get Your Website",
+                "hi": "वेबसाइट बनवाएँ"
+              },
+              "href": "page:start"
+            }
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "tone": "ink",
+            "title": {
+              "en": "Ready to Build Your Online Presence?",
+              "hi": "अपनी ऑनलाइन पहचान बनाने के लिए तैयार?"
+            },
+            "text": {
+              "en": "Tell us what you need. We build it for you.",
+              "hi": "बताइए आपको क्या चाहिए। बनाकर हम देंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Start Your Project",
+                "hi": "काम शुरू करें"
+              },
+              "href": "page:start"
+            },
+            "secondary": {
+              "label": {
+                "en": "Ask on WhatsApp",
+                "hi": "व्हाट्सऐप पर पूछें"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "demos",
+      "slug": "demos",
+      "navLabel": {
+        "en": "Demo Templates",
+        "hi": "डेमो टेम्पलेट"
+      },
+      "title": {
+        "en": "Demo Templates",
+        "hi": "डेमो टेम्पलेट"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Demo Templates",
+              "hi": "डेमो टेम्पलेट"
+            },
+            "text": {
+              "en": "Sample websites with made-up businesses. Open one, then ask for the design you like.",
+              "hi": "काल्पनिक कारोबार वाली नमूना वेबसाइट। खोलकर देखें और पसंद का डिज़ाइन माँगें।"
+            }
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "works",
+          "variant": "showcase",
+          "props": {
+            "primary": {
+              "label": {
+                "en": "Get Your Website",
+                "hi": "वेबसाइट बनवाएँ"
+              },
+              "href": "page:start"
+            },
+            "secondary": {
+              "label": {
+                "en": "Ask on WhatsApp",
+                "hi": "व्हाट्सऐप पर पूछें"
+              },
+              "href": "whatsapp"
+            }
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "tone": "ink",
+            "title": {
+              "en": "Ready to Build Your Online Presence?",
+              "hi": "अपनी ऑनलाइन पहचान बनाने के लिए तैयार?"
+            },
+            "text": {
+              "en": "Tell us what you need. We build it for you.",
+              "hi": "बताइए आपको क्या चाहिए। बनाकर हम देंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Start Your Project",
+                "hi": "काम शुरू करें"
+              },
+              "href": "page:start"
+            },
+            "secondary": {
+              "label": {
+                "en": "Ask on WhatsApp",
+                "hi": "व्हाट्सऐप पर पूछें"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "palettes",
+      "slug": "color-palettes",
+      "navLabel": {
+        "en": "Color Palettes",
+        "hi": "रंग पैलेट"
+      },
+      "title": {
+        "en": "Color Palettes",
+        "hi": "रंग पैलेट"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Color Palettes",
+              "hi": "रंग पैलेट"
+            },
+            "text": {
+              "en": "Pick the colours you like. Any design can be made in them, or in your own brand colours.",
+              "hi": "अपनी पसंद के रंग चुनें। कोई भी डिज़ाइन इन रंगों में, या आपके ब्रांड के रंगों में बन सकता है।"
+            }
+          }
+        },
+        {
+          "id": "list",
+          "type": "leadform",
+          "variant": "palettes",
+          "props": {}
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "tone": "ink",
+            "title": {
+              "en": "Ready to Build Your Online Presence?",
+              "hi": "अपनी ऑनलाइन पहचान बनाने के लिए तैयार?"
+            },
+            "text": {
+              "en": "Tell us what you need. We build it for you.",
+              "hi": "बताइए आपको क्या चाहिए। बनाकर हम देंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Start Your Project",
+                "hi": "काम शुरू करें"
+              },
+              "href": "page:start"
+            },
+            "secondary": {
+              "label": {
+                "en": "Ask on WhatsApp",
+                "hi": "व्हाट्सऐप पर पूछें"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "how",
+      "slug": "how-it-works",
+      "navLabel": {
+        "en": "How It Works",
+        "hi": "काम का तरीका"
+      },
+      "title": {
+        "en": "How It Works",
+        "hi": "काम कैसे होता है"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "How It Works",
+              "hi": "काम कैसे होता है"
+            }
+          }
+        },
+        {
+          "id": "steps",
+          "type": "steps",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "How It Works",
+              "hi": "काम कैसे होता है"
+            },
+            "tone": "surface",
+            "items": [
+              {
+                "title": {
+                  "en": "Explore website demos",
+                  "hi": "डेमो वेबसाइट देखें"
+                },
+                "text": {
+                  "en": "Open the live demos and see what suits your work.",
+                  "hi": "लाइव डेमो खोलें और देखें कि आपके काम के लिए क्या सही है।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Choose a design or describe your idea",
+                  "hi": "डिज़ाइन चुनें या अपना आइडिया बताएँ"
+                },
+                "text": {
+                  "en": "Pick a demo, or tell us what you have in mind.",
+                  "hi": "कोई डेमो चुनें, या अपनी सोच बताएँ।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Send your enquiry",
+                  "hi": "पूछताछ भेजें"
+                },
+                "text": {
+                  "en": "Five short steps with your details and requirements.",
+                  "hi": "पाँच छोटे चरणों में अपनी जानकारी और ज़रूरत भेजें।"
+                }
+              },
+              {
+                "title": {
+                  "en": "We discuss your requirements",
+                  "hi": "हम आपकी ज़रूरत पर बात करते हैं"
+                },
+                "text": {
+                  "en": "Scope, price and timing are agreed before work starts.",
+                  "hi": "काम, कीमत और समय पहले तय होते हैं।"
+                }
+              },
+              {
+                "title": {
+                  "en": "We customise and build",
+                  "hi": "हम बदलाव करके वेबसाइट बनाते हैं"
+                },
+                "text": {
+                  "en": "Your content, colours and features.",
+                  "hi": "आपकी जानकारी, रंग और सुविधाएँ।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Review and launch",
+                  "hi": "जाँचें और लॉन्च करें"
+                },
+                "text": {
+                  "en": "You check the site. It goes live after your approval.",
+                  "hi": "आप वेबसाइट जाँचते हैं। आपकी मंज़ूरी के बाद ही यह लाइव होती है।"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "tone": "ink",
+            "title": {
+              "en": "Ready to Build Your Online Presence?",
+              "hi": "अपनी ऑनलाइन पहचान बनाने के लिए तैयार?"
+            },
+            "text": {
+              "en": "Tell us what you need. We build it for you.",
+              "hi": "बताइए आपको क्या चाहिए। बनाकर हम देंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Start Your Project",
+                "hi": "काम शुरू करें"
+              },
+              "href": "page:start"
+            },
+            "secondary": {
+              "label": {
+                "en": "Ask on WhatsApp",
+                "hi": "व्हाट्सऐप पर पूछें"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pricing",
+      "slug": "pricing",
+      "navLabel": {
+        "en": "Pricing",
+        "hi": "कीमत"
+      },
+      "title": {
+        "en": "Pricing",
+        "hi": "कीमत"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Pricing",
+              "hi": "कीमत"
+            },
+            "text": {
+              "en": "Every project is quoted after we understand what you need. Domain, hosting and support are included only if the quotation says so.",
+              "hi": "आपकी ज़रूरत समझने के बाद ही कीमत बताई जाती है। डोमेन, होस्टिंग और सहायता तभी शामिल है जब कोटेशन में लिखा हो।"
+            }
+          }
+        },
+        {
+          "id": "plans",
+          "type": "plans",
+          "variant": "cards",
+          "props": {
+            "primary": {
+              "label": {
+                "en": "Get Your Website",
+                "hi": "वेबसाइट बनवाएँ"
+              },
+              "href": "page:start"
+            }
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "tone": "ink",
+            "title": {
+              "en": "Ready to Build Your Online Presence?",
+              "hi": "अपनी ऑनलाइन पहचान बनाने के लिए तैयार?"
+            },
+            "text": {
+              "en": "Tell us what you need. We build it for you.",
+              "hi": "बताइए आपको क्या चाहिए। बनाकर हम देंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Start Your Project",
+                "hi": "काम शुरू करें"
+              },
+              "href": "page:start"
+            },
+            "secondary": {
+              "label": {
+                "en": "Ask on WhatsApp",
+                "hi": "व्हाट्सऐप पर पूछें"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "slug": "about",
+      "navLabel": {
+        "en": "About",
+        "hi": "परिचय"
+      },
+      "title": {
+        "en": "About us",
+        "hi": "हमारे बारे में"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "About us",
+              "hi": "हमारे बारे में"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "statement",
+          "props": {}
+        },
+        {
+          "id": "value",
+          "type": "highlights",
+          "variant": "grid",
+          "props": {
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "tone": "ink",
+            "title": {
+              "en": "Ready to Build Your Online Presence?",
+              "hi": "अपनी ऑनलाइन पहचान बनाने के लिए तैयार?"
+            },
+            "text": {
+              "en": "Tell us what you need. We build it for you.",
+              "hi": "बताइए आपको क्या चाहिए। बनाकर हम देंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Start Your Project",
+                "hi": "काम शुरू करें"
+              },
+              "href": "page:start"
+            },
+            "secondary": {
+              "label": {
+                "en": "Ask on WhatsApp",
+                "hi": "व्हाट्सऐप पर पूछें"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "slug": "contact",
+      "navLabel": {
+        "en": "Contact",
+        "hi": "संपर्क"
+      },
+      "title": {
+        "en": "Contact us",
+        "hi": "संपर्क करें"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Contact us",
+              "hi": "संपर्क करें"
+            }
+          }
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "variant": "split",
+          "props": {}
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "band",
+          "props": {
+            "tone": "ink",
+            "title": {
+              "en": "Ready to Build Your Online Presence?",
+              "hi": "अपनी ऑनलाइन पहचान बनाने के लिए तैयार?"
+            },
+            "text": {
+              "en": "Tell us what you need. We build it for you.",
+              "hi": "बताइए आपको क्या चाहिए। बनाकर हम देंगे।"
+            },
+            "primary": {
+              "label": {
+                "en": "Start Your Project",
+                "hi": "काम शुरू करें"
+              },
+              "href": "page:start"
+            },
+            "secondary": {
+              "label": {
+                "en": "Ask on WhatsApp",
+                "hi": "व्हाट्सऐप पर पूछें"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "slug": "get-your-website",
+      "navLabel": {
+        "en": "Get Your Website",
+        "hi": "वेबसाइट बनवाएँ"
+      },
+      "title": {
+        "en": "Get Your Website",
+        "hi": "वेबसाइट बनवाएँ"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Get Your Website",
+              "hi": "अपनी वेबसाइट बनवाएँ"
+            },
+            "text": {
+              "en": "Five short steps. Fields marked optional can be left empty.",
+              "hi": "पाँच छोटे चरण। वैकल्पिक खाने खाली छोड़ सकते हैं।"
+            }
+          }
+        },
+        {
+          "id": "form",
+          "type": "leadform",
+          "variant": "steps",
+          "props": {}
+        }
+      ],
+      "inNav": false
+    },
+    {
+      "id": "terms",
+      "slug": "terms",
+      "navLabel": {
+        "en": "Terms and Conditions",
+        "hi": "नियम और शर्तें"
+      },
+      "title": {
+        "en": "Terms and Conditions",
+        "hi": "नियम और शर्तें"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "simple",
+          "props": {
+            "title": {
+              "en": "Terms and Conditions",
+              "hi": "नियम और शर्तें"
+            }
+          }
+        },
+        {
+          "id": "terms",
+          "type": "legal",
+          "variant": "terms",
+          "props": {}
+        }
+      ],
+      "inNav": false
+    }
+  ]
+}
