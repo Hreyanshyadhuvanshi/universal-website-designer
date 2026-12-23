@@ -325,7 +325,8 @@ async function browse(browser: Browser, base: string, paths: string[], device: "
         if (f.width < 1) result.formIssues.push(`${label}: form ${f.action} is not visible`);
         if (device === "mobile" && f.right > 391) result.formIssues.push(`${label}: form ${f.action} is wider than the phone`);
       }
-      await checkBar(page, device, contact, label, result.extras);
+      // /demo/ holds the agency site's sample websites, each with contacts of its own or none.
+      if (!path.startsWith("demo/")) await checkBar(page, device, contact, label, result.extras);
       await checkViewer(page, label, result);
       if (device === "mobile" && index === 0) {
         const toggle = page.locator(".nav-mobile summary");
@@ -632,7 +633,7 @@ async function regress(zipPath: string, id: string, browser: Browser | null): Pr
         const text = visibleText(home.replace(/<a\b[^>]*hrefLang="[^"]*"[^>]*>[^<]*<\/a>/g, " "));
         if (l === "hi" && !hasDevanagari(text)) problems.push("the Hindi home page has no Hindi text");
         if (l !== "hi" && hasDevanagari(text)) problems.push(`the ${l} home page contains Hindi text`);
-        if (locales.length > 1 && !new RegExp(`hreflang="${locales.find((x) => x !== l)}"|href="[^"]*"[^>]*lang="${locales.find((x) => x !== l)}"`).test(home)) problems.push(`/${l} has no link to the other language`);
+        if (locales.length > 1 && !new RegExp(`hreflang="${locales.find((x) => x !== l)}"|href="[^"]*"[^>]*lang="${locales.find((x) => x !== l)}"`, "i").test(home)) problems.push(`/${l} has no link to the other language`);
         if (contact && l !== "en" && locales.includes("en")) {
           const slug = contact.slug ? `${contact.slug}/` : "";
           const mine = labelOf(pageHtml.get(`${l === defaultLocale ? "" : `${l}/`}${slug}`) ?? "");

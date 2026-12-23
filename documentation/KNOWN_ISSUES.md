@@ -52,5 +52,5 @@
 ## Agency site (2026-12-23)
 
 - The agency site has the content editor. `scripts/agency-site.ts` rebuilds the site file; texts edited in the admin area stay in the database on top of it.
-- The regression script treats the sample sites inside the agency site as agency pages (contact bar check), and reports no language link when the site has no address set.
+- Regression: the agency site has no entry in the script's declared module list, so its module check is BLOCKED. The contact bar is not checked on the sample sites under `/demo/`.
 - Regression: the photo viewer check of `CLIENT-0021` timed out once and passed on a second run.
