@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — 2026-12-23: what to ask the customer for
+
+- The quality report, and the Quality tab of the dashboard, list the missing information in plain words with the pages that show the gap.
+
 ## Unreleased — 2026-12-23: transaction helper (audit R1)
 
 - Fixed a fault in the double-submit guard of 2026-12-22: in an online shop a second "Add to cart" within 15 seconds was dropped, and a new visitor from the same network could be given the previous visitor's cart cookie. Cart forms are now outside the guard and a reply that sets a cookie is never repeated. Found by the regression of the shop demos.

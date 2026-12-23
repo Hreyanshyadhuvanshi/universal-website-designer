@@ -183,6 +183,18 @@ export function Project({ id, registry, open }: { id: string; registry: any; ope
               <strong>{qc.deliveryReady ? "Automated checks passed" : "Not ready for delivery"}</strong>
               {detail.qcCurrent ? "" : " — the website changed after this report; run it again."} ({(qc.durationMs / 1000).toFixed(1)} s)
             </p>
+            {qc.needed?.length ? (
+              <>
+                <h2>Ask the customer for</h2>
+                <ul>
+                  {qc.needed.map((n: { item: string; pages: string[] }) => (
+                    <li key={n.item}>
+                      {n.item} <small>({n.pages.join(", ")})</small>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
             <table>
               <thead>
                 <tr>

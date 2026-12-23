@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { projectDir, writeFileAtomic, writeJson } from "@uwe/engine/paths";
 import { buildPreview, getProject, getSite, logEvent, previewDir, saveRecord, siteDir, siteFingerprint } from "@uwe/engine/project";
 import { getIndustry } from "@uwe/engine/registries";
-import { directionOf, hasInterface, isUntranslated, LOCALE_NAMES } from "@uwe/site-kit/i18n";
+import { directionOf, hasInterface, isUntranslated, LOCALE_NAMES, type UiKey, ui } from "@uwe/site-kit/i18n";
 import type { SiteConfig } from "@uwe/site-kit/schema";
 import { contrastRatio } from "@uwe/site-kit/theme";
 import { browserChecks } from "./browser";
@@ -48,6 +48,8 @@ export async function runQc(id: string) {
   const qcDir = join(projectDir(id), "qc");
   rmSync(qcDir, { recursive: true, force: true });
   let screenshots: string[] = [];
+  /** What to ask the customer for, and the pages that show the gap */
+  let needed: { item: string; pages: string[] }[] = [];
   let measured: Record<string, number> = {};
   try {
     const buildStarted = Date.now();
@@ -60,6 +62,10 @@ export async function runQc(id: string) {
     add("Functional", "Internal links and referenced files exist", brokenLinks(out, htmlFiles, `/preview/${id}/`), true, `${htmlFiles.length} documents`);
 
     const facts = result.pages.map((p) => ({ page: `/${p.path}`, locale: p.locale, ...pageFacts(readFileSync(join(out, p.file), "utf8")) }));
+    needed = [...new Set(facts.flatMap((f) => f.placeholders))].map((k) => ({
+      item: ui("en", k as UiKey),
+      pages: [...new Set(facts.filter((f) => f.placeholders.includes(k)).map((f) => f.page))],
+    }));
     add("Content", "No missing information placeholders", facts.flatMap((f) => f.placeholders.map((k) => `${f.page}: ${k}`)), true, "all required information supplied");
     add("SEO", "Every page has a title, description and language", facts.filter((f) => !f.title || !f.description || !f.lang).map((f) => f.page), true, `${facts.length} pages`);
     const titles = facts.map((f) => `${f.locale}|${f.title}`);
@@ -113,9 +119,9 @@ export async function runQc(id: string) {
 
   const summary = summarise(checks);
   const durationMs = Date.now() - started;
-  const report = { projectId: id, at: new Date().toISOString(), durationMs, measured, screenshots, checks, ...summary };
+  const report = { projectId: id, at: new Date().toISOString(), durationMs, measured, screenshots, needed, checks, ...summary };
   writeJson(join(qcDir, "report.json"), report);
-  writeFileAtomic(join(qcDir, "QC_REPORT.md"), reportMarkdown(`Quality report — ${record.businessName} (${id})`, checks));
+  writeFileAtomic(join(qcDir, "QC_REPORT.md"), reportMarkdown(`Quality report — ${record.businessName} (${id})`, checks) + (needed.length ? `\n## Ask the customer for\n\n${needed.map((n) => `- ${n.item} (${n.pages.join(", ")})`).join("\n")}\n` : ""));
 
   const fresh = getProject(id);
   fresh.qc = { at: report.at, siteHash: siteFingerprint(id), deliveryReady: summary.deliveryReady, counts: summary.counts };

@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { exportProject } from "@uwe/export-engine";
 import * as projects from "@uwe/engine/project";
 import { runQc } from "@uwe/quality-engine";
+import { ui } from "@uwe/site-kit/i18n";
 import { unzipSync } from "fflate";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { fullInput, tempData } from "./helpers";
@@ -21,6 +22,7 @@ it("blocks delivery while information is missing", async () => {
   await projects.generate(id);
   const report = await runQc(id);
   expect(report.deliveryReady).toBe(false);
+  expect(report.needed.map((n) => n.item)).toContain(ui("en", "addPhone"));
   expect(() => projects.approve(id, "Tester")).toThrow(/Critical/);
   await expect(exportProject(id)).rejects.toThrow(/Critical/);
 }, 120_000);
