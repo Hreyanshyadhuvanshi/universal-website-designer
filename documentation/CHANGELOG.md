@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-12-23: transaction helper (audit R1)
+
+- Fixed a fault in the double-submit guard of 2026-12-22: in an online shop a second "Add to cart" within 15 seconds was dropped, and a new visitor from the same network could be given the previous visitor's cart cookie. Cart forms are now outside the guard and a reply that sets a cookie is never repeated. Found by the regression of the shop demos.
+- `db.transaction(work)`: the writes are kept together or not at all, and other requests wait while it is open. Do not call another service inside it.
+- Used for: shop order (stock, discount code, order, lines), giving stock back and taking it again, invoice with lines (also from a shop order), quotation with lines, invoice from a quotation.
+- Not used where a single statement already does the job (bookings, numbering). Payment confirmation stays resumable through its `applied` flag.
+
 ## Unreleased — 2026-12-22: audit P1 fixes
 
 - `restore --from <file>` (`npm run restore`) for dynamic websites: refuses a file that is not a healthy backup, keeps the replaced database in `backups/`; tested by restoring a backup.

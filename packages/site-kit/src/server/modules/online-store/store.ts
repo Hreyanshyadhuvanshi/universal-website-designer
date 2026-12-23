@@ -198,7 +198,9 @@ export async function takeStock(app: AppContext, lines: Take[]): Promise<{ short
 }
 
 /** Take the pieces of a stored order again (a payment that came after they were released). Returns the product that ran short. */
-export async function retakeStock(app: AppContext, order: number): Promise<string | null> {
+export const retakeStock = (app: AppContext, order: number): Promise<string | null> => app.db.transaction(() => takeAgain(app, order));
+
+async function takeAgain(app: AppContext, order: number): Promise<string | null> {
   const lines = await linesOf(app, order);
   const result = await takeStock(app, lines);
   if ("short" in result) return result.short;
@@ -310,7 +312,12 @@ export interface NewOrder {
 export const openForPhone = async (app: AppContext, phone: string) => (await app.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM store_orders WHERE phone_key = ? AND status IN ('awaiting', 'new', 'packed')", phoneKey(phone)))?.n ?? 0;
 
 /** Take the pieces and write the order. Returns the order, or the product that ran short. */
-export async function placeOrder(app: AppContext, order: NewOrder): Promise<{ id: number } | { short: string } | { coupon: "used" | "phone" }> {
+export function placeOrder(app: AppContext, order: NewOrder): Promise<{ id: number } | { short: string } | { coupon: "used" | "phone" }> {
+  return app.db.transaction(() => writeOrder(app, order));
+}
+
+/** Runs inside a transaction: a failure or a stop leaves neither stock taken nor half an order. */
+async function writeOrder(app: AppContext, order: NewOrder): Promise<{ id: number } | { short: string } | { coupon: "used" | "phone" }> {
   const taken = await takeStock(app, order.lines);
   if ("short" in taken) return taken;
   const stockBack = () => putBack(app, order.lines.map((l, i) => ({ ...l, source: taken.sources[i] ?? "" })));
@@ -323,48 +330,44 @@ export async function placeOrder(app: AppContext, order: NewOrder): Promise<{ id
   }
   const now = app.now();
   const discount = order.discount ?? 0;
-  try {
-    const waits = order.holdUntil !== undefined;
-    const written = await app.db.run(
-      `INSERT INTO store_orders (created_at, updated_at, name, phone, phone_key, email, address, city, pincode, visitor_note, method, status, pay, hold_until, subtotal, delivery, total, key_digest, locale, whatsapp, coupon, discount)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      now,
-      now,
-      order.name,
-      order.phone,
-      phoneKey(order.phone),
-      order.email,
-      order.address,
-      order.city,
-      order.pincode,
-      order.note,
-      order.method,
-      waits ? "awaiting" : "new",
-      waits ? "due" : "",
-      order.holdUntil ?? 0,
-      order.subtotal,
-      order.delivery,
-      order.subtotal - discount + order.delivery,
-      digest(order.key),
-      order.locale,
-      order.whatsapp ? 1 : 0,
-      order.coupon?.code ?? "",
-      discount,
-    );
-    for (const [i, l] of order.lines.entries()) await app.db.run("INSERT INTO store_order_lines (order_id, product_id, name, code, option, qty, price, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", written.lastId, l.product_id, l.name, l.code, l.option, l.qty, l.price, taken.sources[i] ?? "");
-    return { id: written.lastId };
-  } catch (error) {
-    await stockBack();
-    if (order.coupon) await giveCouponBack(app, order.coupon.code, order.phone);
-    throw error;
-  }
+  const waits = order.holdUntil !== undefined;
+  const written = await app.db.run(
+    `INSERT INTO store_orders (created_at, updated_at, name, phone, phone_key, email, address, city, pincode, visitor_note, method, status, pay, hold_until, subtotal, delivery, total, key_digest, locale, whatsapp, coupon, discount)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    now,
+    now,
+    order.name,
+    order.phone,
+    phoneKey(order.phone),
+    order.email,
+    order.address,
+    order.city,
+    order.pincode,
+    order.note,
+    order.method,
+    waits ? "awaiting" : "new",
+    waits ? "due" : "",
+    order.holdUntil ?? 0,
+    order.subtotal,
+    order.delivery,
+    order.subtotal - discount + order.delivery,
+    digest(order.key),
+    order.locale,
+    order.whatsapp ? 1 : 0,
+    order.coupon?.code ?? "",
+    discount,
+  );
+  for (const [i, l] of order.lines.entries()) await app.db.run("INSERT INTO store_order_lines (order_id, product_id, name, code, option, qty, price, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", written.lastId, l.product_id, l.name, l.code, l.option, l.qty, l.price, taken.sources[i] ?? "");
+  return { id: written.lastId };
 }
 
 export const find = (app: AppContext, id: number) => app.db.get<OrderRow>("SELECT * FROM store_orders WHERE id = ?", id);
 export const linesOf = (app: AppContext, id: number) => app.db.all<LineRow>("SELECT * FROM store_order_lines WHERE order_id = ? ORDER BY id", id);
 
 /** Give the pieces of an order back, once: only the statement that clears the hold does it. */
-export async function releaseStock(app: AppContext, id: number): Promise<boolean> {
+export const releaseStock = (app: AppContext, id: number): Promise<boolean> => app.db.transaction(() => giveBack(app, id));
+
+async function giveBack(app: AppContext, id: number): Promise<boolean> {
   const cleared = await app.db.run("UPDATE store_orders SET holding = 0 WHERE id = ? AND holding = 1", id);
   if (!cleared.changes) return false;
   await putBack(app, await linesOf(app, id));

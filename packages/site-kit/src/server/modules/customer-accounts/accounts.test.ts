@@ -34,6 +34,43 @@ describe("database", () => {
   });
 });
 
+describe("transaction", () => {
+  test("keeps all of its writes or none, and others wait until it ends", async () => {
+    const db = openSqlite(":memory:");
+    await db.run("CREATE TABLE t (n INTEGER)");
+    const all = async () => (await db.all<{ n: number }>("SELECT n FROM t ORDER BY n")).map((r) => r.n);
+    let other: Promise<unknown> | undefined;
+    await assert.rejects(
+      db.transaction(async () => {
+        await db.run("INSERT INTO t VALUES (1)");
+        await new Promise((done) => setTimeout(done, 5));
+        await db.transaction(() => db.run("INSERT INTO t VALUES (2)"));
+        throw new Error("stop");
+      }),
+      /stop/,
+    );
+    assert.deepEqual(await all(), []);
+    let release = () => {};
+    const gate = new Promise<void>((done) => {
+      release = done;
+    });
+    const first = db.transaction(async () => {
+      await db.run("INSERT INTO t VALUES (3)");
+      await gate;
+      throw new Error("stop");
+    });
+    // written by another request while the first is open: it must not be undone with it
+    setImmediate(() => {
+      other = db.run("INSERT INTO t VALUES (4)");
+      release();
+    });
+    await assert.rejects(first, /stop/);
+    await other;
+    assert.deepEqual(await all(), [4]);
+    await db.close();
+  });
+});
+
 describe("restore", () => {
   test("a backup is put back, the replaced database is kept, and a bad file changes nothing", async () => {
     const dir = mkdtempSync(join(tmpdir(), "restore-test-"));

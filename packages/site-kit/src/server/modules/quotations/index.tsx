@@ -258,21 +258,24 @@ async function write(request: AppRequest, app: AppContext, id: number | null): P
   if (!parsed.ok) return formPage(app, request, { id, values: Object.fromEntries(request.form), errors: parsed.errors, status: 400 });
   const d = parsed.data;
   const now = app.now();
-  let made = id;
-  if (made === null) {
-    const result = await app.db.run(
-      "INSERT INTO quotations (created_at, updated_at, locale, currency, inclusive, customer_name, customer_address, customer_email, customer_tax_number, issue_date, valid_until, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      now, now, d.locale, app.website.current().business.currency, d.inclusive, d.customer_name, d.customer_address, d.customer_email, d.customer_tax_number, d.issue_date, d.valid_until, d.note,
-    );
-    made = result.lastId;
-  } else {
-    const changed = await app.db.run(
-      "UPDATE quotations SET updated_at = ?, locale = ?, inclusive = ?, customer_name = ?, customer_address = ?, customer_email = ?, customer_tax_number = ?, issue_date = ?, valid_until = ?, note = ? WHERE id = ? AND status = 'draft'",
-      now, d.locale, d.inclusive, d.customer_name, d.customer_address, d.customer_email, d.customer_tax_number, d.issue_date, d.valid_until, d.note, made,
-    );
-    if (!changed.changes) throw new HttpError(409, "This quotation was issued in the meantime and cannot be changed.");
-  }
-  await keep(app, made, parsed.lines, d.inclusive === 1);
+  const made = await app.db.transaction(async () => {
+    let made = id;
+    if (made === null) {
+      const result = await app.db.run(
+        "INSERT INTO quotations (created_at, updated_at, locale, currency, inclusive, customer_name, customer_address, customer_email, customer_tax_number, issue_date, valid_until, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        now, now, d.locale, app.website.current().business.currency, d.inclusive, d.customer_name, d.customer_address, d.customer_email, d.customer_tax_number, d.issue_date, d.valid_until, d.note,
+      );
+      made = result.lastId;
+    } else {
+      const changed = await app.db.run(
+        "UPDATE quotations SET updated_at = ?, locale = ?, inclusive = ?, customer_name = ?, customer_address = ?, customer_email = ?, customer_tax_number = ?, issue_date = ?, valid_until = ?, note = ? WHERE id = ? AND status = 'draft'",
+        now, d.locale, d.inclusive, d.customer_name, d.customer_address, d.customer_email, d.customer_tax_number, d.issue_date, d.valid_until, d.note, made,
+      );
+      if (!changed.changes) throw new HttpError(409, "This quotation was issued in the meantime and cannot be changed.");
+    }
+    await keep(app, made, parsed.lines, d.inclusive === 1);
+    return made;
+  });
   await audit(app.db, request.session!.user.id, id === null ? "quotation.created" : "quotation.saved", String(made), now);
   return redirect(`/admin/quotations/${made}?saved=1`);
 }
@@ -538,20 +541,21 @@ async function toInvoice(request: AppRequest, app: AppContext): Promise<AppRespo
   const settings = await settingsOf(app);
   const day = today(app);
   const now = app.now();
-  const made = (
-    await app.db.run(
-      "INSERT INTO invoices (created_at, updated_at, locale, currency, inclusive, customer_name, customer_address, customer_email, customer_tax_number, issue_date, due_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      now, now, row.locale, row.currency, row.inclusive, row.customer_name, row.customer_address, row.customer_email, row.customer_tax_number, day, addDays(day, settings.due_days),
-    )
-  ).lastId;
-  await keepInvoiceLines(app, made, await linesOf(app, row.id), row.inclusive === 1);
-  // Two people pressing the button together: only the first one's invoice is kept.
-  const claimed = await app.db.run("UPDATE quotations SET invoice_id = ?, updated_at = ? WHERE id = ? AND invoice_id IS NULL", made, now, row.id);
-  if (!claimed.changes) {
-    await app.db.run("DELETE FROM invoices WHERE id = ? AND status = 'draft'", made);
-    const other = await find(app, row.id);
-    return redirect(`/admin/invoices/${other.invoice_id}`);
-  }
+  // Invoice, lines and the link from the quotation are written together; a second press finds the link.
+  const made = await app.db.transaction(async () => {
+    const current = await find(app, row.id);
+    if (current.invoice_id) return null;
+    const id = (
+      await app.db.run(
+        "INSERT INTO invoices (created_at, updated_at, locale, currency, inclusive, customer_name, customer_address, customer_email, customer_tax_number, issue_date, due_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        now, now, row.locale, row.currency, row.inclusive, row.customer_name, row.customer_address, row.customer_email, row.customer_tax_number, day, addDays(day, settings.due_days),
+      )
+    ).lastId;
+    await keepInvoiceLines(app, id, await linesOf(app, row.id), row.inclusive === 1);
+    await app.db.run("UPDATE quotations SET invoice_id = ?, updated_at = ? WHERE id = ?", id, now, row.id);
+    return id;
+  });
+  if (made === null) return redirect(`/admin/invoices/${(await find(app, row.id)).invoice_id}`);
   await audit(app.db, request.session!.user.id, "quotation.to-invoice", `${row.id} invoice ${made}`, now);
   return redirect(`/admin/invoices/${made}?saved=1`);
 }

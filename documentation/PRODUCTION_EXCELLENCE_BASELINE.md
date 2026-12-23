@@ -24,7 +24,7 @@ Three layers are already separate in code: design (templates, sections, themes) 
 
 ## Update after the P1 work (same day)
 
-Done: R2 (restore command and test), R3 (duplicate-submit guard), customer-isolation tests, unsafe-path fix in project restore. R4 was wrong (payments are tested through other modules). Still open: R1 (transaction helper, needs approval), design items, and everything marked NOT TESTED. The findings below are as first audited.
+Done: R2 (restore command and test), R3 (duplicate-submit guard), customer-isolation tests, unsafe-path fix in project restore. R4 was wrong (payments are tested through other modules). Done afterwards with the owner's approval: R1 (`db.transaction`). Still open: design items, and everything marked NOT TESTED. The findings below are as first audited.
 
 ## 1. What currently works (evidence)
 

@@ -265,7 +265,6 @@ function parseForm(app: AppContext, form: URLSearchParams): Parsed {
 }
 
 export async function keep(app: AppContext, id: number, lines: Line[], inclusive: boolean): Promise<void> {
-  // Only a draft is ever written: if this stops half way the person saves it again.
   for (const [position, l] of lines.entries()) {
     await app.db.run("INSERT OR REPLACE INTO invoice_lines (invoice_id, position, description, qty, unit, rate) VALUES (?, ?, ?, ?, ?, ?)", id, position, l.description, l.qty, l.unit, l.rate);
   }
@@ -288,21 +287,24 @@ async function write(request: AppRequest, app: AppContext, id: number | null): P
   if (!parsed.ok) return formPage(app, request, { id, values: Object.fromEntries(request.form), settings, errors: parsed.errors, status: 400 });
   const d = parsed.data;
   const now = app.now();
-  let invoice = id;
-  if (invoice === null) {
-    const made = await app.db.run(
-      "INSERT INTO invoices (created_at, updated_at, locale, currency, inclusive, customer_name, customer_address, customer_email, customer_tax_number, issue_date, due_date, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      now, now, d.locale, app.website.current().business.currency, d.inclusive, d.customer_name, d.customer_address, d.customer_email, d.customer_tax_number, d.issue_date, d.due_date, d.note,
-    );
-    invoice = made.lastId;
-  } else {
-    const changed = await app.db.run(
-      "UPDATE invoices SET updated_at = ?, locale = ?, inclusive = ?, customer_name = ?, customer_address = ?, customer_email = ?, customer_tax_number = ?, issue_date = ?, due_date = ?, note = ? WHERE id = ? AND status = 'draft'",
-      now, d.locale, d.inclusive, d.customer_name, d.customer_address, d.customer_email, d.customer_tax_number, d.issue_date, d.due_date, d.note, invoice,
-    );
-    if (!changed.changes) throw new HttpError(409, "This invoice was issued in the meantime and cannot be changed.");
-  }
-  await keep(app, invoice, parsed.lines, d.inclusive === 1);
+  const invoice = await app.db.transaction(async () => {
+    let invoice = id;
+    if (invoice === null) {
+      const made = await app.db.run(
+        "INSERT INTO invoices (created_at, updated_at, locale, currency, inclusive, customer_name, customer_address, customer_email, customer_tax_number, issue_date, due_date, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        now, now, d.locale, app.website.current().business.currency, d.inclusive, d.customer_name, d.customer_address, d.customer_email, d.customer_tax_number, d.issue_date, d.due_date, d.note,
+      );
+      invoice = made.lastId;
+    } else {
+      const changed = await app.db.run(
+        "UPDATE invoices SET updated_at = ?, locale = ?, inclusive = ?, customer_name = ?, customer_address = ?, customer_email = ?, customer_tax_number = ?, issue_date = ?, due_date = ?, note = ? WHERE id = ? AND status = 'draft'",
+        now, d.locale, d.inclusive, d.customer_name, d.customer_address, d.customer_email, d.customer_tax_number, d.issue_date, d.due_date, d.note, invoice,
+      );
+      if (!changed.changes) throw new HttpError(409, "This invoice was issued in the meantime and cannot be changed.");
+    }
+    await keep(app, invoice, parsed.lines, d.inclusive === 1);
+    return invoice;
+  });
   await audit(app.db, request.session!.user.id, id === null ? "invoice.created" : "invoice.saved", String(invoice), now);
   return redirect(`/admin/invoices/${invoice}?saved=1`);
 }
@@ -641,19 +643,22 @@ async function fromOrder(request: AppRequest, app: AppContext): Promise<AppRespo
   const now = app.now();
   let made: number;
   try {
-    made = (
-      await app.db.run(
-        "INSERT INTO invoices (created_at, updated_at, locale, currency, inclusive, order_id, customer_name, customer_address, customer_email, issue_date, due_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        now, now, locale, site.business.currency, settings.inclusive, order.id, order.name.slice(0, 200), address, order.email, day, addDays(day, settings.due_days),
-      )
-    ).lastId;
+    made = await app.db.transaction(async () => {
+      const id = (
+        await app.db.run(
+          "INSERT INTO invoices (created_at, updated_at, locale, currency, inclusive, order_id, customer_name, customer_address, customer_email, issue_date, due_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          now, now, locale, site.business.currency, settings.inclusive, order.id, order.name.slice(0, 200), address, order.email, day, addDays(day, settings.due_days),
+        )
+      ).lastId;
+      await keep(app, id, lines, settings.inclusive === 1);
+      return id;
+    });
   } catch {
     // Two people pressed the button together: the other one's invoice is the invoice.
     const other = await live();
     if (other) return redirect(`/admin/invoices/${other.id}`);
     throw new HttpError(409, "The invoice could not be written. Try again.");
   }
-  await keep(app, made, lines, settings.inclusive === 1);
   await audit(app.db, request.session!.user.id, "invoice.from-order", `${made} order ${order.id}`, now);
   return redirect(`/admin/invoices/${made}?saved=1`);
 }
