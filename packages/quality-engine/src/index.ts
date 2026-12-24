@@ -3,7 +3,8 @@ import { rmSync } from "node:fs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { projectDir, writeFileAtomic, writeJson } from "@uwe/engine/paths";
-import { buildPreview, getProject, getSite, logEvent, previewDir, saveRecord, siteDir, siteFingerprint } from "@uwe/engine/project";
+import { installFonts } from "@uwe/engine/fonts";
+import { buildPreview, evidenceFingerprint, getProject, getSite, logEvent, previewDir, saveRecord, siteDir, siteFingerprint } from "@uwe/engine/project";
 import { getIndustry } from "@uwe/engine/registries";
 import { directionOf, hasInterface, isUntranslated, LOCALE_NAMES, type UiKey, ui } from "@uwe/site-kit/i18n";
 import type { SiteConfig } from "@uwe/site-kit/schema";
@@ -46,6 +47,9 @@ export async function runQc(id: string) {
 
   checks.push({ area: "Technical", name: "Website configuration matches the schema", result: "PASS", critical: true, detail: "validated" });
   const qcDir = join(projectDir(id), "qc");
+  installFonts(site, join(siteDir(id), "public"));
+  // What is checked is this version. A change from here on makes the result stale.
+  const checked = siteFingerprint(id);
   rmSync(qcDir, { recursive: true, force: true });
   let screenshots: string[] = [];
   /** What to ask the customer for, and the pages that show the gap */
@@ -117,6 +121,7 @@ export async function runQc(id: string) {
   const notes = getIndustry(record.industryId).complianceNotes;
   if (notes.length) checks.push({ area: "Content", name: "Legal and professional compliance review", result: "NOT TESTED", critical: false, detail: notes.join(" ") });
 
+  if (siteFingerprint(id) !== checked) checks.push({ area: "Technical", name: "Nothing changed during the quality check", result: "FAIL", critical: true, detail: "The website was changed while it was being checked. Run the check again." });
   const summary = summarise(checks);
   const durationMs = Date.now() - started;
   const report = { projectId: id, at: new Date().toISOString(), durationMs, measured, screenshots, needed, checks, ...summary };
@@ -124,7 +129,7 @@ export async function runQc(id: string) {
   writeFileAtomic(join(qcDir, "QC_REPORT.md"), reportMarkdown(`Quality report — ${record.businessName} (${id})`, checks) + (needed.length ? `\n## Ask the customer for\n\n${needed.map((n) => `- ${n.item} (${n.pages.join(", ")})`).join("\n")}\n` : ""));
 
   const fresh = getProject(id);
-  fresh.qc = { at: report.at, siteHash: siteFingerprint(id), deliveryReady: summary.deliveryReady, counts: summary.counts };
+  fresh.qc = { at: report.at, siteHash: checked, evidenceHash: evidenceFingerprint(id), deliveryReady: summary.deliveryReady, counts: summary.counts };
   fresh.timings.qcMs = durationMs;
   fresh.status = !summary.deliveryReady ? "qc-failed" : fresh.approval?.siteHash === fresh.qc.siteHash ? "approved" : "qc-passed";
   logEvent(id, `quality check: ${summary.deliveryReady ? "passed" : "failed"}`);

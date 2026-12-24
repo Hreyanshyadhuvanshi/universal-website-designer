@@ -1,12 +1,18 @@
 /** Put a backup made by the `backup` command back in place of the website's database. */
-import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { openSqlite } from "./db";
 
+export const checksum = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
+
 /** The backup must be a whole, healthy database of a website of this kind; nothing is replaced otherwise. */
 function check(source: string): void {
   if (!existsSync(source)) throw new Error("The backup file does not exist");
+  // SQLite cannot see a changed character inside a value; the checksum written with the backup can.
+  const sum = `${source}.sha256`;
+  if (existsSync(sum) && readFileSync(sum, "utf8").trim() !== checksum(source)) throw new Error("The backup is damaged: it does not match its checksum file. Nothing was changed.");
   let db: DatabaseSync | undefined;
   try {
     db = new DatabaseSync(source, { readOnly: true });
@@ -43,7 +49,16 @@ export async function restoreDatabase(target: string, source: string, safetyDir:
     }
   }
   mkdirSync(dirname(to), { recursive: true });
-  for (const extra of ["-wal", "-shm"]) rmSync(`${to}${extra}`, { force: true });
-  copyFileSync(from, to);
+  // Copied beside the database and checked again, then swapped in: the live file is never half written.
+  const staged = `${to}.restoring`;
+  try {
+    copyFileSync(from, staged);
+    check(staged);
+    if (checksum(staged) !== checksum(from)) throw new Error("The copy of the backup does not match it. Nothing was changed.");
+    for (const extra of ["-wal", "-shm"]) rmSync(`${to}${extra}`, { force: true });
+    renameSync(staged, to);
+  } finally {
+    for (const extra of ["", "-wal", "-shm"]) rmSync(`${staged}${extra}`, { force: true });
+  }
   return safety;
 }

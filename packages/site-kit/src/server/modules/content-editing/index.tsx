@@ -155,8 +155,11 @@ async function save(request: AppRequest, app: AppContext, key: string): Promise<
     const base = app.website.base;
     const overrides = { ...(await latestOverrides(app.db)), [section.key]: { base: fingerprint(section.read(base)), items: section.compact ? section.compact(items, section.read(base)) : items } };
     try {
-      if (fingerprint(section.read(applyOverrides(base, overrides))) !== fingerprint(current)) {
-        await saveRevision(app, overrides, request.session!.user.id, `edited ${section.label}`);
+      const unfit: string[] = [];
+      const next = applyOverrides(base, overrides, (_label, key, reason) => key === section.key && unfit.push(reason));
+      if (unfit.length) return refuse(400, unfit);
+      if (fingerprint(section.read(next)) !== fingerprint(current)) {
+        await saveRevision(app, overrides, request.session!.user.id, `edited ${section.label}`, section.key);
         await audit(app.db, request.session!.user.id, "content.saved", section.key, app.now());
       }
     } catch (error) {

@@ -31,13 +31,55 @@ export async function latestOverrides(db: Database): Promise<Overrides> {
   return row ? (JSON.parse(row.overrides) as Overrides) : {};
 }
 
-export function applyOverrides(base: SiteConfig, overrides: Overrides): SiteConfig {
-  const site = structuredClone(base);
+/**
+ * Pictures cannot be edited here, so a saved part takes them from the current website file. A saved
+ * picture name that the file no longer has would otherwise make every saved edit unusable.
+ */
+function withFilePictures(items: Item[], file: Item[], site: SiteConfig): Item[] {
+  const key = (item: Item) => JSON.stringify(item.id ?? item.name ?? null);
+  const current = new Map(file.map((item) => [key(item), item]));
+  const known = (picture: unknown) => Boolean(site.assets[String(picture)]);
+  for (const item of items) {
+    const match = current.get(key(item));
+    if ("image" in item) item.image = match ? (match.image ?? "") : known(item.image) ? item.image : "";
+    if (Array.isArray(item.photos)) item.photos = match ? (match.photos ?? []) : item.photos.filter(known);
+  }
+  return items;
+}
+
+/**
+ * The file with the saved parts on top. A saved part that no longer fits the file is left out and
+ * reported to `skipped`; it stays in the database, and the other parts are still shown.
+ */
+export function applyOverrides(base: SiteConfig, overrides: Overrides, skipped: (label: string, key: string, reason: string) => void = () => {}): SiteConfig {
+  let site = parseSite(structuredClone(base));
   for (const section of SECTIONS) {
     const override = overrides[section.key];
-    if (override) section.write(site, structuredClone(override.items));
+    if (!override) continue;
+    try {
+      const next = structuredClone(site);
+      section.write(next, withFilePictures(structuredClone(override.items), section.read(base), base));
+      site = parseSite(next);
+    } catch (error) {
+      skipped(section.label, section.key, (error as Error).message);
+    }
   }
-  return parseSite(site);
+  return site;
+}
+
+const problemText = (parts: string[]) =>
+  `Changes saved in the admin area for ${parts.join(", ")} could not be applied to the current website file, so visitors see the file version of ${parts.length > 1 ? "those parts" : "that part"}. Nothing was deleted. Choose "Use the file version" there, restore an earlier version under Content, or ask your developer.`;
+
+/** Applies what fits and says which parts did not. */
+function fitted(base: SiteConfig, overrides: Overrides): { site: SiteConfig; keys: string[]; problem: string } {
+  const labels: string[] = [];
+  const keys: string[] = [];
+  const site = applyOverrides(base, overrides, (label, key, reason) => {
+    labels.push(label);
+    keys.push(key);
+    console.error(`Saved content for ${label} could not be applied: ${reason}`);
+  });
+  return { site, keys, problem: labels.length ? problemText(labels) : "" };
 }
 
 /** True when content/site.json changed after this part was edited in the admin area. */
@@ -53,8 +95,10 @@ export function exclusively<T>(work: () => Promise<T>): Promise<T> {
 }
 
 /** Show the new content and record it. Nothing changes if either step fails. */
-export async function saveRevision(app: AppContext, overrides: Overrides, userId: number, note: string): Promise<void> {
-  const site = applyOverrides(app.website.base, overrides);
+export async function saveRevision(app: AppContext, overrides: Overrides, userId: number, note: string, changed?: string): Promise<void> {
+  const { site, keys, problem } = fitted(app.website.base, overrides);
+  // The part being saved must fit; so must everything in a version that is put back as a whole.
+  if (changed ? keys.includes(changed) : keys.length) throw new Error(problem);
   const previous = app.website.current();
   app.website.publish(site);
   try {
@@ -64,16 +108,13 @@ export async function saveRevision(app: AppContext, overrides: Overrides, userId
     app.website.publish(previous);
     throw error;
   }
-  app.website.problem = "";
+  app.website.problem = problem;
 }
 
 export async function restoreSaved(app: AppContext): Promise<void> {
-  try {
-    app.website.publish(applyOverrides(app.website.base, await latestOverrides(app.db)));
-  } catch (error) {
-    app.website.problem = "Changes saved in the admin area could not be applied to the current website file, so visitors see the file version. Nothing was deleted. Restore a version under Content, or ask your developer.";
-    console.error(`Saved content could not be applied: ${(error as Error).message}`);
-  }
+  const { site, problem } = fitted(app.website.base, await latestOverrides(app.db));
+  app.website.publish(site);
+  app.website.problem = problem;
 }
 
 export const history = (db: Database) =>

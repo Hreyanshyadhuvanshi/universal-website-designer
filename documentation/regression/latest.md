@@ -1,6 +1,6 @@
 # Regression of the 20 demo websites
 
-Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from its delivered draft ZIP in a clean folder, installed, built and started on its own port with its own empty database. The generator was run again before the check.
+Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from its delivered draft ZIP in a clean folder, installed, built and started on its own port with its own empty database. The generator was run again before the check.
 
 **Result: 20 PASS, 0 FAIL, 1 BLOCKED** (n/a rows are not counted: a check that does not apply to a website is not a failure).
 
@@ -64,9 +64,8 @@ Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from 
 
 ### CLIENT-0001 Navkiran Business Services — PASS
 
-- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
-- PASS · Clean install and build of the delivered package (prerequisite): npm ci 8 s; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (986341 to c659c0), so the delivered package may be out of date
+- PASS · Clean install and build of the delivered package (prerequisite): npm ci 11 s; build 1 s
+- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: static website: no server modules, as declared
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -82,9 +81,8 @@ Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from 
 
 ### CLIENT-0003 Navkiran Business Services — PASS
 
-- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
 - PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (565a4c to 7e45b6), so the delivered package may be out of date
+- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: consultation-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -152,7 +150,7 @@ Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from 
 
 ### CLIENT-0006 Sample Swad Kitchen — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: food-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template table-restaurant: colours, header, footer and built CSS agree
@@ -175,9 +173,8 @@ Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from 
 
 ### CLIENT-0007 Sample Gyan Classes — PASS
 
-- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (a59a02 to 4e787f), so the delivered package may be out of date
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: admission-enquiries (plus the common ones)
 - PASS · 3. Correct design is applied: template academy-bright: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -222,9 +219,8 @@ Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from 
 
 ### CLIENT-0009 Sample Aangan Estates — PASS
 
-- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
 - PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (27dffd to a5dceb), so the delivered package may be out of date
+- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: site-visits (plus the common ones)
 - PASS · 3. Correct design is applied: template estate-prime: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -248,9 +244,8 @@ Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from 
 
 ### CLIENT-0010 Sample Rang Sarees — PASS
 
-- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (72e0cd to 931f33), so the delivered package may be out of date
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries (plus the common ones)
 - PASS · 3. Correct design is applied: template boutique-saree: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -273,9 +268,8 @@ Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from 
 
 ### CLIENT-0011 Sample Hisab Associates — PASS
 
-- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
 - PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (d96549 to 1a6274), so the delivered package may be out of date
+- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: consultation-requests, invoicing (plus the common ones)
 - PASS · 3. Correct design is applied: template counsel-classic: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -297,9 +291,8 @@ Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from 
 
 ### CLIENT-0012 Sample Bijli Services — PASS
 
-- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
 - PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (0ea7a6 to 829813), so the delivered package may be out of date
+- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: service-requests, custom-forms (plus the common ones)
 - PASS · 3. Correct design is applied: template fix-pro: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -321,9 +314,8 @@ Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from 
 
 ### CLIENT-0013 Sample Tasveer Studio — PASS
 
-- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
 - PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (8df08c to 9a358a), so the delivered package may be out of date
+- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: event-enquiries (plus the common ones)
 - PASS · 3. Correct design is applied: template lens-portfolio: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -369,7 +361,7 @@ Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from 
 
 ### CLIENT-0015 Sample Dum Fitness — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: appointment-requests, class-seats, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template atelier-salon: colours, header, footer and built CSS agree
@@ -441,9 +433,8 @@ Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from 
 
 ### CLIENT-0018 Sample Rang Store — PASS
 
-- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
 - PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (b3b4d6 to c68a41), so the delivered package may be out of date
+- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries, online-store, payments, invoicing (plus the common ones)
 - PASS · 3. Correct design is applied: template boutique-saree: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -467,9 +458,8 @@ Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from 
 
 ### CLIENT-0019 Sample Maple Gifts — PASS
 
-- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
 - PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (d76137 to 751e5a), so the delivered package may be out of date
+- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries, online-store, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -493,9 +483,8 @@ Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from 
 
 ### CLIENT-0020 Exemple Cadeaux Lyon — PASS
 
-- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (44a6c5 to e2c62a), so the delivered package may be out of date
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries, online-store, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -542,7 +531,7 @@ Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from 
 
 ### CLIENT-0023 Webora Studio — BLOCKED
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 3 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 7 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - BLOCKED · 2. Correct profession modules are loaded: this website is not in the declared list of the regression script
 - PASS · 3. Correct design is applied: template agency-studio: colours, header, footer and built CSS agree

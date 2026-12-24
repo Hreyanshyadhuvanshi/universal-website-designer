@@ -2,6 +2,12 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2026-12-24): four safety fixes, waiting for owner review
+
+- Done: audit findings F-01, F-03, F-04, F-07 fixed (see the audit documents); 10 tests in `tests/safety.test.ts` (all fail on the old code).
+- Results: `npm run check` 173/173; 20 demo draft exports, 0 failed; regression 20 PASS, 0 FAIL, 1 BLOCKED (agency module list); customer content files unchanged.
+- Committed locally on the owner's yes, not pushed. Next exact task: the owner says whether to push, then supplies the agency phone number.
+
 ## Latest (2026-12-24): night checks
 
 - Done: clearer enquiry form errors, same page heading on pack pages, lead and quotation tests in `npm run check`, `backup-all` (23 backups in the owner's cloud folder, copies verified; cloud upload not verified).

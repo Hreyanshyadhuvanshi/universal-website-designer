@@ -1,5 +1,7 @@
 # Known issues and limitations (2026-12-03), highest priority first
 
+0b. Safety limits (2026-12-24): customer edits still win over later agency text changes to the same section (the admin warns); pictures always come from the agency's website file; a change made and undone during one quality check is not detected; database backups without a `.sha256` file get only SQLite's integrity check.
+
 0a. Agency website (2026-12-23): agency name and contacts are placeholders, so delivery is blocked. Demos are static: no cart, checkout or live booking, and pictures are drawn sample art, not photographs; clinic, education, travel, photography, corporate and appointment demos still have generic sample wording. No automotive demo. Words are regenerated from `scripts/agency-content.ts` (edits in `site.json` are replaced). Hindi needs a proof-read. Demo pages are not marked noindex. Public hosting, real email and WhatsApp, and Lighthouse are NOT TESTED.
 
 1zd. A public form sent twice unchanged within `DUPLICATE_SECONDS` (15) from the same address and cookie is stored once; the memory is lost on restart. Cart forms are left out of this.

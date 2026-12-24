@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24 — four safety fixes
+
+- A website update no longer hides customer edits; only a section that no longer fits is skipped.
+- Approval and quality results are tied to the exact files and engine code; any change needs a new check and approval. Existing projects need both once.
+- Damaged or cut backups are refused before anything is overwritten. Database backups now have a `.sha256` file beside them.
+
 ## 2026-12-24 — night checks
 
 - The enquiry form says what is wrong with each field instead of "Please check this.".

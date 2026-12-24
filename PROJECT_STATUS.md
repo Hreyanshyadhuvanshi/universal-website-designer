@@ -2,6 +2,8 @@
 
 ## Latest (2026-12-24)
 
+Safety fixes (committed locally, not pushed): `npm run check` 173/173, 20 demo draft exports, 0 failed, regression 20 PASS / 0 FAIL / 1 BLOCKED. Before them:
+
 `npm run check` 163/163, design check 24/24, regression 20 PASS / 0 FAIL / 1 BLOCKED (agency module list). Real phone, Lighthouse, real payment or mail accounts and public hosting: NOT TESTED.
 
 **2026-12-23, agency website:** built as project from `scripts/agency-site.ts` (guide: `documentation/AGENCY_WEBSITE.md`). Waiting for the owner's details and review; not approved, not deployed.

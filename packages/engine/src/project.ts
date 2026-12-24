@@ -1,6 +1,7 @@
 /** Customer project manager. Every project lives in its own folder under clients/. */
-import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, resolve, sep } from "node:path";
+import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { crc32 } from "node:zlib";
 import { buildSite } from "@uwe/site-kit/node/build";
 import { registry } from "@uwe/site-kit/sections/index";
 import { parseSite, type SiteConfig } from "@uwe/site-kit/schema";
@@ -10,7 +11,7 @@ import { installFonts } from "./fonts";
 import { generateSite } from "./generator";
 import { importList } from "./importers";
 import { type ProjectInput, parseInput } from "./input";
-import { backupsDir, clientsDir, ENGINE_VERSION, listFiles, PROJECT_ID, projectDir, readJson, sha256, timestamp, writeFileAtomic, writeJson } from "./paths";
+import { backupsDir, clientsDir, ENGINE_ROOT, ENGINE_VERSION, listFiles, PROJECT_ID, projectDir, readJson, sha256, timestamp, writeFileAtomic, writeJson } from "./paths";
 import { getTemplate } from "./registries";
 
 export type Status = "draft" | "generated" | "qc-failed" | "qc-passed" | "approved" | "exported" | "delivered" | "published";
@@ -39,7 +40,7 @@ export interface ProjectRecord {
   modules: string[];
   generated?: { at: string; siteHash: string; engineVersion: string; templateVersion: string; notes: string[] };
   manuallyEdited: boolean;
-  qc?: { at: string; siteHash: string; deliveryReady: boolean; counts: Record<string, number> };
+  qc?: { at: string; siteHash: string; evidenceHash?: string; deliveryReady: boolean; counts: Record<string, number> };
   approval?: { by: string; at: string; siteHash: string; note: string };
   exports: ExportRecord[];
   deliveredAt?: string;
@@ -162,9 +163,21 @@ export function createProject(raw: unknown, options: { importFrom?: string } = {
 
 export const getInput = (id: string): ProjectInput => parseInput(readJson(inputFile(id)));
 
+/** The customer's own picture files that are copied into a delivery package. */
+export function deliveredOriginals(input: ProjectInput): string[] {
+  const lists = [input.services, input.products, input.team, input.gallery, input.properties, input.works];
+  return [...new Set([input.logo, input.heroImage, input.aboutImage, ...lists.flatMap((list) => list.map((i) => i.image)), ...input.works.flatMap((w) => w.photos)].filter(Boolean))];
+}
+
 export function updateInput(id: string, raw: unknown): ProjectRecord {
   const record = getProject(id);
   const input = parseInput(raw);
+  // Project details go into the delivery package, so a change needs a new check and approval.
+  if (JSON.stringify(input) !== JSON.stringify(getInput(id))) {
+    if (record.generated) record.status = "generated";
+    delete record.qc;
+    delete record.approval;
+  }
   writeJson(inputFile(id), input);
   Object.assign(record, { customerName: input.customerName, businessName: input.businessName, industryId: input.industryId, templateId: input.templateId, mode: input.mode, modules: input.modules });
   logEvent(id, "project details updated");
@@ -186,7 +199,23 @@ export function getSite(id: string): SiteConfig {
   return parseSite(readJson(siteFile(id)));
 }
 
-/** Fingerprint of everything that ends up in the website. Approval is tied to it. */
+/** The code copied into every delivery: a change to it changes the website, so it is part of the fingerprint. */
+function kitFingerprint(): string {
+  const files = ["site-kit", "export-engine"].flatMap((name) => {
+    const source = join(ENGINE_ROOT, "packages", name, "src");
+    return listFiles(source).map((f) => `${name}/${f}:${sha256(readFileSync(join(source, f)))}`);
+  });
+  return sha256(files.join("\n"));
+}
+
+/** Fingerprint of the quality report and screenshots, which are part of the delivery package. */
+export function evidenceFingerprint(id: string): string {
+  const dir = join(projectDir(id), "qc");
+  const files = ["report.json", "screenshots/desktop-home.png", "screenshots/mobile-home.png"];
+  return sha256(files.map((f) => `${f}:${existsSync(join(dir, f)) ? sha256(readFileSync(join(dir, f))) : "missing"}`).join("\n"));
+}
+
+/** Fingerprint of everything that ends up in the delivery. Quality check and approval are tied to it. */
 export function siteFingerprint(id: string): string {
   const site = getSite(id);
   const root = siteDir(id);
@@ -194,10 +223,15 @@ export function siteFingerprint(id: string): string {
   const css = join(root, "custom", "custom.css");
   if (existsSync(css)) parts.push(readFileSync(css));
   const files = Object.values(site.assets).flatMap((a) => [a.src, ...a.variants.map((v) => v.src)]);
-  for (const file of [...new Set(files)].sort()) {
-    const full = join(root, "public", file);
-    parts.push(Buffer.from(`${file}:${existsSync(full) ? sha256(readFileSync(full)) : "missing"}`));
+  // Fonts and the sample websites under public/demo are copied whole.
+  for (const folder of ["fonts", "demo"]) {
+    const dir = join(root, "public", folder);
+    if (existsSync(dir)) files.push(...listFiles(dir).map((f) => `${folder}/${f}`));
   }
+  const hashed = [...new Set(files)].sort().map((file) => [file, join(root, "public", file)] as const);
+  hashed.push(...deliveredOriginals(getInput(id)).sort().map((file) => [`originals/${file}`, join(originalsDir(id), file)] as const));
+  for (const [name, full] of hashed) parts.push(Buffer.from(`${name}:${existsSync(full) ? sha256(readFileSync(full)) : "missing"}`));
+  parts.push(Buffer.from(kitFingerprint()));
   return sha256(Buffer.concat(parts));
 }
 
@@ -277,7 +311,7 @@ export function approve(id: string, by: string, note = ""): ProjectRecord {
   const record = getProject(id);
   if (!by.trim()) throw new Error("Approval needs the name of the person who checked the website");
   const hash = siteFingerprint(id);
-  if (!record.qc || record.qc.siteHash !== hash) throw new Error("Run the quality check on the current version before approving");
+  if (!record.qc || record.qc.siteHash !== hash || record.qc.evidenceHash !== evidenceFingerprint(id)) throw new Error("Run the quality check on the current version before approving");
   if (!record.qc.deliveryReady) throw new Error("Critical quality checks are failing; the website cannot be approved");
   record.approval = { by: by.trim(), at: new Date().toISOString(), siteHash: hash, note };
   record.status = "approved";
@@ -318,6 +352,26 @@ export function duplicateProject(id: string, customerName: string): ProjectRecor
   return copy;
 }
 
+/** Unpacks a ZIP and refuses it when a file does not match its checksum; fflate does not look at them. */
+export function readBackup(file: string): Record<string, Uint8Array> {
+  const zip = readFileSync(file);
+  const archive = unzipSync(zip);
+  // shortcut: reads the plain ZIP directory only; ZIP64 (over 4 GB or 65,535 files) is refused.
+  const end = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  const count = zip.readUInt16LE(end + 10);
+  let at = zip.readUInt32LE(end + 16);
+  let checked = 0;
+  for (; checked < count && zip.readUInt32LE(at) === 0x02014b50; checked++) {
+    const nameLength = zip.readUInt16LE(at + 28);
+    const name = zip.toString("utf8", at + 46, at + 46 + nameLength);
+    const data = archive[name];
+    if (!data || crc32(data) !== zip.readUInt32LE(at + 16)) throw new Error(`The backup is damaged: ${name}. Nothing was changed.`);
+    at += 46 + nameLength + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
+  }
+  if (checked !== count || checked !== Object.keys(archive).length) throw new Error("The backup is damaged. Nothing was changed.");
+  return archive;
+}
+
 export function backupProject(id: string): string {
   getProject(id);
   const root = projectDir(id);
@@ -325,6 +379,7 @@ export function backupProject(id: string): string {
   for (const file of listFiles(root, (n) => n === "build")) entries[file] = readFileSync(join(root, file));
   const target = join(backupsDir(), id, `${id}_${timestamp()}.zip`);
   writeFileAtomic(target, zipSync(entries));
+  readBackup(target);
   logEvent(id, `backup created: ${basename(target)}`);
   return target;
 }
@@ -354,7 +409,7 @@ export function backupAll(to: string): string[] {
 /** Restores a backup after first backing up the current state. */
 export function restoreBackup(id: string, name: string): ProjectRecord {
   if (!listBackups(id).includes(name)) throw new Error("That backup does not exist");
-  const archive = unzipSync(readFileSync(join(backupsDir(), id, name)));
+  const archive = readBackup(join(backupsDir(), id, name));
   const record = JSON.parse(Buffer.from(archive["project.json"] as Uint8Array).toString("utf8")) as ProjectRecord;
   if (record.id !== id) throw new Error("Backup belongs to a different project");
   const root = projectDir(id);
@@ -362,11 +417,24 @@ export function restoreBackup(id: string, name: string): ProjectRecord {
   const files = Object.entries(archive).map(([file, data]) => [resolve(root, file), data] as const);
   if (files.some(([target]) => !target.startsWith(resolve(root) + sep))) throw new Error("Backup contains an unsafe path");
   backupProject(id);
-  rmSync(root, { recursive: true, force: true });
+  // Written beside the project first, so that a failure half way leaves the project as it was.
+  const staging = `${root}.restoring`;
+  rmSync(staging, { recursive: true, force: true });
   for (const [target, data] of files) {
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, data);
+    const staged = join(staging, relative(root, target));
+    mkdirSync(dirname(staged), { recursive: true });
+    writeFileSync(staged, data);
   }
+  const replaced = `${root}.replaced`;
+  rmSync(replaced, { recursive: true, force: true });
+  renameSync(root, replaced);
+  try {
+    renameSync(staging, root);
+  } catch (error) {
+    renameSync(replaced, root);
+    throw error;
+  }
+  rmSync(replaced, { recursive: true, force: true });
   logEvent(id, `restored from backup ${name}`);
   return getProject(id);
 }

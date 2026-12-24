@@ -17,7 +17,7 @@ import type { ServerModule } from "./contract";
 import { openSqlite } from "./db";
 import { migrate } from "./migrate";
 import { serverModules } from "./modules/index";
-import { restoreDatabase } from "./restore";
+import { checksum, restoreDatabase } from "./restore";
 import { openWebsite } from "./website";
 
 const HELP = `Commands:
@@ -120,6 +120,7 @@ export async function run(argv: string[], root = process.cwd()): Promise<void> {
       const target = resolve(root, values.to ?? join("backups", `site-${new Date().toISOString().replace(/[:.]/g, "-")}.db`));
       if (existsSync(target)) throw new Error("The backup file already exists");
       await db.backupTo(target);
+      writeFileSync(`${target}.sha256`, `${checksum(target)}\n`);
       console.log(`Backup written: ${target}`);
     } else if (command === "export-content") {
       const target = resolve(root, need(values.to, "to"));

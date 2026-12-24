@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync 
 import { tmpdir } from "node:os";
 import { basename, join, relative } from "node:path";
 import { ENGINE_ROOT, exportsDir, listFiles, projectDir, readJson, slugify, writeFileAtomic } from "@uwe/engine/paths";
-import { getInput, getProject, getSite, isApproved, logEvent, originalsDir, saveRecord, siteDir, siteFingerprint } from "@uwe/engine/project";
+import { deliveredOriginals, evidenceFingerprint, getInput, getProject, getSite, isApproved, logEvent, originalsDir, saveRecord, siteDir, siteFingerprint } from "@uwe/engine/project";
 import type { QcReport } from "@uwe/quality-engine";
 import { type Check, reportMarkdown, summarise } from "@uwe/quality-engine/report";
 import { describe, scanTree } from "@uwe/quality-engine/scan";
@@ -77,12 +77,16 @@ export async function exportProject(id: string, options: { draft?: boolean } = {
   const site = getSite(id);
   const qcFile = join(projectDir(id), "qc", "report.json");
   const qc = existsSync(qcFile) ? readJson<QcReport>(qcFile) : null;
-  if (!qc || record.qc?.siteHash !== siteFingerprint(id)) throw new Error("Run the quality check on the current version first");
-  if (!draft) {
-    if (!qc.deliveryReady) throw new Error(`Critical quality checks are failing: ${qc.blockers.map((b) => b.name).join(", ")}`);
+  const checkGate = () => {
+    if (!qc || record.qc?.siteHash !== siteFingerprint(id) || record.qc.evidenceHash !== evidenceFingerprint(id)) throw new Error("Run the quality check on the current version first");
+    if (draft) return;
+    if (!qc.deliveryReady || !record.qc.deliveryReady) throw new Error(`Critical quality checks are failing: ${qc.blockers.map((b) => b.name).join(", ")}`);
     if (!isApproved(record)) throw new Error("A person must approve the current version before a delivery package is made (or export a draft)");
-  }
+  };
+  checkGate();
   await ensureLockfile();
+  // Again, with nothing awaited between here and the last copied file.
+  checkGate();
 
   const version = nextVersion(record.exports);
   const name = `${id}-${slugify(record.businessName, "website")}-v${version}${draft ? "-DRAFT" : ""}`;
@@ -97,10 +101,9 @@ export async function exportProject(id: string, options: { draft?: boolean } = {
   const { components } = writeWebsiteSource({ site, siteDir: siteDir(id), target: source, packageName: slugify(record.businessName, "website"), version: `${version}.0` });
 
   const input = getInput(id);
-  const originals = [input.logo, input.heroImage, input.aboutImage, ...[input.services, input.products, input.team, input.gallery, input.properties, input.works].flatMap((list) => list.map((i) => i.image)), ...input.works.flatMap((w) => w.photos)];
   mkdirSync(join(folder, "assets"), { recursive: true });
   let copied = 0;
-  for (const file of new Set(originals.filter(Boolean))) {
+  for (const file of deliveredOriginals(input)) {
     copyFileSync(join(originalsDir(id), file), join(folder, "assets", file));
     copied++;
   }
@@ -123,6 +126,14 @@ export async function exportProject(id: string, options: { draft?: boolean } = {
     if (existsSync(shot)) copyFileSync(shot, join(folder, "screenshots", to));
   }
 
+  // Another program may have written while the files were being copied.
+  try {
+    checkGate();
+  } catch (error) {
+    rmSync(folder, { recursive: true, force: true });
+    throw error;
+  }
+
   const checks: Check[] = [];
   const otherClient = new RegExp(`CLIENT-(?!${id.slice(7)}\\b)\\d{4,}`);
   const scan = scanTree(folder, {
@@ -143,7 +154,7 @@ export async function exportProject(id: string, options: { draft?: boolean } = {
   zipFolder(folder, name, zipFile);
   checks.push(...(await verifyPackage(zipFile, name, site.business.name.replace(/&/g, "&amp;"), { dynamic: modules.length > 0 })));
 
-  const all = [...qc.checks, ...checks];
+  const all = [...(qc as QcReport).checks, ...checks];
   const result = summarise(all);
   const verified = checks.every((c) => !c.critical || c.result === "PASS");
   writeFileAtomic(
