@@ -6,7 +6,7 @@ import { runQc } from "@uwe/quality-engine";
 import { startStaticServer } from "@uwe/site-kit/node/serve";
 import { startDynamicPreview } from "./dynamic-preview";
 import { readJson } from "./paths";
-import { approve, backupProject, buildPreview, createProject, generate, getSite, listBackups, listProjects, metrics, previewDir, restoreBackup, setArchived } from "./project";
+import { approve, backupAll, backupProject, buildPreview, createProject, generate, getSite, listBackups, listProjects, metrics, previewDir, restoreBackup, setArchived } from "./project";
 import { componentCatalogue, loadIndustries, loadModules, loadTemplates } from "./registries";
 
 const HELP = `Usage: npm run uwe -- <command>
@@ -17,11 +17,12 @@ const HELP = `Usage: npm run uwe -- <command>
   approve <id> --by "<name>"       record human approval of the checked version
   export <id> [--draft]            create and verify the delivery ZIP
   backup <id> | backups <id> | restore <id> --file <name>
+  backup-all --to <folder>         back up every project and copy the backups there
   archive <id> | unarchive <id>
   list | metrics | industries | templates | modules | components`;
 
 async function main(): Promise<void> {
-  const { positionals, values } = parseArgs({ allowPositionals: true, options: { file: { type: "string" }, by: { type: "string" }, port: { type: "string" }, draft: { type: "boolean" }, overwrite: { type: "boolean" } } });
+  const { positionals, values } = parseArgs({ allowPositionals: true, options: { file: { type: "string" }, by: { type: "string" }, port: { type: "string" }, draft: { type: "boolean" }, overwrite: { type: "boolean" }, to: { type: "string" } } });
   const [command, id = ""] = positionals;
   const need = (value: string | undefined, what: string) => {
     if (!value) throw new Error(`Missing ${what}.\n${HELP}`);
@@ -77,6 +78,11 @@ async function main(): Promise<void> {
     case "backup":
       console.log(backupProject(need(id, "project id")));
       break;
+    case "backup-all": {
+      const copies = backupAll(resolve(need(values.to, "--to")));
+      console.log(`${copies.length} projects backed up and copied to ${resolve(values.to!)}`);
+      break;
+    }
     case "backups":
       console.log(listBackups(need(id, "project id")).join("\n") || "no backups");
       break;

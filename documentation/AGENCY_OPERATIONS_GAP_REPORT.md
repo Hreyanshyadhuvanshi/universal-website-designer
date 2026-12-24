@@ -7,7 +7,7 @@ Evidence and statuses: `AGENCY_OPERATIONS_READINESS.md`. The owner approved item
 | P | Change | Reuses | Size | Needs from owner |
 |---|---|---|---|---|
 | 1 | **Done.** Switch on `quotations` and `invoicing` for the agency site | Existing modules (`scripts/agency-content.ts`) | Very small | Approval; later legal name and tax details |
-| 2 | Off-disk copy of `clients/` and `backups/` by one command | `backupProject` | Small | Where copies go (second drive or cloud folder) |
+| 2 | **Done.** Off-disk copy of `clients/` and `backups/` by one command | `backupProject` | Small | Where copies go (second drive or cloud folder) |
 | 3 | **Done.** Lead page: show other enquiries with the same phone or email | `project-enquiries` | Small | Approval |
 | 4 | **Done.** Lead page: "Write quotation" pre-fills name, email, business | `quotations` form | Small | Approval |
 | 5 | Project record: lead/quotation number, person responsible, due date, revision log, customer approval (who, how, date, version) | `project.json`, dashboard | Medium | Approve the revision policy numbers |
@@ -19,7 +19,7 @@ Not proposed: a separate CRM, a project management application, task boards, cus
 ## Release blockers
 
 1. Agency name, phone, WhatsApp missing.
-2. No off-disk backup.
+2. Off-disk backup is a manual command; the cloud upload itself is not verified.
 3. Nothing deployed.
 4. Payments and messages never tried on real sandboxes (blocks only projects that need them).
 

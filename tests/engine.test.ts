@@ -164,6 +164,15 @@ describe("projects", () => {
     expect(() => projects.approve(id, "Tester")).toThrow(/quality check/);
   });
 
+  it("copies a backup of every project into another folder", () => {
+    const to = join(data.dir, "offsite");
+    expect(() => projects.backupAll(to)).toThrow(/not found/);
+    mkdirSync(to);
+    const copies = projects.backupAll(to);
+    expect(copies).toHaveLength(projects.listProjects().length);
+    expect(copies.every((file) => existsSync(file) && file.startsWith(to))).toBe(true);
+  });
+
   it("backs up and restores", () => {
     const { id } = projects.createProject(fullInput);
     projects.backupProject(id);

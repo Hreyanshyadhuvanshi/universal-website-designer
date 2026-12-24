@@ -335,6 +335,22 @@ export function listBackups(id: string): string[] {
   return existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".zip")).sort().reverse() : [];
 }
 
+/**
+ * Backs up every project and puts a copy of each backup under another folder, for example one that a
+ * cloud service syncs. Nothing there is ever replaced or removed. The copies are not encrypted.
+ */
+export function backupAll(to: string): string[] {
+  if (!existsSync(to)) throw new Error(`Folder not found: ${to}`);
+  return listProjects().map(({ id }) => {
+    const source = backupProject(id);
+    const target = join(to, id, basename(source));
+    mkdirSync(dirname(target), { recursive: true });
+    copyFileSync(source, target);
+    if (sha256(readFileSync(target)) !== sha256(readFileSync(source))) throw new Error(`The copy of ${id} does not match its backup`);
+    return target;
+  });
+}
+
 /** Restores a backup after first backing up the current state. */
 export function restoreBackup(id: string, name: string): ProjectRecord {
   if (!listBackups(id).includes(name)) throw new Error("That backup does not exist");

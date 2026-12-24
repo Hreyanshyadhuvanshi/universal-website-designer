@@ -5,7 +5,7 @@
 | # | Blocker | Status | Who acts |
 |---|---|---|---|
 | 1 | Agency name, phone and WhatsApp number missing; agency site fails "No missing information placeholders" | FAIL | Owner supplies them |
-| 2 | Backups are manual and stay on the same machine | FAIL | Choose a place for copies, then build the schedule |
+| 2 | Off-machine backup of projects: `npm run uwe -- backup-all --to <cloud folder>`. Run by hand, not encrypted; deployed databases not covered | WARNING | Run after every working day; decide on encryption and a schedule |
 | 3 | Never deployed: HTTPS, domain, restart, restore on a server | NOT TESTED | Owner picks hosting; `PRODUCTION_DEPLOYMENT_CHECKLIST.md` |
 | 4 | Razorpay, Stripe, email, WhatsApp never tried against a real sandbox | NOT TESTED | Owner enters test credentials; `INTEGRATION_TEST_MATRIX.md` |
 | 5 | No monitoring or alerting; logs go to the console only | WARNING | With deployment |
