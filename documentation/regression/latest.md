@@ -1,8 +1,8 @@
 # Regression of the 20 demo websites
 
-Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from its delivered draft ZIP in a clean folder, installed, built and started on its own port with its own empty database. The generator was run again before the check.
+Run: 2026-12-23T18:37:16.172Z on commit 6d9c43b. Each website was unpacked from its delivered draft ZIP in a clean folder, installed, built and started on its own port with its own empty database. The generator was run again before the check.
 
-**Result: 19 PASS, 2 FAIL, 0 BLOCKED** (n/a rows are not counted: a check that does not apply to a website is not a failure).
+**Result: 20 PASS, 0 FAIL, 1 BLOCKED** (n/a rows are not counted: a check that does not apply to a website is not a failure).
 
 | Website | Profession | Design | Mode | Result | Failed or blocked checks |
 |---|---|---|---|---|---|
@@ -25,8 +25,8 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 | CLIENT-0018 Sample Rang Store | saree-store | boutique-saree | dynamic | **PASS** | none |
 | CLIENT-0019 Sample Maple Gifts | gift-shop | business-modern | dynamic | **PASS** | none |
 | CLIENT-0020 Exemple Cadeaux Lyon | gift-shop | business-modern | dynamic | **PASS** | none |
-| CLIENT-0021 Sample Safar Journeys | travel-agency | voyage-trails | dynamic | **FAIL** | bar (FAIL) |
-| CLIENT-0023 Webora Studio | web-agency | agency-studio | dynamic | **FAIL** | modules (BLOCKED), languages (FAIL), edit (FAIL), restart (FAIL), console (FAIL), bar (FAIL) |
+| CLIENT-0021 Sample Safar Journeys | travel-agency | voyage-trails | dynamic | **PASS** | none |
+| CLIENT-0023 Webora Studio | web-agency | agency-studio | dynamic | **BLOCKED** | modules (BLOCKED) |
 
 ## Every check of every website
 
@@ -40,18 +40,18 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 | 5. Navigation works | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 6. All configured pages load | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 7. Images and assets load | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| 8. Languages display correctly | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | FAIL |
+| 8. Languages display correctly | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 9. Forms render correctly | n/a | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 10. Forms submit successfully | n/a | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | n/a |
 | 11. Admin login works | n/a | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| 12. Content editing persists | n/a | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | FAIL |
+| 12. Content editing persists | n/a | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 13. Database is isolated | n/a | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| 14. Server restart preserves data | n/a | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | FAIL |
+| 14. Server restart preserves data | n/a | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 15. No unexpected external engine dependency | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| 16. No critical browser console errors | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | FAIL |
+| 16. No critical browser console errors | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 17. No broken links | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | 18. Mobile layout works | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| 19. Contact bar and photo viewer work | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | FAIL | FAIL |
+| 19. Contact bar and photo viewer work | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | A. Appointment booking | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | PASS | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | B. Class booking | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | PASS | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | C. Table reservation | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | PASS | n/a | n/a | n/a | n/a | n/a | n/a |
@@ -64,8 +64,9 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0001 Navkiran Business Services — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): npm ci 7 s; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
+- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
+- PASS · Clean install and build of the delivered package (prerequisite): npm ci 8 s; build 1 s
+- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (986341 to c659c0), so the delivered package may be out of date
 - PASS · 2. Correct profession modules are loaded: static website: no server modules, as declared
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -81,8 +82,9 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0003 Navkiran Business Services — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
-- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
+- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (565a4c to 7e45b6), so the delivered package may be out of date
 - PASS · 2. Correct profession modules are loaded: loaded: consultation-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -127,7 +129,7 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0005 Sample Kadam Fitness — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: appointment-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template atelier-salon: colours, header, footer and built CSS agree
@@ -173,8 +175,9 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0007 Sample Gyan Classes — PASS
 
+- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
 - PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
+- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (a59a02 to 4e787f), so the delivered package may be out of date
 - PASS · 2. Correct profession modules are loaded: loaded: admission-enquiries (plus the common ones)
 - PASS · 3. Correct design is applied: template academy-bright: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -196,7 +199,7 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0008 Sample Pahadi Stay — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: travel-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template stay-resort: colours, header, footer and built CSS agree
@@ -219,8 +222,9 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0009 Sample Aangan Estates — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
-- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
+- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (27dffd to a5dceb), so the delivered package may be out of date
 - PASS · 2. Correct profession modules are loaded: loaded: site-visits (plus the common ones)
 - PASS · 3. Correct design is applied: template estate-prime: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -244,8 +248,9 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0010 Sample Rang Sarees — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 3 s
-- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
+- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (72e0cd to 931f33), so the delivered package may be out of date
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries (plus the common ones)
 - PASS · 3. Correct design is applied: template boutique-saree: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -268,8 +273,9 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0011 Sample Hisab Associates — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
-- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
+- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (d96549 to 1a6274), so the delivered package may be out of date
 - PASS · 2. Correct profession modules are loaded: loaded: consultation-requests, invoicing (plus the common ones)
 - PASS · 3. Correct design is applied: template counsel-classic: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -291,8 +297,9 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0012 Sample Bijli Services — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
-- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
+- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (0ea7a6 to 829813), so the delivered package may be out of date
 - PASS · 2. Correct profession modules are loaded: loaded: service-requests, custom-forms (plus the common ones)
 - PASS · 3. Correct design is applied: template fix-pro: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -314,8 +321,9 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0013 Sample Tasveer Studio — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
-- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (f6c52b to 8df08c), so the delivered package may be out of date
+- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (8df08c to 9a358a), so the delivered package may be out of date
 - PASS · 2. Correct profession modules are loaded: loaded: event-enquiries (plus the common ones)
 - PASS · 3. Correct design is applied: template lens-portfolio: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -361,7 +369,7 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0015 Sample Dum Fitness — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: appointment-requests, class-seats, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template atelier-salon: colours, header, footer and built CSS agree
@@ -409,7 +417,7 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0017 Sample Pahadi Rooms — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: travel-requests, room-bookings, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template stay-resort: colours, header, footer and built CSS agree
@@ -433,8 +441,9 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0018 Sample Rang Store — PASS
 
+- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
 - PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
+- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (b3b4d6 to c68a41), so the delivered package may be out of date
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries, online-store, payments, invoicing (plus the common ones)
 - PASS · 3. Correct design is applied: template boutique-saree: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -458,8 +467,9 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0019 Sample Maple Gifts — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 3 s
-- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
+- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (d76137 to 751e5a), so the delivered package may be out of date
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries, online-store, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -483,8 +493,9 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 
 ### CLIENT-0020 Exemple Cadeaux Lyon — PASS
 
+- Note: The generated site.json differs from the one inside the delivered package (the package is from an older generation).
 - PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
-- PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
+- PASS · 1. Website generation succeeds: generated again without error; the result differs from the earlier one (44a6c5 to e2c62a), so the delivered package may be out of date
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries, online-store, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
 - PASS · 4. Public homepage loads: status 200 with business name, title and main heading
@@ -506,9 +517,9 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 - PASS · F. Product catalogue: list page shows 3 entries; 6 detail pages open with content (the list filters are checked by the quality check)
 - PASS · G. Cart and checkout: online-store. In the browser: [desktop] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it; [phone 390 px] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it; [en pages on desktop] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart
 
-### CLIENT-0021 Sample Safar Journeys — FAIL
+### CLIENT-0021 Sample Safar Journeys — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: travel-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template voyage-trails: colours, header, footer and built CSS agree
@@ -527,9 +538,9 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
-- FAIL · 19. Contact bar and photo viewer work: 1: desktop /gallery/: the photo viewer failed: locator.click: Timeout 8000ms exceeded.
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed
 
-### CLIENT-0023 Webora Studio — FAIL
+### CLIENT-0023 Webora Studio — BLOCKED
 
 - PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 3 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
@@ -539,18 +550,15 @@ Run: 2026-12-23T10:43:32.579Z on commit f83a773. Each website was unpacked from 
 - PASS · 5. Navigation works: 16 menu links open and every menu page is linked
 - PASS · 6. All configured pages load: 144 pages (the configured pages in every language, plus product, property and form pages) answer 200
 - PASS · 7. Images and assets load: 201 files requested by the pages answer 200 and no image is broken in the browser
-- FAIL · 8. Languages display correctly: /en has no link to the other language; /hi has no link to the other language
+- PASS · 8. Languages display correctly: en, hi: lang attribute, script of the text and form wording agree
 - PASS · 9. Forms render correctly: 81 forms on desktop pages (and on phone): action, send button and a label for every field
 - PASS · 11. Admin login works: a wrong password is refused; the right one opens "Admin"
-- FAIL · 12. Content editing persists: crashed: locator.fill: Timeout 30000ms exceeded.
-Call log:
-[2m  - waiting for locator('input[name="i0.city"]')[22m
-
+- PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
-- FAIL · 14. Server restart preserves data: the edited city is gone
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 222 files without a reference to the engine or this computer; the pages asked for nothing outside the website
-- FAIL · 16. No critical browser console errors: 1 console errors, 0 failed requests: admin /admin/content/business: Failed to load resource: the server responded with a status of 404 (Not Found)
+- PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 227 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 16. No critical browser console errors: 144 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 144 different internal links on 144 pages all open
 - PASS · 18. Mobile layout works: 144 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
-- FAIL · 19. Contact bar and photo viewer work: 208: desktop /demo/appointments/about/: a contact bar is shown although the website has no contact for it; desktop /demo/appointments/appointment/: a contact bar is shown although the website has no contact for it; desktop /demo/appointments/contact/: a contact bar is shown although the website has no contact for it; desktop /demo/appointments/gallery/: a contact bar is shown although the website has no contact for it
+- PASS · 19. Contact bar and photo viewer work: contact buttons match the website's own phone, WhatsApp and map on 144 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 46 photo viewer(s) opened, showed the picture and closed
 

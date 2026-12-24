@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24 — night checks
+
+- The enquiry form says what is wrong with each field instead of "Please check this.".
+- Pages added by a profession pack use the same page heading as the design's other inner pages.
+- `npm run check` now runs the shipped lead and quotation tests in a generated website.
+
 ## 2026-12-23 — agency operations
 
 - Agency site includes quotations and invoicing; temporary name "Webora Studio" (`agency/config.json`).

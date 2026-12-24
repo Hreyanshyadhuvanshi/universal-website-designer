@@ -2,6 +2,13 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2026-12-24): night checks
+
+- Done: clearer enquiry form errors, same page heading on pack pages, lead and quotation tests in `npm run check`, `backup-all` (23 backups in the owner's cloud folder, copies verified; cloud upload not verified).
+- Results: `npm run check` 163/163; design check 24/24; 20 demo draft exports PASS; regression 20 PASS, 0 FAIL, 1 BLOCKED (agency site: its hand-picked module list differs from the profession's declared list).
+- Commits from `6d9c43b` onward are local only. Push needs the owner's yes.
+- Next: owner supplies the agency phone number and decides the free revision count; then plan items 5 and 6 in `documentation/AGENCY_OPERATIONS_GAP_REPORT.md`.
+
 ## Latest (2026-12-23): agency readiness
 
 - The commit after `f83a773` holds the agency website, the readiness reports and operations items 1, 3, 4 (quotations and invoicing on the agency site, repeat-enquiry list, lead to quotation). Committed locally, not pushed.

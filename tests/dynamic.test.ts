@@ -143,6 +143,17 @@ describe("generation", () => {
   }, 240_000);
 });
 
+describe("agency back office", () => {
+  it("runs the shipped tests of project enquiries and quotations", async () => {
+    const { id } = projects.createProject({ ...dynamicInput, modules: ["contact-enquiry", "services", "project-enquiries", "quotations"] });
+    await projects.generate(id);
+    const result = await runModuleTests(projects.siteDir(id), projects.getSite(id).server!.modules);
+    expect(result.failed, result.output.split("\n").filter((l) => /not ok|actual|expected|error|at /.test(l)).slice(0, 40).join("\n")).toBe(0);
+    expect(result.output).toMatch(/walks the steps, keeps what was typed/);
+    expect(result.output).toMatch(/fills the customer into a new quotation/);
+  }, 240_000);
+});
+
 const clinicInput = {
   ...dynamicInput,
   industryId: "clinic",

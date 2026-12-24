@@ -179,6 +179,14 @@ export function withPack(template: Template, pack: Pack): Template {
   // The header button leads there; a menu entry as well would crowd the bar. Minimal headers have no button.
   result.pages.splice(contact < 0 ? result.pages.length : contact, 0, { ...structuredClone(pack.page), inNav: template.header.variant === "minimal" });
   result.header.cta = structuredClone(pack.cta);
+  // The pages the pack adds get the same page heading as the design's own inner pages.
+  const heading = template.pages.flatMap((p) => p.sections).find((s) => s.type === "pagehead")?.variant;
+  if (heading) {
+    const added = new Set([pack.page.id, ...pack.extraPages.map((p) => p.id)]);
+    for (const page of result.pages.filter((p) => added.has(p.id))) {
+      for (const section of page.sections) if (section.type === "pagehead") section.variant = heading;
+    }
+  }
   retitle(result, pack.retitle);
   for (const section of result.pages.flatMap((p) => p.sections)) {
     for (const key of ["primary", "secondary"] as const) {

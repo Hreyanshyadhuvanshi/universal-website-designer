@@ -88,10 +88,25 @@ export const STEP_FIELDS = [
 /** Designs a visitor can ask for: the pieces of work that can be opened. */
 export const demosOf = (works: Work[]) => works.filter((w) => w.url);
 
+/** What is wrong with a field, in words the visitor can act on; other fields get the general message. */
+const WHY: Record<string, { en: string; hi: string }> = {
+  name: L("Enter your name.", "अपना नाम लिखें।"),
+  business: L("Enter the name of your business.", "अपने कारोबार का नाम लिखें।"),
+  email: L("Enter an email address like name@example.com.", "name@example.com जैसा ईमेल पता लिखें।"),
+  phone: L("Enter a phone number of 6 to 20 digits.", "6 से 20 अंकों का फ़ोन नंबर लिखें।"),
+  whatsapp: L("Enter a number of 6 to 20 digits, or leave it empty.", "6 से 20 अंकों का नंबर लिखें, या खाली छोड़ें।"),
+  location: L("Enter your city or town.", "अपना शहर लिखें।"),
+  category: L("Choose one option.", "एक विकल्प चुनें।"),
+  siteType: L("Choose one option.", "एक विकल्प चुनें।"),
+  pages: L("Choose one option.", "एक विकल्प चुनें।"),
+  budget: L("Choose one option.", "एक विकल्प चुनें।"),
+  consent: L("Tick the box so that we may contact you.", "हम आपसे संपर्क कर सकें, इसके लिए बॉक्स पर निशान लगाएँ।"),
+};
+
 export function LeadForm({ ctx, step, values, errors = [] }: { ctx: RenderContext; step: number; values: LeadValues; errors?: string[] }) {
   const t = (value: LText) => ctx.t(value);
   const here: readonly string[] = STEP_FIELDS[step - 1]!;
-  const bad = (name: string) => (errors.includes(name) ? <span className="err" id={`lead-${name}-err`}>{t(TEXT.wrong)}</span> : null);
+  const bad = (name: string) => (errors.includes(name) ? <span className="err" id={`lead-${name}-err`}>{t(WHY[name] ?? TEXT.wrong)}</span> : null);
   const aria = (name: string) => (errors.includes(name) ? { "aria-invalid": true, "aria-describedby": `lead-${name}-err` } : {});
   const input = (name: keyof LeadValues & keyof typeof TEXT, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label>

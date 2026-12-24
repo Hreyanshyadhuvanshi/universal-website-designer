@@ -1,5 +1,9 @@
 # Project status — verified 2026-12-07 (version 0.1.0 plus bakery designs, Phase 3 foundation, clinic pack, three more clinic designs, salon, fitness, food, education, hotel, travel, property, project, retail, professional, trades, logistics, events and portfolio packs, appointment booking stage 1, appointment booking stage 2: email and WhatsApp messages, appointment booking stage 3: online advance payment, booking stage 4a: class seats, booking stage 4b: restaurant tables, booking stage 4c: hotel rooms, the online store, and the online store stage 2: choices with their own price and count)
 
+## Latest (2026-12-24)
+
+`npm run check` 163/163, design check 24/24, regression 20 PASS / 0 FAIL / 1 BLOCKED (agency module list). Real phone, Lighthouse, real payment or mail accounts and public hosting: NOT TESTED.
+
 **2026-12-23, agency website:** built as project from `scripts/agency-site.ts` (guide: `documentation/AGENCY_WEBSITE.md`). Waiting for the owner's details and review; not approved, not deployed.
 
 **Milestones reached:**

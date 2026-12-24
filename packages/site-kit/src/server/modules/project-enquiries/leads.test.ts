@@ -61,7 +61,9 @@ test("walks the steps, keeps what was typed and saves only at the end", async ()
 });
 
 test("refuses wrong answers, altered hidden fields, other websites and form fillers", async () => {
-  assert.equal((await send(1, { email: "nope" })).status, 400);
+  const wrongEmail = await send(1, { email: "nope" });
+  assert.equal(wrongEmail.status, 400);
+  assert.ok(wrongEmail.body.includes("name@example.com"), "says what is wrong with the email");
   assert.equal((await send(1, { phone: "abc" })).status, 400);
   assert.equal((await send(4, { demo: "no-such-design" })).status, 400);
   assert.equal((await send(4, { palette: "neon" })).status, 400);

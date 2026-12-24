@@ -42,7 +42,7 @@ Phone layout tightened (max-width 600 px): trainers in two columns, a compact ti
 ## Open points
 
 - Home page is long on a phone (timetable, three plans, three trainers).
-- Inner pages added by the gym pack (appointment) use a centred heading; the other inner pages use the orange band.
+- Resolved: pages added by a profession pack now use the same heading as the design's other inner pages (test in `tests/engine.test.ts`).
 - Class seat booking appears only when the site is dynamic and classes with seats are entered.
 - Not tested: Lighthouse, a real phone, Hindi/Spanish/French wording on this design, sizes 1920x1080 and 768x1024.
 

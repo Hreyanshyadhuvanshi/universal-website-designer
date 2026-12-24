@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-23T10:43:32.579Z",
-  "engineCommit": "f83a773",
+  "generatedAt": "2026-12-23T18:37:16.172Z",
+  "engineCommit": "6d9c43b",
   "regenerated": true,
   "summary": {
-    "PASS": 19,
-    "FAIL": 2,
-    "BLOCKED": 0,
+    "PASS": 20,
+    "FAIL": 0,
+    "BLOCKED": 1,
     "NOT APPLICABLE": 0
   },
   "sites": [
@@ -16,19 +16,19 @@
       "template": "business-modern",
       "mode": "static",
       "result": "PASS",
-      "seconds": 30,
+      "seconds": 21,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "npm ci 7 s; build 1 s"
+          "detail": "npm ci 8 s; build 1 s"
         },
         {
           "id": "generate",
           "name": "1. Website generation succeeds",
           "result": "PASS",
-          "detail": "generated again without error; the result is identical to the earlier one"
+          "detail": "generated again without error; the result differs from the earlier one (986341 to c659c0), so the delivered package may be out of date"
         },
         {
           "id": "modules",
@@ -181,7 +181,9 @@
           "detail": "static website"
         }
       ],
-      "notes": []
+      "notes": [
+        "The generated site.json differs from the one inside the delivered package (the package is from an older generation)."
+      ]
     },
     {
       "id": "CLIENT-0003",
@@ -190,19 +192,19 @@
       "template": "business-modern",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 20,
+      "seconds": 18,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
           "name": "1. Website generation succeeds",
           "result": "PASS",
-          "detail": "generated again without error; the result is identical to the earlier one"
+          "detail": "generated again without error; the result differs from the earlier one (565a4c to 7e45b6), so the delivered package may be out of date"
         },
         {
           "id": "modules",
@@ -355,7 +357,9 @@
           "detail": "no online store on this website"
         }
       ],
-      "notes": []
+      "notes": [
+        "The generated site.json differs from the one inside the delivered package (the package is from an older generation)."
+      ]
     },
     {
       "id": "CLIENT-0004",
@@ -364,7 +368,7 @@
       "template": "clinic-calm",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 21,
+      "seconds": 15,
       "rows": [
         {
           "id": "install",
@@ -538,13 +542,13 @@
       "template": "atelier-salon",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 22,
+      "seconds": 16,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 1 s"
+          "detail": "dependencies shared with an identical earlier install; build 2 s"
         },
         {
           "id": "generate",
@@ -712,7 +716,7 @@
       "template": "table-restaurant",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 17,
+      "seconds": 16,
       "rows": [
         {
           "id": "install",
@@ -886,7 +890,7 @@
       "template": "academy-bright",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 19,
+      "seconds": 16,
       "rows": [
         {
           "id": "install",
@@ -898,7 +902,7 @@
           "id": "generate",
           "name": "1. Website generation succeeds",
           "result": "PASS",
-          "detail": "generated again without error; the result is identical to the earlier one"
+          "detail": "generated again without error; the result differs from the earlier one (a59a02 to 4e787f), so the delivered package may be out of date"
         },
         {
           "id": "modules",
@@ -1051,7 +1055,9 @@
           "detail": "no online store on this website"
         }
       ],
-      "notes": []
+      "notes": [
+        "The generated site.json differs from the one inside the delivered package (the package is from an older generation)."
+      ]
     },
     {
       "id": "CLIENT-0008",
@@ -1060,13 +1066,13 @@
       "template": "stay-resort",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 20,
+      "seconds": 15,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -1234,19 +1240,19 @@
       "template": "estate-prime",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 33,
+      "seconds": 31,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
           "name": "1. Website generation succeeds",
           "result": "PASS",
-          "detail": "generated again without error; the result is identical to the earlier one"
+          "detail": "generated again without error; the result differs from the earlier one (27dffd to a5dceb), so the delivered package may be out of date"
         },
         {
           "id": "modules",
@@ -1399,7 +1405,9 @@
           "detail": "no online store on this website"
         }
       ],
-      "notes": []
+      "notes": [
+        "The generated site.json differs from the one inside the delivered package (the package is from an older generation)."
+      ]
     },
     {
       "id": "CLIENT-0010",
@@ -1408,19 +1416,19 @@
       "template": "boutique-saree",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 21,
+      "seconds": 27,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 3 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
           "name": "1. Website generation succeeds",
           "result": "PASS",
-          "detail": "generated again without error; the result is identical to the earlier one"
+          "detail": "generated again without error; the result differs from the earlier one (72e0cd to 931f33), so the delivered package may be out of date"
         },
         {
           "id": "modules",
@@ -1573,7 +1581,9 @@
           "detail": "no online store on this website"
         }
       ],
-      "notes": []
+      "notes": [
+        "The generated site.json differs from the one inside the delivered package (the package is from an older generation)."
+      ]
     },
     {
       "id": "CLIENT-0011",
@@ -1588,13 +1598,13 @@
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
           "name": "1. Website generation succeeds",
           "result": "PASS",
-          "detail": "generated again without error; the result is identical to the earlier one"
+          "detail": "generated again without error; the result differs from the earlier one (d96549 to 1a6274), so the delivered package may be out of date"
         },
         {
           "id": "modules",
@@ -1747,7 +1757,9 @@
           "detail": "no online store on this website"
         }
       ],
-      "notes": []
+      "notes": [
+        "The generated site.json differs from the one inside the delivered package (the package is from an older generation)."
+      ]
     },
     {
       "id": "CLIENT-0012",
@@ -1762,13 +1774,13 @@
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
           "name": "1. Website generation succeeds",
           "result": "PASS",
-          "detail": "generated again without error; the result is identical to the earlier one"
+          "detail": "generated again without error; the result differs from the earlier one (0ea7a6 to 829813), so the delivered package may be out of date"
         },
         {
           "id": "modules",
@@ -1921,7 +1933,9 @@
           "detail": "no online store on this website"
         }
       ],
-      "notes": []
+      "notes": [
+        "The generated site.json differs from the one inside the delivered package (the package is from an older generation)."
+      ]
     },
     {
       "id": "CLIENT-0013",
@@ -1930,19 +1944,19 @@
       "template": "lens-portfolio",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 20,
+      "seconds": 18,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
           "name": "1. Website generation succeeds",
           "result": "PASS",
-          "detail": "generated again without error; the result differs from the earlier one (f6c52b to 8df08c), so the delivered package may be out of date"
+          "detail": "generated again without error; the result differs from the earlier one (8df08c to 9a358a), so the delivered package may be out of date"
         },
         {
           "id": "modules",
@@ -2095,7 +2109,9 @@
           "detail": "no online store on this website"
         }
       ],
-      "notes": []
+      "notes": [
+        "The generated site.json differs from the one inside the delivered package (the package is from an older generation)."
+      ]
     },
     {
       "id": "CLIENT-0014",
@@ -2104,7 +2120,7 @@
       "template": "atelier-salon",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 31,
+      "seconds": 28,
       "rows": [
         {
           "id": "install",
@@ -2278,13 +2294,13 @@
       "template": "atelier-salon",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 30,
+      "seconds": 25,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -2452,7 +2468,7 @@
       "template": "table-restaurant",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 25,
+      "seconds": 24,
       "rows": [
         {
           "id": "install",
@@ -2626,13 +2642,13 @@
       "template": "stay-resort",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 30,
+      "seconds": 27,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -2800,7 +2816,7 @@
       "template": "boutique-saree",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 32,
+      "seconds": 26,
       "rows": [
         {
           "id": "install",
@@ -2812,7 +2828,7 @@
           "id": "generate",
           "name": "1. Website generation succeeds",
           "result": "PASS",
-          "detail": "generated again without error; the result is identical to the earlier one"
+          "detail": "generated again without error; the result differs from the earlier one (b3b4d6 to c68a41), so the delivered package may be out of date"
         },
         {
           "id": "modules",
@@ -2965,7 +2981,9 @@
           "detail": "online-store. In the browser: [desktop] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it; [phone 390 px] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it; [hi pages on desktop] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart"
         }
       ],
-      "notes": []
+      "notes": [
+        "The generated site.json differs from the one inside the delivered package (the package is from an older generation)."
+      ]
     },
     {
       "id": "CLIENT-0019",
@@ -2974,19 +2992,19 @@
       "template": "business-modern",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 29,
+      "seconds": 30,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 3 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
           "name": "1. Website generation succeeds",
           "result": "PASS",
-          "detail": "generated again without error; the result is identical to the earlier one"
+          "detail": "generated again without error; the result differs from the earlier one (d76137 to 751e5a), so the delivered package may be out of date"
         },
         {
           "id": "modules",
@@ -3139,7 +3157,9 @@
           "detail": "online-store. In the browser: [desktop] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it; [phone 390 px] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it; [es pages on desktop] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart"
         }
       ],
-      "notes": []
+      "notes": [
+        "The generated site.json differs from the one inside the delivered package (the package is from an older generation)."
+      ]
     },
     {
       "id": "CLIENT-0020",
@@ -3148,7 +3168,7 @@
       "template": "business-modern",
       "mode": "dynamic",
       "result": "PASS",
-      "seconds": 30,
+      "seconds": 27,
       "rows": [
         {
           "id": "install",
@@ -3160,7 +3180,7 @@
           "id": "generate",
           "name": "1. Website generation succeeds",
           "result": "PASS",
-          "detail": "generated again without error; the result is identical to the earlier one"
+          "detail": "generated again without error; the result differs from the earlier one (44a6c5 to e2c62a), so the delivered package may be out of date"
         },
         {
           "id": "modules",
@@ -3313,7 +3333,9 @@
           "detail": "online-store. In the browser: [desktop] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it; [phone 390 px] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it; [en pages on desktop] added a product to the cart, checked out with cash on delivery; its private page shows the name; admin/store-orders lists it. Over HTTP: sent over HTTP, shown on its private link, listed in admin and kept after a restart"
         }
       ],
-      "notes": []
+      "notes": [
+        "The generated site.json differs from the one inside the delivered package (the package is from an older generation)."
+      ]
     },
     {
       "id": "CLIENT-0021",
@@ -3321,14 +3343,14 @@
       "industry": "travel-agency",
       "template": "voyage-trails",
       "mode": "dynamic",
-      "result": "FAIL",
-      "seconds": 78,
+      "result": "PASS",
+      "seconds": 27,
       "rows": [
         {
           "id": "install",
           "name": "Clean install and build of the delivered package (prerequisite)",
           "result": "PASS",
-          "detail": "dependencies shared with an identical earlier install; build 2 s"
+          "detail": "dependencies shared with an identical earlier install; build 1 s"
         },
         {
           "id": "generate",
@@ -3441,8 +3463,8 @@
         {
           "id": "bar",
           "name": "19. Contact bar and photo viewer work",
-          "result": "FAIL",
-          "detail": "1: desktop /gallery/: the photo viewer failed: locator.click: Timeout 8000ms exceeded."
+          "result": "PASS",
+          "detail": "contact buttons match the website's own phone, WhatsApp and map on 14 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 8 photo viewer(s) opened, showed the picture and closed"
         },
         {
           "id": "booking",
@@ -3495,8 +3517,8 @@
       "industry": "web-agency",
       "template": "agency-studio",
       "mode": "dynamic",
-      "result": "FAIL",
-      "seconds": 96,
+      "result": "BLOCKED",
+      "seconds": 55,
       "rows": [
         {
           "id": "install",
@@ -3549,8 +3571,8 @@
         {
           "id": "languages",
           "name": "8. Languages display correctly",
-          "result": "FAIL",
-          "detail": "/en has no link to the other language; /hi has no link to the other language"
+          "result": "PASS",
+          "detail": "en, hi: lang attribute, script of the text and form wording agree"
         },
         {
           "id": "formsRender",
@@ -3573,8 +3595,8 @@
         {
           "id": "edit",
           "name": "12. Content editing persists",
-          "result": "FAIL",
-          "detail": "crashed: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[name=\"i0.city\"]')\u001b[22m\n"
+          "result": "PASS",
+          "detail": "a changed city shows on the public home page straight away"
         },
         {
           "id": "isolation",
@@ -3585,20 +3607,20 @@
         {
           "id": "restart",
           "name": "14. Server restart preserves data",
-          "result": "FAIL",
-          "detail": "the edited city is gone"
+          "result": "PASS",
+          "detail": "the edit, the sign-in and the enquiry are all still there after a restart"
         },
         {
           "id": "independent",
           "name": "15. No unexpected external engine dependency",
           "result": "PASS",
-          "detail": "only react, react-dom, zod and tooling; 222 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
+          "detail": "only react, react-dom, zod and tooling; 227 files without a reference to the engine or this computer; the pages asked for nothing outside the website"
         },
         {
           "id": "console",
           "name": "16. No critical browser console errors",
-          "result": "FAIL",
-          "detail": "1 console errors, 0 failed requests: admin /admin/content/business: Failed to load resource: the server responded with a status of 404 (Not Found)"
+          "result": "PASS",
+          "detail": "144 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request"
         },
         {
           "id": "links",
@@ -3615,8 +3637,8 @@
         {
           "id": "bar",
           "name": "19. Contact bar and photo viewer work",
-          "result": "FAIL",
-          "detail": "208: desktop /demo/appointments/about/: a contact bar is shown although the website has no contact for it; desktop /demo/appointments/appointment/: a contact bar is shown although the website has no contact for it; desktop /demo/appointments/contact/: a contact bar is shown although the website has no contact for it; desktop /demo/appointments/gallery/: a contact bar is shown although the website has no contact for it"
+          "result": "PASS",
+          "detail": "contact buttons match the website's own phone, WhatsApp and map on 144 pages (phone: tappable and at the bottom; desktop: WhatsApp only); 46 photo viewer(s) opened, showed the picture and closed"
         },
         {
           "id": "booking",

@@ -164,6 +164,14 @@ describe("projects", () => {
     expect(() => projects.approve(id, "Tester")).toThrow(/quality check/);
   });
 
+  it("gives the page a profession pack adds the same heading as the other inner pages", async () => {
+    const { id } = projects.createProject({ ...fullInput, industryId: "gym", templateId: "gym-ironclad" });
+    await projects.generate(id);
+    const headings = projects.getSite(id).pages.flatMap((p) => p.sections.filter((x) => x.type === "pagehead" && p.id !== "privacy"));
+    expect(projects.getSite(id).pages.some((p) => p.id === "appointment")).toBe(true);
+    expect(new Set(headings.map((x) => x.variant))).toEqual(new Set(["band"]));
+  });
+
   it("copies a backup of every project into another folder", () => {
     const to = join(data.dir, "offsite");
     expect(() => projects.backupAll(to)).toThrow(/not found/);

@@ -16,6 +16,5 @@ Items 4 blocks only customers who need payments or messages.
 
 - Gym design 82/100, needs real photographs (blocks that design only).
 - Demo gallery has no automotive sample ("Coming soon"). Hindi wording not proofread.
-- `npm run check` does not run the `project-enquiries` tests; they run when a site with that module is exported.
 - Lighthouse, real phone, outside security testing, legal review of the privacy and terms pages: NOT TESTED.
-- Lead form field errors are generic ("Please check this.").
+
