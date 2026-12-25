@@ -176,7 +176,7 @@ export async function exportProject(id: string, options: { draft?: boolean } = {
   const durationMs = Date.now() - started;
   const fresh = getProject(id);
   fresh.version = version;
-  fresh.exports.push({ at: new Date().toISOString(), file: relative(exportsDir(), finalZip).replaceAll("\\", "/"), version, draft, verified, durationMs });
+  fresh.exports.push({ at: new Date().toISOString(), file: relative(exportsDir(), finalZip).replaceAll("\\", "/"), version, draft, verified, durationMs, siteHash: record.qc!.siteHash });
   fresh.timings.exportMs = durationMs;
   if (!draft && verified) fresh.status = "exported";
   logEvent(id, `${draft ? "draft " : ""}export ${basename(finalZip)}: ${verified ? "verified" : "verification failed"}`);

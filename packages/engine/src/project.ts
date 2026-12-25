@@ -23,6 +23,8 @@ export interface ExportRecord {
   draft: boolean;
   verified: boolean;
   durationMs: number;
+  /** Fingerprint of the website it was made from; packages from before this was recorded count as old. */
+  siteHash?: string;
 }
 
 export interface ProjectRecord {
@@ -321,6 +323,10 @@ export function approve(id: string, by: string, note = ""): ProjectRecord {
 
 export const isApproved = (record: ProjectRecord) => !!record.approval && record.approval.siteHash === siteFingerprint(record.id);
 
+/** Delivery packages made from exactly what is approved now. Older ones must not be handed over as current. */
+export const currentDeliveries = (record: ProjectRecord): string[] =>
+  isApproved(record) ? record.exports.filter((e) => !e.draft && e.verified && e.siteHash === record.approval!.siteHash).map((e) => e.file) : [];
+
 export function setArchived(id: string, archived: boolean): ProjectRecord {
   const record = getProject(id);
   record.archived = archived;
@@ -330,7 +336,7 @@ export function setArchived(id: string, archived: boolean): ProjectRecord {
 
 export function markDelivery(id: string, change: { delivered?: boolean; publishedUrl?: string }): ProjectRecord {
   const record = getProject(id);
-  if (!record.exports.some((e) => !e.draft && e.verified)) throw new Error("Export an approved, verified delivery package first");
+  if (!currentDeliveries(record).length) throw new Error("Export a verified delivery package of the currently approved version first");
   if (change.delivered) {
     record.deliveredAt = new Date().toISOString();
     record.status = "delivered";

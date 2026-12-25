@@ -1,5 +1,7 @@
 # Project status — verified 2026-12-07 (version 0.1.0 plus bakery designs, Phase 3 foundation, clinic pack, three more clinic designs, salon, fitness, food, education, hotel, travel, property, project, retail, professional, trades, logistics, events and portfolio packs, appointment booking stage 1, appointment booking stage 2: email and WhatsApp messages, appointment booking stage 3: online advance payment, booking stage 4a: class seats, booking stage 4b: restaurant tables, booking stage 4c: hotel rooms, the online store, and the online store stage 2: choices with their own price and count)
 
+**2026-12-25:** old delivery packages can no longer be marked delivered and download as `OUTDATED-…` (`npm run check` 173/173; regression not re-run; local commit only). Nothing has been tried on a real server.
+
 ## Latest (2026-12-24)
 
 Safety fixes (committed locally, not pushed): `npm run check` 173/173, 20 demo draft exports, 0 failed, regression 20 PASS / 0 FAIL / 1 BLOCKED. Before them:

@@ -2,7 +2,13 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
-## Latest (2026-12-24): four safety fixes, waiting for owner review
+## Latest (2026-12-25): readiness audit and delivery fix
+
+- Done: readiness audit (`documentation/FIRST_CUSTOMER_READINESS_REPORT.md`, local only, never push); delivery marking and old-ZIP download now respect a later change.
+- Results after the fix: type check PASS, lint 3 old warnings, delivery, safety and dashboard tests 16/16. Full `npm run check` after the fix: 173/173. Regression not re-run.
+- Committed locally, not pushed. Next exact task: the owner supplies the agency contact details.
+
+## Earlier (2026-12-24): four safety fixes, waiting for owner review
 
 - Done: audit findings F-01, F-03, F-04, F-07 fixed (see the audit documents); 10 tests in `tests/safety.test.ts` (all fail on the old code).
 - Results: `npm run check` 173/173; 20 demo draft exports, 0 failed; regression 20 PASS, 0 FAIL, 1 BLOCKED (agency module list); customer content files unchanged.

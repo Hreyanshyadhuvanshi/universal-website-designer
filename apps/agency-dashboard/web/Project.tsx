@@ -266,6 +266,7 @@ export function Project({ id, registry, open }: { id: string; registry: any; ope
                 <tr key={e.at}>
                   <td>
                     <a href={`/download/${e.file}`}>{e.file.split("/").pop()}</a>
+                    {!e.draft && e.verified && !detail.currentDeliveries.includes(e.file) ? <strong> — old, do not send</strong> : null}
                   </td>
                   <td>{e.verified ? "yes" : "NO"}</td>
                   <td>{(e.durationMs / 1000).toFixed(1)} s</td>
@@ -275,11 +276,11 @@ export function Project({ id, registry, open }: { id: string; registry: any; ope
           </table>
           <h2>After delivery</h2>
           <div className="buttons">
-            <button type="button" disabled={!!running} onClick={() => run("Mark delivered", "delivery", { delivered: true })}>
+            <button type="button" disabled={!!running || !detail.currentDeliveries.length} onClick={() => run("Mark delivered", "delivery", { delivered: true })}>
               Mark as delivered
             </button>
             <button type="button"
-              disabled={!!running}
+              disabled={!!running || !detail.currentDeliveries.length}
               onClick={() => {
                 const url = window.prompt("Published website address");
                 if (url) run("Mark published", "delivery", { publishedUrl: url });

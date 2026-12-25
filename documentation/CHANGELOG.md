@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25 — old delivery packages
+
+- After an approved website changes, it cannot be marked delivered or published until it is approved and exported again. The older package still downloads, named `OUTDATED-…`, and the Delivery tab marks it.
+
 ## 2026-12-24 — four safety fixes
 
 - A website update no longer hides customer edits; only a section that no longer fits is skipped.

@@ -4,7 +4,7 @@
  */
 import { createReadStream, existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { ENGINE_ROOT, exportsDir, listFiles, PROJECT_ID, projectDir, readJson } from "@uwe/engine/paths";
 import * as projects from "@uwe/engine/project";
 import { AVAILABLE_MODES, componentCatalogue, loadIndustries, loadPacks, loadModules, loadTemplates, templateComponents } from "@uwe/engine/registries";
@@ -72,6 +72,7 @@ function detail(id: string) {
     input: projects.getInput(id),
     site: existsSync(projects.siteFile(id)) ? readJson(projects.siteFile(id)) : null,
     approved: existsSync(projects.siteFile(id)) ? projects.isApproved(record) : false,
+    currentDeliveries: existsSync(projects.siteFile(id)) ? projects.currentDeliveries(record) : [],
     qcCurrent: record.qc ? record.qc.siteHash === projects.siteFingerprint(id) : false,
     qc: qcReport(id),
     versions: projects.listVersions(id).slice(0, 30),
@@ -176,9 +177,9 @@ async function api(req: IncomingMessage, res: ServerResponse, parts: string[]): 
   }
 }
 
-function sendFile(res: ServerResponse, file: string | null, type: string, attachment = false): void {
+function sendFile(res: ServerResponse, file: string | null, type: string, downloadAs?: string): void {
   if (!file || !existsSync(file)) throw new HttpError(404, "File not found");
-  res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...(attachment && { "Content-Disposition": `attachment; filename="${basename(file)}"` }) });
+  res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...(downloadAs && { "Content-Disposition": `attachment; filename="${downloadAs}"` }) });
   createReadStream(file).pipe(res);
 }
 
@@ -198,7 +199,13 @@ async function route(req: IncomingMessage, res: ServerResponse, web: string): Pr
   }
   if (head === "template-previews" && second && /^[a-z0-9-]+\.jpg$/.test(second)) return sendFile(res, join(ENGINE_ROOT, "templates", "previews", second), "image/jpeg");
   if (head === "qc" && second && PROJECT_ID.test(second) && parts[2] && /^[\w.-]+\.png$/.test(parts[2])) return sendFile(res, join(projectDir(second), "qc", "screenshots", parts[2]), "image/png");
-  if (head === "download" && second && PROJECT_ID.test(second) && parts[2] && /^[\w.-]+\.zip$/.test(parts[2])) return sendFile(res, safeResolve(exportsDir(), `/${second}/${parts[2]}`), "application/zip", true);
+  if (head === "download" && second && PROJECT_ID.test(second) && parts[2] && /^[\w.-]+\.zip$/.test(parts[2])) {
+    const zip = parts[2];
+    const file = safeResolve(exportsDir(), `/${second}/${zip}`);
+    // Old packages stay downloadable for rollback, but under a name that cannot pass for the current delivery.
+    const outdated = !!file && existsSync(file) && !/-(DRAFT|FAILED)\.zip$/.test(zip) && !projects.currentDeliveries(projects.getProject(second)).includes(`${second}/${zip}`);
+    return sendFile(res, file, "application/zip", outdated ? `OUTDATED-${zip}` : zip);
+  }
   res.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'");
   return serveStatic(web, url.pathname, req, res);
 }
