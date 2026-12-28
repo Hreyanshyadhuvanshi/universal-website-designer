@@ -190,7 +190,6 @@ const css = `
 .sticker-2{right:12%}
 .hero-split .wrap{grid-template-columns:1.15fr .85fr}
 .hero-editorial .hero-bottom{grid-template-columns:1.4fr 1fr;align-items:end}
-.hero-editorial .hero-bottom .actions{justify-content:flex-end}
 .hero-panel .wrap{grid-template-columns:1.3fr .7fr;gap:1.25rem;align-items:stretch}
 .hero-panel .hero-media{margin:0}
 }
@@ -256,16 +255,22 @@ export const section: SectionDef = {
                 : media}
             </div>
             {kinds.length > 3 ? (
-              <div className="ticker">
-                {/* Listed twice so that the row can run round without a gap; the copy is not read out. */}
-                {[false, true].map((copy) => (
-                  <ul key={String(copy)} aria-hidden={copy || undefined}>
-                    {kinds.map((kind) => (
-                      <li key={kind}>{kind}</li>
-                    ))}
-                  </ul>
-                ))}
-              </div>
+              <>
+                <div className="ticker">
+                  {/* Listed twice so that the row can run round without a gap; the copy is not read out. */}
+                  {[false, true].map((copy) => (
+                    <ul key={String(copy)} aria-hidden={copy || undefined}>
+                      {kinds.map((kind) => (
+                        <li key={kind}>{kind}</li>
+                      ))}
+                    </ul>
+                  ))}
+                </div>
+                {/* Anything that moves on by itself can be stopped; a checkbox needs no script. */}
+                <label className="motion">
+                  <input type="checkbox" /> {ctx.t({ en: "Pause motion", hi: "हलचल रोकें", es: "Pausar el movimiento", fr: "Arrêter les animations" })}
+                </label>
+              </>
             ) : null}
           </div>
         </section>

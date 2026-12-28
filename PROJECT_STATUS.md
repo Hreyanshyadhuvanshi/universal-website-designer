@@ -2,6 +2,12 @@
 
 **2026-12-25:** old delivery packages can no longer be marked delivered and download as `OUTDATED-…` (`npm run check` 173/173; regression not re-run; local commit only). Nothing has been tried on a real server.
 
+## Latest (2026-12-28): agency readiness pass
+
+- Done: "Pause motion" on the agency home page, WhatsApp placeholder, hero button overlap fixed, screen-width review, enquiry limit checks, six designs scored (none reached 85).
+- Results: type check PASS, lint 3 old warnings, tests 174/174, design check 24 templates 555 checks, agency draft export verified. Quality control: only the phone placeholder fails.
+- Not committed, not pushed, not deployed. Next exact task: the owner reviews the changes and says whether to commit; then gives the phone number.
+
 ## Latest (2026-12-24)
 
 Safety fixes (committed locally, not pushed): `npm run check` 173/173, 20 demo draft exports, 0 failed, regression 20 PASS / 0 FAIL / 1 BLOCKED. Before them:

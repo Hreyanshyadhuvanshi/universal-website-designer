@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 — agency site accessibility and layout
+
+- The moving strip and floating pictures on the agency home page can be paused with a "Pause motion" checkbox; with reduced motion the strip is a still, wrapped list.
+- With no phone and no WhatsApp number, the contact page shows both gaps as placeholders (no fake link).
+- The editorial hero (`counsel-classic`) no longer puts its buttons under the floating WhatsApp button.
+
 ## 2026-12-28 — optional business details
 
 - A missing email address no longer blocks delivery when there is a phone number.

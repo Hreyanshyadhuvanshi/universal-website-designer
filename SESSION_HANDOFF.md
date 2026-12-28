@@ -2,6 +2,12 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2026-12-28): agency readiness pass
+
+- Done: "Pause motion" on the agency home page, WhatsApp placeholder, hero button overlap fixed, screen-width review, enquiry limit checks, six designs scored (none reached 85).
+- Results: type check PASS, lint 3 old warnings, tests 174/174, design check 24 templates 555 checks, agency draft export verified. Quality control: only the phone placeholder fails.
+- Committed locally, not pushed, not deployed. Next exact task: the owner gives the phone number.
+
 ## Latest (2026-12-28): agency site with temporary city
 
 - Config: city Panipat, state Haryana (temporary). CLIENT-0023 regenerated after a backup. QC 27 PASS, 1 FAIL (phone), 1 WARNING (domain). Report and screenshots: `exports/agency-review-2026-12-28/` (not in Git).

@@ -126,6 +126,13 @@ export const section: SectionDef = {
                 <dt>{ctx.ui("phone")}</dt>
                 <dd>{b.phone ? <a href={ctx.telUrl()}>{b.phone}</a> : <Placeholder ctx={ctx} k="addPhone" />}</dd>
               </div>
+              {/* Optional like the email: the gap is marked only while there is no phone number. */}
+              {!b.whatsapp && !b.phone && ctx.site.features.whatsappButton ? (
+                <div>
+                  <dt>{ctx.ui("whatsapp")}</dt>
+                  <dd><Placeholder ctx={ctx} k="addWhatsApp" /></dd>
+                </div>
+              ) : null}
               {/* Email is optional once there is a phone number; with neither, both gaps are marked. */}
               {b.email || !b.phone ? (
                 <div>

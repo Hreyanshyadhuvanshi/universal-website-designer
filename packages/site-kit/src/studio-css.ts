@@ -57,6 +57,9 @@ ${s} .ticker ul{display:flex;flex:none;gap:3rem;margin:0;padding:0 1.5rem;list-s
 ${s} .ticker li::after{content:"✦";margin-left:3rem;color:var(--accent)}
 @media(prefers-reduced-motion:no-preference){${s} .ticker ul{animation:studio-run 45s linear infinite}}
 @keyframes studio-run{to{transform:translateX(-100%)}}
+${s} .motion{grid-column:1/-1;justify-self:end;display:flex;gap:.5rem;align-items:center;min-height:2.75rem;font-size:.9rem;cursor:pointer}
+${s} .hero-collage:has(.motion input:checked) :is(.shots>.frame,.ticker ul){animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){${s} .motion{display:none}${s} .ticker ul{flex:1;flex-wrap:wrap;white-space:normal;gap:.5rem 1.25rem;font-size:1rem}${s} .ticker li::after{margin-left:1.25rem}${s} .ticker ul[aria-hidden]{display:none}}
 
 ${s} .frame{position:relative;display:block;overflow:hidden;border-radius:14px;background:#26231f;padding-top:1.9rem;border:1px solid rgb(127 120 110 / .35)}
 ${s} .frame::before{content:"";position:absolute;top:.7rem;left:.9rem;width:.55rem;height:.55rem;border-radius:50%;background:#ff5f57;box-shadow:.95rem 0 #febc2e,1.9rem 0 #28c840}

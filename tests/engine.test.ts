@@ -77,7 +77,11 @@ describe("generation", () => {
       return read(id, "contact/index.html") + read(id, "privacy/index.html");
     };
     expect(await pages({ email: "" })).not.toContain("data-placeholder");
-    expect(await pages({ email: "", phone: "" })).toContain(ui("en", "addEmail"));
+    const bare = await pages({ email: "", phone: "", whatsapp: "" });
+    expect(bare).toContain(ui("en", "addEmail"));
+    expect(bare).toContain(ui("en", "addWhatsApp"));
+    expect(bare).not.toContain("wa.me");
+    expect(await pages({ whatsapp: "" })).not.toContain(ui("en", "addWhatsApp"));
   });
 
   it("escapes customer text and refuses script links", async () => {

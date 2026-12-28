@@ -54,6 +54,7 @@ export const FR = {
   addPhone: "Ajouter un numéro de téléphone",
   addEmail: "Ajouter une adresse e-mail",
   addAddress: "Ajouter l'adresse de l'entreprise",
+  addWhatsApp: "Ajouter un numéro WhatsApp",
   addDescription: "Ajouter une courte description de l'entreprise",
   addServices: "Ajouter des services",
   addProducts: "Ajouter des produits",
