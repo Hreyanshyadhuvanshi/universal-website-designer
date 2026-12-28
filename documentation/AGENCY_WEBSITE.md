@@ -24,6 +24,8 @@ The preview uses a temporary database and prints a temporary owner sign-in; enqu
 
 `npx tsx scripts/agency-site.ts` prints the fields still empty. Do not type placeholder text into the file: it would be published.
 
+Proposed domain: `weborastudio.in` (not verified, not bought). Put it in `siteUrl` only once it is owned.
+
 ## Demos
 Static websites under `public/demo/<id>/`, listed in `DEMOS` in `scripts/agency-content.ts`. A demo without a template shows "Coming soon". Cart, checkout and live booking are not active inside a static demo.
 

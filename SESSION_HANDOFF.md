@@ -2,6 +2,11 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2026-12-28): agency site with temporary city
+
+- Config: city Panipat, state Haryana (temporary). CLIENT-0023 regenerated after a backup. QC 27 PASS, 1 FAIL (phone), 1 WARNING (domain). Report and screenshots: `exports/agency-review-2026-12-28/` (not in Git).
+- Committed locally, not pushed; not approved, not deployed. Next exact task: the owner reviews the screenshots and gives the phone number.
+
 ## Latest (2026-12-28): optional business details
 
 - Done: email optional when there is a phone; revisions and support period configurable; reports copied to `OneDrive\UWE-Backups\reports-2026-12-28` (checksums matched; cloud upload not verified).
