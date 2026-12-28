@@ -14,7 +14,7 @@ import { loadTemplates } from "@uwe/engine/registries";
 import { buildSite } from "@uwe/site-kit/node/build";
 import { startStaticServer } from "@uwe/site-kit/node/serve";
 import { registry } from "@uwe/site-kit/sections/index";
-import { AGENCY, DEMOS } from "./agency-content";
+import { AGENCY, DEMOS, MISSING } from "./agency-content";
 import { paletteSkin, PALETTES } from "../packages/site-kit/src/sections/leadform";
 import { parseSite } from "@uwe/site-kit/schema";
 import { sampleArt, sampleInput } from "./sample";
@@ -85,6 +85,7 @@ try {
   for (const folder of [...DEMOS.filter((d) => d.template).map((d) => d.id), "_shots"]) cpSync(join(staging, folder), join(target, folder), { recursive: true });
   console.log(`Agency website: ${record.id}`);
   console.log(`  npm run uwe -- preview ${record.id}`);
+  if (MISSING.length) console.log(`Not yet in agency/config.json: ${MISSING.join(", ")}`);
 } finally {
   if (existsSync(work)) rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
 }

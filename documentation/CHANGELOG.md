@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 — optional business details
+
+- A missing email address no longer blocks delivery when there is a phone number.
+- `agency/config.json` has `freeRevisions` and `supportPeriod`; nothing is promised while they are empty. `agency-site.ts` lists the empty fields.
+
 ## 2026-12-25 — old delivery packages
 
 - After an approved website changes, it cannot be marked delivered or published until it is approved and exported again. The older package still downloads, named `OUTDATED-…`, and the Delivery tab marks it.

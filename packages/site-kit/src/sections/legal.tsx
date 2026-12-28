@@ -61,7 +61,7 @@ export const section: SectionDef = {
           <h2>{ctx.ui("legalWho")}</h2>
           <p>{b.name}</p>
           <p>{b.phone ? <a href={ctx.telUrl()}>{b.phone}</a> : <Placeholder ctx={ctx} k="addPhone" />}</p>
-          <p>{b.email ? <a href={`mailto:${b.email}`}>{b.email}</a> : <Placeholder ctx={ctx} k="addEmail" />}</p>
+          {b.email ? <p><a href={`mailto:${b.email}`}>{b.email}</a></p> : b.phone ? null : <p><Placeholder ctx={ctx} k="addEmail" /></p>}
           <p>{address || <Placeholder ctx={ctx} k="addAddress" />}</p>
           {part(ctx.ui("legalWhat"), ctx.ui("legalWhatBody"), has("online-store") ? ctx.ui("legalWhatShop") : "")}
           {part(ctx.ui("legalWhy"), ctx.ui("legalWhyBody"))}

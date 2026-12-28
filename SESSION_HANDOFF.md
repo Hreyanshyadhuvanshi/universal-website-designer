@@ -2,6 +2,11 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2026-12-28): optional business details
+
+- Done: email optional when there is a phone; revisions and support period configurable; reports copied to `OneDrive\UWE-Backups\reports-2026-12-28` (checksums matched; cloud upload not verified).
+- Not committed. The real agency project was not regenerated. Next exact task: the owner reviews, then supplies phone, city or address and domain.
+
 ## Latest (2026-12-25): readiness audit and delivery fix
 
 - Done: readiness audit (`documentation/FIRST_CUSTOMER_READINESS_REPORT.md`, local only, never push); delivery marking and old-ZIP download now respect a later change.

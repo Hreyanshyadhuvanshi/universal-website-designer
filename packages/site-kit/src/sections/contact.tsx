@@ -126,10 +126,13 @@ export const section: SectionDef = {
                 <dt>{ctx.ui("phone")}</dt>
                 <dd>{b.phone ? <a href={ctx.telUrl()}>{b.phone}</a> : <Placeholder ctx={ctx} k="addPhone" />}</dd>
               </div>
-              <div>
-                <dt>{ctx.ui("email")}</dt>
-                <dd>{b.email ? <a href={`mailto:${b.email}`}>{b.email}</a> : <Placeholder ctx={ctx} k="addEmail" />}</dd>
-              </div>
+              {/* Email is optional once there is a phone number; with neither, both gaps are marked. */}
+              {b.email || !b.phone ? (
+                <div>
+                  <dt>{ctx.ui("email")}</dt>
+                  <dd>{b.email ? <a href={`mailto:${b.email}`}>{b.email}</a> : <Placeholder ctx={ctx} k="addEmail" />}</dd>
+                </div>
+              ) : null}
               <div>
                 <dt>{ctx.ui("address")}</dt>
                 <dd>

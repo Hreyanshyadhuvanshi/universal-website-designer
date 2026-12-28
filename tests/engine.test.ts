@@ -69,6 +69,17 @@ describe("generation", () => {
     expect(site.pages.some((p) => p.id === "gallery")).toBe(false);
   });
 
+  it("asks for an email address only when there is no phone number either", async () => {
+    const pages = async (input: object) => {
+      const { id } = projects.createProject({ ...fullInput, mode: "dynamic", ...input });
+      await projects.generate(id);
+      projects.buildPreview(id);
+      return read(id, "contact/index.html") + read(id, "privacy/index.html");
+    };
+    expect(await pages({ email: "" })).not.toContain("data-placeholder");
+    expect(await pages({ email: "", phone: "" })).toContain(ui("en", "addEmail"));
+  });
+
   it("escapes customer text and refuses script links", async () => {
     const { id } = projects.createProject({ ...fullInput, businessName: '<script>alert("x")</script>' });
     await projects.generate(id);

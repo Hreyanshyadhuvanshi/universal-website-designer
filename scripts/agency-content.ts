@@ -3,7 +3,7 @@ import { ENGINE_ROOT, readJson } from "@uwe/engine/paths";
 import { join } from "node:path";
 
 const L = (en: string, hi: string) => ({ en, hi });
-const config = readJson<{ businessName: string; phone: string; whatsapp: string; email: string; address: string; city: string; region: string; social: Record<string, string>; siteUrl: string; prices: Record<string, string> }>(join(ENGINE_ROOT, "agency", "config.json"));
+const config = readJson<{ businessName: string; phone: string; whatsapp: string; email: string; address: string; city: string; region: string; social: Record<string, string>; siteUrl: string; prices: Record<string, string>; freeRevisions: string; supportPeriod: string }>(join(ENGINE_ROOT, "agency", "config.json"));
 
 const service = (name: [string, string], summary: [string, string], description: [string, string], features: [string, string]) => ({ name: L(...name), summary: L(...summary), description: L(...description), features: L(...features) });
 const plan = (key: string, name: [string, string], summary: [string, string], features: [string, string]) => ({
@@ -12,6 +12,20 @@ const plan = (key: string, name: [string, string], summary: [string, string], fe
   summary: L(...summary),
   features: L(...features),
 });
+
+/** What config.json still lacks. Required ones block delivery or publishing; the rest are simply left out of the site. */
+export const MISSING = Object.entries({
+  "phone (required)": config.phone,
+  "city or address (required)": config.city || config.address,
+  "siteUrl / domain (required to publish)": config.siteUrl,
+  "email": config.email,
+  "whatsapp": config.whatsapp,
+  "region": config.region,
+  "social links": Object.values(config.social).join(""),
+  "prices (shown as On request)": Object.values(config.prices).join(""),
+  "freeRevisions": config.freeRevisions,
+  "supportPeriod": config.supportPeriod,
+}).flatMap(([name, value]) => (value ? [] : [name]));
 
 export const AGENCY = {
   customerName: "Our agency (own website)",
@@ -56,6 +70,9 @@ export const AGENCY = {
     { q: L("Is the price fixed in advance?", "क्या कीमत पहले तय होती है?"), a: L("Scope, price and timing are agreed in writing before work starts.", "काम, कीमत और समय शुरू करने से पहले लिखित में तय होते हैं।") },
     { q: L("Can the website be in Hindi?", "क्या वेबसाइट हिंदी में हो सकती है?"), a: L("Yes: English, Hindi or both.", "हाँ: अंग्रेज़ी, हिंदी या दोनों।") },
     { q: L("Who owns the website?", "वेबसाइट किसकी होगी?"), a: L("The terms of your project say so in writing; ask us before you agree.", "यह आपके प्रोजेक्ट की लिखित शर्तों में होगा; सहमति से पहले हमसे पूछें।") },
+    // Promises appear only once the owner has decided them in config.json.
+    ...(config.freeRevisions ? [{ q: L("How many changes are included?", "कितने बदलाव शामिल हैं?"), a: L(config.freeRevisions, config.freeRevisions) }] : []),
+    ...(config.supportPeriod ? [{ q: L("How long is support included?", "सपोर्ट कब तक शामिल है?"), a: L(config.supportPeriod, config.supportPeriod) }] : []),
   ],
   plans: [
     plan("starter", ["Starter", "स्टार्टर"], ["For small businesses that need to be online.", "छोटे कारोबार जिन्हें ऑनलाइन होना है।"], ["A few pages\nContact form and WhatsApp button\nYour colours, words and pictures", "कुछ पेज\nसंपर्क फ़ॉर्म और व्हाट्सऐप बटन\nआपके रंग, शब्द और तस्वीरें"]),

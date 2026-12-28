@@ -11,8 +11,18 @@ Stop any running preview first (Windows cannot replace files it is serving).
 The first command prints the project id. It builds the demos, takes their pictures and regenerates the site, **replacing edits made directly in `site.json`**; change words in `scripts/agency-content.ts` and facts in `agency/config.json`.
 The preview uses a temporary database and prints a temporary owner sign-in; enquiries are at `/admin/leads`. They are lost when the preview stops.
 
-## Configuration still needed (`agency/config.json`)
-`businessName`, `phone`, `whatsapp`, `email`, `address`, `city`, `region`, `social`, `siteUrl`, and optional `prices` (empty shows "On request"). WhatsApp buttons appear once `whatsapp` is set.
+## Configuration (`agency/config.json`, the only place for agency identity)
+| Field | When empty |
+|---|---|
+| `businessName` | required; "Webora Studio" is temporary |
+| `phone` | placeholder on the site; delivery blocked |
+| `city` or `address` | placeholder; delivery blocked (one of the two is enough) |
+| `siteUrl` (the domain) | quality warning, no sitemap; set before publishing |
+| `email`, `whatsapp`, `region`, `social` | left out of the site (email is marked missing only if there is no phone either) |
+| `prices` | plans show "On request" |
+| `freeRevisions`, `supportPeriod` | no promise is shown; once set, it appears in the FAQ (the same text in both languages) |
+
+`npx tsx scripts/agency-site.ts` prints the fields still empty. Do not type placeholder text into the file: it would be published.
 
 ## Demos
 Static websites under `public/demo/<id>/`, listed in `DEMOS` in `scripts/agency-content.ts`. A demo without a template shows "Coming soon". Cart, checkout and live booking are not active inside a static demo.
