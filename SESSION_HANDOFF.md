@@ -5,7 +5,7 @@
 ## Latest (2026-12-28): optional business details
 
 - Done: email optional when there is a phone; revisions and support period configurable; reports copied to `OneDrive\UWE-Backups\reports-2026-12-28` (checksums matched; cloud upload not verified).
-- Not committed. The real agency project was not regenerated. Next exact task: the owner reviews, then supplies phone, city or address and domain.
+- Committed locally (`cc134f9`), not pushed; `npm run check` 174/174. The real agency project was not regenerated. Next exact task: the owner supplies phone, city or address and domain.
 
 ## Latest (2026-12-25): readiness audit and delivery fix
 
