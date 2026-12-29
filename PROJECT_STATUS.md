@@ -2,6 +2,12 @@
 
 **2026-12-25:** old delivery packages can no longer be marked delivered and download as `OUTDATED-…` (`npm run check` 173/173; regression not re-run; local commit only). Nothing has been tried on a real server.
 
+## Latest (2026-12-29): restaurant, saree and professional designs
+
+- Each has its own look. Scores by eye with sample art: restaurant 82, saree 81, professional 80; none approved.
+- PASS: `npm run check` 175/175, 20 fresh demo exports, template check 24/24, keyboard walk on the three. After the last style fixes only type check, engine tests (46/46) and the template check of the two changed designs were rerun.
+- NOT TESTED: screen reader, real devices, Lighthouse, Hindi proof-reading.
+
 ## Latest (2026-12-28): clinic and hotel designs
 
 - Done: both designs rebuilt, quality report sorted by who must act, export file list fixed.

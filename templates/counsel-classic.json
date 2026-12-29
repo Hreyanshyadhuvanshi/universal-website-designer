@@ -1,7 +1,7 @@
 {
   "id": "counsel-classic",
   "name": "Counsel Classic",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Editorial serif layout with a quiet palette for lawyers, accountants and consultants.",
   "style": "corporate",
   "supportedIndustries": [
@@ -48,7 +48,7 @@
     "buttons": "square",
     "headingWeight": 600,
     "headingCase": "none",
-    "backdrop": "plain"
+    "backdrop": "chambers"
   },
   "header": {
     "variant": "classic",
@@ -104,7 +104,7 @@
         {
           "id": "offer",
           "type": "services",
-          "variant": "list",
+          "variant": "index",
           "props": {
             "title": {
               "en": "Practice areas and services",
@@ -118,6 +118,50 @@
               },
               "href": "page:services"
             }
+          }
+        },
+        {
+          "id": "steps",
+          "type": "steps",
+          "variant": "cards",
+          "props": {
+            "title": {
+              "en": "How a consultation works",
+              "hi": "परामर्श कैसे होता है"
+            },
+            "tone": "surface",
+            "items": [
+              {
+                "title": {
+                  "en": "Write or call",
+                  "hi": "लिखें या फ़ोन करें"
+                },
+                "text": {
+                  "en": "Tell us what you need help with.",
+                  "hi": "बताइए कि आपको किस काम में मदद चाहिए।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Share the details",
+                  "hi": "विवरण साझा करें"
+                },
+                "text": {
+                  "en": "Send the papers and facts that matter.",
+                  "hi": "ज़रूरी कागज़ और जानकारी भेजें।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Agree the next steps",
+                  "hi": "आगे के कदम तय करें"
+                },
+                "text": {
+                  "en": "Scope and fees are agreed before work starts.",
+                  "hi": "काम शुरू होने से पहले दायरा और फ़ीस तय होती है।"
+                }
+              }
+            ]
           }
         },
         {
@@ -142,7 +186,7 @@
         {
           "id": "team",
           "type": "team",
-          "variant": "rows",
+          "variant": "portrait",
           "props": {
             "title": {
               "en": "Our team",
@@ -175,7 +219,7 @@
         {
           "id": "cta",
           "type": "cta",
-          "variant": "card",
+          "variant": "panel",
           "props": {
             "title": {
               "en": "Have a question?",

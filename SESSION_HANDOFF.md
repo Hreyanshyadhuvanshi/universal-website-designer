@@ -172,3 +172,7 @@ The `ui-ux-pro-max` plugin was tried once, for the Voyage travel template: usefu
 - A form in the admin area with a `<select>` must be read back by the tests too (`formOf` in `content.test.ts`).
 - Sign-in sessions end after 60 minutes idle (12 hours at most): a module test that moves the clock by days must sign in again.
 - Full-page screenshots leave lazy pictures further down blank; set `loading="eager"` and wait for them before judging a gap.
+
+## 2026-12-29 (second part)
+
+Three more designs restyled (`dining`, `boutique`, `chambers` in `flagship-css.ts`); before and after pictures in `exports/design-2026-12-29/` (not in Git). Not pushed. Next: owner looks at the designs; a first real customer matters more than further styling.

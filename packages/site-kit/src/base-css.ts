@@ -27,6 +27,8 @@ em.accent{font-family:var(--font-accent);font-style:italic;font-weight:500;lette
 .muted,.lead{color:var(--muted)}
 .lead{font-size:1.12rem}
 .eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--link);margin:0 0 .8rem}
+/* Spaced letters pull Devanagari words apart. */
+.eyebrow:lang(hi){letter-spacing:0}
 .head{max-width:44rem;margin-bottom:clamp(2rem,4vw,3.25rem)}
 .head-center{margin-inline:auto;text-align:center}
 .head .lead{margin:0}
@@ -114,6 +116,8 @@ body:has(.wa-float) .site-footer,body:has(.quick) .site-footer{padding-bottom:6r
 .quick-call,.quick-map{background:var(--primary);color:var(--on-primary)}
 .quick-map{background:transparent;color:var(--text);border:2px solid currentColor}
 .quick-call,.quick-map{display:flex}
+/* A link reached by keyboard scrolls clear of the bar instead of hiding behind it. */
+html:has(.quick){scroll-padding-bottom:5.5rem}
 }
 .header-solid{background:var(--primary);border:0}
 .header-solid::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;pointer-events:none;background:radial-gradient(circle at 12px 0,var(--primary) 9.5px,transparent 10.5px) repeat-x;background-size:24px 10px}

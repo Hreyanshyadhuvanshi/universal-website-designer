@@ -1,7 +1,7 @@
 {
   "id": "table-restaurant",
   "name": "Table",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Warm dark theme with a full-width opening and a two-column menu for food businesses.",
   "style": "hospitality",
   "supportedIndustries": [
@@ -37,13 +37,13 @@
       "heading": "fraunces",
       "body": "dm-sans"
     },
-    "radius": 8,
+    "radius": 2,
     "shadow": "strong",
     "density": "comfortable",
     "buttons": "rounded",
     "headingWeight": 600,
     "headingCase": "none",
-    "backdrop": "plain"
+    "backdrop": "dining"
   },
   "header": {
     "variant": "classic",
@@ -78,7 +78,7 @@
         {
           "id": "hero",
           "type": "hero",
-          "variant": "cover",
+          "variant": "overlap",
           "props": {
             "primary": {
               "label": {
@@ -135,9 +135,21 @@
           }
         },
         {
+          "id": "highlights",
+          "type": "highlights",
+          "variant": "grid",
+          "props": {
+            "title": {
+              "en": "Before you visit",
+              "hi": "आने से पहले"
+            },
+            "tone": "surface"
+          }
+        },
+        {
           "id": "gallery",
           "type": "gallery",
-          "variant": "grid",
+          "variant": "feature",
           "props": {
             "title": {
               "en": "Gallery",
@@ -160,7 +172,7 @@
         {
           "id": "cta",
           "type": "cta",
-          "variant": "band",
+          "variant": "panel",
           "props": {
             "title": {
               "en": "Have a question?",

@@ -1,7 +1,7 @@
 {
   "id": "boutique-saree",
   "name": "Boutique",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Rich full-width opening and a tall product grid for clothing, saree and jewellery shops.",
   "style": "fashion",
   "supportedIndustries": [
@@ -45,7 +45,7 @@
     "buttons": "square",
     "headingWeight": 600,
     "headingCase": "none",
-    "backdrop": "plain"
+    "backdrop": "boutique"
   },
   "header": {
     "variant": "centered",
@@ -80,7 +80,7 @@
         {
           "id": "hero",
           "type": "hero",
-          "variant": "cover",
+          "variant": "framed",
           "props": {
             "primary": {
               "label": {
@@ -101,7 +101,7 @@
         {
           "id": "offer",
           "type": "products",
-          "variant": "grid",
+          "variant": "arch",
           "props": {
             "title": {
               "en": "Our collection",
@@ -139,7 +139,7 @@
         {
           "id": "gallery",
           "type": "gallery",
-          "variant": "grid",
+          "variant": "feature",
           "props": {
             "title": {
               "en": "Gallery",
@@ -173,7 +173,7 @@
         {
           "id": "cta",
           "type": "cta",
-          "variant": "band",
+          "variant": "panel",
           "props": {
             "title": {
               "en": "Have a question?",

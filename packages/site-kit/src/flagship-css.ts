@@ -32,7 +32,8 @@ ${r} main :lang(hi) h2{line-height:1.35}
 ${r} .eyebrow{letter-spacing:.24em}
 ${r} .site-header .brand{letter-spacing:.14em;text-transform:uppercase;font-size:clamp(1.15rem,2.4vw,1.7rem)}
 ${r} .nav-wide a{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase}
-${r} :lang(hi) .nav-wide a{letter-spacing:0}
+${r} :lang(hi) .nav-wide a{letter-spacing:0;font-size:.95rem}
+${r} .eyebrow:lang(hi){letter-spacing:0}
 /* The opening fills the screen, with everything in the middle of the picture. */
 ${r} .hero-cover{min-height:min(52rem,88vh);align-items:center;text-align:center;padding-bottom:8rem}
 ${r} .hero-cover h1{font-size:clamp(2.9rem,8vw,6.5rem);line-height:1.04;max-width:14ch;margin-inline:auto}
@@ -61,4 +62,67 @@ ${r} .services-rows .row>:last-child{grid-area:1/1/2/7;margin:0;z-index:1}
 ${r} .services-rows .row:nth-child(even)>:first-child{grid-area:1/1/2/8;order:0}
 ${r} .services-rows .row:nth-child(even)>:last-child{grid-area:1/7/2/13}
 }
+`;
+
+/* "dining": the food list is a printed card laid on a dark table. */
+const d = ".backdrop-dining";
+export const diningCss = `
+${d} main h2{font-size:clamp(2.1rem,4.6vw,3.5rem);line-height:1.12}
+${d} main :lang(hi) h2{line-height:1.35}
+${d} .eyebrow{letter-spacing:.22em}
+${d} .eyebrow:lang(hi){letter-spacing:0}
+${d} .site-header{border-bottom:3px double var(--primary)}
+${d} .hero-overlap .hero-note{background:var(--bg);border:1px solid var(--primary);outline:1px solid var(--primary);outline-offset:-7px}
+${d} .hero-overlap h1{font-size:clamp(2rem,3.4vw,3.1rem)}
+@media(max-width:600px){${d} .hero-overlap .hero-note{margin-inline:0;padding:1.4rem 1.15rem}${d} .hero-overlap h1{font-size:1.95rem}}
+${d} .menu .wrap{--text:#2a1c12;--muted:#5f4c3c;--border:#cdb894;--primary:#8d3b2a;--on-primary:#fff;--link:#8d3b2a;color:var(--text);background:#f6ecda;padding:clamp(1.75rem,5vw,4rem) clamp(1.1rem,4vw,3.5rem);border:1px solid #8d3b2a;outline:1px solid #8d3b2a;outline-offset:-9px;max-width:68rem}
+${d} .menu h2,${d} .menu .head{text-align:center;margin-inline:auto}
+${d} .menu h3{text-align:center;font-style:italic;font-size:1.9rem;border-bottom:1px solid var(--primary)}
+${d} .menu .legend{justify-content:center}
+${d} .menu .line>span:first-child{flex:1;display:flex;align-items:baseline;gap:.25rem}
+${d} .menu .line>span:first-child::after{content:"";flex:1;min-width:1.5rem;border-bottom:2px dotted var(--border)}
+${d} .menu .actions{justify-content:center}
+${d} .gallery img{border:1px solid var(--border);padding:.4rem;background:var(--surface)}
+`;
+
+/* "boutique": a woven border in maroon and gold, and arched pieces. */
+const b = ".backdrop-boutique";
+const weave = "repeating-linear-gradient(90deg,var(--primary) 0 14px,var(--accent) 14px 18px,var(--primary) 18px 22px,var(--accent) 22px 26px)";
+export const boutiqueCss = `
+${b} main h2{font-size:clamp(2.1rem,4.6vw,3.5rem);line-height:1.12}
+${b} main :lang(hi) h2{line-height:1.35}
+${b} .eyebrow{letter-spacing:.2em}
+${b} .eyebrow:lang(hi){letter-spacing:0}
+${b} .site-header{border:0;padding-bottom:8px;background:${weave} bottom/100% 8px no-repeat,var(--bg)}
+${b} .site-header .brand{font-style:italic;letter-spacing:.02em}
+${b} .hero-framed{background:var(--surface)}
+${b} .hero-framed .eyebrow{background:var(--bg);border-color:var(--accent)}
+${b} .framed-media{background:var(--bg);border:2px solid var(--accent)}
+${b} main .section:is(.catalogue,.products-arch,.gallery) h2::after{content:"";display:block;width:5rem;height:6px;margin-top:.9rem;background:${weave}}
+/* A shop with a catalogue shows its wares in the same arches as a plain product list. */
+${b} .catalogue .card{border-color:var(--accent)}
+${b} .catalogue .card :is(img,.tile){aspect-ratio:3/4;border-radius:999px 999px var(--radius) var(--radius)}
+${b} .products-arch .item{border:1px solid var(--accent)}
+${b} .about-statement{background-image:${weave},${weave};background-position:top,bottom;background-size:100% 8px;background-repeat:no-repeat;padding-block:clamp(4rem,9vw,7rem)}
+${b} .cta-panel .box{border:1px solid var(--accent);outline:1px solid var(--accent);outline-offset:-9px}
+`;
+
+/* "chambers": a letterhead. A dark opening, ruled lines and numbered practice areas. */
+const h = ".backdrop-chambers";
+export const chambersCss = `
+${h} main h2{font-size:clamp(2rem,4.4vw,3.3rem);line-height:1.15}
+${h} main :lang(hi) h2{line-height:1.35}
+${h} .eyebrow{letter-spacing:.22em}
+${h} .eyebrow:lang(hi){letter-spacing:0}
+${h} .site-header{border-top:5px solid var(--accent)}
+${h} .hero-editorial{background:var(--primary);color:var(--on-primary)}
+${h} .hero-editorial .eyebrow,${h} .hero-editorial .lead{color:var(--on-primary)}
+${h} .hero-editorial .hero-top{border-color:var(--accent);border-block-width:3px;border-block-style:double}
+${h} .hero-editorial .btn-solid{background:var(--on-primary);border-color:var(--on-primary);color:var(--primary)}
+${h} .hero-editorial .btn-ghost{color:var(--on-primary);border-color:currentColor}
+${h} .hero-editorial .hero-media{border:1px solid var(--accent);padding:.6rem}
+${h} main .section:not(.hero,.cta) h2::before{content:"";display:block;width:3.5rem;border-top:3px solid var(--accent);margin-bottom:1rem}
+${h} :is(.team-portrait,.about-statement,.steps-cards) h2::before{margin-inline:auto}
+${h} .services-index .num{font-family:var(--font-heading);font-size:1.3rem;letter-spacing:.02em}
+${h} .cta-panel .box{border-top:5px solid var(--accent)}
 `;

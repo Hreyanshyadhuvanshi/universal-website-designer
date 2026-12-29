@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-29 — restaurant, saree and professional designs
+
+- `table-restaurant` 1.1.0: own finish (`backdrop: dining`): menu as a printed card on a dark table, overlapping opening, visit section, framed gallery.
+- `boutique-saree` 1.1.0: own finish (`backdrop: boutique`): woven border, arched opening and product pictures.
+- `counsel-classic` 1.1.0: own finish (`backdrop: chambers`): dark letterhead opening, numbered practice areas, consultation steps, team pictures.
+
+## 2026-12-29 — keyboard and Hindi check
+
+- On phones, a link reached by keyboard no longer hides behind the Call/WhatsApp bar (all designs).
+- Small headings in Hindi are no longer letter-spaced; the hotel design's Hindi menu is larger; two Hindi phrases reworded.
+
 ## 2026-12-28 — clinic and hotel designs, quality report
 
 - `clinic-calm` 1.1.0: own finish (`backdrop: care`): arched pictures, department strip, visit steps, team, appointment panel.

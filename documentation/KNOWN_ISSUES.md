@@ -2,6 +2,7 @@
 
 0b. Safety limits (2026-12-24): customer edits still win over later agency text changes to the same section (the admin warns); pictures always come from the agency's website file; a change made and undone during one quality check is not detected; database backups without a `.sha256` file get only SQLite's integrity check.
 
+0e. Restaurant, saree and professional designs (2026-12-29): scored by eye with sample art, restaurant 82, saree 81, professional 80 (approval mark 85). On a tablet the professional design leaves the third team card alone on its row. Existing projects on these designs take the new look when generated again. New Hindi wording needs a proof-read.
 0d. Clinic and hotel designs (2026-12-28): scored by eye with sample art, clinic 82 and hotel 81 (approval mark 85). Licensed photographs are needed to judge them properly. Existing projects on these two designs take the new look when generated again. New Hindi wording needs a proof-read.
 
 0c. Design review (2026-12-28): six main designs were scored by eye with sample art only; none reached the 85 approval mark (highest `gym-ironclad`, 84). Real or licensed photographs are the biggest gap. The floating WhatsApp button covers whatever scrolls under it.

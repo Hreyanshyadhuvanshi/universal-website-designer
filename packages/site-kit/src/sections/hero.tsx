@@ -268,7 +268,7 @@ export const section: SectionDef = {
                 </div>
                 {/* Anything that moves on by itself can be stopped; a checkbox needs no script. */}
                 <label className="motion">
-                  <input type="checkbox" /> {ctx.t({ en: "Pause motion", hi: "हलचल रोकें", es: "Pausar el movimiento", fr: "Arrêter les animations" })}
+                  <input type="checkbox" /> {ctx.t({ en: "Pause motion", hi: "एनिमेशन रोकें", es: "Pausar el movimiento", fr: "Arrêter les animations" })}
                 </label>
               </>
             ) : null}
