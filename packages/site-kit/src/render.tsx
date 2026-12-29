@@ -7,8 +7,12 @@ import { Footer, Header, WhatsAppFloat } from "./layout";
 import { Included } from "./parts";
 import type { Page, Section, SiteConfig } from "./schema";
 import { absoluteUrl, businessJsonLd, escapeXml, jsonLd, robotsTxt, sitemapXml, truncate } from "./seo";
+import { careCss, retreatCss } from "./flagship-css";
 import { studioCss } from "./studio-css";
 import { themeCss } from "./theme";
+
+/** Designs with a style sheet of their own. */
+const FINISH: Partial<Record<string, string>> = { studio: studioCss, care: careCss, retreat: retreatCss };
 
 export interface RenderOptions {
   registry: Record<string, SectionDef>;
@@ -250,7 +254,7 @@ export function renderSite(site: SiteConfig, options: RenderOptions): RenderResu
 
   const sectionCss = [...used].sort().map((type) => (registry[type] as SectionDef).css);
   const detailCss = site.features.serviceDetailPages ? ".detail .wrap{max-width:52rem}.detail img{width:100%;border-radius:var(--radius);margin-block:1.5rem}.detail h1{font-size:clamp(2.1rem,5vw,3.5rem);margin:0 0 1rem}.detail h2{font-size:1.5rem;margin:2rem 0 .75rem}" : "";
-  files["assets/site.css"] = [themeCss(site.theme), baseCss, ...sectionCss, detailCss, site.theme.backdrop === "studio" ? studioCss : "", options.customCss ?? ""].join("\n");
+  files["assets/site.css"] = [themeCss(site.theme), baseCss, ...sectionCss, detailCss, FINISH[site.theme.backdrop] ?? "", options.customCss ?? ""].join("\n");
   files["assets/favicon.svg"] = faviconSvg(site);
   files["robots.txt"] = robotsTxt(site);
   if (site.seo.siteUrl) files["sitemap.xml"] = sitemapXml(site, slugs);

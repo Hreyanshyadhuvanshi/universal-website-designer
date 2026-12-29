@@ -2,6 +2,8 @@
 
 0b. Safety limits (2026-12-24): customer edits still win over later agency text changes to the same section (the admin warns); pictures always come from the agency's website file; a change made and undone during one quality check is not detected; database backups without a `.sha256` file get only SQLite's integrity check.
 
+0d. Clinic and hotel designs (2026-12-28): scored by eye with sample art, clinic 82 and hotel 81 (approval mark 85). Licensed photographs are needed to judge them properly. Existing projects on these two designs take the new look when generated again. New Hindi wording needs a proof-read.
+
 0c. Design review (2026-12-28): six main designs were scored by eye with sample art only; none reached the 85 approval mark (highest `gym-ironclad`, 84). Real or licensed photographs are the biggest gap. The floating WhatsApp button covers whatever scrolls under it.
 
 0a. Agency website (2026-12-23): agency name and contacts are placeholders, so delivery is blocked. Demos are static: no cart, checkout or live booking, and pictures are drawn sample art, not photographs; clinic, education, travel, photography, corporate and appointment demos still have generic sample wording. No automotive demo. Words are regenerated from `scripts/agency-content.ts` (edits in `site.json` are replaced). Hindi needs a proof-read. Demo pages are not marked noindex. Public hosting, real email and WhatsApp, and Lighthouse are NOT TESTED.

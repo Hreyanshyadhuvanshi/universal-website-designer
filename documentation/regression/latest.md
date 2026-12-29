@@ -1,6 +1,6 @@
 # Regression of the 20 demo websites
 
-Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from its delivered draft ZIP in a clean folder, installed, built and started on its own port with its own empty database. The generator was run again before the check.
+Run: 2026-12-28T12:50:05.450Z on commit 51f4e26. Each website was unpacked from its delivered draft ZIP in a clean folder, installed, built and started on its own port with its own empty database. The generator was run again before the check.
 
 **Result: 20 PASS, 0 FAIL, 1 BLOCKED** (n/a rows are not counted: a check that does not apply to a website is not a failure).
 
@@ -64,7 +64,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0001 Navkiran Business Services — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): npm ci 11 s; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): npm ci 10 s; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: static website: no server modules, as declared
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
@@ -73,7 +73,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 6. All configured pages load: 12 pages (the configured pages in every language, plus product, property and form pages) answer 200
 - PASS · 7. Images and assets load: 11 files requested by the pages answer 200 and no image is broken in the browser
 - PASS · 8. Languages display correctly: en, hi: lang attribute, script of the text and form wording agree
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 39 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 40 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 12 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 12 different internal links on 12 pages all open
 - PASS · 18. Mobile layout works: 12 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -96,7 +96,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 87 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 88 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -104,7 +104,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0004 Sample Sehat Clinic — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 8 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: appointment-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template clinic-calm: colours, header, footer and built CSS agree
@@ -119,7 +119,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 87 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 88 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 18 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 18 different internal links on 18 pages all open
 - PASS · 18. Mobile layout works: 18 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -142,7 +142,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 90 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 91 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -150,7 +150,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0006 Sample Swad Kitchen — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: food-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template table-restaurant: colours, header, footer and built CSS agree
@@ -165,7 +165,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 86 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 87 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -173,7 +173,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0007 Sample Gyan Classes — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: admission-enquiries (plus the common ones)
 - PASS · 3. Correct design is applied: template academy-bright: colours, header, footer and built CSS agree
@@ -188,7 +188,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 88 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 89 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 18 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 18 different internal links on 18 pages all open
 - PASS · 18. Mobile layout works: 18 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -196,7 +196,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0008 Sample Pahadi Stay — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 3 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: travel-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template stay-resort: colours, header, footer and built CSS agree
@@ -211,7 +211,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 86 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 87 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -234,7 +234,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 85 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 86 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 18 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 22 different internal links on 22 pages all open
 - PASS · 18. Mobile layout works: 18 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -244,7 +244,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0010 Sample Rang Sarees — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 3 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries (plus the common ones)
 - PASS · 3. Correct design is applied: template boutique-saree: colours, header, footer and built CSS agree
@@ -259,7 +259,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 85 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 86 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 18 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 22 different internal links on 22 pages all open
 - PASS · 18. Mobile layout works: 18 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -268,7 +268,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0011 Sample Hisab Associates — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 3 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: consultation-requests, invoicing (plus the common ones)
 - PASS · 3. Correct design is applied: template counsel-classic: colours, header, footer and built CSS agree
@@ -283,7 +283,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 92 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 93 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 20 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 20 different internal links on 20 pages all open
 - PASS · 18. Mobile layout works: 20 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -291,7 +291,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0012 Sample Bijli Services — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: service-requests, custom-forms (plus the common ones)
 - PASS · 3. Correct design is applied: template fix-pro: colours, header, footer and built CSS agree
@@ -306,7 +306,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 93 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 94 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 16 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 16 different internal links on 16 pages all open
 - PASS · 18. Mobile layout works: 16 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -329,7 +329,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 87 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 88 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 22 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 22 different internal links on 22 pages all open
 - PASS · 18. Mobile layout works: 22 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -337,7 +337,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0014 Sample Nikhar Salon — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: appointment-booking, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template atelier-salon: colours, header, footer and built CSS agree
@@ -352,7 +352,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 110 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 111 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -361,7 +361,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0015 Sample Dum Fitness — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 3 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: appointment-requests, class-seats, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template atelier-salon: colours, header, footer and built CSS agree
@@ -376,7 +376,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 109 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 110 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -400,7 +400,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 107 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 108 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -409,7 +409,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0017 Sample Pahadi Rooms — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: travel-requests, room-bookings, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template stay-resort: colours, header, footer and built CSS agree
@@ -424,7 +424,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 107 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 108 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -433,7 +433,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0018 Sample Rang Store — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries, online-store, payments, invoicing (plus the common ones)
 - PASS · 3. Correct design is applied: template boutique-saree: colours, header, footer and built CSS agree
@@ -448,7 +448,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 109 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 110 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 18 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 22 different internal links on 22 pages all open
 - PASS · 18. Mobile layout works: 18 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -458,7 +458,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0019 Sample Maple Gifts — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: product-enquiries, online-store, payments (plus the common ones)
 - PASS · 3. Correct design is applied: template business-modern: colours, header, footer and built CSS agree
@@ -473,7 +473,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 107 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 108 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 20 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 22 different internal links on 22 pages all open
 - PASS · 18. Mobile layout works: 20 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -498,7 +498,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 107 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 108 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 20 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 22 different internal links on 22 pages all open
 - PASS · 18. Mobile layout works: 20 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -508,7 +508,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0021 Sample Safar Journeys — PASS
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 1 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - PASS · 2. Correct profession modules are loaded: loaded: travel-requests (plus the common ones)
 - PASS · 3. Correct design is applied: template voyage-trails: colours, header, footer and built CSS agree
@@ -523,7 +523,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 87 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 88 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 14 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 14 different internal links on 14 pages all open
 - PASS · 18. Mobile layout works: 14 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)
@@ -531,7 +531,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 
 ### CLIENT-0023 Webora Studio — BLOCKED
 
-- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 7 s
+- PASS · Clean install and build of the delivered package (prerequisite): dependencies shared with an identical earlier install; build 2 s
 - PASS · 1. Website generation succeeds: generated again without error; the result is identical to the earlier one
 - BLOCKED · 2. Correct profession modules are loaded: this website is not in the declared list of the regression script
 - PASS · 3. Correct design is applied: template agency-studio: colours, header, footer and built CSS agree
@@ -545,7 +545,7 @@ Run: 2026-12-24T12:34:17.239Z on commit 06bfb00. Each website was unpacked from 
 - PASS · 12. Content editing persists: a changed city shows on the public home page straight away
 - PASS · 13. Database is isolated: own database inside its own folder, empty before the first start; its test data is in no other website's database (20 databases compared)
 - PASS · 14. Server restart preserves data: the edit, the sign-in and the enquiry are all still there after a restart
-- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 227 files without a reference to the engine or this computer; the pages asked for nothing outside the website
+- PASS · 15. No unexpected external engine dependency: only react, react-dom, zod and tooling; 228 files without a reference to the engine or this computer; the pages asked for nothing outside the website
 - PASS · 16. No critical browser console errors: 144 pages in the browser (desktop and phone) plus the admin area: no console error, no failed request
 - PASS · 17. No broken links: 144 different internal links on 144 pages all open
 - PASS · 18. Mobile layout works: 144 pages at 390 px: no sideways scroll, the menu opens (screenshot in regression-work/shots)

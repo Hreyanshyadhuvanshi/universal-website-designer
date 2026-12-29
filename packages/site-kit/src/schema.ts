@@ -576,7 +576,7 @@ export const themeSchema = z.object({
   buttons: z.enum(["rounded", "pill", "square"]).default("rounded"),
   headingWeight: z.number().int().min(300).max(900).default(700),
   headingCase: z.enum(["none", "uppercase"]).default("none"),
-  backdrop: z.enum(["plain", "dots", "grid", "glow", "studio"]).default("plain"),
+  backdrop: z.enum(["plain", "dots", "grid", "glow", "studio", "care", "retreat"]).default("plain"),
 });
 export type Theme = z.infer<typeof themeSchema>;
 

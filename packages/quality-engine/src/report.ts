@@ -16,6 +16,24 @@ export function summarise(checks: Check[]) {
   return { counts, blockers, deliveryReady: blockers.length === 0 };
 }
 
+/** Checks that only a live website can settle. */
+const DEPLOYMENT = /^(Canonical URLs|Public server|Enquiry form delivery)/;
+
+/** What is open, sorted by who has to deal with it. Changes no result and no blocker. */
+export function gapSections(checks: Check[], needed: string[], agencyOwn: boolean): { title: string; items: string[] }[] {
+  const open = (result: Result, deployment: boolean) =>
+    checks.filter((c) => c.result === result && c.name !== "No missing information placeholders" && DEPLOYMENT.test(c.name) === deployment);
+  const line = (c: Check) => `${c.name}: ${c.detail}`;
+  return [
+    { title: "Missing customer information (blocks delivery)", items: agencyOwn ? [] : needed },
+    { title: "Missing agency information (blocks delivery)", items: agencyOwn ? needed : [] },
+    { title: "Technical failures", items: open("FAIL", false).map(line) },
+    { title: "Optional or advisory", items: open("WARNING", false).map(line) },
+    { title: "Needed only at deployment", items: [...open("FAIL", true), ...open("WARNING", true), ...open("NOT TESTED", true)].map(line) },
+    { title: "For a person to check", items: open("NOT TESTED", false).map(line) },
+  ];
+}
+
 export function reportMarkdown(title: string, checks: Check[], facts: string[] = []): string {
   const { counts, blockers, deliveryReady } = summarise(checks);
   const cell = (v: string) => v.replace(/\|/g, "\\|").replace(/\n/g, " ");

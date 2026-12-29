@@ -2,6 +2,12 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2026-12-28): clinic and hotel designs
+
+- Done: both designs rebuilt, quality report sorted by who must act, export file list fixed.
+- Results: tests 175/175, lint 3 old warnings, design check 24/24, 20 fresh demo exports 0 failed, regression 20 PASS 0 FAIL 1 BLOCKED (agency module list).
+- Committed locally, not pushed. Next exact task: the owner reviews before/after pictures in `exports/design-2026-12-28/` and says whether to commit; then supplies photographs and the phone number.
+
 ## Latest (2026-12-28): agency readiness pass
 
 - Done: "Pause motion" on the agency home page, WhatsApp placeholder, hero button overlap fixed, screen-width review, enquiry limit checks, six designs scored (none reached 85).

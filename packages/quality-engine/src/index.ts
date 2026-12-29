@@ -12,7 +12,7 @@ import { contrastRatio } from "@uwe/site-kit/theme";
 import { browserChecks } from "./browser";
 import { dynamicChecks } from "./dynamic";
 import { brokenLinks, pageFacts } from "./html";
-import { type Check, reportMarkdown, summarise } from "./report";
+import { type Check, gapSections, reportMarkdown, summarise } from "./report";
 import { describe, scanTree } from "./scan";
 
 export * from "./report";
@@ -124,9 +124,10 @@ export async function runQc(id: string) {
   if (siteFingerprint(id) !== checked) checks.push({ area: "Technical", name: "Nothing changed during the quality check", result: "FAIL", critical: true, detail: "The website was changed while it was being checked. Run the check again." });
   const summary = summarise(checks);
   const durationMs = Date.now() - started;
-  const report = { projectId: id, at: new Date().toISOString(), durationMs, measured, screenshots, needed, checks, ...summary };
+  const gaps = gapSections(checks, needed.map((n) => `${n.item} (${n.pages.join(", ")})`), record.templateId === "agency-studio");
+  const report = { gaps, projectId: id, at: new Date().toISOString(), durationMs, measured, screenshots, needed, checks, ...summary };
   writeJson(join(qcDir, "report.json"), report);
-  writeFileAtomic(join(qcDir, "QC_REPORT.md"), reportMarkdown(`Quality report — ${record.businessName} (${id})`, checks) + (needed.length ? `\n## Ask the customer for\n\n${needed.map((n) => `- ${n.item} (${n.pages.join(", ")})`).join("\n")}\n` : ""));
+  writeFileAtomic(join(qcDir, "QC_REPORT.md"), reportMarkdown(`Quality report — ${record.businessName} (${id})`, checks) + gaps.map((g) => `\n## ${g.title}\n\n${g.items.map((x) => `- ${x}`).join("\n") || "- none"}\n`).join(""));
 
   const fresh = getProject(id);
   fresh.qc = { at: report.at, siteHash: checked, evidenceHash: evidenceFingerprint(id), deliveryReady: summary.deliveryReady, counts: summary.counts };

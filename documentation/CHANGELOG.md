@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-28 — clinic and hotel designs, quality report
+
+- `clinic-calm` 1.1.0: own finish (`backdrop: care`): arched pictures, department strip, visit steps, team, appointment panel.
+- `stay-resort` 1.1.0: own finish (`backdrop: retreat`): full-screen opening, enquiry panel, layered room rows, amenities section.
+- The quality report sorts open points: customer, agency, technical, optional, deployment, for a person. No result or blocker changed.
+- Fixed before release: the new style file was not copied into delivery packages; the full tests caught it.
+
 ## 2026-12-28 — agency site accessibility and layout
 
 - The moving strip and floating pictures on the agency home page can be paused with a "Pause motion" checkbox; with reduced motion the strip is a still, wrapped list.

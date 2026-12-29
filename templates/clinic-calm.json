@@ -1,7 +1,7 @@
 {
   "id": "clinic-calm",
   "name": "Calm Clinic",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Light, reassuring layout with a contact bar for clinics and health practitioners.",
   "style": "healthcare",
   "supportedIndustries": [
@@ -27,26 +27,26 @@
   "theme": {
     "mode": "light",
     "colors": {
-      "bg": "#ffffff",
-      "surface": "#f1f7f7",
-      "text": "#10292e",
-      "muted": "#4a666b",
-      "primary": "#0f6f73",
+      "bg": "#fbf8f4",
+      "surface": "#e8f1ee",
+      "text": "#0e2c30",
+      "muted": "#456064",
+      "primary": "#0f5c5e",
       "onPrimary": "#ffffff",
-      "accent": "#f2b880",
-      "border": "#d8e7e7"
+      "accent": "#f2a488",
+      "border": "#d9e3df"
     },
     "fonts": {
-      "heading": "manrope",
+      "heading": "fraunces",
       "body": "inter"
     },
-    "radius": 14,
+    "radius": 18,
     "shadow": "soft",
     "density": "comfortable",
-    "buttons": "rounded",
-    "headingWeight": 700,
+    "buttons": "pill",
+    "headingWeight": 600,
     "headingCase": "none",
-    "backdrop": "glow"
+    "backdrop": "care"
   },
   "header": {
     "variant": "bar",
@@ -81,7 +81,7 @@
         {
           "id": "hero",
           "type": "hero",
-          "variant": "split",
+          "variant": "statement",
           "props": {
             "primary": {
               "label": {
@@ -105,8 +105,8 @@
           "variant": "cards",
           "props": {
             "title": {
-              "en": "Services",
-              "hi": "सेवाएँ"
+              "en": "Services and treatments",
+              "hi": "सेवाएँ और उपचार"
             },
             "limit": 6,
             "primary": {
@@ -119,43 +119,13 @@
           }
         },
         {
-          "id": "about",
-          "type": "about",
-          "variant": "split",
-          "props": {
-            "eyebrow": {
-              "en": "About",
-              "hi": "परिचय"
-            },
-            "primary": {
-              "label": {
-                "en": "More about us",
-                "hi": "हमारे बारे में और"
-              },
-              "href": "page:about"
-            },
-            "tone": "default"
-          }
-        },
-        {
-          "id": "highlights",
-          "type": "highlights",
-          "variant": "grid",
-          "props": {
-            "title": {
-              "en": "Good to know",
-              "hi": "जानने योग्य बातें"
-            }
-          }
-        },
-        {
           "id": "steps",
           "type": "steps",
-          "variant": "numbered",
+          "variant": "cards",
           "props": {
             "title": {
-              "en": "How to get started",
-              "hi": "शुरुआत कैसे करें"
+              "en": "Your visit, step by step",
+              "hi": "आपकी विज़िट, कदम दर कदम"
             },
             "items": [
               {
@@ -193,6 +163,47 @@
           }
         },
         {
+          "id": "team",
+          "type": "team",
+          "variant": "portrait",
+          "props": {
+            "title": {
+              "en": "Our team",
+              "hi": "हमारी टीम"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "split",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "primary": {
+              "label": {
+                "en": "More about us",
+                "hi": "हमारे बारे में और"
+              },
+              "href": "page:about"
+            },
+            "tone": "default"
+          }
+        },
+        {
+          "id": "highlights",
+          "type": "highlights",
+          "variant": "grid",
+          "props": {
+            "title": {
+              "en": "Good to know",
+              "hi": "जानने योग्य बातें"
+            }
+          }
+        },
+        {
           "id": "testimonials",
           "type": "testimonials",
           "variant": "cards",
@@ -217,20 +228,20 @@
         {
           "id": "cta",
           "type": "cta",
-          "variant": "band",
+          "variant": "panel",
           "props": {
             "title": {
-              "en": "Have a question?",
-              "hi": "कोई सवाल है?"
+              "en": "Plan your visit",
+              "hi": "अपनी विज़िट तय करें"
             },
             "text": {
-              "en": "Contact us to discuss your requirement.",
-              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+              "en": "Ask about timings and services before you come.",
+              "hi": "आने से पहले समय और सेवाओं के बारे में पूछें।"
             },
             "primary": {
               "label": {
-                "en": "Contact us",
-                "hi": "संपर्क करें"
+                "en": "Contact the clinic",
+                "hi": "क्लिनिक से संपर्क करें"
               },
               "href": "page:contact"
             }

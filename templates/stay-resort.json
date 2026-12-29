@@ -1,7 +1,7 @@
 {
   "id": "stay-resort",
   "name": "Stay",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Immersive opening and alternating rows for rooms, tours and travel packages.",
   "style": "luxury",
   "supportedIndustries": [
@@ -23,26 +23,26 @@
   "theme": {
     "mode": "light",
     "colors": {
-      "bg": "#fcfbf8",
-      "surface": "#eef0ea",
-      "text": "#1d2a2a",
-      "muted": "#566363",
-      "primary": "#24504d",
+      "bg": "#f8f4ec",
+      "surface": "#eee6d8",
+      "text": "#221d17",
+      "muted": "#5e554a",
+      "primary": "#33402f",
       "onPrimary": "#ffffff",
-      "accent": "#d1a15a",
-      "border": "#dde1d8"
+      "accent": "#c99a55",
+      "border": "#ddd3c0"
     },
     "fonts": {
-      "heading": "lora",
+      "heading": "playfair-display",
       "body": "dm-sans"
     },
-    "radius": 3,
+    "radius": 2,
     "shadow": "soft",
     "density": "airy",
     "buttons": "square",
     "headingWeight": 500,
     "headingCase": "none",
-    "backdrop": "plain"
+    "backdrop": "retreat"
   },
   "header": {
     "variant": "centered",
@@ -96,22 +96,32 @@
           }
         },
         {
-          "id": "about",
-          "type": "about",
-          "variant": "statement",
+          "id": "plan",
+          "type": "cta",
+          "variant": "panel",
           "props": {
-            "eyebrow": {
-              "en": "About",
-              "hi": "परिचय"
+            "title": {
+              "en": "Plan your stay",
+              "hi": "अपना ठहराव तय करें"
+            },
+            "text": {
+              "en": "Tell us your dates and the number of guests.",
+              "hi": "अपनी तारीखें और मेहमानों की संख्या बताएँ।"
             },
             "primary": {
               "label": {
-                "en": "More about us",
-                "hi": "हमारे बारे में और"
+                "en": "Send an enquiry",
+                "hi": "पूछताछ भेजें"
               },
-              "href": "page:about"
+              "href": "page:contact"
             },
-            "tone": "default"
+            "secondary": {
+              "label": {
+                "en": "See rooms",
+                "hi": "कमरे देखें"
+              },
+              "href": "page:services"
+            }
           }
         },
         {
@@ -131,6 +141,37 @@
               },
               "href": "page:services"
             }
+          }
+        },
+        {
+          "id": "highlights",
+          "type": "highlights",
+          "variant": "grid",
+          "props": {
+            "title": {
+              "en": "Amenities and experiences",
+              "hi": "सुविधाएँ और अनुभव"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "statement",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "primary": {
+              "label": {
+                "en": "More about us",
+                "hi": "हमारे बारे में और"
+              },
+              "href": "page:about"
+            },
+            "tone": "ink"
           }
         },
         {

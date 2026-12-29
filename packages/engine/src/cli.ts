@@ -59,6 +59,7 @@ async function main(): Promise<void> {
     case "qc": {
       const report = await runQc(need(id, "project id"));
       for (const c of report.checks) console.log(`${c.result.padEnd(14)} ${c.name}${c.result === "PASS" ? "" : ` — ${c.detail}`}`);
+      for (const g of report.gaps) console.log(`${g.title}: ${g.items.length || "none"}`);
       console.log(`Delivery ready (automated): ${report.deliveryReady ? "YES" : "NO"}`);
       if (!report.deliveryReady) process.exitCode = 2;
       break;

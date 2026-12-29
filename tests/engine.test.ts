@@ -6,6 +6,7 @@ import { parseInput } from "@uwe/engine/input";
 import { projectDir } from "@uwe/engine/paths";
 import * as projects from "@uwe/engine/project";
 import { assertModulesAvailable, componentCatalogue, getPack, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
+import { gapSections } from "../packages/quality-engine/src/report";
 import { scanTree } from "@uwe/quality-engine/scan";
 import { ownerNotice, templateBody } from "@uwe/site-kit/server/modules/notifications/owner";
 import type { Notice, NoticeKind } from "@uwe/site-kit/server/contract";
@@ -573,4 +574,12 @@ describe("imports and scans", () => {
     expect(result.secrets).toHaveLength(1);
     expect(result.localPaths).toHaveLength(1);
   });
+});
+
+it("the quality report sorts open points by who has to deal with them", () => {
+  const check = (name: string, result: "FAIL" | "WARNING" | "NOT TESTED") => ({ area: "Content" as const, name, result, critical: false, detail: "d" });
+  const checks = [check("No missing information placeholders", "FAIL"), check("Production build", "FAIL"), check("Canonical URLs and sitemap", "WARNING"), check("Lighthouse scores", "NOT TESTED")];
+  const count = (agencyOwn: boolean) => gapSections(checks, ["phone"], agencyOwn).map((g) => g.items.length);
+  expect(count(false)).toEqual([1, 0, 1, 0, 1, 1]);
+  expect(count(true)).toEqual([0, 1, 1, 0, 1, 1]);
 });
