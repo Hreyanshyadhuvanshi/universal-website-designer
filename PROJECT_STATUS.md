@@ -6,9 +6,10 @@
 
 - Done: websites with a server send text compressed and do not send unchanged files again; a waiting font of the same width stops the page from jumping; gzip in the nginx example. CLIENT-0023 rebuilt.
 - PASS: type check, the new tests (shown red first for the server, then green), the 23 sign-in and server tests on the agency site, 158 demo pages opened at 1280 and 390 px. Lint: 3 old warnings. Measured on the agency site with a slowed-down Chrome: second page 201 KB to 4 KB.
-- The full test run and the 20 demo exports were still running when this was committed; see the next entry for their result.
+- PASS (finished after the commit): 182 of 182 tests, 20 of 20 demo exports, draft export of CLIENT-0023. Its quality check has one FAIL (no phone number) and one WARNING (no domain).
+- Then the customer documents of websites with a server were corrected (see CHANGELOG); the document test, the engine, safety, delivery and dashboard tests and three demo packages were run again, not the full set.
 - NOT TESTED: real phones, public hosting, other browsers, Lighthouse. Hindi pages can still move a little while the font loads.
-- Next exact task: read the result of the full run; then the agency phone number and the demo pictures from the owner.
+- Next exact task: the agency phone number and the demo pictures from the owner.
 
 ## Latest (2026-12-30): agency website shows 21 demos
 

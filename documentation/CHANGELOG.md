@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 — customer documents say what the website does
+
+- The documents in the delivery package of a website with a server still said that there is no password reset by email, no two-step sign-in, no message to the business about new requests, no legal page, no deletion of old requests, an English-only admin area and (also with payments) no online payment. All of these exist now; the sentences are corrected and a test compares them with the modules of the website.
+
 ## 2026-12-30 — websites open faster and do not jump
 
 - Websites with a server send pages, styles and drawings compressed (gzip), and tell the browser when a file has not changed. Before, every page change downloaded all fonts, styles and pictures again. On the agency site the second page went from 201 KB to 4 KB, the style file from 71 KB to 14 KB. Fonts and pictures named after their content are kept for 30 days.

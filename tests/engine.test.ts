@@ -7,12 +7,13 @@ import { projectDir } from "@uwe/engine/paths";
 import * as projects from "@uwe/engine/project";
 import { assertModulesAvailable, componentCatalogue, getPack, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
 import { absentFeatures, gapSections } from "../packages/quality-engine/src/report";
+import { packageDocuments } from "@uwe/export-engine/documents";
 import { scanTree } from "@uwe/quality-engine/scan";
 import { ownerNotice, templateBody } from "@uwe/site-kit/server/modules/notifications/owner";
 import type { Notice, NoticeKind } from "@uwe/site-kit/server/contract";
 import { STAFF_ES } from "@uwe/site-kit/server/staff-es";
 import { STAFF_FR } from "@uwe/site-kit/server/staff-fr";
-import { STAFF_LANGUAGES, staffPhrase, translateStaff } from "@uwe/site-kit/server/staff";
+import { STAFF_LANGUAGE_NAMES, STAFF_LANGUAGES, staffPhrase, translateStaff } from "@uwe/site-kit/server/staff";
 import { directionOf, hasInterface, interfaceKeys, LOCALE_NAMES, sentenceEnd, ui } from "@uwe/site-kit/i18n";
 import { buildSite } from "@uwe/site-kit/node/build";
 import { registry } from "@uwe/site-kit/sections/index";
@@ -79,6 +80,24 @@ describe("generation", () => {
     const hidden = (all: [string, string][]) => all.filter(([, text]) => text.includes('<meta name="robots" content="noindex">')).map(([file]) => file);
     expect(hidden(pages())).toEqual(["404.html"]);
     expect(hidden(pages(true))).toEqual(pages().map(([file]) => file));
+  });
+
+  it("tells the customer what the website really does", async () => {
+    const { id } = projects.createProject(fullInput);
+    await projects.generate(id);
+    const site = parseSite(JSON.parse(readFileSync(join(projects.siteDir(id), "content", "site.json"), "utf8")));
+    const documents = (...modules: string[]) => {
+      const all = packageDocuments({ site: { ...site, server: { modules: ["customer-accounts", "enquiry-management", ...modules] } }, version: "1.0", draft: true, pageCount: 1, components: [] });
+      return { guide: all["CUSTOMER_ADMIN_GUIDE.md"]!, limits: all["documentation/KNOWN_LIMITATIONS.md"]! };
+    };
+    const plain = documents("consultation-requests");
+    const full = documents("consultation-requests", "notifications", "payments");
+    expect(plain.guide).toContain("does **not** send you an email");
+    expect(full.guide).toContain("the business gets an email for each new one");
+    expect(full.guide).not.toMatch(/does \*\*not\*\* send you|website sends \*\*nothing/);
+    expect(plain.limits).toContain("No online payment.");
+    expect(full.limits).not.toMatch(/No online payment|send no notification|No password reset|no two-step|No legal pages/);
+    for (const language of Object.values(STAFF_LANGUAGE_NAMES)) expect(full.limits).toContain({ English: "English", Español: "Spanish", Français: "French" }[language] ?? language);
   });
 
   it("has a waiting font of the same width for every font a design names", () => {

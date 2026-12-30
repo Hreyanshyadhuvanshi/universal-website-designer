@@ -33,7 +33,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
     ...(has("online-store") ? ["- Online store: visitors put products in a cart and order them for delivery or collection, paying on delivery, at the shop or (with an online payment account) the whole amount online; the pieces in stock are counted so that none is sold twice; staff pack, send and deliver orders and set the stock"] : []),
     ...(has("room-bookings") ? ["- Room bookings: visitors choose check-in and check-out dates and the number of guests, pick a kind of room that is free for those nights and keep it, which can never be given to two stays at once; staff see the arrivals, guests staying and departures of each day, add bookings made by phone and move or cancel them"] : []),
     ...(payments ? ["- Advance payment for a booking through the business's own Razorpay or Stripe account: the visitor pays on the payment service's page (no card or bank detail reaches this website), the time is held while paying and kept only when the payment service confirms the payment"] : []),
-    ...(messages ? ["- Messages about bookings: by email through the business's own mail account, and by WhatsApp either by hand from a waiting list or automatically through Meta's official service (charged by Meta); reminders, retries and a log"] : []),
+    ...(messages ? ["- Messages about bookings and new requests: by email through the business's own mail account, and by WhatsApp either by hand from a waiting list or automatically through Meta's official service (charged by Meta); reminders, retries and a log"] : []),
     ...(has("food-requests") ? ["- Table and order requests: visitors send them through the website; staff confirm or decline in the admin area"] : []),
     ...(has("admission-enquiries") ? ["- Admission enquiries: sent through the website; staff record the status, a follow-up date and a note"] : []),
     ...(has("travel-requests") ? ["- Booking, trip or ride requests with dates: sent through the website; staff confirm, decline, complete or cancel them"] : []),
@@ -127,12 +127,12 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "",
       ...roleTable,
       "",
-      ...(has("enquiry-management") ? ["## Enquiries", "", "Open **Enquiries** to read messages from the contact form, call back, and mark them read or closed. Deleting is permanent. The website does **not** send you an email: look in the admin area regularly.", ""] : []),
+      ...(has("enquiry-management") ? ["## Enquiries", "", `Open **Enquiries** to read messages from the contact form, call back, and mark them read or closed. Deleting is permanent. ${messages ? "Once a mail account is set up (see **Messages**), the business gets an email for each new one; look in the admin area regularly all the same." : "The website does **not** send you an email: look in the admin area regularly."}`, ""] : []),
       ...(has("appointment-requests")
         ? [
             "## Appointments",
             "",
-            "Open **Appointments**. A new entry is only a request. Open it, call the person if needed, choose a date and time and press **Confirm appointment**, or **Decline** it. The website sends **nothing** by itself: use **Open WhatsApp with a confirmation message**, or call. **upcoming** lists confirmed appointments from today. The system does not block two appointments at the same time; it only warns. Do not write medical or other sensitive information anywhere in the admin area.",
+            "Open **Appointments**. A new entry is only a request. Open it, call the person if needed, choose a date and time and press **Confirm appointment**, or **Decline** it. The website sends the visitor **nothing** by itself: use **Open WhatsApp with a confirmation message**, or call. **upcoming** lists confirmed appointments from today. The system does not block two appointments at the same time; it only warns. Do not write medical or other sensitive information anywhere in the admin area.",
             "",
           ]
         : []),
@@ -144,7 +144,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
             "",
             "**Bookings**: **waiting** shows what you still have to confirm. A new booking holds its time even before you confirm it. Open it to **Confirm**, **Decline**, **Cancel**, move it to another time or person, and after the day mark it **completed** or **Did not come**. **Calendar** shows a week or one day. **Add a booking** is for people who phone or walk in; you may book outside working hours, but never on top of another appointment.",
             "",
-            `${messages ? "What is told to the visitor, and how, is described under **Messages** below; where a visitor asked for neither email nor WhatsApp, call them." : "The website sends **nothing** by itself: after confirming, moving or cancelling, use **Open WhatsApp with a message** or call."} The visitor gets a private link when booking; that link and the links sent by email show their appointment, and none can be looked up in the admin area. Do not write medical or other sensitive information anywhere in the admin area. Delete bookings you no longer need.`,
+            `${messages ? "What is told to the visitor, and how, is described under **Messages** below; where a visitor asked for neither email nor WhatsApp, call them." : "The website sends the visitor **nothing** by itself: after confirming, moving or cancelling, use **Open WhatsApp with a message** or call."} The visitor gets a private link when booking; that link and the links sent by email show their appointment, and none can be looked up in the admin area. Do not write medical or other sensitive information anywhere in the admin area. Delete bookings you no longer need.`,
             "",
           ]
         : []),
@@ -241,7 +241,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
         ? [
             "## Table and order requests",
             "",
-            "Open **Tables and orders**. A new entry is only a request. Open it, call the person if needed, then confirm a date (and time) or **Decline** it. The website sends **nothing** by itself: use **Open WhatsApp with a confirmation message**, or call. **upcoming** lists what is confirmed from today. The page of one request shows what else is confirmed on that day; free seats and kitchen capacity are **not** counted. No payment is taken and no delivery address is stored.",
+            "Open **Tables and orders**. A new entry is only a request. Open it, call the person if needed, then confirm a date (and time) or **Decline** it. The website sends the visitor **nothing** by itself: use **Open WhatsApp with a confirmation message**, or call. **upcoming** lists what is confirmed from today. The page of one request shows what else is confirmed on that day; free seats and kitchen capacity are **not** counted. No payment is taken and no delivery address is stored.",
             "",
           ]
         : []),
@@ -249,7 +249,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
         ? [
             "## Admission enquiries",
             "",
-            "Open **Admissions**. An enquiry reserves no seat for the visitor. Open it, call back, press the status that fits (**Contacted**, **Visit planned**, **Admitted**, **Closed**) and save a follow-up date and a short note. **Follow-up due** lists open enquiries whose date has arrived; look there every day, because the website sends **nothing** by itself. If the business gave a batch a number of seats, the list shows how many students are admitted and the website refuses to admit one more when the batch is full. Enquiries may concern children: write only what you need in notes, and delete enquiries you no longer need.",
+            "Open **Admissions**. An enquiry reserves no seat for the visitor. Open it, call back, press the status that fits (**Contacted**, **Visit planned**, **Admitted**, **Closed**) and save a follow-up date and a short note. **Follow-up due** lists open enquiries whose date has arrived; look there every day, because the website sends no reminder. If the business gave a batch a number of seats, the list shows how many students are admitted and the website refuses to admit one more when the batch is full. Enquiries may concern children: write only what you need in notes, and delete enquiries you no longer need.",
             "",
           ]
         : []),
@@ -257,7 +257,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
         ? [
             "## Booking requests",
             "",
-            "Open **Bookings**. A request is not a booking until you confirm it. Open it, check your own diary (the website does **not** count free rooms, seats or vehicles; it only lists other confirmed requests for the same days), confirm the dates or **Decline**, then call or use **Open WhatsApp with a confirmation message** and add the price and your terms. The website sends **nothing** to the visitor by itself. Delete requests you no longer need.",
+            "Open **Bookings**. A request is not a booking until you confirm it. Open it, check your own diary (the website does **not** count free rooms, seats or vehicles; it only lists other confirmed requests for the same days), confirm the dates or **Decline**, then call or use **Open WhatsApp with a confirmation message** and add the price and your terms. The website sends the visitor **nothing** by itself. Delete requests you no longer need.",
             "",
           ]
         : []),
@@ -265,7 +265,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
         ? [
             "## Site visit requests",
             "",
-            "Open **Site visits**. A request is not a fixed visit until you confirm it. Open it, call the person, choose date and time and press **Confirm visit**, or **Decline** it; then use **Open WhatsApp with a confirmation message** or call. The website sends **nothing** by itself. The private note is for your team only. When something is sold or rented, open **Content**, then **Properties and projects**, and change its status: it is then marked on the website and can no longer be asked about. Delete requests you no longer need.",
+            "Open **Site visits**. A request is not a fixed visit until you confirm it. Open it, call the person, choose date and time and press **Confirm visit**, or **Decline** it; then use **Open WhatsApp with a confirmation message** or call. The website sends the visitor **nothing** by itself. The private note is for your team only. When something is sold or rented, open **Content**, then **Properties and projects**, and change its status: it is then marked on the website and can no longer be asked about. Delete requests you no longer need.",
             "",
           ]
         : []),
@@ -273,7 +273,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
         ? [
             "## Product enquiries",
             "",
-            "Open **Product enquiries**. An enquiry orders and reserves nothing. Open it, call the person or use **Open WhatsApp with a reply started** and write price and availability yourself, then press **Mark as replied**, **Waiting for stock**, **Mark as completed** or **Close**. The website sends **nothing** by itself and counts no stock. The private note is for your team only. When a product runs out, open **Content**, then **Products**, and set its availability to **Out of stock**. Delete enquiries you no longer need.",
+            "Open **Product enquiries**. An enquiry orders and reserves nothing. Open it, call the person or use **Open WhatsApp with a reply started** and write price and availability yourself, then press **Mark as replied**, **Waiting for stock**, **Mark as completed** or **Close**. The website sends the visitor **nothing** by itself and counts no stock. The private note is for your team only. When a product runs out, open **Content**, then **Products**, and set its availability to **Out of stock**. Delete enquiries you no longer need.",
             "",
           ]
         : []),
@@ -294,7 +294,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
         ? [
             "## Consultation requests",
             "",
-            "Open **Consultations**. A request is not an appointment until you confirm it. Open it, call the person, choose date and time and press **Confirm consultation**, or **Decline** it. **Open WhatsApp with a confirmation message** prepares a text that also names the documents listed for the service: check it, add the place or meeting link and send it yourself. The website sends **nothing** by itself, gives no advice and takes no payment. The private note is for your team only. To change a service's document list, open **Content**, then **Services**. Delete requests you no longer need.",
+            "Open **Consultations**. A request is not an appointment until you confirm it. Open it, call the person, choose date and time and press **Confirm consultation**, or **Decline** it. **Open WhatsApp with a confirmation message** prepares a text that also names the documents listed for the service: check it, add the place or meeting link and send it yourself. The website sends the visitor **nothing** by itself, gives no advice and takes no payment. The private note is for your team only. To change a service's document list, open **Content**, then **Services**. Delete requests you no longer need.",
             "",
           ]
         : []),
@@ -302,7 +302,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
         ? [
             "## Service requests",
             "",
-            "Open **Service requests**. A request fixes nothing until you do. Open it, call the person, choose the day and time (and, if you like, who will go) and press **Fix the day**, or **Decline** it. Then use **Open WhatsApp with a confirmation message** or call, and agree your charges yourself. While the work goes on, press **Work started**, **Waiting (parts or customer)** or **Mark as done**. **today** and **upcoming** list the fixed work. The website sends **nothing** by itself and the customer cannot see the status. The private note and the name of the person going are for your team only. Addresses are personal data: delete requests you no longer need. To change the areas you list, open **Content**, then **Areas served**.",
+            "Open **Service requests**. A request fixes nothing until you do. Open it, call the person, choose the day and time (and, if you like, who will go) and press **Fix the day**, or **Decline** it. Then use **Open WhatsApp with a confirmation message** or call, and agree your charges yourself. While the work goes on, press **Work started**, **Waiting (parts or customer)** or **Mark as done**. **today** and **upcoming** list the fixed work. The website sends the visitor **nothing** by itself and the customer cannot see the status. The private note and the name of the person going are for your team only. Addresses are personal data: delete requests you no longer need. To change the areas you list, open **Content**, then **Areas served**.",
             "",
           ]
         : []),
@@ -310,7 +310,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
         ? [
             "## Events and projects",
             "",
-            "Open **Events and projects**. An enquiry books nothing. Open it, call the person or use **Open WhatsApp with a reply started**, then choose the day (and last day) and press **Hold the date** or **Mark as booked**. The page lists what else is held or booked on those days; it warns but does not stop you. **upcoming** lists held and booked work from today. **Release the date** gives held days up; **Mark as completed**, **Cancel** and **Close** finish an enquiry. The website sends **nothing** by itself, takes no deposit and makes no contract or invoice. Visitors cannot see which days are taken. The private note is for your team only. To change the work shown on the website, open **Content**, then **Work and projects**. Delete enquiries you no longer need.",
+            "Open **Events and projects**. An enquiry books nothing. Open it, call the person or use **Open WhatsApp with a reply started**, then choose the day (and last day) and press **Hold the date** or **Mark as booked**. The page lists what else is held or booked on those days; it warns but does not stop you. **upcoming** lists held and booked work from today. **Release the date** gives held days up; **Mark as completed**, **Cancel** and **Close** finish an enquiry. The website sends the visitor **nothing** by itself, takes no deposit and makes no contract or invoice. Visitors cannot see which days are taken. The private note is for your team only. To change the work shown on the website, open **Content**, then **Work and projects**. Delete enquiries you no longer need.",
             "",
           ]
         : []),
@@ -371,7 +371,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "# Known limitations",
       "",
       ...(has("appointment-requests") ? ["- Appointments are requests confirmed by staff: no fixed time slots, doctor calendars, holiday list, automatic confirmation or reminders."] : []),
-      ...(messages ? ["- Messages are sent for appointment and class bookings only; other forms send none. No SMS or marketing messages, no delivery or reading receipts, and replies are not collected by the website. Email addresses and phone numbers are not verified. WhatsApp templates exist for English and Hindi wording and must be approved by WhatsApp."] : []),
+      ...(messages ? ["- Visitors get messages only about bookings and orders they made on the website; for enquiries and requests only the business is told. No SMS or marketing messages, no delivery or reading receipts, and replies are not collected by the website. Email addresses and phone numbers are not verified. WhatsApp templates exist for English and Hindi wording and must be approved by WhatsApp."] : []),
       ...(has("appointment-booking") ? [`- Appointment booking: no ${messages ? "SMS," : "automatic SMS, WhatsApp or email, reminders,"} ${payments ? "refunds or deposits kept by the website, other payment services," : "payment or deposit,"} group or repeating appointments, waiting list or calendar connection (such as Google Calendar). The phone number is not verified, so a made-up booking is possible; limits per number and per network only slow this down. A visitor can cancel but not move an appointment online. Only services can be booked, not packages. All times are the business's own clock; in a time zone with daylight saving, check the days the clocks change.`] : []),
       ...(has("table-bookings") ? [`- Table bookings: ${payments ? "an advance is asked for the booking or for each guest but refunds are made by hand," : "no payment or deposit,"} no waiting list, table layout, joining of tables, repeating bookings or calendar connection. A party gets the smallest free table that holds it; the kitchen, the waiters and the real seating are not checked. The phone number is not verified, so a made-up booking is possible; limits per number and per network only slow this down. A visitor can cancel but not move a booking online. All times are the business's own clock.`] : []),
       ...(has("room-bookings") ? [`- Room bookings: ${payments ? "an advance is asked for a stay but refunds are made by hand," : "no payment or deposit,"} no waiting list, channel manager or connection to booking websites, calendar connection, rate plans, seasonal or weekend prices, taxes or extra charges, meals, extra beds, joining of rooms or repeating bookings. One booking holds one room: a party that needs several rooms makes one booking for each. The price shown is the price of a night times the nights; the bill is made by the hotel. A room is kept by its number among its kind, the housekeeping and the real room are not checked. The phone number is not verified, so a made-up booking is possible; limits per number and per network only slow this down. A visitor can cancel but not move a booking online. All dates are the business's own calendar.`] : []),
@@ -390,12 +390,12 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       ...(has("event-enquiries") ? ["- Event and project enquiries only: no availability calendar for visitors, automatic booking, reminders, quotation, contract, invoice, deposit or payment, file upload, client galleries or downloads. Held and booked days that overlap are listed, not blocked."] : []),
       ...(has("service-requests") ? ["- Service requests are followed by staff only: no customer-side status, automatic confirmation or reminders, staff app or sign-off, price estimate, invoice, payment, map, route planning, shipment tracking or photo upload. Listed areas are not checked against the address."] : []),
       ...(has("admission-enquiries") ? ["- Admission enquiries only: no application form, document upload, fee management, student accounts or reminders; seats are only counted for batches that have a limit."] : []),
-      has("appointment-requests") || has("appointment-booking") || has("class-seats") || has("table-bookings") || has("room-bookings") || has("online-store") || has("food-requests") || has("admission-enquiries") || has("travel-requests") || has("site-visits") || has("product-enquiries") || has("consultation-requests") || has("service-requests") || has("event-enquiries") ? "- No online payment." : "- No online booking, shopping cart or payments.",
-      messages ? "- Forms other than appointment booking send no notification; look in the admin area regularly." : "- No email or message notification when something arrives; look in the admin area regularly.",
-      "- No password reset by email and no two-step sign-in; accounts are managed with commands on the server.",
-      "- Pictures, page layout and design cannot be edited in the admin area (the words on the pages can). The admin area is in English only.",
+      has("appointment-requests") || has("appointment-booking") || has("class-seats") || has("table-bookings") || has("room-bookings") || has("online-store") || has("food-requests") || has("admission-enquiries") || has("travel-requests") || has("site-visits") || has("product-enquiries") || has("consultation-requests") || has("service-requests") || has("event-enquiries") ? (payments ? "- Online payment works only after the business connects its own Razorpay or Stripe account." : "- No online payment.") : "- No online booking, shopping cart or payments.",
+      messages ? "- The business is told about new requests only when a mail account (or WhatsApp) is set up and the server is running; look in the admin area regularly." : "- No email or message notification when something arrives; look in the admin area regularly.",
+      messages ? "- A forgotten password can be reset by email only when a mail account and the public address are set up; otherwise an owner sets a new one in the admin area or with a command on the server." : "- No password reset by email; an owner sets a new password in the admin area or with a command on the server.",
+      "- Pictures, page layout and design cannot be edited in the admin area (the words on the pages can). The admin area is in English, Spanish or French; Hindi is not available there.",
       "- SQLite database, one server instance. PostgreSQL is not supported yet.",
-      "- What visitors send is personal data: publish a privacy notice and delete what you no longer need. Nothing is deleted automatically. No legal pages are included.",
+      "- What visitors send is personal data: have the privacy notice page checked and delete what you no longer need. Nothing is deleted automatically unless `KEEP_REQUESTS_MONTHS` is set. No terms or refund pages are included.",
       "- Tested with Node.js 26 on Windows; other versions and operating systems, the proxy file and the Dockerfile were not tested.",
       "- The security design has automated tests but no independent security audit.",
       ...(site.locales.list.includes("hi") ? ["- Built-in Hindi labels should be proof-read by a Hindi speaker before launch."] : []),
