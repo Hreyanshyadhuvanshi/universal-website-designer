@@ -1,7 +1,7 @@
 /**
  * Messages to the business itself, and the wording of WhatsApp templates, in the language of the
  * website. Their English lines come from the booking and store modules; the phrase tables of the
- * admin screens (../../staff) turn them into Spanish or French, and a line without a phrase stays
+ * admin screens (../../staff) turn them into Hindi, Spanish or French, and a line without a phrase stays
  * English. Visitor messages are not touched here: they are written in the visitor's own language.
  */
 import type { Notice, NoticeKind } from "../../contract";

@@ -2,7 +2,7 @@
  * The language of the admin screens.
  *
  * The screens are written in English. A finished admin page is translated here, text by text, from a phrase table of
- * the chosen language (`staff-es.ts`, `staff-fr.ts`): a text that has no phrase stays English, so a missing phrase is never
+ * the chosen language (`staff-es.ts`, `staff-fr.ts`, `staff-hi.ts`): a text that has no phrase stays English, so a missing phrase is never
  * an error. Names and messages typed by customers are never in the table, so they are never changed.
  *
  * A phrase is the English text. `{}` stands for a part that changes (a number, a name); the translation writes it as
@@ -12,11 +12,12 @@ import type { AppContext } from "./app";
 import { cookieName, type AppRequest } from "./http";
 import { STAFF_ES } from "./staff-es";
 import { STAFF_FR } from "./staff-fr";
+import { STAFF_HI } from "./staff-hi";
 
-const PACKS: Record<string, Record<string, string>> = { es: STAFF_ES, fr: STAFF_FR };
+const PACKS: Record<string, Record<string, string>> = { es: STAFF_ES, fr: STAFF_FR, hi: STAFF_HI };
 /** Languages the admin screens exist in (English is the original) */
 export const STAFF_LANGUAGES = ["en", ...Object.keys(PACKS)];
-export const STAFF_LANGUAGE_NAMES: Record<string, string> = { en: "English", es: "Español", fr: "Français" };
+export const STAFF_LANGUAGE_NAMES: Record<string, string> = { en: "English", es: "Español", fr: "Français", hi: "हिन्दी" };
 export const STAFF_COOKIE = "staff_lang";
 
 /** Set by the tests to learn which texts no phrase covers */
@@ -72,6 +73,7 @@ const indexOf = (locale: string): Index | undefined => {
 const DATE_WORDS: Record<string, Record<string, string>> = {
   es: { Mon: "lun", Tue: "mar", Wed: "mié", Thu: "jue", Fri: "vie", Sat: "sáb", Sun: "dom", Jan: "ene", Feb: "feb", Mar: "mar", Apr: "abr", May: "may", Jun: "jun", Jul: "jul", Aug: "ago", Sep: "sep", Oct: "oct", Nov: "nov", Dec: "dic" },
   fr: { Mon: "lun.", Tue: "mar.", Wed: "mer.", Thu: "jeu.", Fri: "ven.", Sat: "sam.", Sun: "dim.", Jan: "janv.", Feb: "févr.", Mar: "mars", Apr: "avr.", May: "mai", Jun: "juin", Jul: "juil.", Aug: "août", Sep: "sept.", Oct: "oct.", Nov: "nov.", Dec: "déc." },
+  hi: { Mon: "सोम", Tue: "मंगल", Wed: "बुध", Thu: "गुरु", Fri: "शुक्र", Sat: "शनि", Sun: "रवि", Jan: "जनवरी", Feb: "फ़रवरी", Mar: "मार्च", Apr: "अप्रैल", May: "मई", Jun: "जून", Jul: "जुलाई", Aug: "अगस्त", Sep: "सितंबर", Oct: "अक्टूबर", Nov: "नवंबर", Dec: "दिसंबर" },
 };
 const MONTHS = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec";
 const DAYS = "Mon|Tue|Wed|Thu|Fri|Sat|Sun";

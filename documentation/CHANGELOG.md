@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 — admin area in Hindi
+
+- The admin area of websites with a server now exists in Hindi too (`staff-hi.ts`). Staff switch with the button at the top; on a website whose main language is Hindi the admin area, the messages to the business and the WhatsApp wordings start in Hindi. The wording was written by an AI and needs a Hindi proof-read.
+- Names of form fields in the content editor (such as "Short summary" and "Trainer") and the words of the project enquiries screen were missing in Spanish and French as well; they are added in all three languages, and a test now compares every field, module link and message name with the tables.
+- The language buttons show each language in its own name. Before, they were translated too, so a person who could not read the current language could not find the way back.
+
 ## 2026-12-30 — customer documents say what the website does
 
 - The documents in the delivery package of a website with a server still said that there is no password reset by email, no two-step sign-in, no message to the business about new requests, no legal page, no deletion of old requests, an English-only admin area and (also with payments) no online payment. All of these exist now; the sentences are corrected and a test compares them with the modules of the website.

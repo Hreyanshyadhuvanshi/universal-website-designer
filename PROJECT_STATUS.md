@@ -2,6 +2,14 @@
 
 **2026-12-25:** old delivery packages can no longer be marked delivered and download as `OUTDATED-…` (`npm run check` 173/173; regression not re-run; local commit only). Nothing has been tried on a real server.
 
+## Latest (2026-12-30): admin area in Hindi
+
+- Done: `staff-hi.ts` (about 1,320 phrases), Hindi button in the admin area, field names that were missing in Spanish and French, language buttons in their own language, a test that finds missing names.
+- PASS: type check, 54 engine tests, 23 sign-in and server tests on the agency site, 575 admin pages of 12 demos opened in Hindi (no broken page, none too wide at 390 px). Lint: 3 old warnings.
+- The full test run and the 20 demo exports were still running when this was committed; see the next entry for their result.
+- NOT TESTED: a Hindi proof-read by a person, screen reader, real phones. Activity log codes and some error messages stay in English.
+- Next exact task: read the result of the full run; then the agency phone number and the demo pictures from the owner.
+
 ## Latest (2026-12-30): websites open faster and do not jump
 
 - Done: websites with a server send text compressed and do not send unchanged files again; a waiting font of the same width stops the page from jumping; gzip in the nginx example. CLIENT-0023 rebuilt.

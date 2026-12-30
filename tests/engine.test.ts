@@ -11,8 +11,11 @@ import { packageDocuments } from "@uwe/export-engine/documents";
 import { scanTree } from "@uwe/quality-engine/scan";
 import { ownerNotice, templateBody } from "@uwe/site-kit/server/modules/notifications/owner";
 import type { Notice, NoticeKind } from "@uwe/site-kit/server/contract";
+import { SECTIONS } from "@uwe/site-kit/server/modules/content-editing/fields";
+import { serverModules } from "@uwe/site-kit/server/modules/index";
 import { STAFF_ES } from "@uwe/site-kit/server/staff-es";
 import { STAFF_FR } from "@uwe/site-kit/server/staff-fr";
+import { STAFF_HI } from "@uwe/site-kit/server/staff-hi";
 import { STAFF_LANGUAGE_NAMES, STAFF_LANGUAGES, staffPhrase, translateStaff } from "@uwe/site-kit/server/staff";
 import { directionOf, hasInterface, interfaceKeys, LOCALE_NAMES, sentenceEnd, ui } from "@uwe/site-kit/i18n";
 import { buildSite } from "@uwe/site-kit/node/build";
@@ -97,7 +100,7 @@ describe("generation", () => {
     expect(full.guide).not.toMatch(/does \*\*not\*\* send you|website sends \*\*nothing/);
     expect(plain.limits).toContain("No online payment.");
     expect(full.limits).not.toMatch(/No online payment|send no notification|No password reset|no two-step|No legal pages/);
-    for (const language of Object.values(STAFF_LANGUAGE_NAMES)) expect(full.limits).toContain({ English: "English", Español: "Spanish", Français: "French" }[language] ?? language);
+    for (const language of Object.values(STAFF_LANGUAGE_NAMES)) expect(full.limits).toContain({ English: "English", Español: "Spanish", Français: "French", हिन्दी: "Hindi" }[language] ?? language);
   });
 
   it("has a waiting font of the same width for every font a design names", () => {
@@ -524,7 +527,7 @@ describe("imports and scans", () => {
   });
 
   it("translates the admin screens text by text, and leaves names, typed messages and unknown texts alone", () => {
-    expect(STAFF_LANGUAGES).toEqual(["en", "es", "fr"]);
+    expect(STAFF_LANGUAGES).toEqual(["en", "es", "fr", "hi"]);
     const page = `<main><h1>Orders</h1><p class="hint" title="Save">3 found</p><button>Save</button><p>Bougie d&#x27;exemple</p><textarea>Save</textarea><p>Fri, 4 Dec, 10:00 am</p><p>Orders — Sample Shop admin</p><p>A sentence nobody wrote a phrase for.</p><p>Page 2 of 5</p></main>`;
     expect(translateStaff(page, "en")).toBe(page);
     const es = translateStaff(page, "es");
@@ -539,20 +542,31 @@ describe("imports and scans", () => {
     expect(es).toContain("A sentence nobody wrote a phrase for.");
     expect(es).toContain("Página 2 de 5");
     expect(translateStaff(page, "fr")).toContain("Page 2 sur 5");
+    const hi = translateStaff(page, "hi");
+    for (const text of ["<h1>ऑर्डर</h1>", "<button>सेव करें</button>", "<textarea>Save</textarea>", "शुक्र, 4 दिसंबर, 10:00 am", "पन्ना 2, कुल 5"]) expect(hi).toContain(text);
     expect(translateStaff(page, "fr")).toContain("ven., 4 déc., 10:00 am");
     expect(staffPhrase("fr", "Answer * (हिन्दी)")).toBe("Réponse * (hindi)");
     expect(staffPhrase("de", "Orders")).toBeUndefined();
   });
 
-  it("has the same phrases in Spanish and French, with the same {1} {2} parts, and no phrase that only repeats the English", () => {
-    expect(Object.keys(STAFF_FR).sort()).toEqual(Object.keys(STAFF_ES).sort());
+  it("has the same phrases in Spanish, French and Hindi, with the same {1} {2} parts, and no phrase that only repeats the English", () => {
+    for (const pack of [STAFF_FR, STAFF_HI]) expect(Object.keys(pack).sort()).toEqual(Object.keys(STAFF_ES).sort());
     for (const [english, spanish] of Object.entries(STAFF_ES)) {
       const parts = (text: string) => (text.replace(/\{\{\d+\}\}/g, "").match(/\{\d+\}/g) ?? []).sort().join();
       const wanted = Array.from({ length: english.split("{}").length - 1 }, (_, i) => `{${i + 1}}`).join();
       expect(parts(spanish), english).toBe(wanted);
       expect(parts(STAFF_FR[english] as string), english).toBe(wanted);
+      expect(parts(STAFF_HI[english] as string), english).toBe(wanted);
     }
     for (const text of Object.values(STAFF_FR)) expect(text).not.toMatch(/ [?!:;]/);
+  });
+
+  it("has a phrase for every field of the content forms and every module name", () => {
+    const fields = SECTIONS.flatMap((s) => s.fields);
+    const names = [...SECTIONS.map((s) => s.label), ...fields.flatMap((f) => [f.label, ...(f.required ? [`${f.label} *`] : []), ...(f.options ?? []).map(([, name]) => name)])];
+    const shown = Object.values(serverModules).flatMap((m) => [...(m.adminLinks ?? []).map((l) => l.label), ...(m.notices?.kinds ?? []).map((k) => k.label)]);
+    const missing = STAFF_LANGUAGES.filter((l) => l !== "en").flatMap((l) => [...names, ...shown].filter((text) => staffPhrase(l, text) === undefined).map((text) => `${l}: ${text}`));
+    expect(missing).toEqual([]);
   });
 
   it("writes messages to the business, and WhatsApp wordings, in the website's language", () => {

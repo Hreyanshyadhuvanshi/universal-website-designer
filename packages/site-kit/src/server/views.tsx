@@ -76,7 +76,8 @@ export function adminPage(app: AppContext, request: AppRequest, options: { title
                 <input type="hidden" name="back" value={request.path} />
                 {STAFF_LANGUAGES.filter((code) => code !== locale).map((code) => (
                   <button key={code} type="submit" name="lang" value={code} lang={code} className="quiet">
-                    {STAFF_LANGUAGE_NAMES[code]}
+                    {/* "words": each language keeps its own name, so that nobody is lost in one they cannot read. */}
+                    <span className="words">{STAFF_LANGUAGE_NAMES[code]}</span>
                   </button>
                 ))}
               </form>

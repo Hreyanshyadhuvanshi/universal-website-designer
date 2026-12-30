@@ -265,8 +265,11 @@ describe("sign-in", () => {
     assert.match(page.body, /<html lang="fr"/);
     assert.match(page.body, /Se déconnecter/);
     assert.doesNotMatch(page.body, />Sign out</);
+    assert.match(page.body, />English<.*>Español<.*>हिन्दी</s, "each language keeps its own name");
     assert.equal((await choose("xx", "/admin")).headers.location, "/admin");
     assert.match((await owner.send("/admin/password")).body, /Se déconnecter/, "an unknown language changes nothing");
+    await choose("hi", "/admin/password");
+    assert.match((await owner.send("/admin/password")).body, /<html lang="hi".*साइन आउट करें/s);
     assert.equal((await owner.send("/admin/language", { form: { _csrf: "wrong", lang: "en", back: "/admin" } })).status, 403);
     assert.equal((await site.browser().send("/admin/language", { form: { _csrf: csrf, lang: "en", back: "/admin" } })).status, 401, "a request without a session is refused");
   });
