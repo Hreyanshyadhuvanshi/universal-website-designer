@@ -99,6 +99,13 @@ const fictional = (name: string) => `${name} is a fictional business, made to sh
 const item = (name: string, summary: string, price = "", extra: Record<string, string> = {}) => ({ name, summary, price, ...extra });
 const points = (...list: [string, string][]) => list.map(([title, text]) => ({ title, text }));
 const person = (name: string, role: string) => ({ name, role, bio: "Sample profile." });
+/** The two barbershop designs show the same made-up shop content. */
+const barbershop = {
+  services: [item("Haircut", "Wash, cut and finish.", "₹300", { duration: "30 minutes", category: "Hair" }), item("Skin fade", "A close fade with a clean neckline.", "₹400", { duration: "45 minutes", category: "Hair" }), item("Beard trim", "Shape, line and oil.", "₹150", { duration: "20 minutes", category: "Beard" }), item("Hot towel shave", "Warm towel, slow shave, cool finish.", "₹250", { duration: "30 minutes", category: "Beard" })],
+  team: [person("Imran (sample)", "Barber"), person("Vikas (sample)", "Barber"), person("Dev (sample)", "Barber")],
+  plans: [],
+  highlights: points(["Choose your barber", "Pick the person who knows your hair."], ["Prices on the board", "Every price is a sample here."], ["Hair and beard", "Both in one visit."]),
+};
 
 export const DEMOS: Demo[] = [
   {
@@ -109,6 +116,8 @@ export const DEMOS: Demo[] = [
       services: [item("Strength training", "Coached barbell and machine work."), item("Group classes", "Conditioning in small groups."), item("Personal training", "One-to-one sessions."), item("Mobility", "Stretching and recovery.")],
       plans: [{ name: "Monthly", price: "₹1,200", period: "per month", features: "Gym floor\nOne induction session" }, { name: "Quarterly", price: "₹3,000", period: "per quarter", features: "Gym floor\nGroup classes" }, { name: "Yearly", price: "₹9,600", period: "per year", features: "All classes\nProgress check every month" }],
       team: [person("Kabir (sample)", "Head coach"), person("Nisha (sample)", "Strength coach"), person("Arjun (sample)", "Mobility coach")],
+      classes: ["Monday", "Wednesday", "Friday"].flatMap((day) => [{ day, time: "07:00", name: "Barbell basics", trainer: "Kabir (sample)" }, { day, time: "18:30", name: "Conditioning", trainer: "Nisha (sample)" }]),
+      highlights: points(["Coaching on the floor", "Someone to ask, every session."], ["Small groups", "Room to learn each lift."], ["Early and late hours", "Before or after work."]),
     },
   },
   {
@@ -121,6 +130,7 @@ export const DEMOS: Demo[] = [
         { category: "Mains", items: [{ name: "Dal makhani", price: "₹260", diet: "veg", description: "Slow-cooked black lentils." }, { name: "Butter chicken", price: "₹360", diet: "nonveg", description: "Tomato and butter gravy." }, { name: "Egg curry", price: "₹220", diet: "egg", description: "Onion and spice gravy." }] },
       ],
       highlights: points(["Weekday lunch thali", "Sample offer: Monday to Friday."], ["Family Sunday", "Sample offer: a dessert with mains."], ["Cook to taste", "Tell us how spicy you like it."]),
+      team: [person("Farah (sample)", "Head chef"), person("Joseph (sample)", "Tandoor chef"), person("Lata (sample)", "Front of house")],
     },
   },
   {
@@ -130,9 +140,32 @@ export const DEMOS: Demo[] = [
       businessName: "Sample Atelier", description: fictional("Sample Atelier"),
       services: [item("Haircut", "Wash, cut and style.", "₹500", { duration: "45 minutes", category: "Hair" }), item("Hair colour", "Root or full colour.", "₹1,800", { duration: "90 minutes", category: "Hair" }), item("Facial", "Cleansing and massage.", "₹900", { duration: "60 minutes", category: "Skin and nails" }), item("Manicure", "Shape, care and polish.", "₹400", { duration: "40 minutes", category: "Skin and nails" })],
       team: [person("Meera (sample)", "Hair stylist"), person("Rohan (sample)", "Colourist"), person("Sana (sample)", "Skin therapist")],
+      plans: [{ name: "Fresh start", price: "₹1,200", period: "one visit", features: "Haircut\nFacial" }, { name: "Colour day", price: "₹2,100", period: "one visit", features: "Hair colour\nBlow-dry" }, { name: "Evening out", price: "₹1,600", period: "one visit", features: "Styling\nManicure" }],
+      highlights: points(["Time for each guest", "Appointments are not rushed."], ["Prices before we start", "You know the cost first."], ["Patch test for colour", "Ask for one before your visit."]),
     },
   },
-  { id: "real-estate", template: "estate-prime", name: L("Prime Estates", "प्राइम एस्टेट्स"), category: L("Real Estate", "रियल एस्टेट"), summary: L("Property listings with details, filters and enquiry.", "विवरण, फ़िल्टर और पूछताछ वाली प्रॉपर्टी सूची।") },
+  {
+    id: "barbershop", template: "barber-chair", name: L("Chair House", "चेयर हाउस"), category: L("Salons & Beauty", "सैलून और ब्यूटी"),
+    summary: L("Barbershop with a price board and booking in three steps. Live time slots are set up per project.", "रेट बोर्ड और तीन स्टेप की बुकिंग वाली बार्बर शॉप। लाइव स्लॉट हर प्रोजेक्ट में लगते हैं।"),
+    input: { businessName: "Sample Chair House", description: fictional("Sample Chair House"), ...barbershop },
+  },
+  {
+    id: "barber-story", template: "barber-story", name: L("Mirror Club", "मिरर क्लब"), category: L("Salons & Beauty", "सैलून और ब्यूटी"),
+    summary: L("A before-and-after story told while scrolling, then prices, barbers and appointments.", "स्क्रॉल करते हुए पहले और बाद की कहानी, फिर कीमत, बार्बर और अपॉइंटमेंट।"),
+    input: { businessName: "Sample Mirror Club", description: fictional("Sample Mirror Club"), ...barbershop },
+  },
+  { id: "real-estate", template: "estate-prime", name: L("Prime Estates", "प्राइम एस्टेट्स"), category: L("Real Estate", "रियल एस्टेट"), summary: L("Property listings with details, filters and enquiry.", "विवरण, फ़िल्टर और पूछताछ वाली प्रॉपर्टी सूची।"), input: {
+      businessName: "Sample Prime Estates", description: fictional("Sample Prime Estates"),
+      properties: [
+        { name: "Two-bedroom flat near the park", purpose: "sale", type: "apartment", status: "ready", location: "Sample Nagar", price: "₹48 lakh", size: "980 sq ft", configuration: "2 BHK", summary: "Third floor, with a lift and covered parking.", description: "Sample listing. Third floor flat with two balconies, a lift and covered parking.", features: "Covered parking\nTwo balconies", registration: "SAMPLE-0000", image: "work-1.svg" },
+        { name: "Corner plot on a wide road", purpose: "sale", type: "plot", location: "Demo Vihar", price: "₹36 lakh", size: "200 sq yd", summary: "Open on two sides.", image: "work-2.svg" },
+        { name: "Ground-floor shop", purpose: "rent", type: "shop", location: "Sample Nagar", price: "₹18,000 per month", size: "320 sq ft", summary: "Main market, with a shutter and a small store room." },
+        { name: "Independent house with a yard", purpose: "sale", type: "house", status: "sold", location: "Demo Vihar", configuration: "3 BHK", summary: "Shown as sold, to demonstrate the label.", image: "work-3.svg" },
+      ],
+      services: [item("Buying", "Homes and plots shown with their details."), item("Selling", "Pictures, listing and visits."), item("Renting", "Shops, offices and flats."), item("Site visits", "Arranged at a time that suits you.")],
+      highlights: points(["Details on every listing", "Size, status and place."], ["Visits by appointment", "Choose a day and time."], ["Sold means sold", "Old listings are marked."]),
+      team: [person("Harish (sample)", "Property adviser"), person("Pooja (sample)", "Site visits"), person("Imtiaz (sample)", "Rentals")],
+    } },
   {
     id: "wedding", template: "wedding-invite", name: L("Aarav & Meera", "आरव और मीरा"), category: L("Wedding Websites", "शादी की वेबसाइट"),
     summary: L("Couple introduction, schedule, photographs, venue and RSVP.", "जोड़े का परिचय, कार्यक्रम, तस्वीरें, स्थान और सूचना।"),
@@ -150,6 +183,9 @@ export const DEMOS: Demo[] = [
     summary: L("Product catalogue with details and filters. Cart and payment are set up per project; not live in this demo.", "प्रोडक्ट सूची और विवरण। कार्ट और भुगतान हर प्रोजेक्ट में लगाए जाते हैं; इस डेमो में चालू नहीं।"),
     input: {
       businessName: "Sample Weaves",
+      services: [item("Silk sarees", "Sample range for celebrations."), item("Cotton sarees", "Sample range for daily wear.")],
+      highlights: points(["Fabric named on each piece", "Silk, cotton or a blend."], ["Close-up pictures", "See the weave before you ask."], ["Ask about any saree", "Send its code with your question."]),
+      team: [person("Kavita (sample)", "Store owner"), person("Salma (sample)", "Saree draping"), person("Deepa (sample)", "Orders and packing")],
       description: fictional("Sample Weaves"),
       products: [
         ["Banarasi silk saree", "₹6,500", "Silk", "available"],
@@ -160,19 +196,73 @@ export const DEMOS: Demo[] = [
     },
   },
   {
+    id: "runway", template: "boutique-runway", name: L("Runway Store", "रनवे स्टोर"), category: L("E-commerce", "ई-कॉमर्स"),
+    summary: L("Clothing store with a moving shop floor and whole looks. Cart and payment are set up per project; not live in this demo.", "चलते हुए कपड़ों और पूरे लुक वाली दुकान। कार्ट और भुगतान हर प्रोजेक्ट में लगाए जाते हैं; इस डेमो में चालू नहीं।"),
+    input: {
+      businessName: "Sample Runway", description: fictional("Sample Runway"),
+      services: [item("Festive drapes", "Sample range for celebrations."), item("Everyday drapes", "Sample range for daily wear.")],
+      highlights: points(["See the whole look", "Each piece is shown head to toe."], ["Ask before you buy", "Send a question about any piece."], ["Made to order", "Marked on the pieces it applies to."]),
+      team: [person("Rhea (sample)", "Store owner"), person("Zoya (sample)", "Styling"), person("Manav (sample)", "Orders and packing")],
+      products: [
+        ["Maroon festive drape", "₹3,200", "Festive", "available"],
+        ["Indigo day drape", "₹1,900", "Everyday", "available"],
+        ["Mustard party drape", "₹2,700", "Festive", "order"],
+        ["Green cotton drape", "₹1,400", "Everyday", "available"],
+      ].map(([name, price, category, availability], i) => ({ name, price, category, availability, summary: "Sample product description.", description: "Sample product description for this demonstration.", features: "Blouse piece included (sample)\nDry clean advised (sample)", code: `SAMPLE-${i + 1}` })),
+    },
+  },
+  {
     id: "hotel", template: "stay-resort", name: L("Hill Stay", "हिल स्टे"), category: L("Hotels & Resorts", "होटल और रिज़ॉर्ट"),
     summary: L("Rooms, amenities, gallery and booking enquiry.", "कमरे, सुविधाएँ, गैलरी और बुकिंग पूछताछ।"),
     input: {
       businessName: "Sample Hill Stay", description: fictional("Sample Hill Stay"),
       services: [item("Garden room", "Ground floor room facing the garden.", "₹2,400", { capacity: "2 guests", features: "Attached bathroom\nBreakfast" }), item("Valley room", "Upper floor with a balcony.", "₹3,200", { capacity: "2 guests", features: "Balcony\nBreakfast" }), item("Family suite", "Two connected rooms.", "₹5,200", { capacity: "4 guests", features: "Sitting area\nBreakfast" })],
+      highlights: points(["Breakfast included", "With every sample room."], ["Quiet after ten", "The garden closes at 22:00."], ["Help with day trips", "Ask at the reception."]),
+      team: [person("Tenzin (sample)", "Host"), person("Asha (sample)", "Kitchen"), person("Rafiq (sample)", "Garden and trips")],
     },
   },
-  { id: "portfolio", template: "paper-studio", name: L("Studio Portfolio", "स्टूडियो पोर्टफ़ोलियो"), category: L("Portfolio Websites", "पोर्टफ़ोलियो"), summary: L("About, skills, selected work and contact.", "परिचय, हुनर, चुना हुआ काम और संपर्क।"), input: { businessName: "Sample Studio", description: fictional("Sample Studio"), services: [item("Identity design", "Logos and brand basics."), item("Editorial layout", "Books and reports."), item("Web design", "Pages for small businesses."), item("Illustration", "Drawings made to order.")] } },
-  { id: "clinic", template: "clinic-calm", name: L("Care Clinic", "केयर क्लिनिक"), category: L("Doctors & Clinics", "डॉक्टर और क्लिनिक"), summary: L("Doctors, services and appointment requests.", "डॉक्टर, सेवाएँ और अपॉइंटमेंट अनुरोध।") },
-  { id: "education", template: "academy-bright", name: L("Bright Academy", "ब्राइट अकैडमी"), category: L("Education", "शिक्षा"), summary: L("Courses, batches and admission enquiry.", "कोर्स, बैच और प्रवेश पूछताछ।") },
-  { id: "corporate", template: "business-modern", name: L("Sample Business", "सैंपल बिज़नेस"), category: L("Corporate Websites", "कंपनी वेबसाइट"), summary: L("A clear site for a company or office.", "कंपनी या ऑफ़िस की साफ़ वेबसाइट।") },
-  { id: "appointments", template: "clinic-harbour", name: L("Harbour Clinic", "हार्बर क्लिनिक"), category: L("Booking & Appointment", "बुकिंग और अपॉइंटमेंट"), summary: L("Appointment-first layout. Live time slots are set up per project.", "अपॉइंटमेंट वाला डिज़ाइन। लाइव स्लॉट हर प्रोजेक्ट में लगते हैं।") },
-  { id: "travel", template: "voyage-trails", name: L("Sample Journeys", "सैंपल जर्नीज़"), category: L("Travel & Tourism", "ट्रैवल और टूरिज़्म"), summary: L("Tour packages and trip enquiry.", "टूर पैकेज और यात्रा पूछताछ।") },
-  { id: "photography", template: "lens-portfolio", name: L("Sample Frames", "सैंपल फ़्रेम्स"), category: L("Photography", "फ़ोटोग्राफ़ी"), summary: L("Work by category with a date enquiry.", "श्रेणी के अनुसार काम और तारीख़ की पूछताछ।") },
+  { id: "portfolio", template: "paper-studio", name: L("Studio Portfolio", "स्टूडियो पोर्टफ़ोलियो"), category: L("Portfolio Websites", "पोर्टफ़ोलियो"), summary: L("About, skills, selected work and contact.", "परिचय, हुनर, चुना हुआ काम और संपर्क।"), input: { businessName: "Sample Studio", description: fictional("Sample Studio"), services: [item("Identity design", "Logos and brand basics."), item("Editorial layout", "Books and reports."), item("Web design", "Pages for small businesses."), item("Illustration", "Drawings made to order.")], highlights: points(["One person, start to finish", "You talk to the designer."], ["Drafts you can comment on", "Two rounds in this sample."], ["Files handed over", "Print and screen versions."]), team: [person("Ira (sample)", "Designer"), person("Neel (sample)", "Illustrator")], } },
+  { id: "clinic", template: "clinic-calm", name: L("Care Clinic", "केयर क्लिनिक"), category: L("Doctors & Clinics", "डॉक्टर और क्लिनिक"), summary: L("Doctors, services and appointment requests.", "डॉक्टर, सेवाएँ और अपॉइंटमेंट अनुरोध।"), input: {
+      businessName: "Sample Care Clinic", description: fictional("Sample Care Clinic"),
+      services: [item("General consultation", "A first visit for everyday health questions.", "₹400"), item("Child health", "Visits for babies and children.", "₹500"), item("Dental check", "A look at teeth and gums.", "₹300"), item("Physiotherapy", "Guided exercise sessions.", "₹600")],
+      team: [{ ...person("Dr. Asha (sample)", "General physician"), qualifications: "Sample qualification (fictional)", registration: "SAMPLE-0000", timings: "Monday to Friday, 10:00 – 13:00" }, { ...person("Dr. Nikhil (sample)", "Child health"), qualifications: "Sample qualification (fictional)", registration: "SAMPLE-0000", timings: "Tuesday to Saturday, 16:00 – 19:00" }, { ...person("Dr. Reema (sample)", "Dentist"), qualifications: "Sample qualification (fictional)", registration: "SAMPLE-0000", timings: "Monday to Saturday, 11:00 – 15:00" }],
+      highlights: points(["Time for questions", "Visits are not rushed."], ["Clear next steps", "Written down for you."], ["Request a time online", "The clinic confirms it."]),
+    } },
+  { id: "education", template: "academy-bright", name: L("Bright Academy", "ब्राइट अकैडमी"), category: L("Education", "शिक्षा"), summary: L("Courses, batches and admission enquiry.", "कोर्स, बैच और प्रवेश पूछताछ।"), input: {
+      businessName: "Sample Bright Academy", description: fictional("Sample Bright Academy"),
+      services: [item("School mathematics", "Classes 8 to 10, step by step.", "₹1,500"), item("Science foundation", "Ideas first, then practice.", "₹1,500"), item("Spoken English", "Small groups that speak every day.", "₹1,200"), item("Computer basics", "Typing, documents and the internet.", "₹1,000")],
+      batches: [{ name: "Morning batch", course: "School mathematics", starts: "First Monday of the month", days: "Monday to Friday", time: "07:00 – 08:00" }, { name: "Evening batch", course: "Spoken English", starts: "First Monday of the month", days: "Monday to Friday", time: "18:00 – 19:00" }, { name: "Weekend batch", course: "Computer basics", starts: "First Saturday of the month", days: "Saturday and Sunday", time: "10:00 – 12:00" }],
+      team: [person("Sunita (sample)", "Mathematics teacher"), person("Peter (sample)", "English teacher"), person("Aman (sample)", "Computer teacher")],
+      highlights: points(["Small batches", "A teacher who knows each name."], ["Practice every week", "With answers explained."], ["Parents kept informed", "A short note each month."]),
+    } },
+  { id: "corporate", template: "business-modern", name: L("Sample Business", "सैंपल बिज़नेस"), category: L("Corporate Websites", "कंपनी वेबसाइट"), summary: L("A clear site for a company or office.", "कंपनी या ऑफ़िस की साफ़ वेबसाइट।"), input: {
+      businessName: "Sample Business", description: fictional("Sample Business"),
+      services: [item("Office support", "Everyday tasks handled on time.", "On request"), item("Accounts help", "Bills and records kept in order.", "On request"), item("Supplies", "Office items delivered monthly.", "On request"), item("Staff training", "Short sessions at your office.", "On request")],
+      team: [person("Rajat (sample)", "Manager"), person("Leena (sample)", "Accounts"), person("Suresh (sample)", "Client support")],
+      highlights: points(["One contact person", "You always know whom to call."], ["Written quotations", "The scope is clear first."], ["Monthly summary", "What was done, on one page."]),
+    } },
+  { id: "appointments", template: "clinic-harbour", name: L("Harbour Clinic", "हार्बर क्लिनिक"), category: L("Booking & Appointment", "बुकिंग और अपॉइंटमेंट"), summary: L("Appointment-first layout. Live time slots are set up per project.", "अपॉइंटमेंट वाला डिज़ाइन। लाइव स्लॉट हर प्रोजेक्ट में लगते हैं।"), input: {
+      businessName: "Sample Harbour Clinic", description: fictional("Sample Harbour Clinic"),
+      highlights: points(["Clear explanations", "In words you can use."], ["Time for questions", "Bring a list if you like."], ["Written instructions", "To take home with you."], ["Follow-up reminders", "So the next visit is not missed."]),
+      services: [item("General consultation", "A first visit for everyday health questions.", "₹400"), item("Child health", "Visits for babies and children.", "₹500"), item("Dental care", "Check-ups and cleaning.", "₹450"), item("Skin care", "Advice for common skin concerns.", "₹600"), item("Physiotherapy", "Guided exercise sessions.", "₹600")],
+      team: [{ ...person("Dr. Mehul (sample)", "General physician"), qualifications: "Sample qualification (fictional)", registration: "SAMPLE-0000", timings: "Monday to Friday, 09:00 – 12:00" }, { ...person("Dr. Shirin (sample)", "Skin care"), qualifications: "Sample qualification (fictional)", registration: "SAMPLE-0000", timings: "Tuesday and Thursday, 15:00 – 18:00" }, { ...person("Dr. Gauri (sample)", "Dentist"), qualifications: "Sample qualification (fictional)", registration: "SAMPLE-0000", timings: "Monday to Saturday, 11:00 – 15:00" }],
+    } },
+  { id: "travel", template: "voyage-trails", name: L("Sample Journeys", "सैंपल जर्नीज़"), category: L("Travel & Tourism", "ट्रैवल और टूरिज़्म"), summary: L("Tour packages and trip enquiry.", "टूर पैकेज और यात्रा पूछताछ।"), input: {
+      businessName: "Sample Journeys", description: fictional("Sample Journeys"),
+      services: [item("Hill weekend", "Two nights, with walks and viewpoints.", "₹6,500"), item("Lake and city tour", "Three days with a local guide.", "₹9,800"), item("Beach break", "Four nights near the sea.", "₹14,500"), item("Family pilgrimage", "Paced for older travellers.", "₹11,000")],
+      team: [person("Karan (sample)", "Trip planner"), person("Mary (sample)", "Bookings"), person("Yusuf (sample)", "Tour guide")],
+      highlights: points(["Plans you can change", "Before anything is booked."], ["Costs listed one by one", "What is included and what is not."], ["Someone to call", "During the whole trip."]),
+    } },
+  { id: "photography", template: "lens-portfolio", name: L("Sample Frames", "सैंपल फ़्रेम्स"), category: L("Photography", "फ़ोटोग्राफ़ी"), summary: L("Work by category with a date enquiry.", "श्रेणी के अनुसार काम और तारीख़ की पूछताछ।"), input: {
+      businessName: "Sample Frames", description: fictional("Sample Frames"),
+      services: [item("Wedding photography", "Ceremony, family and details.", "₹25,000"), item("Portraits", "Indoors or outdoors.", "₹4,000"), item("Events", "Launches, birthdays and gatherings.", "₹9,000"), item("Short films", "A few minutes that tell the day.", "₹18,000")],
+      works: [
+        { name: "A garden celebration", category: "Weddings", when: "Winter", location: "Sample Nagar", summary: "Drawn artwork stands in for photographs here.", description: "Sample project. A real website shows the photographer's own pictures here.", image: "work-1.svg", photos: ["work-2.svg"] },
+        { name: "Window-light portraits", category: "Portraits", summary: "Drawn artwork stands in for photographs here.", image: "work-3.svg" },
+        { name: "The evening before", category: "Films", summary: "Drawn artwork stands in for a film here.", image: "work-2.svg" },
+      ],
+      team: [person("Tara (sample)", "Photographer"), person("Vivek (sample)", "Films"), person("Noor (sample)", "Editing")],
+      highlights: points(["Two people on the day", "So no moment is missed."], ["A preview first", "A few pictures within days."], ["Files you keep", "Full-size pictures."]),
+    } },
   { id: "automotive", name: L("Automotive", "ऑटोमोटिव"), category: L("Automotive", "ऑटोमोटिव"), summary: L("A demo for garages and dealers is not ready yet.", "गैरेज और डीलर का डेमो अभी तैयार नहीं है।") },
 ];

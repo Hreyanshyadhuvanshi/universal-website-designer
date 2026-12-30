@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 — agency website: 17 demos with readable content
+
+- Three designs added to the demo page, the palette gallery and the enquiry form: Chair House, Mirror Club (barbershops) and Runway Store (clothing).
+- Every demo now has readable sample services, people, prices and points instead of the template preview words ("First sample item", "₹000"). The build stops if such words are left in a demo.
+- The colour pictures of a demo are taken side by side; the build takes about 100 seconds instead of about 220.
+
 ## 2026-12-30 — agency website: sample sites and enquiry emails
 
 - The sample websites under `/demo/` ask search engines to leave them out (`noIndex` in the site build), so made-up businesses do not appear as real ones. The agency's own pages stay open to search.

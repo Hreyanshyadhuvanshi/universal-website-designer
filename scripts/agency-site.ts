@@ -4,7 +4,7 @@
  * The agency's own facts are in agency/config.json.
  *   npx tsx scripts/agency-site.ts
  */
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { launchBrowser } from "../packages/quality-engine/src/browser";
@@ -23,6 +23,7 @@ const work = mkdtempSync(join(tmpdir(), "uwe-agency-"));
 const staging = join(work, "staging");
 const real = process.env.UWE_DATA_DIR;
 mkdirSync(staging, { recursive: true });
+const PICTURE = { type: "jpeg", fullPage: true, clip: { x: 0, y: 0, width: 1200, height: 1700 } } as const;
 
 try {
   process.env.UWE_DATA_DIR = join(work, "data");
@@ -41,30 +42,35 @@ try {
       team: input.team.map((m, i) => (has(`team-${i + 1}.svg`) ? { ...m, image: `team-${i + 1}.svg` } : m)),
       heroImage: "hero.svg",
       aboutImage: "about.svg",
-      gallery: [1, 2, 3].map((n) => ({ image: `work-${n}.svg`, caption: `Sample artwork ${n}` })),
+      gallery: art.map(([name]) => name).filter((name) => name.startsWith("work-")).map((image, i) => ({ image, caption: `Sample artwork ${i + 1}` })),
     });
     await generate(record.id);
     const out = join(staging, demo.id);
     buildSite({ siteDir: siteDir(record.id), outDir: out, registry, noIndex: true });
+    const unfinished = readdirSync(out, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".html") && /(First|Second|Third|Fourth) sample item|Sample (point|person|package) (one|two|three)|Sample role|Short fictional description|₹0/i.test(readFileSync(join(out, f), "utf8")));
+    if (unfinished.length) throw new Error(`The ${demo.id} demo still shows template preview words: ${unfinished.join(", ")}`);
     const { server, url } = await startStaticServer(out);
-    const page = await browser.newPage({ viewport: { width: 1200, height: 1700 } });
+    // The scroll story fills the window with each scene, so a tall window would show an empty one.
+    const screen = demo.template === "barber-story" ? ({ viewport: { width: 1200, height: 800 }, reducedMotion: "reduce" } as const) : { viewport: { width: 1200, height: 1700 } };
+    const page = await browser.newPage(screen);
     await page.goto(url, { waitUntil: "networkidle" });
-    await page.screenshot({ path: join(staging, `${demo.id}.jpg`), type: "jpeg", quality: 80 });
+    await page.screenshot({ path: join(staging, `${demo.id}.jpg`), ...PICTURE, quality: 80 });
     await page.close();
     // The same first screen in every colour palette, small, for the palette gallery.
     const theme = parseSite(readJson(join(siteDir(record.id), "content", "site.json"))).theme;
-    const small = await browser.newPage({ viewport: { width: 1200, height: 1700 }, deviceScaleFactor: 0.5 });
-    for (const palette of Object.keys(PALETTES)) {
-      await small.route("**/assets/site.css", async (route) => {
-        const response = await route.fetch();
-        await route.fulfill({ response, body: (await response.text()) + paletteSkin(palette, theme) });
-      });
-      await small.goto(url, { waitUntil: "networkidle" });
-      mkdirSync(join(staging, "_shots", palette), { recursive: true });
-      await small.screenshot({ path: join(staging, "_shots", palette, `${demo.id}.jpg`), type: "jpeg", quality: 72 });
-      await small.unroute("**/assets/site.css");
-    }
-    await small.close();
+    await Promise.all(
+      Object.keys(PALETTES).map(async (palette) => {
+        const small = await browser.newPage({ ...screen, deviceScaleFactor: 0.5 });
+        await small.route("**/assets/site.css", async (route) => {
+          const response = await route.fetch();
+          await route.fulfill({ response, body: (await response.text()) + paletteSkin(palette, theme) });
+        });
+        await small.goto(url, { waitUntil: "networkidle" });
+        mkdirSync(join(staging, "_shots", palette), { recursive: true });
+        await small.screenshot({ path: join(staging, "_shots", palette, `${demo.id}.jpg`), ...PICTURE, quality: 72 });
+        await small.close();
+      }),
+    );
     server.close();
     rmSync(join(out, ".build-output"), { force: true });
     console.log(`demo ${demo.id}: built`);

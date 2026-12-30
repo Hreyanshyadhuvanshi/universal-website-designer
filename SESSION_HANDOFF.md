@@ -2,6 +2,14 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2026-12-30): agency website shows 17 demos
+
+- Done: Chair House, Mirror Club and Runway Store added; readable sample content in every demo; `scripts/agency-site.ts` refuses leftover preview words. CLIENT-0023 rebuilt after a backup.
+- PASS: type check; 126 demo pages opened at 1280 and 390 px (no error, broken picture or sideways scroll); all 17 demo pictures viewed; agency draft export verified. Agency quality check: only the phone placeholder fails; warning for the missing domain.
+- The full test suite was not repeated: only `scripts/agency-*.ts` changed, and no test reads them. It last passed (181/181) earlier the same day on the same packages.
+- NOT TESTED: public hosting, real devices, other browsers, screen reader, Lighthouse, Hindi proof-reading.
+- Next exact task: the agency phone number and the salon pictures from the owner.
+
 ## Latest (2026-12-30): agency website, sample sites and enquiry emails
 
 - Done: the sample websites on the agency site are marked `noindex`; the agency site has the messages module, so a new enquiry can be told by email. CLIENT-0023 rebuilt after a backup.
