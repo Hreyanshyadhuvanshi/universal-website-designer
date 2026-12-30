@@ -2,6 +2,27 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2026-12-30): quality report wording
+
+- Done: the report lists only what a website really lacks (booking and payments), and request emails as NOT TESTED until deployment. One safety test made steady on a busy computer.
+- PASS: type check, tests 180/180, 20 fresh demo exports with 0 FAIL. In the full run `tests/safety.test.ts` failed once (connection closed while the test paused); cause reproduced, fixed, and that file rerun 10/10. Lint: 3 old warnings.
+- NOT TESTED: real devices, other browsers, screen reader, Lighthouse, Hindi proof-reading, public hosting, real email and payments.
+- Committed locally, not pushed. Next exact task: the salon pictures and the agency phone number.
+
+## Latest (2026-12-29): hotel and restaurant booking wording
+
+- Done: websites that book tables or rooms online say "Book a table" / "Book a room" (header, opening, page heading, four languages); the restaurant's "This is a request" note is gone there. CLIENT-0016 and CLIENT-0017 regenerated.
+- PASS: type check, tests 179/179 (run in lanes), 20 fresh demo exports with 0 FAIL, both demos looked at on five widths in English and Hindi. Lint: 3 old warnings.
+- NOT TESTED: real devices, other browsers, screen reader, Lighthouse, Hindi proof-reading, public hosting.
+- Committed locally, not pushed. Next exact task: the salon pictures and the agency phone number.
+
+## Latest (2026-12-29): shop floor and barbershop designs
+
+- Done: `boutique-runway`, `barber-chair` (booking) and `barber-story` (scroll story), with drawn stand-in art. Fictional demos: CLIENT-0024 and CLIENT-0025. Fixed: lost picture descriptions.
+- PASS: type check, tests 179/179 (run in lanes), template check 27/27, 20 fresh demo exports, draft exports of the runway store and of CLIENT-0025, a real booking in both demos (English at 1280, Hindi at 390), keyboard walk. Lint: 3 old warnings.
+- NOT TESTED: real devices, other browsers, screen reader, Lighthouse, Hindi proof-reading.
+- Committed locally, not pushed. Next exact task: the owner reviews the demos and makes the pictures from `documentation/SALON_PHOTO_PROMPTS.md`.
+
 ## Latest (2026-12-28): clinic and hotel designs
 
 - Done: both designs rebuilt, quality report sorted by who must act, export file list fixed.

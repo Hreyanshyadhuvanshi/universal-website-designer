@@ -6,6 +6,7 @@
   "dynamicModules": [
     "appointment-requests"
   ],
+  "replacesButtons": ["Book a chair"],
   "cta": {
     "label": {
       "en": "Request appointment",

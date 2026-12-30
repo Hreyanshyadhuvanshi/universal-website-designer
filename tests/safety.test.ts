@@ -2,10 +2,11 @@
  * Nothing a customer saved is lost by an update, nothing unchecked or unapproved is delivered,
  * and a damaged backup never replaces working data. Everything here is fictional.
  */
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
 import { exportProject } from "@uwe/export-engine";
 import { ENGINE_ROOT, exportsDir } from "@uwe/engine/paths";
 import * as projects from "@uwe/engine/project";
@@ -269,7 +270,8 @@ describe("a damaged backup changes nothing", () => {
     // The website's own backup command, which also writes the checksum file.
     const backup = join(data.dir, "backup.db");
     const tsx = pathToFileURL(join(ENGINE_ROOT, "node_modules", "tsx", "dist", "loader.mjs")).href;
-    execFileSync(process.execPath, ["--import", tsx, join(ENGINE_ROOT, "packages/site-kit/src/server/cli.ts"), "backup", "--to", backup], { cwd: projects.siteDir(id), env: { ...process.env, DATABASE_FILE: dbFile, TSX_TSCONFIG_PATH: join(ENGINE_ROOT, "tsconfig.json") }, stdio: "pipe" });
+    // Not the waiting form: it stops this process, and on a busy computer the server's idle connection closes unnoticed.
+    await promisify(execFile)(process.execPath, ["--import", tsx, join(ENGINE_ROOT, "packages/site-kit/src/server/cli.ts"), "backup", "--to", backup], { cwd: projects.siteDir(id), env: { ...process.env, DATABASE_FILE: dbFile, TSX_TSCONFIG_PATH: join(ENGINE_ROOT, "tsconfig.json") } });
     expect(readFileSync(`${backup}.sha256`, "utf8").trim()).toBe(checksum(backup));
     await enquiry("message after the backup");
     await site.stop();

@@ -967,7 +967,7 @@ describe("appointment booking", () => {
     expect(walked).toMatch(/appointment booked, confirmed/);
     expect(walked).toMatch(/WhatsApp message waiting, marked as sent/);
     expect(report.checks.filter((c) => c.result === "NOT APPLICABLE").map((c) => c.name)).not.toContain("Booking, cart, checkout and payments");
-    expect(report.checks.map((c) => c.name)).toContain("Cart, checkout and payments");
+    expect(report.checks.map((c) => c.name)).toContain("Cart and checkout");
     const result = await exportProject(id, { draft: true });
     expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
     expect(result.verified).toBe(true);
@@ -1069,6 +1069,11 @@ describe("table bookings", () => {
     expect(page).toContain('action="../food-request"');
     expect(page.match(/action="\.\.\/food-request"/g)?.length).toBe(1);
     expect(html(id, "hi/reservation")).toContain("टेबल बुक करें");
+    // Nothing on the way to a table that can be booked may still call it a request.
+    expect(site.header.cta).toMatchObject({ href: "page:reservation", label: { en: "Book a table", hi: "टेबल बुक करें" } });
+    expect(site.pages.find((p) => p.id === "reservation")?.title).toMatchObject({ en: "Book a table" });
+    expect(html(id, "")).not.toContain("Request a table");
+    expect(page).not.toContain("Your table is held only after we confirm it");
   });
 
   it("stays out of static websites and asks for what is missing", async () => {
@@ -1079,8 +1084,11 @@ describe("table bookings", () => {
     const plain = await make({ tables: undefined });
     expect(plain.site.server?.modules).not.toContain("table-bookings");
     expect(html(plain.id, "reservation")).not.toContain('action="../tables"');
+    expect(plain.site.header.cta).toMatchObject({ label: { en: "Request a table" } });
+    expect(fixed.site.header.cta).toMatchObject({ label: { en: "Request a table" } });
     const empty = await make({ tables: undefined, modules: ["enquiry-management", "table-bookings"] });
     expect(empty.notes).toMatch(/Table bookings: give at least one kind of table/);
+    expect(empty.site.header.cta).toMatchObject({ label: { en: "Request a table" } });
     const bakery = await make({ industryId: "bakery", templateId: "bakery-cocoa" });
     expect(bakery.site.server?.modules).not.toContain("table-bookings");
     expect(bakery.notes).toMatch(/Tables were entered but ignored/);
@@ -1104,6 +1112,8 @@ describe("table bookings", () => {
     const report = await runQc(id);
     expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
     expect(report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.detail).toMatch(/table booked, confirmed/);
+    expect(report.checks.filter((c) => c.result === "NOT APPLICABLE").map((c) => c.name).join()).not.toMatch(/Booking|payments|Email/);
+    expect(report.gaps.find((g) => g.title === "Needed only at deployment")?.items.join()).toContain("Email notification of new enquiries");
     const result = await exportProject(id, { draft: true });
     expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
     expect(result.verified).toBe(true);
@@ -1137,6 +1147,9 @@ describe("room bookings", () => {
     expect(page).toContain('<form class="roomlink" action="../rooms" method="get">');
     expect(page).not.toContain('action="../travel-request"');
     expect(html(id, "hi/booking")).toContain("कमरा बुक करें");
+    expect(site.header.cta).toMatchObject({ href: "page:booking", label: { en: "Book a room", hi: "कमरा बुक करें" } });
+    expect(site.pages.find((p) => p.id === "booking")?.title).toMatchObject({ en: "Book a room" });
+    expect(html(id, "")).not.toContain("Booking request");
   });
 
   it("stays out of static websites and other packs, and asks for what is missing", async () => {
@@ -1147,8 +1160,11 @@ describe("room bookings", () => {
     const plain = await make({ rooms: undefined });
     expect(plain.site.server?.modules).not.toContain("room-bookings");
     expect(html(plain.id, "booking")).toContain('action="../travel-request"');
+    expect(plain.site.header.cta).toMatchObject({ label: { en: "Booking request" } });
+    expect(fixed.site.header.cta).toMatchObject({ label: { en: "Booking request" } });
     const empty = await make({ rooms: undefined, modules: ["enquiry-management", "room-bookings"] });
     expect(empty.notes).toMatch(/Room bookings: give at least one kind of room/);
+    expect(empty.site.header.cta).toMatchObject({ label: { en: "Booking request" } });
     // A travel agency and a taxi service keep their requests: only a stay can book rooms.
     const agency = await make({}, "travel-agency");
     expect(agency.site.server?.modules).not.toContain("room-bookings");
@@ -1175,6 +1191,8 @@ describe("room bookings", () => {
     const report = await runQc(id);
     expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
     expect(report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.detail).toMatch(/room booked, confirmed/);
+    expect(report.checks.filter((c) => c.result === "NOT APPLICABLE").map((c) => c.name).join()).not.toMatch(/Booking|payments|Email/);
+    expect(report.gaps.find((g) => g.title === "Needed only at deployment")?.items.join()).toContain("Email notification of new enquiries");
     const result = await exportProject(id, { draft: true });
     expect(result.checks.filter((c) => c.result !== "PASS")).toEqual([]);
     expect(result.verified).toBe(true);
@@ -1207,6 +1225,15 @@ describe("online store", () => {
     projects.buildPreview(id, "/");
     return readFileSync(join(projects.previewDir(id), path, "index.html"), "utf8");
   };
+
+  it("sells straight from the clothes rail and the look", async () => {
+    const { id } = projects.createProject({ ...dynamicInput, industryId: "saree-store", templateId: "boutique-runway", products: products.map((p) => ({ ...p, image: "piece.svg" })), store });
+    writeFileSync(join(projects.originalsDir(id), "piece.svg"), '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="140"><circle cx="30" cy="30" r="20"/></svg>');
+    await projects.generate(id);
+    const onSale = projects.getSite(id).store?.products.length ?? 0;
+    expect(onSale).toBeGreaterThan(0);
+    expect(html(id, "").match(/action="[^"]*shop\/add"/g)).toHaveLength(onSale * 2);
+  });
 
   it("writes an invoice for an order when the website has both the store and invoicing", async () => {
     const { id, site } = await make({ invoicing: true });

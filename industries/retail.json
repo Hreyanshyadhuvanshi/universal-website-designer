@@ -6,6 +6,7 @@
     "schemaType": "ClothingStore",
     "templates": [
       "boutique-saree",
+      "boutique-runway",
       "business-modern"
     ],
     "modules": [
@@ -24,6 +25,7 @@
     "schemaType": "ClothingStore",
     "templates": [
       "boutique-saree",
+      "boutique-runway",
       "business-modern"
     ],
     "modules": [

@@ -16,8 +16,20 @@ export function summarise(checks: Check[]) {
   return { counts, blockers, deliveryReady: blockers.length === 0 };
 }
 
+/** What a website does not have, for the NOT APPLICABLE lines; what it has is checked in the real-browser flow. */
+export function absentFeatures(modules: string[] | undefined): string[] {
+  const has = (...ids: string[]) => ids.some((id) => modules?.includes(id));
+  const books = has("appointment-booking", "class-seats", "table-bookings", "room-bookings");
+  const shop = has("online-store");
+  return [
+    ...(modules ? [] : ["Admin login and permissions", "Database migrations"]),
+    // Every kind of booking brings the payments module with it, so only the cart is missing then.
+    ...(books && shop ? [] : books ? ["Cart and checkout"] : shop ? ["Booking"] : ["Booking, cart, checkout and payments"]),
+  ];
+}
+
 /** Checks that only a live website can settle. */
-const DEPLOYMENT = /^(Canonical URLs|Public server|Enquiry form delivery)/;
+const DEPLOYMENT = /^(Canonical URLs|Public server|Enquiry form delivery|Email notification)/;
 
 /** What is open, sorted by who has to deal with it. Changes no result and no blocker. */
 export function gapSections(checks: Check[], needed: string[], agencyOwn: boolean): { title: string; items: string[] }[] {

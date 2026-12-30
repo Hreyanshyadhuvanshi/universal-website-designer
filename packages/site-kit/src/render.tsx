@@ -7,12 +7,12 @@ import { Footer, Header, WhatsAppFloat } from "./layout";
 import { Included } from "./parts";
 import type { Page, Section, SiteConfig } from "./schema";
 import { absoluteUrl, businessJsonLd, escapeXml, jsonLd, robotsTxt, sitemapXml, truncate } from "./seo";
-import { boutiqueCss, careCss, chambersCss, diningCss, retreatCss } from "./flagship-css";
+import { barberCss, boutiqueCss, careCss, chambersCss, diningCss, retreatCss } from "./flagship-css";
 import { studioCss } from "./studio-css";
 import { themeCss } from "./theme";
 
 /** Designs with a style sheet of their own. */
-const FINISH: Partial<Record<string, string>> = { studio: studioCss, care: careCss, retreat: retreatCss, dining: diningCss, boutique: boutiqueCss, chambers: chambersCss };
+const FINISH: Partial<Record<string, string>> = { studio: studioCss, care: careCss, retreat: retreatCss, dining: diningCss, boutique: boutiqueCss, chambers: chambersCss, barber: barberCss };
 
 export interface RenderOptions {
   registry: Record<string, SectionDef>;

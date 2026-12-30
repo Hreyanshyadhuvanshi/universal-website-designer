@@ -11,7 +11,7 @@ import { installFonts } from "./fonts";
 import { fillPhrases } from "./phrases";
 import type { ProjectInput } from "./input";
 import { slugify } from "./paths";
-import { asBooking, assertModulesAvailable, AVAILABLE_MODES, getIndustry, getPack, getTemplate, resolveModules, type Template, withPack } from "./registries";
+import { asBooking, assertModulesAvailable, AVAILABLE_MODES, getIndustry, getPack, getTemplate, resolveModules, retitle, type Template, withPack } from "./registries";
 
 /** Server modules of a dynamic website when none was chosen explicitly. */
 const DYNAMIC_DEFAULTS = ["enquiry-management", "notifications", "content-editing"];
@@ -169,6 +169,7 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   const sellsTables = input.mode === "dynamic" && Boolean(pack?.tables) && hasTableRequest && (handChosen ? input.modules.includes(TABLES_MODULE) : Boolean(input.tables?.tables.length));
   const hasStayRequest = pages.some((p) => p.sections.some((s) => s.type === "travelrequest" && s.variant === "stay"));
   const sellsRooms = input.mode === "dynamic" && Boolean(pack?.rooms) && hasStayRequest && (handChosen ? input.modules.includes(ROOMS_MODULE) : Boolean(input.rooms?.rooms.length));
+  if (pack && ((sellsTables && input.tables?.tables.length) || (sellsRooms && input.rooms?.rooms.length))) retitle({ header: design.header, pages }, pack.onlineRetitle);
   const hasProductList = pages.some((p) => p.sections.some((s) => s.type === "catalogue" && s.variant === "list"));
   const sellsStore = input.mode === "dynamic" && Boolean(pack?.store) && hasProductList && (handChosen ? input.modules.includes(STORE_MODULE) : Boolean(input.store?.products.length));
   const requested = [...input.modules];
@@ -224,6 +225,8 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
     if (!file) return "";
     const { key, asset } = await processImage(options.originalsDir, file, publicDir, alt, maxWidth);
     assets[key] ??= asset;
+    // The same picture may be used first without a description, such as in the opening section.
+    assets[key].alt ||= alt;
     return key;
   };
   const withImages = async <T extends { image: string; name: LText }>(items: T[]) => {

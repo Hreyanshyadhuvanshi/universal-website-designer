@@ -1,0 +1,475 @@
+{
+  "id": "barber-story",
+  "name": "Barber story",
+  "version": "1.0.0",
+  "description": "A before-and-after told while scrolling, for barbershops and salons: four full-screen scenes that end at the booking button. Uses the first four gallery pictures in order: before, the room, the cut, after.",
+  "style": "elegant",
+  "supportedIndustries": [
+    "salon"
+  ],
+  "supportedModes": [
+    "static",
+    "dynamic",
+    "catalogue"
+  ],
+  "optionalModules": [
+    "services",
+    "portfolio"
+  ],
+  "theme": {
+    "mode": "light",
+    "colors": {
+      "bg": "#ffffff",
+      "surface": "#f4f1ec",
+      "text": "#141210",
+      "muted": "#5d574f",
+      "primary": "#141210",
+      "onPrimary": "#ffffff",
+      "accent": "#c9974f",
+      "border": "#dcd6cc"
+    },
+    "fonts": {
+      "heading": "inter",
+      "body": "inter",
+      "accent": "playfair-display"
+    },
+    "radius": 0,
+    "shadow": "none",
+    "density": "comfortable",
+    "buttons": "square",
+    "headingWeight": 800,
+    "headingCase": "none",
+    "backdrop": "barber"
+  },
+  "header": {
+    "variant": "classic",
+    "cta": {
+      "label": {
+        "en": "Contact us",
+        "hi": "संपर्क करें"
+      },
+      "href": "page:contact"
+    }
+  },
+  "footer": {
+    "variant": "columns",
+    "note": ""
+  },
+  "features": {
+    "serviceDetailPages": false
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": "",
+      "navLabel": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "title": {
+        "en": "Home",
+        "hi": "होम"
+      },
+      "sections": [
+        {
+          "id": "story",
+          "type": "steps",
+          "variant": "story",
+          "props": {
+            "items": [
+              {
+                "title": {
+                  "en": "Hair with its own plans",
+                  "hi": "बाल करें अपनी मनमानी"
+                },
+                "text": {
+                  "en": "It happens. Scroll down and take a seat.",
+                  "hi": "हो जाता है। नीचे चलिए और बैठ जाइए।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Take a seat",
+                  "hi": "आराम से बैठिए"
+                },
+                "text": {
+                  "en": "Tell us what you like. We listen first.",
+                  "hi": "बताइए आपको क्या पसंद है। हम पहले सुनते हैं।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Every line in place",
+                  "hi": "हर बाल अपनी जगह"
+                },
+                "text": {
+                  "en": "Hair and beard, finished by hand.",
+                  "hi": "बाल और दाढ़ी, दोनों हाथ से सँवरे।"
+                }
+              },
+              {
+                "title": {
+                  "en": "Now look in the mirror",
+                  "hi": "अब आईना देखिए"
+                },
+                "text": {
+                  "en": "Still you, only tidier. The next chair could be yours.",
+                  "hi": "आप वही हैं, बस सँवरे हुए। अगली कुर्सी आपकी हो सकती है।"
+                }
+              }
+            ],
+            "primary": {
+              "label": {
+                "en": "Book a chair",
+                "hi": "कुर्सी बुक करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "Services and prices",
+                "hi": "सेवाएँ और दाम"
+              },
+              "href": "page:services"
+            }
+          }
+        },
+        {
+          "id": "offer",
+          "type": "ratelist",
+          "variant": "table",
+          "props": {
+            "title": {
+              "en": "The price board",
+              "hi": "सेवाएँ और दाम"
+            },
+            "tone": "ink",
+            "primary": {
+              "label": {
+                "en": "See all",
+                "hi": "सभी देखें"
+              },
+              "href": "page:services"
+            }
+          }
+        },
+        {
+          "id": "team",
+          "type": "team",
+          "variant": "portrait",
+          "props": {
+            "title": {
+              "en": "The barbers",
+              "hi": "हमारे बार्बर"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "split",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "primary": {
+              "label": {
+                "en": "More about us",
+                "hi": "हमारे बारे में और"
+              },
+              "href": "page:about"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "testimonials",
+          "type": "testimonials",
+          "variant": "quote",
+          "props": {
+            "title": {
+              "en": "What people say",
+              "hi": "लोग क्या कहते हैं"
+            }
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "panel",
+          "props": {
+            "title": {
+              "en": "Your chair is ready",
+              "hi": "आपकी कुर्सी तैयार है"
+            },
+            "text": {
+              "en": "Choose a service and a time that suits you.",
+              "hi": "अपनी सेवा और सुविधा का समय चुनें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Book a chair",
+                "hi": "कुर्सी बुक करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "slug": "about",
+      "navLabel": {
+        "en": "About",
+        "hi": "परिचय"
+      },
+      "title": {
+        "en": "About us",
+        "hi": "हमारे बारे में"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "eyebrow": {
+              "en": "About",
+              "hi": "परिचय"
+            },
+            "title": {
+              "en": "About us",
+              "hi": "हमारे बारे में"
+            }
+          }
+        },
+        {
+          "id": "about",
+          "type": "about",
+          "variant": "split",
+          "props": {}
+        },
+        {
+          "id": "highlights",
+          "type": "highlights",
+          "variant": "grid",
+          "props": {}
+        },
+        {
+          "id": "team",
+          "type": "team",
+          "variant": "portrait",
+          "props": {
+            "title": {
+              "en": "Our team",
+              "hi": "हमारी टीम"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "panel",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Book a chair",
+                "hi": "कुर्सी बुक करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "slug": "services",
+      "navLabel": {
+        "en": "Services and prices",
+        "hi": "सेवाएँ और दाम"
+      },
+      "title": {
+        "en": "Services and prices",
+        "hi": "सेवाएँ और दाम"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Services and prices",
+              "hi": "सेवाएँ और दाम"
+            }
+          }
+        },
+        {
+          "id": "offer",
+          "type": "services",
+          "variant": "list",
+          "props": {}
+        },
+        {
+          "id": "faq",
+          "type": "faq",
+          "variant": "accordion",
+          "props": {
+            "title": {
+              "en": "Common questions",
+              "hi": "आम सवाल"
+            },
+            "tone": "surface"
+          }
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "panel",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Book a chair",
+                "hi": "कुर्सी बुक करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "slug": "gallery",
+      "navLabel": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "title": {
+        "en": "Gallery",
+        "hi": "गैलरी"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Gallery",
+              "hi": "गैलरी"
+            }
+          }
+        },
+        {
+          "id": "gallery",
+          "type": "gallery",
+          "variant": "grid",
+          "props": {}
+        },
+        {
+          "id": "cta",
+          "type": "cta",
+          "variant": "panel",
+          "props": {
+            "title": {
+              "en": "Have a question?",
+              "hi": "कोई सवाल है?"
+            },
+            "text": {
+              "en": "Contact us to discuss your requirement.",
+              "hi": "अपनी ज़रूरत पर बात करने के लिए हमसे संपर्क करें।"
+            },
+            "primary": {
+              "label": {
+                "en": "Book a chair",
+                "hi": "कुर्सी बुक करें"
+              },
+              "href": "page:contact"
+            },
+            "secondary": {
+              "label": {
+                "en": "WhatsApp",
+                "hi": "व्हाट्सऐप"
+              },
+              "href": "whatsapp"
+            }
+          }
+        }
+      ],
+      "requires": "gallery"
+    },
+    {
+      "id": "contact",
+      "slug": "contact",
+      "navLabel": {
+        "en": "Contact",
+        "hi": "संपर्क"
+      },
+      "title": {
+        "en": "Contact us",
+        "hi": "संपर्क करें"
+      },
+      "sections": [
+        {
+          "id": "head",
+          "type": "pagehead",
+          "variant": "center",
+          "props": {
+            "title": {
+              "en": "Contact us",
+              "hi": "संपर्क करें"
+            }
+          }
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "variant": "cards",
+          "props": {}
+        }
+      ]
+    }
+  ]
+}

@@ -168,7 +168,8 @@ export const section: SectionDef = {
           <Head ctx={ctx} section={s} />
           <div className="cols">
             <div className="notes">
-              <p>{ctx.ui(kind === "table" ? "foodTableNote" : "foodOrderNote")}</p>
+              {/* The note says "this is a request"; tables are booked on their own pages, which say what applies. */}
+              {kind === "table" && booksTables(ctx) ? null : <p>{ctx.ui(kind === "table" ? "foodTableNote" : "foodOrderNote")}</p>}
               {hours.length ? (
                 <div>
                   <p className="eyebrow">{ctx.ui("hours")}</p>

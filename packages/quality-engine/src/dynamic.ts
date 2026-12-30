@@ -792,6 +792,10 @@ export async function dynamicChecks(site: SiteConfig, siteDir: string, shotsDir:
   add("Visual", "Admin and form pages fit desktop and mobile", overflow.length === 0, overflow.length ? overflow.slice(0, 6).join("; ") : "no horizontal overflow");
   checks.push({ area: "Security", name: "Public server with HTTPS, proxy and real domain", result: "NOT TESTED", critical: false, detail: "test after deployment" });
   checks.push({ area: "Security", name: "Independent security audit", result: "NOT TESTED", critical: false, detail: "planned for Phase 9" });
-  checks.push({ area: "Functional", name: "Email notification of new enquiries", result: "NOT APPLICABLE", critical: false, detail: "not built; enquiries are read in the admin area" });
+  checks.push(
+    ids.includes("notifications")
+      ? { area: "Functional", name: "Email notification of new enquiries", result: "NOT TESTED", critical: false, detail: "send a real enquiry after deployment, with the business's own mail account set up" }
+      : { area: "Functional", name: "Email notification of new enquiries", result: "NOT APPLICABLE", critical: false, detail: "not part of this website; enquiries are read in the admin area" },
+  );
   return { checks, screenshots };
 }

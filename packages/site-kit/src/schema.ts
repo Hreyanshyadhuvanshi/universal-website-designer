@@ -576,7 +576,7 @@ export const themeSchema = z.object({
   buttons: z.enum(["rounded", "pill", "square"]).default("rounded"),
   headingWeight: z.number().int().min(300).max(900).default(700),
   headingCase: z.enum(["none", "uppercase"]).default("none"),
-  backdrop: z.enum(["plain", "dots", "grid", "glow", "studio", "care", "retreat", "dining", "boutique", "chambers"]).default("plain"),
+  backdrop: z.enum(["plain", "dots", "grid", "glow", "studio", "care", "retreat", "dining", "boutique", "chambers", "barber"]).default("plain"),
 });
 export type Theme = z.infer<typeof themeSchema>;
 
@@ -586,6 +586,9 @@ export const linkSchema = z.object({
   href: z.string().regex(/^(page:[a-z0-9-]+|call|whatsapp|email|https?:\/\/[^\s"'<>]+)$/, "unsupported link"),
 });
 export type Link = z.infer<typeof linkSchema>;
+
+/** The ways a catalogue section shows products as a shop floor (showroom.tsx) */
+export const SHOWROOM_VARIANTS = ["ring", "walk", "queue", "look", "rail"];
 
 export const sectionPropsSchema = z
   .object({

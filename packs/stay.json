@@ -7,6 +7,16 @@
     "travel-requests"
   ],
   "rooms": true,
+  "onlineRetitle": {
+    "Booking request": {
+      "en": "Book a room",
+      "hi": "कमरा बुक करें"
+    },
+    "Send a booking request": {
+      "en": "Book a room",
+      "hi": "कमरा बुक करें"
+    }
+  },
   "cta": {
     "label": {
       "en": "Booking request",

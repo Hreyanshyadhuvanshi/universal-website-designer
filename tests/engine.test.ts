@@ -6,7 +6,7 @@ import { parseInput } from "@uwe/engine/input";
 import { projectDir } from "@uwe/engine/paths";
 import * as projects from "@uwe/engine/project";
 import { assertModulesAvailable, componentCatalogue, getPack, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
-import { gapSections } from "../packages/quality-engine/src/report";
+import { absentFeatures, gapSections } from "../packages/quality-engine/src/report";
 import { scanTree } from "@uwe/quality-engine/scan";
 import { ownerNotice, templateBody } from "@uwe/site-kit/server/modules/notifications/owner";
 import type { Notice, NoticeKind } from "@uwe/site-kit/server/contract";
@@ -68,6 +68,38 @@ describe("generation", () => {
     expect(home).toContain("data-placeholder");
     expect(home).not.toContain("What people say");
     expect(site.pages.some((p) => p.id === "gallery")).toBe(false);
+  });
+
+  it("shows a shop floor that can be operated without scripts", async () => {
+    const { id } = projects.createProject({ ...fullInput, industryId: "clothing-store", templateId: "boutique-runway", products: [1, 2, 3].map((n) => ({ name: `Sample piece ${n}`, image: n < 3 ? "piece.svg" : "" })) });
+    writeFileSync(join(projects.originalsDir(id), "piece.svg"), '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="140"><circle cx="30" cy="30" r="20"/></svg>');
+    await projects.generate(id);
+    projects.buildPreview(id);
+    const home = read(id, "index.html");
+    // Two of the three pieces have a picture: one choice for each on the ring and on the rail, the first one chosen.
+    const radios = home.match(/<input[^>]*type="radio"[^>]*>/g) ?? [];
+    expect(radios).toHaveLength(4);
+    expect(radios.filter((r) => /checked/.test(r))).toHaveLength(2);
+    expect(home).not.toMatch(/ style="|<script(?! type="application)/);
+  });
+
+  it("describes a gallery picture that is also the picture beside the introduction", async () => {
+    const { id } = projects.createProject({ ...fullInput, gallery: [{ image: "room.svg", caption: "Our room" }], aboutImage: "room.svg" });
+    writeFileSync(join(projects.originalsDir(id), "room.svg"), '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40"><rect width="60" height="40"/></svg>');
+    await projects.generate(id);
+    expect(Object.values(projects.getSite(id).assets).map((a) => a.alt)).toContain("Our room");
+  });
+
+  it("tells a story in full-screen scenes, with one main heading and the button on the last scene", async () => {
+    const { id } = projects.createProject({ ...fullInput, industryId: "salon", templateId: "barber-story" });
+    await projects.generate(id);
+    projects.buildPreview(id);
+    const home = read(id, "index.html");
+    const story = home.slice(home.indexOf('class="section steps'), home.indexOf("</ol>"));
+    expect(home.match(/<h1/g)).toHaveLength(1);
+    expect(story).toContain("<h1");
+    expect(story.match(/<li/g)).toHaveLength(4);
+    expect(story.lastIndexOf("<li")).toBeLessThan(story.indexOf("appointment/"));
   });
 
   it("asks for an email address only when there is no phone number either", async () => {
@@ -582,4 +614,12 @@ it("the quality report sorts open points by who has to deal with them", () => {
   const count = (agencyOwn: boolean) => gapSections(checks, ["phone"], agencyOwn).map((g) => g.items.length);
   expect(count(false)).toEqual([1, 0, 1, 0, 1, 1]);
   expect(count(true)).toEqual([0, 1, 1, 0, 1, 1]);
+});
+
+it("lists as absent only what a website does not have", () => {
+  expect(absentFeatures(undefined)).toEqual(["Admin login and permissions", "Database migrations", "Booking, cart, checkout and payments"]);
+  expect(absentFeatures(["enquiry-management"])).toEqual(["Booking, cart, checkout and payments"]);
+  for (const id of ["appointment-booking", "class-seats", "table-bookings", "room-bookings"]) expect(absentFeatures([id, "payments"]), id).toEqual(["Cart and checkout"]);
+  expect(absentFeatures(["online-store", "payments"])).toEqual(["Booking"]);
+  expect(absentFeatures(["online-store", "room-bookings", "payments"])).toEqual([]);
 });

@@ -5,6 +5,7 @@
   "sectionType": "foodrequest",
   "dynamicModules": ["food-requests"],
   "tables": true,
+  "onlineRetitle": { "Request a table": { "en": "Book a table", "hi": "टेबल बुक करें" } },
   "cta": { "label": { "en": "Request a table", "hi": "टेबल का अनुरोध" }, "href": "page:reservation" },
   "page": {
     "id": "reservation",

@@ -12,7 +12,7 @@ import { contrastRatio } from "@uwe/site-kit/theme";
 import { browserChecks } from "./browser";
 import { dynamicChecks } from "./dynamic";
 import { brokenLinks, pageFacts } from "./html";
-import { type Check, gapSections, reportMarkdown, summarise } from "./report";
+import { absentFeatures, type Check, gapSections, reportMarkdown, summarise } from "./report";
 import { describe, scanTree } from "./scan";
 
 export * from "./report";
@@ -110,12 +110,7 @@ export async function runQc(id: string) {
       ? { area: "Functional", name: "Enquiry form delivery", result: "NOT TESTED", critical: false, detail: "Submit a real test enquiry through the customer's form service before launch" }
       : { area: "Functional", name: "External form service", result: "NOT APPLICABLE", critical: false, detail: "no form service configured" },
   );
-  // Bookings and the shop are checked in the real-browser flow above when the website has them; only what is absent is listed.
-  const modules = site.server?.modules ?? [];
-  const absent = site.server ? [] : ["Admin login and permissions", "Database migrations"];
-  const missing = [modules.includes("appointment-booking") ? "" : "Booking", modules.includes("online-store") ? "" : "Cart, checkout and payments"].filter(Boolean);
-  if (missing.length) absent.push(missing.join(", ").replace(/^Booking, Cart/, "Booking, cart"));
-  for (const name of absent) {
+  for (const name of absentFeatures(site.server?.modules)) {
     checks.push({ area: "Functional", name, result: "NOT APPLICABLE", critical: false, detail: site.server ? "not part of this website" : "static website" });
   }
   const notes = getIndustry(record.industryId).complianceNotes;

@@ -7,6 +7,8 @@
     "schemaType": "HairSalon",
     "templates": [
       "atelier-salon",
+      "barber-chair",
+      "barber-story",
       "business-modern"
     ],
     "modules": [

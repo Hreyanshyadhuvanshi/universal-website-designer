@@ -8,7 +8,8 @@ import type { UiKey } from "../i18n";
 import { pick } from "../i18n";
 import { formatPrice } from "../regions";
 import { Actions, detailCss, DirectContact, entryUrl, Facts, Finder, Head, Included, listingCss, Picture, Placeholder, requestCss, sectionClass, Shelf } from "../parts";
-import { AVAILABILITY, type Product, type SiteConfig } from "../schema";
+import { Showroom, showroomCss } from "../showroom";
+import { AVAILABILITY, type Product, SHOWROOM_VARIANTS, type SiteConfig } from "../schema";
 
 export const AVAILABILITY_LABELS = { available: "wareAvailable", order: "wareOrder", out: "wareOut" } as const;
 /** More categories than this and the list is not narrowed by category: the choices would crowd the page. */
@@ -366,8 +367,8 @@ export const section: SectionDef = {
   type: "catalogue",
   version: "1.0.0",
   description: "Shop catalogue with a page for each product, a list that can be narrowed, and the product enquiry. With the online store module, a product can be put in a cart.",
-  variants: ["list", "featured", "request"],
-  css,
+  variants: ["list", "featured", "request", ...SHOWROOM_VARIANTS],
+  css: css + showroomCss,
   details,
   render(ctx, s) {
     if (s.variant === "request") {
@@ -398,6 +399,7 @@ export const section: SectionDef = {
         </section>
       );
     }
+    if (SHOWROOM_VARIANTS.includes(s.variant)) return <Showroom ctx={ctx} section={s} buy={(product) => <Buy ctx={ctx} product={product} />} />;
     const all = ctx.site.content.products;
     // The front page shows first what can be had now.
     const featured = [...all].sort((a, b) => Number(a.availability === "out") - Number(b.availability === "out")).slice(0, s.props.limit ?? 4);

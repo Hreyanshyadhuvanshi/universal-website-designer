@@ -126,3 +126,36 @@ ${h} :is(.team-portrait,.about-statement,.steps-cards) h2::before{margin-inline:
 ${h} .services-index .num{font-family:var(--font-heading);font-size:1.3rem;letter-spacing:.02em}
 ${h} .cta-panel .box{border-top:5px solid var(--accent)}
 `;
+
+/* "barber": white pages, a black price board and the stripe of a barber's pole. */
+const p = ".backdrop-barber";
+const pole = "repeating-linear-gradient(135deg,var(--text) 0 14px,var(--accent) 14px 22px,var(--bg) 22px 36px,var(--accent) 36px 44px)";
+export const barberCss = `
+${p} h1,${p} h2{letter-spacing:-.035em}
+${p} :lang(hi) h1,${p} :lang(hi) h2,${p}:lang(hi) h1,${p}:lang(hi) h2{letter-spacing:0}
+${p} em.accent{font-weight:400;letter-spacing:-.01em}
+${p} main h2{font-size:clamp(2.1rem,4.8vw,3.7rem);line-height:1.08}
+${p} main :lang(hi) h2,${p}:lang(hi) main h2{line-height:1.35}
+${p} .site-header{border:0;padding-bottom:8px;background:${pole} bottom/100% 8px no-repeat,var(--bg)}
+${p} .site-header .brand{font-weight:800;letter-spacing:-.02em}
+${p} .hero-statement{background:var(--bg);color:var(--text)}
+${p} .hero-statement :is(.eyebrow,.lead,em.accent){color:var(--text)}
+${p} .hero-statement h1{font-size:clamp(2.9rem,7.4vw,6.2rem);line-height:.98}
+${p} .hero-statement h1:lang(hi),${p} :lang(hi) .hero-statement h1,${p}:lang(hi) .hero-statement h1{font-size:clamp(2.4rem,6vw,4.8rem);line-height:1.3}
+${p} .hero-statement .btn-solid{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+${p} .hero-statement .btn-ghost{color:var(--text)}
+${p} .index-strip{border-top:2px solid var(--text)}
+${p} .index-strip :is(a,span){color:var(--text)}
+${p} .ratelist.tone-ink{border-top:8px solid var(--accent)}
+${p} .ratelist.tone-ink .name a{color:var(--bg)}
+${p} .tone-ink em.accent{color:var(--accent)}
+${p} .tone-ink .btn-solid{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+${p} .ratelist.tone-ink :is(.price,.time){color:var(--accent)}
+${p} .ratelist.tone-ink li{border-color:color-mix(in srgb,var(--bg) 24%,transparent)}
+${p} .ratelist .name{font-size:1.2rem}
+${p} .steps-cards li{border-radius:0;border:0;border-top:3px solid var(--text);box-shadow:none;background:transparent;padding-inline:0}
+${p} main .steps-story :is(h1,h2){font-size:clamp(2.6rem,6.6vw,5.6rem);line-height:1}
+${p} main :lang(hi) .steps-story :is(h1,h2),${p}:lang(hi) main .steps-story :is(h1,h2){font-size:clamp(2.2rem,5.4vw,4.4rem);line-height:1.3}
+${p} .cta-panel .box{background:${pole} top/100% 10px no-repeat,var(--primary);border-radius:0}
+@media(min-width:900px){${p} .ratelist-table.tone-ink .groups{max-width:none;grid-template-columns:1fr 1fr;gap:2.5rem 4rem}}
+`;

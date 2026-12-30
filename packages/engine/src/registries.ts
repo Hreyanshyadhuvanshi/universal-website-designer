@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { registry as sections } from "@uwe/site-kit/sections/index";
 import { checkModule, moduleContractSchema, type ServerModule } from "@uwe/site-kit/server/contract";
 import { serverModules } from "@uwe/site-kit/server/modules/index";
-import { type Link, linkSchema, pageSchema, sectionSchema, textSchema, themeSchema } from "@uwe/site-kit/schema";
+import { type Link, linkSchema, pageSchema, sectionSchema, SHOWROOM_VARIANTS, textSchema, themeSchema } from "@uwe/site-kit/schema";
 import { z } from "zod";
 import { ENGINE_ROOT, readJson } from "./paths";
 
@@ -90,6 +90,8 @@ export const packSchema = z.object({
   tables: z.boolean().default(false),
   /** True when the pack's stay request can book rooms by the night on a dynamic website (the room-bookings module) */
   rooms: z.boolean().default(false),
+  /** Wording that takes the place of the request wording once the website really books tables or rooms */
+  onlineRetitle: z.record(z.string(), textSchema).default({}),
   /** True when the pack's product list can sell online on a dynamic website (the online-store module) */
   store: z.boolean().default(false),
 });
@@ -143,7 +145,7 @@ export function getPack(id: string): Pack {
 const english = (text: Link["label"]) => (typeof text === "string" ? text : (text.en ?? ""));
 
 /** Titles, menu names and button labels with a listed English wording take the new wording. */
-function retitle(template: Template, words: Pack["retitle"]): void {
+export function retitle(template: Pick<Template, "header" | "pages">, words: Pack["retitle"]): void {
   const renamed = <T extends Link["label"]>(text: T) => structuredClone(words[english(text)] ?? text) as T;
   if (template.header.cta) template.header.cta.label = renamed(template.header.cta.label);
   for (const page of template.pages) {
@@ -168,7 +170,8 @@ export function asBooking(template: Template, pack: Pack): Template {
 
 /** The template with the pack's page before the contact page, its call to action in front and its sections in place. */
 export function withPack(template: Template, pack: Pack): Template {
-  if (template.pages.some((p) => p.sections.some((s) => s.type === pack.sectionType))) return template;
+  // A shop floor only shows products; the list and the enquiry page still have to come from the pack.
+  if (template.pages.some((p) => p.sections.some((s) => s.type === pack.sectionType && !SHOWROOM_VARIANTS.includes(s.variant)))) return template;
   const result = structuredClone(template);
   for (const extra of pack.extraPages) {
     if (result.pages.some((p) => p.id === extra.id)) continue;

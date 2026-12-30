@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-30 — quality report wording
+
+- The quality report no longer says that booking and payments are "not part of this website" when class seats, tables or rooms are booked online.
+- Emails about new requests are listed as NOT TESTED, needed at deployment, instead of "not built".
+- The damaged-backup safety test no longer fails on a busy computer (the test paused itself while the backup command ran).
+
+## 2026-12-29 — hotel and restaurant booking wording
+
+- A restaurant or hotel website that books online now says "Book a table" or "Book a room" in the header button, the opening button and the page heading (English, Hindi, Spanish, French). Websites that only take requests keep the request wording.
+- The restaurant's table section no longer says "This is a request" beside the online booking button.
+- Pack setting `onlineRetitle`: the wording that takes over once tables or rooms can be booked. Existing projects change when generated again.
+
+## 2026-12-29 — shop floor and barbershop designs
+
+- New design `boutique-runway` (clothing and saree shops) and five ways to show products in `catalogue`: `ring`, `walk` (with "Pause motion"), `queue`, `look`, `rail`. No scripts; on an online store the look and the rail sell directly.
+- New design `barber-chair` (salons): price board, booking in three steps, barbers, own finish (`backdrop: barber`). Free times are booked online on a dynamic website.
+- New design `barber-story` (salons): a before-and-after told while scrolling (`steps` variant `story`). The first four gallery pictures are the scenes.
+- A salon's "Book a chair" button leads to the appointment page.
+- Fixed: a gallery picture that was also the opening or introduction picture lost its description, so its link had no name for a screen reader.
+- `documentation/SALON_PHOTO_PROMPTS.md`: sizes and prompts for the demo pictures.
+
 ## 2026-12-29 — restaurant, saree and professional designs
 
 - `table-restaurant` 1.1.0: own finish (`backdrop: dining`): menu as a printed card on a dark table, overlapping opening, visit section, framed gallery.

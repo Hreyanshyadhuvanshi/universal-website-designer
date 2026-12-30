@@ -27,7 +27,7 @@ try {
     const input = getInput(record.id);
     const products = input.products.map((p, i) => (art.some(([name]) => name === `product-${i + 1}.svg`) ? { ...p, image: `product-${i + 1}.svg` } : p));
     const team = input.team.map((m, i) => (art.some(([name]) => name === `team-${i + 1}.svg`) ? { ...m, image: `team-${i + 1}.svg` } : m));
-    updateInput(record.id, { ...input, products, team, heroImage: "hero.svg", aboutImage: "about.svg", gallery: [1, 2, 3].map((n) => ({ image: `work-${n}.svg`, caption: `Sample artwork ${n}` })) });
+    updateInput(record.id, { ...input, products, team, heroImage: "hero.svg", aboutImage: "about.svg", gallery: art.map(([name]) => name).filter((name) => name.startsWith("work-")).map((image, i) => ({ image, caption: `Sample artwork ${i + 1}` })) });
     await generate(record.id);
     const report = await runQc(record.id);
     const problems = report.checks.filter((c) => c.result === "FAIL" || (c.result === "WARNING" && c.area !== "Content"));
