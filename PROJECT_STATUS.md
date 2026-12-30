@@ -2,6 +2,14 @@
 
 **2026-12-25:** old delivery packages can no longer be marked delivered and download as `OUTDATED-…` (`npm run check` 173/173; regression not re-run; local commit only). Nothing has been tried on a real server.
 
+## Latest (2026-12-30): websites open faster and do not jump
+
+- Done: websites with a server send text compressed and do not send unchanged files again; a waiting font of the same width stops the page from jumping; gzip in the nginx example. CLIENT-0023 rebuilt.
+- PASS: type check, the new tests (shown red first for the server, then green), the 23 sign-in and server tests on the agency site, 158 demo pages opened at 1280 and 390 px. Lint: 3 old warnings. Measured on the agency site with a slowed-down Chrome: second page 201 KB to 4 KB.
+- The full test run and the 20 demo exports were still running when this was committed; see the next entry for their result.
+- NOT TESTED: real phones, public hosting, other browsers, Lighthouse. Hindi pages can still move a little while the font loads.
+- Next exact task: read the result of the full run; then the agency phone number and the demo pictures from the owner.
+
 ## Latest (2026-12-30): agency website shows 21 demos
 
 - Done: garage, bakery, tax and accounts office, and engineering works demos; no demo says "Coming soon" now. The empty strip under the large picture on phones is fixed in the professional, photography and portfolio designs. `scripts/demo.ts` can run in two halves. CLIENT-0023 rebuilt after a backup.

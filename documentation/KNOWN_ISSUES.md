@@ -49,7 +49,7 @@
 3b. The owner accepted the three newer clinic designs on 2026-12-03. They were previewed with drawings and one plain test photo, not real photographs. Their chips, cards and pills repeat the first services or highlights, so very long names make them tall.
 3a. Bakery designs were previewed with drawings, not photographs; check them again with real bakery photos. The `poster` layout looks best with a cut-out (transparent background) product picture. There is no cart: ordering goes through the contact page or WhatsApp.
 4. Hindi interface labels (including the new enquiry form messages) and template headings were written by AI and need a Hindi proof-read.
-5. Lighthouse not run. Host configurations and Dockerfile untested.
+5. Lighthouse not run. Page speed was measured only on this PC with a slowed-down Chrome (1.6 Mbit/s, processor four times slower), on the agency site. Hindi pages can still move a little (CLS about 0.1) while the Hindi font loads. Host configurations and Dockerfile untested.
 6. 18 section types with about 65 layouts (target 200+). Rooms, courses and properties reuse the service and product sections, without their own fields or filters.
 7. Import: CSV and JSON/text only; no Excel or document import; no natural-language input.
 8. Custom industry name is stored but not used in the website.

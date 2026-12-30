@@ -18,7 +18,7 @@ import { buildSite } from "@uwe/site-kit/node/build";
 import { registry } from "@uwe/site-kit/sections/index";
 import { formatPrice, numberLocale, postalOk, postalRule } from "@uwe/site-kit/regions";
 import { moneyAmount, parseSite } from "@uwe/site-kit/schema";
-import { contrastRatio, withBrandColors } from "@uwe/site-kit/theme";
+import { contrastRatio, fallbackFaces, themeCss, withBrandColors } from "@uwe/site-kit/theme";
 import { strToU8, unzipSync, zipSync } from "fflate";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { formatBooking, formatList, formatMenu, fromText, listReplaced, parseBooking, parseList, parseMenu, parseSeats, formatSeats, parseTables, formatTables, parseRooms, formatRooms, parseStore, formatStore, setTextLanguages, toText } from "../apps/agency-dashboard/web/form";
@@ -79,6 +79,15 @@ describe("generation", () => {
     const hidden = (all: [string, string][]) => all.filter(([, text]) => text.includes('<meta name="robots" content="noindex">')).map(([file]) => file);
     expect(hidden(pages())).toEqual(["404.html"]);
     expect(hidden(pages(true))).toEqual(pages().map(([file]) => file));
+  });
+
+  it("has a waiting font of the same width for every font a design names", () => {
+    for (const { id, theme } of loadTemplates()) {
+      const named = [...themeCss(theme).matchAll(/"([^"]+ Fallback)"/g)].map((m) => m[1]);
+      const made = [...fallbackFaces(theme).matchAll(/font-family:"([^"]+)"/g)].map((m) => m[1]);
+      expect(named.length, id).toBeGreaterThan(1);
+      expect(new Set(made), id).toEqual(new Set(named));
+    }
   });
 
   it("shows a shop floor that can be operated without scripts", async () => {

@@ -4,24 +4,36 @@ import type { FontId, Theme } from "./schema";
 export interface FontInfo {
   family: string;
   fallback: "sans-serif" | "serif";
+  /** Width of ordinary English text against Arial, in percent: regular, bold (measured in Chrome) */
+  width: [number, number];
 }
 
 export const FONTS: Record<FontId, FontInfo> = {
-  inter: { family: "Inter Variable", fallback: "sans-serif" },
-  manrope: { family: "Manrope Variable", fallback: "sans-serif" },
-  "dm-sans": { family: "DM Sans Variable", fallback: "sans-serif" },
-  "playfair-display": { family: "Playfair Display Variable", fallback: "serif" },
-  fraunces: { family: "Fraunces Variable", fallback: "serif" },
-  lora: { family: "Lora Variable", fallback: "serif" },
-  "space-grotesk": { family: "Space Grotesk Variable", fallback: "sans-serif" },
-  oswald: { family: "Oswald Variable", fallback: "sans-serif" },
+  inter: { family: "Inter Variable", fallback: "sans-serif", width: [106.8, 101.8] },
+  manrope: { family: "Manrope Variable", fallback: "sans-serif", width: [102, 99.7] },
+  "dm-sans": { family: "DM Sans Variable", fallback: "sans-serif", width: [103.7, 101.6] },
+  "playfair-display": { family: "Playfair Display Variable", fallback: "serif", width: [100.4, 95.2] },
+  fraunces: { family: "Fraunces Variable", fallback: "serif", width: [103.9, 102.5] },
+  lora: { family: "Lora Variable", fallback: "serif", width: [104.3, 99.3] },
+  "space-grotesk": { family: "Space Grotesk Variable", fallback: "sans-serif", width: [109.1, 101.5] },
+  oswald: { family: "Oswald Variable", fallback: "sans-serif", width: [80.9, 85.3] },
 };
 
 const DEVANAGARI = "Noto Sans Devanagari Variable";
 
 function fontStack(id: FontId): string {
   const f = FONTS[id];
-  return `"${f.family}", "${DEVANAGARI}", system-ui, ${f.fallback}`;
+  return `"${f.family}", "${f.family} Fallback", "${DEVANAGARI}", system-ui, ${f.fallback}`;
+}
+
+/** The phone's own font at the width of the real one, so that lines do not break anew when the real one arrives. */
+export function fallbackFaces(theme: Theme): string {
+  const face = (family: string, weight: string, bold: string, width: number) =>
+    `@font-face{font-family:"${family} Fallback";font-weight:${weight};src:local("Arial${bold}"),local("Roboto${bold}");size-adjust:${width}%;unicode-range:U+20-7E,U+A0-FF,U+2013-2026}`;
+  return [...new Set([theme.fonts.heading, theme.fonts.body, ...(theme.fonts.accent ? [theme.fonts.accent] : [])])]
+    .map((id) => FONTS[id])
+    .map((f) => face(f.family, "100 500", "", f.width[0]) + face(f.family, "600 900", " Bold", f.width[1]))
+    .join("");
 }
 
 export function relativeLuminance(hex: string): number {

@@ -136,6 +136,8 @@ const NGINX = `server {
   root /usr/share/nginx/html;
   index index.html;
   error_page 404 /404.html;
+  gzip on;
+  gzip_types text/css image/svg+xml application/xml text/plain;
   add_header X-Content-Type-Options nosniff always;
   add_header X-Frame-Options DENY always;
   add_header Referrer-Policy strict-origin-when-cross-origin always;

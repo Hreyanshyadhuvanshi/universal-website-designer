@@ -1,6 +1,6 @@
 /** Security tests for sign-in, sessions and the server itself. Run with the project's `npm test`. */
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -126,6 +126,34 @@ describe("a form sent twice", () => {
     } finally {
       await guarded.close();
     }
+  });
+});
+
+describe("public files", () => {
+  const get = (path: string, headers: Record<string, string> = {}) => fetch(`http://127.0.0.1:${site.port}${path}`, { headers });
+
+  test("text is sent compressed only to browsers that accept it, and reads the same", async () => {
+    for (const path of ["/", "/assets/site.css", "/fonts/fonts.css"]) {
+      const [small, plain] = [await get(path, { "accept-encoding": "gzip" }), await get(path, { "accept-encoding": "identity" })];
+      assert.deepEqual([small.headers.get("content-encoding"), plain.headers.get("content-encoding"), small.headers.get("vary")], ["gzip", null, "Accept-Encoding"], path);
+      assert.equal(await small.text(), await plain.text(), path);
+    }
+    assert.equal((await get("/admin/login", { "accept-encoding": "gzip" })).headers.get("content-encoding"), null, "pages with a session token stay as they are");
+  });
+
+  test("a browser that already has a file is not sent it again", async () => {
+    const font = readdirSync(join(siteRoot, "public", "fonts")).find((f) => f.endsWith(".woff2"));
+    for (const path of ["/", "/assets/site.css", "/fonts/fonts.css", `/fonts/${font}`]) {
+      const first = await get(path);
+      await first.arrayBuffer();
+      const again = await get(path, { "if-none-match": first.headers.get("etag") ?? "" });
+      assert.deepEqual([first.status, again.status, (await again.arrayBuffer()).byteLength], [200, 304, 0], path);
+      assert.equal(again.headers.get("x-content-type-options"), "nosniff", path);
+      assert.equal((await get(path, { "if-none-match": 'W/"older"' })).status, 200, path);
+    }
+    assert.match((await get(`/fonts/${font}`)).headers.get("cache-control") ?? "", /max-age=[1-9]/);
+    assert.equal((await get("/")).headers.get("cache-control"), "no-cache", "a page changed in the admin area is seen at once");
+    assert.equal((await get("/no-such-page/", { "if-none-match": "*" })).status, 404);
   });
 });
 

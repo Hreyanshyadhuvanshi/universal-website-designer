@@ -3,9 +3,11 @@
  * renderer as static sites, so that a change in the admin area is visible at once and
  * no file of the delivered project is ever rewritten by the running server.
  */
+import { createHash } from "node:crypto";
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { extname, join } from "node:path";
+import { gzipSync } from "node:zlib";
 import type { SectionDef } from "../context";
 import { MIME, safeResolve, SECURITY_HEADERS } from "../node/serve";
 import { renderSite } from "../render";
@@ -33,6 +35,10 @@ export interface Website {
   serve(path: string, request: IncomingMessage, response: ServerResponse, headers: Record<string, string>): void;
 }
 
+const TEXT = /^(text\/|application\/(json|xml)|image\/svg)/;
+/** Fonts, and pictures named after their content, never change under one name. */
+const LASTING = /\.woff2$|-[0-9a-f]{10}-\d+\.\w+$/;
+
 export function openWebsite(siteDir: string, registry: Record<string, SectionDef>): Website {
   const base = parseSite(JSON.parse(readFileSync(join(siteDir, "content", "site.json"), "utf8")));
   const cssFile = join(siteDir, "custom", "custom.css");
@@ -59,9 +65,20 @@ export function openWebsite(siteDir: string, registry: Record<string, SectionDef
       site = checked;
     },
     serve(path, request, response, headers) {
+      /** True when the browser already has this version; the answer is then finished. */
+      const known = (tag: string, common: Record<string, string>) => {
+        if (!request.headers["if-none-match"]?.includes(tag)) return false;
+        response.writeHead(304, common).end();
+        return true;
+      };
       const send = (status: number, type: string, body: string) => {
-        response.writeHead(status, { "Content-Type": type, "Cache-Control": "no-cache", ...SECURITY_HEADERS, ...headers });
-        response.end(request.method === "HEAD" ? undefined : body);
+        const tag = `W/"${createHash("sha256").update(body).digest("base64url")}"`;
+        const common = { "Cache-Control": "no-cache", ETag: tag, Vary: "Accept-Encoding", ...SECURITY_HEADERS, ...headers };
+        if (status === 200 && known(tag, common)) return;
+        // Every visitor gets the same page here, so there is no secret in it that its size could give away.
+        const small = /\bgzip\b/.test(String(request.headers["accept-encoding"]));
+        response.writeHead(status, { "Content-Type": type, ...common, ...(small && { "Content-Encoding": "gzip" }) });
+        response.end(request.method === "HEAD" ? undefined : small ? gzipSync(body) : body);
       };
       const notFound = () => send(404, "text/html; charset=utf-8", files.get("404.html") ?? "Not found");
       const skinned = website.skin?.(path, site);
@@ -82,9 +99,14 @@ export function openWebsite(siteDir: string, registry: Record<string, SectionDef
       }
       // A folder under public/ with its own index.html is a whole static website kept beside this one.
       const file = safeResolve(publicDir, path.endsWith("/") ? `${path}index.html` : path);
-      if (!file || !existsSync(file) || !statSync(file).isFile()) return notFound();
-      if (skinned?.css && file.endsWith("site.css")) return send(200, "text/css; charset=utf-8", readFileSync(file, "utf8") + skinned.css);
-      response.writeHead(200, { "Content-Type": MIME[extname(file).toLowerCase()] ?? "application/octet-stream", "Cache-Control": "no-cache", ...SECURITY_HEADERS, ...headers });
+      const found = file && existsSync(file) ? statSync(file) : null;
+      if (!file || !found?.isFile()) return notFound();
+      const type = MIME[extname(file).toLowerCase()] ?? "application/octet-stream";
+      if (TEXT.test(type)) return send(200, type, readFileSync(file, "utf8") + (file.endsWith("site.css") ? (skinned?.css ?? "") : ""));
+      const tag = `W/"${found.size}-${Math.round(found.mtimeMs)}"`;
+      const common = { "Cache-Control": LASTING.test(file) ? "public, max-age=2592000" : "no-cache", ETag: tag, ...SECURITY_HEADERS, ...headers };
+      if (known(tag, common)) return;
+      response.writeHead(200, { "Content-Type": type, ...common });
       if (request.method === "HEAD") response.end();
       else createReadStream(file).pipe(response);
     },

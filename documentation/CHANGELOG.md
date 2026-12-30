@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 — websites open faster and do not jump
+
+- Websites with a server send pages, styles and drawings compressed (gzip), and tell the browser when a file has not changed. Before, every page change downloaded all fonts, styles and pictures again. On the agency site the second page went from 201 KB to 4 KB, the style file from 71 KB to 14 KB. Fonts and pictures named after their content are kept for 30 days.
+- While a font is loading, the phone's own font is shown at the same width, so lines do not break anew and the page does not jump. On the demo page the jump (CLS) on a slow phone went from 0.266 to 0.001.
+- The nginx example for static websites switches gzip on.
+
 ## 2026-12-30 — agency website: 21 demos, and a mobile fix
 
 - Four demos added: a garage (replacing "Coming soon"), a bakery, a tax and accounts office, and an engineering works.
