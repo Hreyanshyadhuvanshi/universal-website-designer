@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 — cancellation and refund page
+
+- A website that takes appointments, class seats, tables, rooms or orders now has a page "Cancellation and refunds", linked at the foot of every page, in English, Hindi, Spanish and French. It tells the rules the website really works by (how long before one can cancel, who confirms) and the business's own words. No rule is invented: where money is taken and the business has written no rules, the page shows a placeholder that blocks delivery.
+- Booking rules changed in the admin area now reach the public pages at once. Before, only the store did this; appointments, classes, tables and rooms kept showing what was delivered.
+- The headings of the privacy page were as large as a section title in several designs, and the links at the foot stood against each other; both are corrected.
+
 ## 2026-12-30 — admin area in Hindi
 
 - The admin area of websites with a server now exists in Hindi too (`staff-hi.ts`). Staff switch with the button at the top; on a website whose main language is Hindi the admin area, the messages to the business and the WhatsApp wordings start in Hindi. The wording was written by an AI and needs a Hindi proof-read.

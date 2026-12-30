@@ -39,10 +39,10 @@ The tests beside each module (`packages/site-kit/src/server/modules/*/*.test.ts`
 - `custom.css` is trusted agency input.
 - Booking does not verify phone numbers. Anyone can hold real times with invented details until staff decline them; limits only slow this down. Watch the **waiting** list.
 - The private booking link is a password in an address: whoever has it can see the visitor's name and appointment and cancel it. It may remain in browser history, and in a proxy's access log unless query strings are left out.
-- No two-step sign-in, password reset by email, or screen for managing accounts and reading the activity log.
+- Two-step sign-in (an authenticator app), password reset by email (when a mail server is set), staff accounts and the activity log exist. Two-step sign-in by SMS or hardware key does not.
 - Rate limits use the network address; many visitors behind one address share a limit. With `TRUST_PROXY=1` the server must not be reachable except through the proxy.
 - A flood of requests (denial of service) must be handled by the proxy or host.
-- No automatic deletion of old enquiries or requests; no privacy notice template.
+- Finished requests are deleted automatically only when the business chooses a number of months (off at first); the privacy notice is a draft that no lawyer has checked.
 - An order request has a free text field; no payment details or delivery address are asked for.
 - Ride requests hold pick-up and drop places, and stay requests tell when somebody travels: treat the booking list as private. No identity documents are collected; legal guest-register duties stay with the business.
 - Site visit requests ask for no identity documents or income details. Property advertising rules (such as RERA) and every listing's price, area and status must be checked by a person.

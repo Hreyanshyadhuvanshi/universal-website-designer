@@ -327,6 +327,7 @@ describe("booking seats on the website", { skip }, () => {
     assert.equal((await site.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM seat_setup"))?.n, before);
 
     assert.equal((await owner.send("/admin/class-seat-setup", { form: await form((v) => v.set("c0.seats", "5")) })).status, 303);
+    assert.equal(site.app.website.current().seats?.classes[0]?.seats, 5, "the pages tell the rules that hold");
     assert.equal((await stored()).classes[0]?.seats, 5);
     assert.ok((await page("2026-12-04")).includes(`5 ${ui(language, "seatsLeft")}`));
 

@@ -430,6 +430,7 @@ describe("booking a room on the website", { skip }, () => {
     assert.equal((await owner.send("/admin/room-setup", { form: await form((v) => v.set("k0.count", "5")) })).status, 303);
     assert.equal((await stored()).rooms[0]?.count, 5);
     assert.equal((await owner.send("/admin/room-setup", { form: await form((v) => v.set("maxNights", "10")) })).status, 303);
+    assert.equal(site.app.website.current().rooms?.maxNights, 10, "the pages tell the rules that hold");
     assert.equal((await stored()).maxNights, 10);
     assert.equal((await owner.send("/admin/room-setup", { form: await form((v) => v.set(`in.${language}`, "From 2 pm")) })).status, 303);
     assert.ok((await site.browser().send(`/rooms?checkin=2026-12-04&checkout=2026-12-06&guests=2&lang=${language}`)).body.includes("From 2 pm"), "the check-in time is shown to visitors");

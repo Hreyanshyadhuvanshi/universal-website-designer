@@ -45,6 +45,7 @@ const MEMBERSHIP_MODULE = "membership";
 const QUOTATIONS_MODULE = "quotations";
 const FORMS_MODULE = "custom-forms";
 const PRIVACY_PAGE = "privacy";
+const REFUNDS_PAGE = "refunds";
 
 /** Every language's wording of a name, for finding what the customer meant. */
 const spellings = (name: LText) => (typeof name === "string" ? [name] : Object.values(name)).map((n) => n.trim().toLowerCase());
@@ -185,10 +186,14 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   assertModulesAvailable(modules);
   const serverIds = modules.filter((m) => m.server).map((m) => m.id);
   // A website that keeps what visitors send says so on a page of its own, written from what it really does.
-  if (serverIds.length && !pages.some((p) => p.id === PRIVACY_PAGE)) {
-    const named = (key: "legalPrivacy") => Object.fromEntries(input.languages.map((l) => [l, ui(l, key)]));
-    pages.push({ id: PRIVACY_PAGE, slug: PRIVACY_PAGE, title: named("legalPrivacy"), navLabel: named("legalPrivacy"), description: "", inNav: false, sections: [{ id: "head", type: "pagehead", variant: "simple", props: { title: named("legalPrivacy") } }, { id: "privacy", type: "legal", variant: "privacy", props: {} }] });
-  }
+  // One that takes bookings or orders also says how they are cancelled.
+  const legalPage = (id: string, key: "legalPrivacy" | "ruleTitle") => {
+    if (pages.some((p) => p.id === id)) return;
+    const title = Object.fromEntries(input.languages.map((l) => [l, ui(l, key)]));
+    pages.push({ id, slug: id, title, navLabel: title, description: "", inNav: false, sections: [{ id: "head", type: "pagehead", variant: "simple", props: { title } }, { id, type: "legal", variant: id, props: {} }] });
+  };
+  if (serverIds.length) legalPage(PRIVACY_PAGE, "legalPrivacy");
+  if ([BOOKING_MODULE, SEATS_MODULE, TABLES_MODULE, ROOMS_MODULE, STORE_MODULE].some((id) => serverIds.includes(id))) legalPage(REFUNDS_PAGE, "ruleTitle");
   // Each form of the business's own has a page of its own, before the contact page.
   const takesForms = serverIds.includes(FORMS_MODULE);
   if (input.customForms.length && !takesForms) notes.push("Forms were entered but ignored: they need a dynamic website, and the custom-forms module if modules are chosen by hand.");

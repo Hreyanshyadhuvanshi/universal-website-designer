@@ -53,7 +53,7 @@
 6. 18 section types with about 65 layouts (target 200+). Rooms, courses and properties reuse the service and product sections, without their own fields or filters.
 7. Import: CSV and JSON/text only; no Excel or document import; no natural-language input.
 8. Custom industry name is stored but not used in the website.
-9. No terms or refund page templates (a draft privacy notice is made for websites with a server); no dedicated social sharing image size.
+9. No page with general terms and conditions for customers (a draft privacy notice is made for websites with a server, and a page with cancellation and refund rules for those that take bookings or orders). No lawyer has checked any of them, and their Hindi, Spanish and French wording needs a proof-read. Websites made earlier get the refund page when they are generated again; no dedicated social sharing image size.
 10. Dashboard: no login; quotations, invoices, deployment, analytics and updates screens do not exist; editing the wizard cannot reorder individual gallery images or edit long service descriptions (use JSON).
 11. Quality check and export block the dashboard server briefly while building; one task per project at a time.
 

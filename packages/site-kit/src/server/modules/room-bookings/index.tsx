@@ -11,7 +11,7 @@ import { roomNotices } from "./notices";
 import { releaseUnpaid, roomPayments } from "./paying";
 import { limits, publicRoutes } from "./public";
 import { setupRoutes } from "./setup";
-import { clockNow, loadSetup } from "./store";
+import { clockNow, showSetup } from "./store";
 
 export const roomBookings: ServerModule = {
   id: "room-bookings",
@@ -40,7 +40,7 @@ export const roomBookings: ServerModule = {
     limits(app);
     clockNow(app);
     formatMoment(app, app.now());
-    await loadSetup(app);
+    await showSetup(app);
   },
   // Rooms held for an advance that was not paid are given back.
   work: (app) => (payerOf(app.modules) ? releaseUnpaid(app) : Promise.resolve()),

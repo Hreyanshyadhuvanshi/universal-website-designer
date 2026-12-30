@@ -410,6 +410,7 @@ describe("booking a table on the website", { skip }, () => {
     assert.equal((await owner.send("/admin/table-setup", { form: await form((v) => v.set("k1.count", "5")) })).status, 303);
     assert.equal((await stored()).tables[1]?.count, 5);
     assert.equal((await owner.send("/admin/table-setup", { form: await form((v) => v.set("stayMinutes", "120")) })).status, 303);
+    assert.equal(site.app.website.current().tables?.stayMinutes, 120, "the pages tell the rules that hold");
     assert.equal((await stored()).stayMinutes, 120);
 
     const refused = async (change: (values: URLSearchParams) => void) => (await owner.send("/admin/table-setup", { form: await form(change) })).status;

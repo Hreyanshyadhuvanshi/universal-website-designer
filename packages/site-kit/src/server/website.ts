@@ -26,7 +26,9 @@ export interface Website {
    * to every configuration that is shown, so that a later edit of the content does not undo it.
    */
   overlays: ((site: SiteConfig) => SiteConfig)[];
-  /** Show the last published configuration again, with the overlays as they are now. */
+  /** Booking rules saved in the admin area. They take the place of the delivered ones, so that the pages tell the rules that hold. */
+  setups: Partial<Pick<SiteConfig, "booking" | "seats" | "tables" | "rooms">>;
+  /** Show the last published configuration again, with the setups and overlays as they are now. */
   refresh(): void;
   /** Set when saved changes could not be applied and the delivered content is shown instead. */
   problem: string;
@@ -52,12 +54,13 @@ export function openWebsite(siteDir: string, registry: Record<string, SectionDef
     registry,
     problem: "",
     overlays: [],
+    setups: {},
     current: () => site,
     refresh() {
       website.publish(source);
     },
     publish(next) {
-      const checked = parseSite(website.overlays.reduce((shown, overlay) => overlay(shown), next));
+      const checked = parseSite(website.overlays.reduce((shown, overlay) => overlay(shown), { ...next, ...website.setups }));
       source = next;
       const customCss = existsSync(cssFile) ? readFileSync(cssFile, "utf8") : "";
       const rendered = renderSite(checked, { registry, customCss, basePath: "/" });

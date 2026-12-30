@@ -318,12 +318,14 @@ describe("booking settings", { skip }, () => {
   test("point out booked appointments on a new holiday without cancelling them, and can be undone", async () => {
     await booked({ date: "2026-12-11" });
     const owner = await site.signedIn("owner");
-    assert.equal((await owner.send(SETUP, { form: await form(owner, { "c0.from": "2026-12-11" }) })).status, 303);
+    assert.equal((await owner.send(SETUP, { form: await form(owner, { "c0.from": "2026-12-11", cancelHours: "37" }) })).status, 303);
+    assert.equal(site.app.website.current().booking?.cancelHours, 37, "the pages tell the rule that holds");
     assert.match((await owner.send(SETUP)).body, /Nothing was cancelled/);
     assert.equal((await last()).status, "pending");
     const token = await owner.field(SETUP);
     assert.equal((await owner.send(`${SETUP}/reset`, { form: { _csrf: token } })).status, 400);
     assert.equal((await owner.send(`${SETUP}/reset`, { form: { _csrf: token, confirm: "yes" } })).status, 303);
+    assert.deepEqual(site.app.website.current().booking, site.app.website.base.booking);
     assert.equal(await saved(), 0);
   });
 });

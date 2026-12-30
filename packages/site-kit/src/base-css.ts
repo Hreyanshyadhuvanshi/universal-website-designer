@@ -98,6 +98,7 @@ em.accent{font-family:var(--font-accent);font-style:italic;font-weight:500;lette
 .site-footer nav a{color:var(--text);text-decoration:none;display:inline-block;padding-block:.2rem}
 .site-footer .social{display:flex;flex-wrap:wrap;gap:1rem}
 .site-footer .legal{margin:2.5rem 0 0;padding-top:1.5rem;border-top:1px solid var(--border);font-size:.88rem;color:var(--muted)}
+.site-footer .legal a{display:inline-block;margin-inline-start:.6rem}
 .footer-columns .cols{display:grid;gap:2rem}
 .footer-centered{text-align:center}
 .footer-centered nav ul,.footer-centered .social{display:flex;flex-wrap:wrap;justify-content:center;gap:1.5rem;margin-top:1.25rem}

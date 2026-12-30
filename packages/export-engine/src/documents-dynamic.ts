@@ -395,7 +395,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       messages ? "- A forgotten password can be reset by email only when a mail account and the public address are set up; otherwise an owner sets a new one in the admin area or with a command on the server." : "- No password reset by email; an owner sets a new password in the admin area or with a command on the server.",
       "- Pictures, page layout and design cannot be edited in the admin area (the words on the pages can). The admin area is in English, Hindi, Spanish or French; the Hindi, Spanish and French wording was not proof-read by a native speaker.",
       "- SQLite database, one server instance. PostgreSQL is not supported yet.",
-      "- What visitors send is personal data: have the privacy notice page checked and delete what you no longer need. Nothing is deleted automatically unless `KEEP_REQUESTS_MONTHS` is set. No terms or refund pages are included.",
+      "- What visitors send is personal data: have the privacy notice page checked and delete what you no longer need. Nothing is deleted automatically unless `KEEP_REQUESTS_MONTHS` is set. No page with general terms and conditions is included.",
       "- Tested with Node.js 26 on Windows; other versions and operating systems, the proxy file and the Dockerfile were not tested.",
       "- The security design has automated tests but no independent security audit.",
       ...(site.locales.list.includes("hi") ? ["- Built-in Hindi labels should be proof-read by a Hindi speaker before launch."] : []),

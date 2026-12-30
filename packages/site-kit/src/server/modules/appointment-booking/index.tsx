@@ -10,7 +10,7 @@ import { bookingNotices } from "./notices";
 import { bookingPayments, releaseUnpaid } from "./paying";
 import { limits, publicRoutes } from "./public";
 import { setupRoutes } from "./setup";
-import { clockNow, loadSetup } from "./store";
+import { clockNow, showSetup } from "./store";
 
 export const appointmentBooking: ServerModule = {
   id: "appointment-booking",
@@ -39,7 +39,7 @@ export const appointmentBooking: ServerModule = {
     limits(app);
     clockNow(app);
     formatMoment(app, app.now());
-    await loadSetup(app);
+    await showSetup(app);
   },
   // Times held for an advance that was not paid are given back.
   work: (app) => (payerOf(app.modules) ? releaseUnpaid(app) : Promise.resolve()),

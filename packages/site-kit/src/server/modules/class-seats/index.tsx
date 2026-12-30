@@ -10,7 +10,7 @@ import { seatNotices } from "./notices";
 import { releaseUnpaid, seatPayments } from "./paying";
 import { limits, publicRoutes } from "./public";
 import { setupRoutes } from "./setup";
-import { clockNow, loadSetup } from "./store";
+import { clockNow, showSetup } from "./store";
 
 export const classSeats: ServerModule = {
   id: "class-seats",
@@ -39,7 +39,7 @@ export const classSeats: ServerModule = {
     limits(app);
     clockNow(app);
     formatMoment(app, app.now());
-    await loadSetup(app);
+    await showSetup(app);
   },
   // Seats held for an advance that was not paid are given back.
   work: (app) => (payerOf(app.modules) ? releaseUnpaid(app) : Promise.resolve()),

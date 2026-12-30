@@ -10,7 +10,7 @@ import { tableNotices } from "./notices";
 import { releaseUnpaid, tablePayments } from "./paying";
 import { limits, publicRoutes } from "./public";
 import { setupRoutes } from "./setup";
-import { clockNow, loadSetup } from "./store";
+import { clockNow, showSetup } from "./store";
 
 export const tableBookings: ServerModule = {
   id: "table-bookings",
@@ -39,7 +39,7 @@ export const tableBookings: ServerModule = {
     limits(app);
     clockNow(app);
     formatMoment(app, app.now());
-    await loadSetup(app);
+    await showSetup(app);
   },
   // Tables held for an advance that was not paid are given back.
   work: (app) => (payerOf(app.modules) ? releaseUnpaid(app) : Promise.resolve()),

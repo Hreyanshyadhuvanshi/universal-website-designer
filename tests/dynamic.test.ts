@@ -932,6 +932,22 @@ describe("appointment booking", () => {
     expect(html(id, "hi/appointment")).toContain("अपॉइंटमेंट बुक करें");
   });
 
+  it("tells how a booking is cancelled, from the rules the website works by, and invents none", async () => {
+    const { id, site } = await make({ booking: { ...booking, cancelHours: 24 } });
+    expect(site.pages.find((p) => p.id === "refunds")?.inNav).toBe(false);
+    const page = html(id, "refunds");
+    expect(page).toContain("You can cancel online up to this many hours before the start: 24.");
+    expect(page).not.toContain('data-placeholder="addPolicy"');
+    expect(html(id, "")).toContain("Cancellation and refunds");
+    expect(html(id, "hi/refunds")).toContain("रद्द करना और रिफ़ंड");
+    const paid = await make({ booking: { ...booking, services: [{ name: "sample cut", minutes: 30, price: 500, advanceFixed: 100 }] } });
+    expect(html(paid.id, "refunds")).toContain('data-placeholder="addPolicy"');
+    const worded = await make({ booking: { ...booking, policy: "Sample words of the business." } });
+    expect(html(worded.id, "refunds")).toContain("Sample words of the business.");
+    const without = await make({ booking: undefined });
+    expect(without.site.pages.some((p) => p.id === "refunds")).toBe(false);
+  });
+
   it("keeps the request form without working times, and stays out of static websites", async () => {
     const asking = await make({ booking: undefined });
     expect(asking.site.server?.modules).toContain("appointment-requests");
@@ -1030,7 +1046,7 @@ describe("class seats", () => {
   }, 300_000);
 
   it("passes the quality check and works alone after delivery", async () => {
-    const { id } = await make({ languages: ["en"] });
+    const { id } = await make({ languages: ["en"], seats: { ...seats, policy: "Sample words of the business." } });
     const report = await runQc(id);
     expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
     expect(report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.detail).toMatch(/class seats booked, confirmed/);
@@ -1250,6 +1266,8 @@ describe("online store", () => {
     expect(site.server?.modules).toEqual(expect.arrayContaining(["online-store", "product-enquiries", "notifications", "payments"]));
     expect(site.store).toMatchObject({ deliveryCharge: 50, freeAbove: 1000, pickup: true, cod: true, maxQuantity: 10, products: [{ id: "sample-silk-saree", price: 500, stock: 20 }, { id: "sample-cotton-saree", price: 250, stock: null }] });
     expect(html(id, "product/sample-silk-saree")).toContain("<h1>");
+    expect(html(id, "refunds")).toContain("You can cancel an unpaid order online until we pack it.");
+    expect(html(id, "refunds")).toContain('data-placeholder="addPolicy"');
   });
 
   it("stays out of static websites and other packs, and asks for what is missing", async () => {
@@ -1281,7 +1299,7 @@ describe("online store", () => {
   }, 400_000);
 
   it("passes the quality check and works alone after delivery", async () => {
-    const { id } = await make({ languages: ["en"] });
+    const { id } = await make({ languages: ["en"], store: { ...store, policy: "Sample words of the business." } });
     const report = await runQc(id);
     expect(report.checks.filter((c) => c.result === "FAIL")).toEqual([]);
     expect(report.checks.find((c) => c.name === "Visitor and owner in a real browser")?.detail).toMatch(/product ordered, packed and sent/);

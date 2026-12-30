@@ -68,9 +68,19 @@ export async function loadSetup(app: AppContext): Promise<Setup> {
 export async function saveSetup(app: AppContext, setup: Seats, userId: number): Promise<void> {
   const result = await app.db.run("INSERT INTO seat_setup (created_at, user_id, base, setup) VALUES (?, ?, ?, ?)", app.now(), userId, fingerprint(fileSetup(app)), JSON.stringify(setup));
   await app.db.run("DELETE FROM seat_setup WHERE id <= ?", result.lastId - KEEP);
+  await showSetup(app);
 }
 
-export const forgetSetup = (app: AppContext) => app.db.run("DELETE FROM seat_setup");
+export async function forgetSetup(app: AppContext): Promise<void> {
+  await app.db.run("DELETE FROM seat_setup");
+  await showSetup(app);
+}
+
+/** Show the website with the rules as they are now. */
+export async function showSetup(app: AppContext): Promise<void> {
+  app.website.setups.seats = (await loadSetup(app)).setup;
+  app.website.refresh();
+}
 
 /** Seats already held in each class on each day, from `from` to `to`. */
 export async function heldBetween(app: AppContext, from: string, to: string): Promise<Map<string, number>> {

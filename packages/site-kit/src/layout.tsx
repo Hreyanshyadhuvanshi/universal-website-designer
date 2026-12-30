@@ -100,6 +100,12 @@ export function Footer({ ctx, year }: { ctx: RenderContext; year: number }) {
           <a href={ctx.pageUrl("privacy")}>{ctx.ui("legalPrivacy")}</a>
         </>
       ) : null}
+      {ctx.site.pages.some((p) => p.id === "refunds") ? (
+        <>
+          {" "}
+          <a href={ctx.pageUrl("refunds")}>{ctx.ui("ruleTitle")}</a>
+        </>
+      ) : null}
       {ctx.site.pages.some((p) => p.id === "terms") ? (
         <>
           {" "}

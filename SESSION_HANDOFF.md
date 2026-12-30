@@ -2,11 +2,19 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2026-12-30): cancellation and refund page
+
+- Done: page "Cancellation and refunds" for websites with bookings or a store (four languages), written from the real rules; saved booking rules reach the public pages at once; smaller headings on the legal pages.
+- PASS: type check, 158 tests of the four booking modules and the store, 3 new or changed generator tests; the page opened on seven demos in every language on desktop and phone (28 views, no serious accessibility finding), and the pictures were looked at. Lint: 3 old warnings.
+- The full test run and the 20 demo exports were still running when this was written. In it the class seats check failed first, because its fictional gym takes an advance and had no cancellation rules (the new page blocks that on purpose); with sample rules added, it and the store check pass.
+- NOT TESTED: legal review, proof-read of the Hindi, Spanish and French wording, real phones.
+- Next exact task: the agency phone number and the demo pictures from the owner; the owner's own cancellation words for each customer.
+
 ## Latest (2026-12-30): admin area in Hindi
 
 - Done: `staff-hi.ts` (about 1,320 phrases), Hindi button in the admin area, field names that were missing in Spanish and French, language buttons in their own language, a test that finds missing names.
 - PASS: type check, 54 engine tests, 23 sign-in and server tests on the agency site, 575 admin pages of 12 demos opened in Hindi (no broken page, none too wide at 390 px). Lint: 3 old warnings.
-- The full test run and the 20 demo exports were still running when this was committed; see the next entry for their result.
+- PASS: the full run, 184 of 184 tests and 20 of 20 demo exports. The agency website has one FAIL (no phone number) and one WARNING (no domain).
 - NOT TESTED: a Hindi proof-read by a person, screen reader, real phones. Activity log codes and some error messages stay in English.
 - Next exact task: read the result of the full run; then the agency phone number and the demo pictures from the owner.
 
