@@ -56,7 +56,7 @@ const css = `
 .hero-editorial h1{font-size:clamp(2.7rem,8.4vw,6.75rem);line-height:1;max-width:14ch}
 .hero-editorial .hero-bottom{display:grid;gap:1.5rem;margin-top:2rem}
 .hero-editorial .hero-bottom .actions{margin:0}
-.hero-editorial .hero-media{margin-top:2.5rem}
+.hero-editorial .hero-media{margin-top:2.5rem;min-height:0}
 .hero-editorial .hero-media img,.hero-editorial .hero-media .art{aspect-ratio:16/7;width:100%;min-height:14rem}
 .hero-panel .wrap{display:grid;gap:0}
 .hero-panel .hero-box{background:var(--primary);color:var(--on-primary);padding:clamp(1.75rem,5vw,4rem);border-radius:calc(var(--radius) * 2)}

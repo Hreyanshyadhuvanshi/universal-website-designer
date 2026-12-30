@@ -47,7 +47,7 @@ try {
     await generate(record.id);
     const out = join(staging, demo.id);
     buildSite({ siteDir: siteDir(record.id), outDir: out, registry, noIndex: true });
-    const unfinished = readdirSync(out, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".html") && /(First|Second|Third|Fourth) sample item|Sample (point|person|package) (one|two|three)|Sample role|Short fictional description|₹0/i.test(readFileSync(join(out, f), "utf8")));
+    const unfinished = readdirSync(out, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".html") && /(First|Second|Third|Fourth) sample item|Sample (point|person|package) (one|two|three)|Sample (role|note)|Short fictional description|₹0/i.test(readFileSync(join(out, f), "utf8")));
     if (unfinished.length) throw new Error(`The ${demo.id} demo still shows template preview words: ${unfinished.join(", ")}`);
     const { server, url } = await startStaticServer(out);
     // The scroll story fills the window with each scene, so a tall window would show an empty one.

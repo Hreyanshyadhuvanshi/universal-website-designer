@@ -15,6 +15,6 @@ Items 4 blocks only customers who need payments or messages.
 ## Also open
 
 - Gym design 82/100, needs real photographs (blocks that design only).
-- Demo gallery has no automotive sample ("Coming soon"). Hindi wording not proofread.
+- Hindi wording not proofread.
 - Lighthouse, real phone, outside security testing, legal review of the privacy and terms pages: NOT TESTED.
 

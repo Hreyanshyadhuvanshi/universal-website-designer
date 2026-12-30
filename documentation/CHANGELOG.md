@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 — agency website: 21 demos, and a mobile fix
+
+- Four demos added: a garage (replacing "Coming soon"), a bakery, a tax and accounts office, and an engineering works.
+- On phones, the large picture of the professional, photography and portfolio designs no longer has an empty strip under it.
+- `scripts/demo.ts` can be run in halves at the same time (`DEMO_PART=1/2` and `2/2`, each with its own `UWE_DATA_DIR`).
+
 ## 2026-12-30 — agency website: 17 demos with readable content
 
 - Three designs added to the demo page, the palette gallery and the enquiry form: Chair House, Mirror Club (barbershops) and Runway Store (clothing).

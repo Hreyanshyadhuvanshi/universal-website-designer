@@ -98,7 +98,11 @@ const file = writeDemoInput();
 const { readJson } = await import("@uwe/engine/paths");
 const input = readJson(file) as Record<string, unknown>;
 
+// DEMO_PART=1/2 and 2/2, each with its own UWE_DATA_DIR, share the demos between two runs.
+const [part = 1, parts = 1] = (process.env.DEMO_PART ?? "1/1").split("/").map(Number);
+let turn = 0;
 async function deliver(customerName: string, data: Record<string, unknown>): Promise<boolean> {
+  if (turn++ % parts !== part - 1) return true;
   const existing = listProjects().find((p) => p.customerName === customerName && !p.archived);
   // A demo made before keeps its own input; it is brought up to date so that it shows what the demo now says.
   const record = existing ? updateInput(existing.id, importFiles({ ...data, customerName }, demoDir, originalsDir(existing.id))) : createProject({ ...data, customerName }, { importFrom: demoDir });

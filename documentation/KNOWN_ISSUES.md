@@ -8,7 +8,7 @@
 
 0c. Design review (2026-12-28): six main designs were scored by eye with sample art only; none reached the 85 approval mark (highest `gym-ironclad`, 84). Real or licensed photographs are the biggest gap. The floating WhatsApp button covers whatever scrolls under it.
 
-0a. Agency website (2026-12-23): agency name and contacts are placeholders, so delivery is blocked. Demos are static: no cart, checkout or live booking, and pictures are drawn sample art, not photographs; clinic, education, travel, photography, corporate and appointment demos still have generic sample wording. No automotive demo. Words are regenerated from `scripts/agency-content.ts` (edits in `site.json` are replaced). Hindi needs a proof-read. Public hosting, real email and WhatsApp, and Lighthouse are NOT TESTED.
+0a. Agency website (2026-12-23): the phone number is missing, so delivery is blocked. Demos are static: no cart, checkout or live booking, and pictures are drawn sample art, not photographs. The garage demo uses the general repair design; there is no design made for vehicles. Words are regenerated from `scripts/agency-content.ts` (edits in `site.json` are replaced). Hindi needs a proof-read. Public hosting, real email and WhatsApp, and Lighthouse are NOT TESTED.
 
 1zd. A public form sent twice unchanged within `DUPLICATE_SECONDS` (15) from the same address and cookie is stored once; the memory is lost on restart. Cart forms are left out of this.
 

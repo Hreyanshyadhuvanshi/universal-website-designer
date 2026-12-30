@@ -2,6 +2,13 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2026-12-30): agency website shows 21 demos
+
+- Done: garage, bakery, tax and accounts office, and engineering works demos; no demo says "Coming soon" now. The empty strip under the large picture on phones is fixed in the professional, photography and portfolio designs. `scripts/demo.ts` can run in two halves. CLIENT-0023 rebuilt after a backup.
+- PASS: type check, tests 181/181 (run in lanes), 20 fresh demo exports with 0 FAIL, template check of the three changed designs, 158 demo pages opened at 1280 and 390 px, agency draft export verified. Lint: 3 old warnings. Agency quality check: only the phone placeholder fails; warning for the missing domain.
+- NOT TESTED: public hosting, real devices, other browsers, screen reader, Lighthouse, Hindi proof-reading.
+- Next exact task: the agency phone number and the demo pictures from the owner.
+
 ## Latest (2026-12-30): agency website shows 17 demos
 
 - Done: Chair House, Mirror Club and Runway Store added; readable sample content in every demo; `scripts/agency-site.ts` refuses leftover preview words. CLIENT-0023 rebuilt after a backup.

@@ -264,5 +264,46 @@ export const DEMOS: Demo[] = [
       team: [person("Tara (sample)", "Photographer"), person("Vivek (sample)", "Films"), person("Noor (sample)", "Editing")],
       highlights: points(["Two people on the day", "So no moment is missed."], ["A preview first", "A few pictures within days."], ["Files you keep", "Full-size pictures."]),
     } },
-  { id: "automotive", name: L("Automotive", "ऑटोमोटिव"), category: L("Automotive", "ऑटोमोटिव"), summary: L("A demo for garages and dealers is not ready yet.", "गैरेज और डीलर का डेमो अभी तैयार नहीं है।") },
+  {
+    id: "bakery", template: "bakery-cocoa", name: L("Cocoa Oven", "कोको ओवन"), category: L("Bakeries & Sweets", "बेकरी और मिठाई"),
+    summary: L("Products with pictures and prices, special days and order enquiry.", "तस्वीर और कीमत सहित प्रोडक्ट, ख़ास मौके और ऑर्डर की पूछताछ।"),
+    input: {
+      businessName: "Sample Cocoa Oven", description: fictional("Sample Cocoa Oven"), services: [],
+      products: [["Cupcakes", "₹60", "Cakes", "Soft sponge with a swirl of cream."], ["Peanut cookies", "₹180", "Cookies", "A box of eight."], ["Doughnuts", "₹70", "Cakes", "Glazed, with sprinkles."], ["Butter pastries", "₹90", "Pastries", "Layered and baked golden."]].map(([name, price, category, summary]) => ({ name, price, category, summary })),
+      highlights: points(["Baked in the morning", "Come early for the full tray."], ["Order a day ahead", "For birthdays and offices."], ["Ask about ingredients", "Tell us about any allergy."], ["Gift boxes", "Packed with a short note."]),
+      team: [person("Anita (sample)", "Baker"), person("George (sample)", "Pastry"), person("Ritu (sample)", "Counter and orders")],
+    },
+  },
+  {
+    id: "professional", template: "counsel-classic", name: L("Sample & Associates", "सैंपल एंड एसोसिएट्स"), category: L("Lawyers & Accountants", "वकील और अकाउंटेंट"),
+    summary: L("Services with the papers to bring, people and consultation request.", "साथ लाने वाले काग़ज़ों सहित सेवाएँ, टीम और परामर्श अनुरोध।"),
+    input: {
+      businessName: "Sample & Associates", description: fictional("Sample & Associates"), industryId: "chartered-accountant",
+      services: [item("Tax returns", "Preparing and filing for individuals and shops.", "On request", { documents: "Last year's return\nBank statements" }), item("Company registration", "Forms, names and first filings.", "On request", { documents: "Identity proof\nAddress proof" }), item("Bookkeeping", "Monthly records kept in order.", "On request", { documents: "Sales and purchase bills" }), item("Business advice", "A sitting to go through your numbers.", "On request")],
+      highlights: points(["Plain explanations", "No jargon without a meaning."], ["Papers listed first", "You know what to bring."], ["Fees agreed in writing", "Before any work begins."]),
+      team: [person("Vandana (sample)", "Partner"), person("Iqbal (sample)", "Accounts"), person("Sonal (sample)", "Client support")],
+    },
+  },
+  {
+    id: "factory", template: "industry-forge", name: L("Sample Engineering", "सैंपल इंजीनियरिंग"), category: L("Factories & Suppliers", "फ़ैक्टरी और सप्लायर"),
+    summary: L("Product range, how an order works and quotation request.", "प्रोडक्ट रेंज, ऑर्डर का तरीका और कोटेशन अनुरोध।"),
+    input: {
+      businessName: "Sample Engineering Works", description: fictional("Sample Engineering Works"),
+      services: [item("Machining", "Turned and milled parts to a drawing."), item("Fabrication", "Cut, bent and welded sheet."), item("Finishing", "Painting and plating.")],
+      products: [["Machined shafts", "Turned parts"], ["Mounting brackets", "Sheet metal"], ["Flanges", "Turned parts"], ["Storage racks", "Sheet metal"]].map(([name, category]) => ({ name, category, price: "On request", summary: "Made to the size on your drawing." })),
+      highlights: points(["Made to your drawing", "Send a sketch or a sample."], ["Small batches accepted", "Ask for the least quantity."], ["Checked before packing", "Against the sizes you gave."]),
+      team: [person("Balwinder (sample)", "Works manager"), person("Geeta (sample)", "Quality"), person("Thomas (sample)", "Orders and dispatch")],
+    },
+  },
+  {
+    id: "automotive", template: "fix-pro", name: L("Sample Auto Care", "सैंपल ऑटो केयर"), category: L("Automotive", "ऑटोमोटिव"),
+    summary: L("Garage services with prices, how a visit works and service request.", "कीमत सहित गैरेज की सेवाएँ, काम का तरीका और सर्विस अनुरोध।"),
+    input: {
+      businessName: "Sample Auto Care", tagline: "Your car, looked after", description: fictional("Sample Auto Care"), industryId: "repair-service",
+      services: [item("General service", "Oil, filters and a safety check.", "₹2,500"), item("Brakes", "Inspection, pads and adjustment.", "₹1,200"), item("Battery and electrical", "Testing, charging and wiring.", "₹400"), item("Dents and paint", "Panel repair and colour matching.", "On request")],
+      highlights: points(["Estimate before work", "Nothing is changed without asking."], ["Old parts shown", "See what was replaced."], ["Pick-up on request", "Within the areas listed."]),
+      areas: [{ name: "Sample Nagar", note: "Pick-up available" }, { name: "Demo Vihar" }, { name: "Sample Colony" }],
+      team: [person("Gurpreet (sample)", "Senior mechanic"), person("Alok (sample)", "Electrical"), person("Nazia (sample)", "Front desk")],
+    },
+  },
 ];
