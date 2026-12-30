@@ -14,6 +14,8 @@ import { STAFF_ES } from "@uwe/site-kit/server/staff-es";
 import { STAFF_FR } from "@uwe/site-kit/server/staff-fr";
 import { STAFF_LANGUAGES, staffPhrase, translateStaff } from "@uwe/site-kit/server/staff";
 import { directionOf, hasInterface, interfaceKeys, LOCALE_NAMES, sentenceEnd, ui } from "@uwe/site-kit/i18n";
+import { buildSite } from "@uwe/site-kit/node/build";
+import { registry } from "@uwe/site-kit/sections/index";
 import { formatPrice, numberLocale, postalOk, postalRule } from "@uwe/site-kit/regions";
 import { moneyAmount, parseSite } from "@uwe/site-kit/schema";
 import { contrastRatio, withBrandColors } from "@uwe/site-kit/theme";
@@ -68,6 +70,15 @@ describe("generation", () => {
     expect(home).toContain("data-placeholder");
     expect(home).not.toContain("What people say");
     expect(site.pages.some((p) => p.id === "gallery")).toBe(false);
+  });
+
+  it("keeps a sample website out of search results, and only that", async () => {
+    const { id } = projects.createProject(fullInput);
+    await projects.generate(id);
+    const pages = (noIndex?: boolean) => Object.entries(buildSite({ siteDir: projects.siteDir(id), outDir: join(data.dir, "sample-build"), registry, noIndex }).files).filter(([file]) => file.endsWith(".html"));
+    const hidden = (all: [string, string][]) => all.filter(([, text]) => text.includes('<meta name="robots" content="noindex">')).map(([file]) => file);
+    expect(hidden(pages())).toEqual(["404.html"]);
+    expect(hidden(pages(true))).toEqual(pages().map(([file]) => file));
   });
 
   it("shows a shop floor that can be operated without scripts", async () => {

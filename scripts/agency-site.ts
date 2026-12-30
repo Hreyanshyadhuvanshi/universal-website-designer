@@ -45,7 +45,7 @@ try {
     });
     await generate(record.id);
     const out = join(staging, demo.id);
-    buildSite({ siteDir: siteDir(record.id), outDir: out, registry });
+    buildSite({ siteDir: siteDir(record.id), outDir: out, registry, noIndex: true });
     const { server, url } = await startStaticServer(out);
     const page = await browser.newPage({ viewport: { width: 1200, height: 1700 } });
     await page.goto(url, { waitUntil: "networkidle" });

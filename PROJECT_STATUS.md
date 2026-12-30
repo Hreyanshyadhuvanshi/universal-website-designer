@@ -2,6 +2,13 @@
 
 **2026-12-25:** old delivery packages can no longer be marked delivered and download as `OUTDATED-…` (`npm run check` 173/173; regression not re-run; local commit only). Nothing has been tried on a real server.
 
+## Latest (2026-12-30): agency website, sample sites and enquiry emails
+
+- Done: the sample websites on the agency site are marked `noindex`; the agency site has the messages module, so a new enquiry can be told by email. CLIENT-0023 rebuilt after a backup.
+- PASS: type check, tests 181/181 (run in lanes), 20 fresh demo exports with 0 FAIL, agency draft export verified, enquiry email against a stand-in mail server. Lint: 3 old warnings. Agency quality check: only the phone placeholder fails; warning for the missing domain.
+- NOT TESTED: real email, public hosting, real devices, other browsers, screen reader, Lighthouse, Hindi proof-reading.
+- Next exact task: the agency phone number and the salon pictures from the owner.
+
 ## Latest (2026-12-30): quality report wording
 
 - Done: the report lists only what a website really lacks (booking and payments), and request emails as NOT TESTED until deployment. One safety test made steady on a busy computer.

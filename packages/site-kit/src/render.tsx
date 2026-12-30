@@ -20,6 +20,8 @@ export interface RenderOptions {
   /** Site root used by the 404 page, which can be served at any depth. */
   basePath?: string;
   year?: number;
+  /** For sample websites of made-up businesses: asks search engines to leave every page out */
+  noIndex?: boolean;
 }
 
 export interface RenderedPage {
@@ -62,9 +64,10 @@ interface DocumentInput {
   structured: unknown[];
   ogImage?: string;
   year: number;
+  noIndex?: boolean;
 }
 
-function document_({ ctx, title, description, main, slug, structured, ogImage, year }: DocumentInput): string {
+function document_({ ctx, title, description, main, slug, structured, ogImage, year, noIndex }: DocumentInput): string {
   const { site, locale } = ctx;
   const canonical = slug === null ? "" : absoluteUrl(site, ctx.path);
   const image = ogImage && site.assets[ogImage] ? absoluteUrl(site, site.assets[ogImage].src) : "";
@@ -75,7 +78,7 @@ function document_({ ctx, title, description, main, slug, structured, ogImage, y
     `<meta name="referrer" content="strict-origin-when-cross-origin">`,
     `<title>${escapeXml(title)}</title>`,
     description ? `<meta name="description" content="${escapeXml(description)}">` : "",
-    slug === null ? `<meta name="robots" content="noindex">` : "",
+    slug === null || noIndex ? `<meta name="robots" content="noindex">` : "",
     canonical ? `<link rel="canonical" href="${escapeXml(canonical)}">` : "",
     ...(slug !== null && site.seo.siteUrl && site.locales.list.length > 1
       ? site.locales.list.map((l) => `<link rel="alternate" hreflang="${l}" href="${escapeXml(absoluteUrl(site, pagePath(site, l, slug)))}">`)
@@ -123,12 +126,12 @@ export function renderSite(site: SiteConfig, options: RenderOptions): RenderResu
   if (site.server?.modules.includes("reviews")) used.add("reviews");
   const slugs: { slug: string }[] = [];
 
-  const emit = (locale: string, slug: string, page: Page | null, build: (ctx: RenderContext) => Omit<DocumentInput, "ctx" | "slug" | "year">) => {
+  const emit = (locale: string, slug: string, page: Page | null, build: (ctx: RenderContext) => Omit<DocumentInput, "ctx" | "slug" | "year" | "noIndex">) => {
     const path = pagePath(site, locale, slug);
     const ctx = createContext(site, locale, page, path, rootFor(path));
     const input = build(ctx);
     const file = `${path}index.html`;
-    files[file] = document_({ ...input, ctx, slug, year });
+    files[file] = document_({ ...input, ctx, slug, year, noIndex: options.noIndex });
     pages.push({ path, file, locale, title: input.title, description: input.description });
   };
 

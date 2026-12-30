@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30 — agency website: sample sites and enquiry emails
+
+- The sample websites under `/demo/` ask search engines to leave them out (`noIndex` in the site build), so made-up businesses do not appear as real ones. The agency's own pages stay open to search.
+- The agency website now has the `notifications` module, so a new enquiry can be told by email once a mail account is set up. Before, the guide promised this but the module was missing.
+
 ## 2026-12-30 — quality report wording
 
 - The quality report no longer says that booking and payments are "not part of this website" when class seats, tables or rooms are booked online.

@@ -11,6 +11,7 @@ export interface BuildInput {
   outDir: string;
   registry: Record<string, SectionDef>;
   basePath?: string;
+  noIndex?: boolean;
 }
 
 const MARKER = ".build-output";
@@ -29,7 +30,7 @@ export function buildSite(input: BuildInput): RenderResult {
   const site = parseSite(raw);
   const cssFile = join(input.siteDir, "custom", "custom.css");
   const customCss = existsSync(cssFile) ? readFileSync(cssFile, "utf8") : "";
-  const result = renderSite(site, { registry: input.registry, customCss, basePath: input.basePath });
+  const result = renderSite(site, { registry: input.registry, customCss, basePath: input.basePath, noIndex: input.noIndex });
 
   const publicDir = join(input.siteDir, "public");
   const missing = Object.values(site.assets)

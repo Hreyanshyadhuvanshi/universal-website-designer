@@ -27,7 +27,7 @@ The preview uses a temporary database and prints a temporary owner sign-in; enqu
 Proposed domain: `weborastudio.in` (not verified, not bought). Put it in `siteUrl` only once it is owned.
 
 ## Demos
-Static websites under `public/demo/<id>/`, listed in `DEMOS` in `scripts/agency-content.ts`. A demo without a template shows "Coming soon". Cart, checkout and live booking are not active inside a static demo.
+Static websites under `public/demo/<id>/`, listed in `DEMOS` in `scripts/agency-content.ts`. Every demo page is marked `noindex`. A demo without a template shows "Coming soon". Cart, checkout and live booking are not active inside a static demo.
 
 ## Deploy (not done; needs the owner's yes)
 1. Export: approve in person (`npm run uwe -- approve`), then `npm run uwe -- export CLIENT-xxxx`.

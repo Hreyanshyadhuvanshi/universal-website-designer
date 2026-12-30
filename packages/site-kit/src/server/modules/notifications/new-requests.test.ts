@@ -42,6 +42,15 @@ describe("a new request", () => {
     assert.deepEqual([row?.source, row?.kind, row?.channel, row?.state], ["enquiry-management", "new", "email", "sent"]);
   });
 
+  if (hasModule("project-enquiries"))
+    test("for a website project is told to the agency by email", async () => {
+      const project = { name: "Zed Visitor", business: "Test Traders", email: "visitor@example.test", phone: "+91 00000 00001", whatsapp: "", category: "gym", location: "Sample Nagar", website: "", siteType: "business", pages: "2-5", features: "contact-form", demo: "", palette: "ocean", idea: "", budget: "10-25k", notes: "A private question.", consent: "yes", company_url: "", step: "5", go: "next" };
+      assert.equal((await site.browser().send("/start", { form: project })).status, 303);
+      await drain(site.app);
+      assert.deepEqual(mail.mails.map((m) => m.to), [OFFICE]);
+      assert.ok(mail.mails[0]?.text.includes("https://shop.example.com/admin/leads/") && !mail.mails[0].text.includes("private question"));
+    });
+
   test("is still stored when the owner switched the message off", { skip }, async () => {
     await site.db.run("DELETE FROM message_settings");
     await site.db.run("INSERT INTO message_settings (created_at, settings) VALUES (?, ?)", Date.now(), JSON.stringify({ businessEmail: OFFICE, channels: { "enquiry-management.new": { email: false, whatsapp: false } } }));
