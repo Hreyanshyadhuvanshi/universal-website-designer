@@ -6,7 +6,7 @@
 
 - Done: page "Cancellation and refunds" for websites with bookings or a store (four languages), written from the real rules; saved booking rules reach the public pages at once; smaller headings on the legal pages.
 - PASS: type check, 158 tests of the four booking modules and the store, 3 new or changed generator tests; the page opened on seven demos in every language on desktop and phone (28 views, no serious accessibility finding), and the pictures were looked at. Lint: 3 old warnings.
-- The full test run and the 20 demo exports were still running when this was written. In it the class seats check failed first, because its fictional gym takes an advance and had no cancellation rules (the new page blocks that on purpose); with sample rules added, it and the store check pass.
+- Full run: 182 of 185 tests passed the first time, 20 of 20 demo exports. The three that failed were corrected and pass now: the fictional gym and shop take money and had no cancellation rules (the new page blocks that on purpose; sample rules were added to the tests), and two French sentences lacked the no-break space before a colon. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
 - NOT TESTED: legal review, proof-read of the Hindi, Spanish and French wording, real phones.
 - Next exact task: the agency phone number and the demo pictures from the owner; the owner's own cancellation words for each customer.
 
