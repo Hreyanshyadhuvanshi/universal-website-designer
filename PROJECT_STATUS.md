@@ -2,14 +2,22 @@
 
 **2026-12-25:** old delivery packages can no longer be marked delivered and download as `OUTDATED-…` (`npm run check` 173/173; regression not re-run; local commit only). Nothing has been tried on a real server.
 
+## Latest (2026-12-31, afternoon): websites on Linux with HTTPS
+
+- Tried on Ubuntu 24.04 with Node.js 24.24.0 and nginx (WSL on this PC, files in `D:\WSL`, outside the project): PASS for the shipped tests of three packages (agency 106 with 8 skipped, salon 148, store 173), the steps of `DEPLOYMENT.md` followed word for word (in place of the editor, the password prompt and `certbot`: a script and a test certificate), a booking, sign-in and confirmation in Chrome over HTTPS, a crash, a restart of Linux, the backup service, a restore, and a second user who cannot read the data.
+- Added to every package with a server: `deploy/website.service`, `website-backup.service`, `website-backup.timer`. Fixed: 200 bookings at once took 24 s on a slow disk, now 3 s; nothing accepted was lost in 24 more kills on Windows and one on Linux.
+- PASS: type check and the full run on the final code (191 of 191 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
+- NOT TESTED: a rented server, a real domain and certificate, the timer over a real night, Docker, a real power failure.
+- To remove the Linux test: `wsl --unregister UWE-Ubuntu`, then delete `D:\WSL`.
+- Committed on this computer; not pushed yet. Next exact task: the owner's yes for the push; then the agency phone number and the choice of hosting.
+
 ## Latest (2026-12-31, day): many bookings at once, killed server, backups
 
 - Checked with the real commands (`migrate`, `serve`, `backup`, `restore`) on five demos (salon, tables, classes, rooms, store): 200 visitors at the same moment, the server killed 40 times during bookings, a backup taken during bookings and restored. PASS: nothing given twice, nothing accepted was lost, every backup whole.
 - Fixed: accepted forms reach the disk before the answer; `restore` refuses while the website runs; a log line when `TRUST_PROXY` is missing.
 - PASS: type check and the full run on the final code (191 of 191 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
 - NOT TESTED: a real power failure, Linux, a real server, sending real messages.
-- Committed on this computer; not pushed yet.
-- Next exact task: the owner's yes for the push; then the agency phone number and the choice of hosting from the owner.
+- Committed and pushed (`679bdce`, public `fd025ca`).
 
 ## Latest (2026-12-31): shared links, plain words for staff, error pages
 
@@ -315,7 +323,8 @@ Agency website and first back-office steps built locally, not deployed. Status a
 | Admin pages, enquiry form (desktop and mobile, screenshots viewed), Hindi contact form | looked at; two spacing/mobile faults found and fixed |
 | Dashboard website type selector (separate temporary build and data) | saves `dynamic`; no page errors |
 | Dynamic quality check for the other templates (except demo and clinic designs above) | NOT TESTED (static QC only) |
-| Public server with HTTPS, nginx, Docker, Node 24, Linux/macOS, load, security audit | NOT TESTED |
+| Ubuntu 24.04 in WSL: Node 24, nginx, HTTPS with a test certificate, service, backup, restore (2026-12-31) | PASS |
+| Rented public server, real domain and certificate, Docker, macOS, security audit | NOT TESTED |
 | Lighthouse | NOT TESTED |
 | Audit fixes, transaction helper, missing-information list, header fix (2026-12-23) | PASS: 160 tests, template check, 20/20 regression |
 
@@ -323,7 +332,7 @@ Measured on the demo: quality check about 11 s static, 31 s dynamic; export with
 
 ## Status by level
 - **Tested:** static and catalogue generation, 30 sections, 19 templates, 71 industries, English/Hindi, export and verification, backups, edit protection, dashboard core, CLI; dynamic modules `customer-accounts`, `enquiry-management`, `appointment-requests`, `appointment-booking`, `class-seats`, `table-bookings`, `room-bookings`, `notifications` and `payments` (fake servers only), `food-requests`, `admission-enquiries`, `travel-requests`, `site-visits`, `product-enquiries`, `consultation-requests`, `service-requests`, `event-enquiries`, `content-editing`; clinic, salon, fitness, food, education, hotel, travel, property, project, retail, professional, trades, logistics, events and portfolio packs.
-- **Built, not tested live:** Netlify/Vercel/nginx/Docker configurations, enquiry form with an external service, "mark delivered/published", dynamic deployment.
+- **Built, not tested live:** Netlify/Vercel/Docker configurations, enquiry form with an external service, "mark delivered/published", dynamic deployment.
 - **Not built:** PostgreSQL, password reset, staff account screens, image editing, blog, visual editor, refunds by the website, invoices or GST receipts, codes for one product, courier booking, variants with their own stock and price, a second payment gateway, SMS, email or phone verification of visitors, email for enquiry forms (the messages module can carry it), group and recurring bookings, calendar sync, e-commerce, AI generator, deployment centre, quotations/invoices, upgrades.
 - **Not production-ready yet:** dynamic websites need a trial deployment with HTTPS; Hindi proof-reading; real photographs; first real customer trial.
 

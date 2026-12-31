@@ -6,11 +6,11 @@ No hosting service is chosen and nothing has been deployed. Every item below is 
 - [ ] A host with Node.js 24+ and a disk that survives restarts and redeploys (a VPS, or Docker with a volume). Static and serverless hosting do not work.
 - [ ] One running copy only: SQLite and the limit on forms sent twice live in that one process.
 - [ ] The program runs as its own user; only that user can read `data/`, `.env` and `backups/`.
-- [ ] A service manager restarts it after a crash and after a reboot. Test both.
+- [ ] A service manager restarts it after a crash and after a reboot (`deploy/website.service`). Test both.
 
 ## Address and HTTPS
 - [ ] Domain points to the server; the site is at the root of the domain.
-- [ ] Reverse proxy with a valid certificate that renews itself (`deploy/nginx.conf` is an untested template).
+- [ ] Reverse proxy with a valid certificate that renews itself (`deploy/nginx.conf`, then `certbot`; tried on a test computer with a test certificate only).
 - [ ] `.env`: `PUBLIC_ORIGIN=https://…`, and `TRUST_PROXY=1` only behind your own proxy.
 - [ ] `seo.siteUrl` set before the final quality check.
 
@@ -19,10 +19,10 @@ No hosting service is chosen and nothing has been deployed. Every item below is 
 - [ ] Send one enquiry from a phone; see it in the admin screen; delete it.
 - [ ] `https://…/healthz` answers `ok`.
 
-## Backups (nothing is automatic)
-- [ ] Schedule `npm run backup` daily with the host's scheduler (cron or similar).
+## Backups (only the nightly copy on the same server is automatic)
+- [ ] `website-backup.timer` is switched on (`systemctl list-timers`), or `npm run backup` is scheduled daily another way. Look the next day that a new file exists.
 - [ ] Copy each backup to a second place that is not this server, encrypted: it holds customer data.
-- [ ] Decide how long backups are kept and delete older ones.
+- [ ] Decide how long backups are kept (`website-backup.service` deletes those older than 30 days).
 - [ ] Rehearse a restore on the server: stop the site, `npm run restore -- --from <file>`, `npm run migrate`, start, sign in, check the last enquiry.
 - [ ] Note who does the restore and how long it took.
 

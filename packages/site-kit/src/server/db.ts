@@ -5,6 +5,7 @@
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdirSync } from "node:fs";
+import { open as openFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
@@ -38,6 +39,18 @@ export function openSqlite(file: string): Database {
   // There is one connection: while a transaction is open, only the code that opened it may use it.
   const owner = new AsyncLocalStorage<{ done: boolean }>();
   let open: Promise<void> | null = null;
+  let running: Promise<void> = Promise.resolve();
+  let waiting: Promise<void> | null = null;
+  /** Beside the website's work, because a slow disk takes a tenth of a second. SQLite keeps no lock on this file. */
+  const toDisk = async () => {
+    if (file === ":memory:") return;
+    const log = await openFile(`${file}-wal`, "r+");
+    try {
+      await log.sync();
+    } finally {
+      await log.close();
+    }
+  };
   const turn = async () => {
     const mine = owner.getStore();
     while (open && (!mine || mine.done)) await open;
@@ -92,10 +105,14 @@ export function openSqlite(file: string): Database {
         throw error;
       }
     },
-    async settle() {
-      await turn();
-      // One small write in FULL mode puts the whole write-ahead log on the disk; doing that for every write is slow.
-      db.exec("PRAGMA synchronous = FULL; PRAGMA user_version = 1; PRAGMA synchronous = NORMAL;");
+    settle() {
+      // One write to the disk at a time; everybody who comes during it shares the next one.
+      waiting ??= running.catch(() => {}).then(() => {
+        running = waiting ?? Promise.resolve();
+        waiting = null;
+        return toDisk();
+      });
+      return waiting;
     },
     async backupTo(target) {
       await turn();

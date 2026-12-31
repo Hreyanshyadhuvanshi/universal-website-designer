@@ -183,11 +183,12 @@ const TSCONFIG = {
   include: ["src/**/*", "scripts/**/*"],
 };
 
-const SERVER_NGINX = `# Reverse proxy in front of the website server (add your HTTPS certificate here).
+const SERVER_NGINX = `# Reverse proxy in front of the website server. Put your domain in server_name; certbot adds the HTTPS part (see DEPLOYMENT.md).
 # Start the server with PUBLIC_ORIGIN=https://your-domain and TRUST_PROXY=1.
 server {
   listen 80;
-  server_name _;
+  listen [::]:80;
+  server_name your-domain.example;
   client_max_body_size 3m;
   location / {
     proxy_pass http://127.0.0.1:4321;
@@ -195,6 +196,61 @@ server {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
   }
 }
+`;
+
+/** For a server with systemd (Ubuntu, Debian): tried on Ubuntu 24.04. */
+const SERVICE = `# Keeps the website running: starts it with the server and again after a crash (see DEPLOYMENT.md).
+[Unit]
+Description=Website
+After=network.target
+
+[Service]
+User=website
+WorkingDirectory=/srv/website/website-source
+ExecStart=/usr/bin/env node --import tsx src/kit/server/cli.ts serve
+Restart=always
+RestartSec=2
+# The website may write its database and backups, and nothing else on the server.
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+CapabilityBoundingSet=
+RestrictSUIDSGID=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/website/website-source/data /srv/website/website-source/backups
+
+[Install]
+WantedBy=multi-user.target
+`;
+
+const BACKUP_SERVICE = `# One backup of the database; website-backup.timer starts it every night.
+[Unit]
+Description=Backup of the website
+
+[Service]
+Type=oneshot
+User=website
+WorkingDirectory=/srv/website/website-source
+UMask=0077
+ExecStart=/usr/bin/env node --import tsx src/kit/server/cli.ts backup
+# Backups older than 30 days are deleted, only after a new one was written.
+ExecStartPost=/usr/bin/find backups -name "site-*.db*" -mtime +30 -delete
+`;
+
+const BACKUP_TIMER = `[Unit]
+Description=Backup of the website every night
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+# A backup that was missed while the server was off is made when it is on again.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
 `;
 
 const SERVER_DOCKERFILE = `FROM node:24-alpine
@@ -269,6 +325,9 @@ export function writeWebsiteSource(options: { site: SiteConfig; siteDir: string;
     for (const id of modules) for (const file of listFiles(join(KIT, "server", "modules", id))) copy(join(KIT, "server", "modules", id, file), join(target, "src", "kit", "server", "modules", id, file));
     put("src/kit/server/modules/index.ts", moduleIndex(modules));
     put("deploy/nginx.conf", SERVER_NGINX);
+    put("deploy/website.service", SERVICE);
+    put("deploy/website-backup.service", BACKUP_SERVICE);
+    put("deploy/website-backup.timer", BACKUP_TIMER);
     put("Dockerfile", SERVER_DOCKERFILE);
   } else {
     put("scripts/preview.ts", PREVIEW_SCRIPT);

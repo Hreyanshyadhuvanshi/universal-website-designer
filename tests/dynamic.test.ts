@@ -1331,6 +1331,11 @@ describe("delivery", () => {
     const source = `${root}/website-source`;
     for (const file of ["src/kit/server/cli.ts", "src/kit/server/modules/enquiry-management/migrations/0001_enquiries.sql", "package-lock.json", ".env.example"]) expect(names).toContain(`${source}/${file}`);
     expect(names).toContain(`${root}/database/migrations/content-editing/0001_content.sql`);
+    // Every server file that the instructions name is in the package.
+    const deployment = Buffer.from(zip[`${root}/DEPLOYMENT.md`]!).toString("utf8");
+    const named = [...new Set(deployment.match(/deploy\/[\w.-]+\w/g))].sort();
+    expect(named).toEqual(["deploy/nginx.conf", "deploy/website-backup.service", "deploy/website-backup.timer", "deploy/website.service"]);
+    for (const file of named) expect(names).toContain(`${source}/${file}`);
     const { seo, assets } = projects.getSite(id);
     for (const file of [seo.share, ...Object.values(assets).map((x) => x.share)]) if (file) expect(names).toContain(`${source}/public/${file}`);
     expect(names.some((n) => /\.db$|netlify\.toml$|scripts\/preview\.ts$/.test(n))).toBe(false);

@@ -2,14 +2,22 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2026-12-31, afternoon): websites on Linux with HTTPS
+
+- Tried on Ubuntu 24.04 with Node.js 24.24.0 and nginx (WSL on this PC, files in `D:\WSL`, outside the project): PASS for the shipped tests of three packages (agency 106 with 8 skipped, salon 148, store 173), the steps of `DEPLOYMENT.md` followed word for word (in place of the editor, the password prompt and `certbot`: a script and a test certificate), a booking, sign-in and confirmation in Chrome over HTTPS, a crash, a restart of Linux, the backup service, a restore, and a second user who cannot read the data.
+- Added to every package with a server: `deploy/website.service`, `website-backup.service`, `website-backup.timer`. Fixed: 200 bookings at once took 24 s on a slow disk, now 3 s; nothing accepted was lost in 24 more kills on Windows and one on Linux.
+- PASS: type check and the full run on the final code (191 of 191 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
+- NOT TESTED: a rented server, a real domain and certificate, the timer over a real night, Docker, a real power failure.
+- To remove the Linux test: `wsl --unregister UWE-Ubuntu`, then delete `D:\WSL`.
+- Committed on this computer; not pushed yet. Next exact task: the owner's yes for the push; then the agency phone number and the choice of hosting.
+
 ## Latest (2026-12-31, day): many bookings at once, killed server, backups
 
 - Checked with the real commands (`migrate`, `serve`, `backup`, `restore`) on five demos (salon, tables, classes, rooms, store): 200 visitors at the same moment, the server killed 40 times during bookings, a backup taken during bookings and restored. PASS: nothing given twice, nothing accepted was lost, every backup whole.
 - Fixed: accepted forms reach the disk before the answer; `restore` refuses while the website runs; a log line when `TRUST_PROXY` is missing.
 - PASS: type check and the full run on the final code (191 of 191 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
 - NOT TESTED: a real power failure, Linux, a real server, sending real messages.
-- Committed on this computer; not pushed yet.
-- Next exact task: the owner's yes for the push; then the agency phone number and the choice of hosting from the owner.
+- Committed and pushed (`679bdce`, public `fd025ca`).
 
 ## Latest (2026-12-31): shared links, plain words for staff, error pages
 

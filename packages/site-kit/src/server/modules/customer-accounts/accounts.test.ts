@@ -1,6 +1,7 @@
 /** Security tests for sign-in, sessions and the server itself. Run with the project's `npm test`. */
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { open } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -31,6 +32,44 @@ describe("database", () => {
     await db.run("UPDATE schema_migrations SET checksum = 'different' WHERE id = ?", first[0] as string);
     await assert.rejects(pendingMigrations(db, modules), /was changed/);
     await db.close();
+  });
+});
+
+describe("settle", () => {
+  test("puts every write on the disk, and visitors who come together share the work", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "settle-"));
+    const file = join(dir, "site.db");
+    const handle = await open(join(dir, "other"), "w");
+    const files = Object.getPrototypeOf(handle) as { sync(): Promise<void> };
+    await handle.close();
+    const { sync } = files;
+    let db = openSqlite(file);
+    try {
+      await db.run("CREATE TABLE t (word TEXT)");
+      await db.close();
+      db = openSqlite(file);
+      await db.settle(); // nothing written since the start
+      const onDisk: string[] = [];
+      files.sync = async function (this: unknown) {
+        onDisk.push(readFileSync(`${file}-wal`, "latin1"));
+        await sync.call(this);
+      };
+      const one = async (n: number) => {
+        await db.run("INSERT INTO t VALUES (?)", `visitor-${n}.`);
+        await db.settle();
+        assert.ok(onDisk.some((log) => log.includes(`visitor-${n}.`)), `visitor ${n} was written before the thanks`);
+      };
+      await Promise.all(Array.from({ length: 20 }, (_, n) => one(n)));
+      assert.ok(onDisk.length < 20, `${onDisk.length} writes to the disk for 20 visitors`);
+      files.sync = () => Promise.reject(new Error("disk full"));
+      await assert.rejects(db.settle(), /disk full/);
+      files.sync = sync;
+      await db.settle(); // works again afterwards
+    } finally {
+      files.sync = sync;
+      await db.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

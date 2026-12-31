@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-31 — websites on Linux, with HTTPS, a service and a nightly backup
+
+- Every package of a website with a server now holds three more files in `website-source/deploy`: `website.service` (starts with the server and again after a crash, own user, may write only its data and backups), `website-backup.service` and `website-backup.timer` (a backup every night, older than 30 days deleted). `DEPLOYMENT.md` has the steps for an Ubuntu server, word for word as they were tried.
+- Writing accepted forms to the disk no longer holds up the other visitors, and visitors who come together share one write. On the slow disk of the Linux test 200 bookings at the same moment took 24 seconds before and 3 seconds now.
+- `nginx.conf` also answers IPv6 and names the domain, so `certbot` can add the certificate.
+
 ## 2026-12-31 — many bookings at once, a killed server, and backups under load
 
 - An accepted form (booking, order, enquiry, admin change) is written to the disk before the visitor is thanked. Before, the last seconds could be lost when the power of the server failed. Costs about 1.3 ms for each accepted form on this PC.
