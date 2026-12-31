@@ -42,6 +42,8 @@ const css = `
 .services-showcase p{margin:0}
 .services-showcase .meta{padding-top:.35rem}
 @media(min-width:900px){.showcase{grid-template-columns:.8fr 1.2fr;gap:3.5rem}.services-index li{grid-template-columns:4rem 1fr 1.2fr auto}.services-index p{grid-column:3;grid-row:1}.services-index .go{grid-column:4}}
+/* A tall picture across a whole tablet hides the list below it. */
+@media(min-width:600px) and (max-width:899px){.showcase>img,.showcase>.art{aspect-ratio:16/9}}
 @media(min-width:800px){
 .services-list li{grid-template-columns:1fr 1.5fr auto;align-items:baseline}
 .services-rows .row{grid-template-columns:1fr 1fr;gap:3.5rem}

@@ -14,6 +14,43 @@ export interface ProcessedImage {
   asset: Asset;
 }
 
+/**
+ * The picture shown beside a link in WhatsApp, Facebook and the like: a JPEG of 1200 × 630. A wide photograph
+ * fills it; anything else is shown whole on the website's background, so that no product or logo is cut.
+ */
+export async function shareImage(publicDir: string, asset: Asset, background: string): Promise<string> {
+  const picture = sharp(readFileSync(join(publicDir, asset.src)));
+  const wide = !asset.cutout && asset.width / asset.height >= 1.2;
+  const size = { width: 1200, height: 630 };
+  const out = wide
+    ? await picture.resize({ ...size, fit: "cover", position: "attention" }).jpeg({ quality: 80, mozjpeg: true }).toBuffer()
+    : await picture.flatten({ background }).resize(1080, 550, { fit: "inside", withoutEnlargement: true }).toBuffer().then((small) => sharp({ create: { ...size, channels: 3, background } }).composite([{ input: small }]).jpeg({ quality: 80, mozjpeg: true }).toBuffer());
+  const src = asset.src.replace(/-\d+\.webp$/, "-share.jpg");
+  writeFileAtomic(join(publicDir, src), out);
+  return src;
+}
+
+/** The same for a website without a logo: a card with its name and tagline in its colours. The letters are drawn here, on the agency's computer. */
+export async function shareCard(publicDir: string, name: string, tagline: string, colors: { bg: string; text: string; muted: string; primary: string }): Promise<string> {
+  const words = (value: string, height: number, color: string, weight: string) =>
+    sharp({ text: { text: `<span foreground="${color}">${value.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</span>`, width: 1000, height, rgba: true, font: `Segoe UI, Nirmala UI, Noto Sans ${weight}` } })
+      .png()
+      .toBuffer({ resolveWithObject: true });
+  const title = await words(name, 170, colors.text, "bold");
+  const line = tagline.trim() ? await words(tagline, 80, colors.muted, "") : null;
+  const top = Math.round((630 - title.info.height - (line ? 36 + line.info.height : 0)) / 2);
+  const band = { create: { width: 1200, height: 18, channels: 3 as const, background: colors.primary } };
+  const card = sharp({ create: { width: 1200, height: 630, channels: 3, background: colors.bg } }).composite([
+    { input: band, left: 0, top: 0 },
+    { input: title.data, left: 100, top },
+    ...(line ? [{ input: line.data, left: 100, top: top + title.info.height + 36 }] : []),
+  ]);
+  const src = "assets/share-card.jpg";
+  mkdirSync(join(publicDir, "assets"), { recursive: true });
+  writeFileAtomic(join(publicDir, src), await card.jpeg({ quality: 85, mozjpeg: true }).toBuffer());
+  return src;
+}
+
 /** SVG is rasterised, so scripts inside an uploaded SVG never reach the website. */
 export async function processImage(originalsDir: string, fileName: string, publicDir: string, alt: Asset["alt"], maxWidth = 1600): Promise<ProcessedImage> {
   const source = join(originalsDir, fileName);

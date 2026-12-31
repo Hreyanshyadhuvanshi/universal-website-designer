@@ -29,7 +29,7 @@ export const resetNotices: NoticeSource = {
       label: "Link to choose a new password",
       audience: "visitor",
       defaults: { email: true, whatsapp: false },
-      template: { name: "account_password_reset", body: { en: "Someone asked for a new password for {{1}}. Open the link in our email to choose one.", hi: "{{1}} के लिए नया पासवर्ड माँगा गया है। नया पासवर्ड चुनने के लिए हमारे email का link खोलें।" } },
+      template: { name: "account_password_reset", body: { en: "Someone asked for a new password for {{1}}. Open the link in our email to choose one.", hi: "{{1}} के लिए नया पासवर्ड माँगा गया है। नया पासवर्ड चुनने के लिए हमारे ईमेल का लिंक खोलें।" } },
     },
   ],
   async compose(app, kind, ref) {

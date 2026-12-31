@@ -270,7 +270,14 @@ describe("sign-in", () => {
     assert.match((await owner.send("/admin/password")).body, /Se déconnecter/, "an unknown language changes nothing");
     await choose("hi", "/admin/password");
     assert.match((await owner.send("/admin/password")).body, /<html lang="hi".*साइन आउट करें/s);
-    assert.equal((await owner.send("/admin/language", { form: { _csrf: "wrong", lang: "en", back: "/admin" } })).status, 403);
+    assert.equal((await choose("es", "/admin")).status, 303);
+    const refused = await owner.send("/admin/language", { form: { _csrf: "wrong", lang: "en", back: "/admin" } });
+    assert.equal(refused.status, 403);
+    assert.equal(refused.headers["content-type"], "text/plain; charset=utf-8", "a program gets the bare words");
+    const shown = await owner.send("/admin/language", { form: { _csrf: "wrong", lang: "en", back: "/admin" }, headers: { accept: "text/html" } });
+    assert.equal(shown.status, 403);
+    assert.match(shown.body, /<html lang="es".*Esta página ha caducado.*href="\/admin">Volver al área/s, "a person gets a page in the chosen language with the way back");
+    assert.equal((await choose("en", "/admin")).status, 303);
     assert.equal((await site.browser().send("/admin/language", { form: { _csrf: csrf, lang: "en", back: "/admin" } })).status, 401, "a request without a session is refused");
   });
 

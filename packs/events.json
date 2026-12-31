@@ -9,7 +9,7 @@
   "cta": {
     "label": {
       "en": "Enquire about a date",
-      "hi": "तारीख के बारे में पूछें"
+      "hi": "तारीख़ के बारे में पूछें"
     },
     "href": "page:date-enquiry"
   },
@@ -25,7 +25,7 @@
     },
     "title": {
       "en": "Enquire about a date",
-      "hi": "तारीख की पूछताछ"
+      "hi": "तारीख़ की पूछताछ"
     },
     "sections": [
       {
@@ -35,7 +35,7 @@
         "props": {
           "title": {
             "en": "Enquire about a date",
-            "hi": "तारीख की पूछताछ"
+            "hi": "तारीख़ की पूछताछ"
           }
         }
       },

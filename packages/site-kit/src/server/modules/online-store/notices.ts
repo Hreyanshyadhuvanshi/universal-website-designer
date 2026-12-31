@@ -14,12 +14,12 @@ const visitor = (id: string, label: string, whatsapp: boolean, name: string, en:
 const business = (id: string, label: string, name: string, en: string, hi: string): NoticeKind => ({ id, label, audience: "business", defaults: { email: true, whatsapp: false }, template: { name, body: { en, hi } } });
 
 const KINDS: NoticeKind[] = [
-  visitor("payment-due", "Online payment is due to keep the order", false, "shop_payment_due", "Hello, your order {{2}} at {{1}} is kept until you pay {{3}}. Please open the link in our email to pay.", "नमस्ते, {{1}} में आपका ऑर्डर {{2}} तब तक रखा है जब तक आप {{3}} का भुगतान न करें। भुगतान के लिए हमारे email का link खोलें।"),
+  visitor("payment-due", "Online payment is due to keep the order", false, "shop_payment_due", "Hello, your order {{2}} at {{1}} is kept until you pay {{3}}. Please open the link in our email to pay.", "नमस्ते, {{1}} में आपका ऑर्डर {{2}} तब तक रखा है जब तक आप {{3}} का भुगतान न करें। भुगतान के लिए हमारे ईमेल का लिंक खोलें।"),
   visitor("received", "Order received (pay on delivery or at the shop)", true, "shop_received", "Hello, we received your order {{2}} at {{1}}, total {{3}}. Thank you.", "नमस्ते, {{1}} में आपका ऑर्डर {{2}} मिल गया है, कुल {{3}}। धन्यवाद।"),
   visitor("paid", "Online payment received", true, "shop_paid", "Hello, we received your payment of {{3}} for order {{2}} at {{1}}. We will pack it.", "नमस्ते, {{1}} में ऑर्डर {{2}} का {{3}} का भुगतान मिल गया है। हम इसे पैक करेंगे।"),
   visitor("shipped", "Order sent", true, "shop_shipped", "Hello, your order {{2}} from {{1}} has been sent. {{3}}", "नमस्ते, {{1}} से आपका ऑर्डर {{2}} भेज दिया गया है। {{3}}"),
   visitor("cancelled", "Order cancelled by staff", true, "shop_cancelled", "Hello, your order {{2}} at {{1}} was cancelled. Please contact us if you have questions.", "नमस्ते, {{1}} में आपका ऑर्डर {{2}} रद्द हो गया है। कोई सवाल हो तो हमसे संपर्क करें।"),
-  business("new", "New order from the website", "business_new_order", "New order {{1}} from {{2}}, phone {{3}}: {{4}}. Open the admin area to see it.", "नया ऑर्डर {{1}}: {{2}}, फ़ोन {{3}}: {{4}}। देखने के लिए admin पन्ना खोलें।"),
+  business("new", "New order from the website", "business_new_order", "New order {{1}} from {{2}}, phone {{3}}: {{4}}. Open the admin area to see it.", "नया ऑर्डर {{1}}: {{2}}, फ़ोन {{3}}: {{4}}। देखने के लिए एडमिन पन्ना खोलें।"),
   business("visitor-cancelled", "A visitor cancelled an order", "business_order_cancelled", "Order {{1}} was cancelled by {{2}}, phone {{3}}: {{4}}. The pieces are back in stock.", "ऑर्डर {{1}} रद्द हुआ: {{2}}, फ़ोन {{3}}: {{4}}। सामान वापस स्टॉक में है।"),
 ];
 

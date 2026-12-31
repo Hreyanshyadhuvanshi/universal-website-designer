@@ -274,11 +274,11 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
                   {paying ? (
                     <div className="money">
                       <label>
-                        Price (₹, to work out a percentage)
+                        Price ({site.business.currency}, to work out a percentage)
                         <input type="number" name={`s.${s.id}.price`} min={0} max={10000000} defaultValue={values.get(`s.${s.id}.price`) ?? ""} />
                       </label>
                       <label>
-                        Advance online (₹)
+                        Advance online ({site.business.currency})
                         <input type="number" name={`s.${s.id}.advanceFixed`} min={0} max={10000000} defaultValue={values.get(`s.${s.id}.advanceFixed`) ?? ""} />
                       </label>
                       <label>

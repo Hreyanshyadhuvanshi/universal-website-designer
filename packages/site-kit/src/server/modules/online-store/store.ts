@@ -3,6 +3,7 @@
  * statement that takes them only when enough are left, so the same piece can never be sold twice,
  * and they are given back exactly once, by the statement that clears the order's hold on them.
  */
+import { numberFormat } from "../../../formats";
 import { payerOf } from "../../contract";
 import { pick } from "../../../i18n";
 import { ui } from "../../../i18n";
@@ -221,7 +222,7 @@ export const onlineOpen = (app: AppContext): boolean => {
   const currency = currencyOf(app);
   if (payer.currency(app) !== currency) return false;
   try {
-    return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits === 2;
+    return numberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits === 2;
   } catch {
     return false;
   }

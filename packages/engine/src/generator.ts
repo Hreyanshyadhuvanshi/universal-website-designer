@@ -3,10 +3,10 @@
  * Rule: never invent facts. Missing information stays empty and is shown as a placeholder.
  */
 import { join } from "node:path";
-import { type Booking, bookingSchema, parseSite, type Seats, seatsSchema, SITE_SCHEMA_VERSION, type Tables, tablesSchema, type Rooms, roomsSchema, type Store, storeSchema, type Asset, type LText, type Link, type Page, type SiteConfig } from "@uwe/site-kit/schema";
-import { ui } from "@uwe/site-kit/i18n";
+import { type Booking, bookingSchema, paidModules, parseSite, type Seats, seatsSchema, SITE_SCHEMA_VERSION, type Tables, tablesSchema, type Rooms, roomsSchema, type Store, storeSchema, type Asset, type LText, type Link, type Page, type SiteConfig } from "@uwe/site-kit/schema";
+import { pick, ui } from "@uwe/site-kit/i18n";
 import { withBrandColors } from "@uwe/site-kit/theme";
-import { processImage } from "./assets";
+import { processImage, shareCard, shareImage } from "./assets";
 import { installFonts } from "./fonts";
 import { fillPhrases } from "./phrases";
 import type { ProjectInput } from "./input";
@@ -351,6 +351,18 @@ export async function generateSite(input: ProjectInput, options: { projectId: st
   });
 
   installFonts(site, publicDir);
+
+  // Every picture a page can be shared with; the photographs of a gallery are not among them.
+  const shared = [site.business.logo, ...site.pages.flatMap((p) => p.sections.map((s) => s.props.image)), ...[site.content.services, site.content.products, site.content.properties, site.content.works].flatMap((list) => list.map((x) => x.image))];
+  for (const key of new Set(shared)) {
+    const asset = key ? site.assets[key] : undefined;
+    if (asset) asset.share = await shareImage(publicDir, asset, site.theme.colors.bg);
+  }
+
+  if (!site.business.logo) site.seo.share = await shareCard(publicDir, site.business.name, pick(site.business.tagline, site.locales.default, site.locales.default), site.theme.colors);
+
+  const unwritten = paidModules(site).filter((m) => !pick(m.policy, site.locales.default, site.locales.default).trim());
+  if (unwritten.length) notes.push(`Cancellation and refunds: ${unwritten.map((m) => m.id).join(", ")} takes money, but the business has given no rules in its own words. Until then the website cannot be delivered.`);
 
   if (!input.siteUrl) notes.push("No website address yet: canonical URLs, social image links and sitemap.xml are skipped until seo.siteUrl is set.");
   for (const note of industry.complianceNotes) notes.push(`Compliance review: ${note}`);

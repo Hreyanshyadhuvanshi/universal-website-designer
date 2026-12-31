@@ -23,7 +23,7 @@ export const STAFF_COOKIE = "staff_lang";
 /** Set by the tests to learn which texts no phrase covers */
 export const staffProbe: { seen?: (text: string) => void } = {};
 
-export const staffLocale = (app: AppContext, request: AppRequest): string => {
+export const staffLocale = (app: AppContext, request: Pick<AppRequest, "cookies" | "secure">): string => {
   const chosen = request.cookies[cookieName(STAFF_COOKIE, request.secure)] ?? "";
   if (STAFF_LANGUAGES.includes(chosen)) return chosen;
   const set = app.config.env.STAFF_LANGUAGE;

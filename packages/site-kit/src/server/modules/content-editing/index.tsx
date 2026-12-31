@@ -1,4 +1,5 @@
 /** Admin screens for editing the website's text and lists. */
+import { dateFormat } from "../../../formats";
 import { LOCALE_NAMES } from "../../../i18n";
 import { audit } from "../../accounts";
 import type { AppContext } from "../../app";
@@ -256,7 +257,7 @@ export const contentEditing: ServerModule = {
       description: "Saved versions",
       async handler(request, app) {
         const versions = await history(app.db);
-        const format = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: app.config.env.DISPLAY_TIME_ZONE || "Asia/Kolkata" });
+        const format = dateFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: app.config.env.DISPLAY_TIME_ZONE || "Asia/Kolkata" });
         return adminPage(app, request, {
           title: "Earlier versions",
           main: (

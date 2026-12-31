@@ -5,7 +5,6 @@
 const c = ".backdrop-care";
 export const careCss = `
 ${c} h1,${c} h2,${c} h3{letter-spacing:-.015em}
-${c}:lang(hi) h1,${c}:lang(hi) h2,${c}:lang(hi) h3{letter-spacing:0}
 ${c} main h2{font-size:clamp(2rem,4.2vw,3.1rem);line-height:1.12}
 ${c} main :lang(hi) h2{line-height:1.35}
 /* A cross in a rounded square beside the name. */
@@ -26,14 +25,12 @@ ${c} .cta-panel .box{border-radius:calc(var(--radius) * 2.6)}
 const r = ".backdrop-retreat";
 export const retreatCss = `
 ${r} h1,${r} h2,${r} h3{font-weight:500;letter-spacing:-.01em}
-${r}:lang(hi) h1,${r}:lang(hi) h2,${r}:lang(hi) h3{letter-spacing:0}
 ${r} main h2{font-size:clamp(2.2rem,5vw,3.9rem);line-height:1.1}
 ${r} main :lang(hi) h2{line-height:1.35}
 ${r} .eyebrow{letter-spacing:.24em}
 ${r} .site-header .brand{letter-spacing:.14em;text-transform:uppercase;font-size:clamp(1.15rem,2.4vw,1.7rem)}
 ${r} .nav-wide a{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase}
 ${r} :lang(hi) .nav-wide a{letter-spacing:0;font-size:.95rem}
-${r} .eyebrow:lang(hi){letter-spacing:0}
 /* The opening fills the screen, with everything in the middle of the picture. */
 ${r} .hero-cover{min-height:min(52rem,88vh);align-items:center;text-align:center;padding-bottom:8rem}
 ${r} .hero-cover h1{font-size:clamp(2.9rem,8vw,6.5rem);line-height:1.04;max-width:14ch;margin-inline:auto}

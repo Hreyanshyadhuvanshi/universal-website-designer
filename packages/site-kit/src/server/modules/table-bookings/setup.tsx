@@ -177,7 +177,7 @@ function explain(error: ZodError, sent: TableKind[], site: SiteConfig): string[]
       return `${name}: check the seats and the number of tables`;
     }
     if (part === "holdMinutes") return "The time a table is held while the advance is paid: a whole number from 15 to 60";
-    if (part === "advanceFixed" || part === "advancePerGuest") return "The advance must be a whole number of rupees";
+    if (part === "advanceFixed" || part === "advancePerGuest") return "The advance must be a whole number";
     if (part === "advanceFromGuests") return "The advance is asked from a number of guests between 1 and 50";
     if (part === "hours") return "Booking times: the latest time must not be before the first, and the two times of a day must not overlap";
     if (part === "closed") return "A closed period has a wrong date";
@@ -246,11 +246,11 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
                 </label>
                 <div className="money">
                   <label>
-                    Advance online for the booking (₹)
+                    Advance online for the booking ({site.business.currency})
                     <input type="number" name="advanceFixed" min={0} max={10000000} defaultValue={values.get("advanceFixed") ?? ""} />
                   </label>
                   <label>
-                    or advance for each guest (₹)
+                    or advance for each guest ({site.business.currency})
                     <input type="number" name="advancePerGuest" min={0} max={1000000} defaultValue={values.get("advancePerGuest") ?? ""} />
                   </label>
                   <label>

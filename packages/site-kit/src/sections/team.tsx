@@ -37,12 +37,14 @@ const css = `
 
 export const section: SectionDef = {
   type: "team",
-  version: "1.4.0",
+  version: "1.5.0",
   description: "Team, doctor or staff profiles supplied by the customer.",
   variants: ["cards", "rows", "portrait", "lineup"],
   css,
   hasContent: (site) => site.content.team.length > 0,
-  render(ctx, s) {
+  render(ctx, given) {
+    // Tall frames holding nothing but a letter fill a phone screen each, so a team without any photo is shown as a list.
+    const s = ["cards", "portrait"].includes(given.variant) && !ctx.site.content.team.some((m) => m.image) ? { ...given, variant: "rows" } : given;
     return (
       <section className={sectionClass("team", s)}>
         <div className="wrap">
@@ -53,7 +55,7 @@ export const section: SectionDef = {
                 <Picture ctx={ctx} image={m.image} sizes="(min-width: 900px) 25vw, 100vw" />
               ) : (
                 <div className="avatar" aria-hidden="true">
-                  {Array.from(ctx.t(m.name))[0]}
+                  {Array.from(ctx.t(m.name).replace(/^(?:dr|mr|mrs|ms|prof|adv|डॉ|श्री|श्रीमती)\.?\s+/i, ""))[0]}
                 </div>
               );
               const name = (

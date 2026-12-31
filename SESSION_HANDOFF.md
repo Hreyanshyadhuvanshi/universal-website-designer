@@ -2,6 +2,16 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2026-12-31): shared links, plain words for staff, error pages
+
+- Done (see CHANGELOG): pictures for shared links, activity log in words, about 150 more admin sentences in Hindi, Spanish and French, refusals shown as a page of the website, Hindi pages without a jump, corrected Hindi wording, questions in Hindi for a new customer, outdated documents corrected. CLIENT-0023 rebuilt after a backup.
+- Later in the night: tablet layouts, long menus in other languages, 58 headings in Spanish and French, and a memory fault of the server under load (KNOWN_ISSUES 1a).
+- PASS: type check, the full run on the final code (191 of 191 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The inner pages of 20 designs and the Hindi pages of 17 demos were looked at on desktop and phone, the 20 designs on a tablet width as well, and four demos in Spanish and French. A booking on the salon demo was made with the keyboard only.
+- The agency website has one FAIL (no phone number) and one WARNING (no domain).
+- NOT TESTED: how WhatsApp or Facebook show the link picture, real phones, other browsers, screen reader, Lighthouse, public hosting, real email, WhatsApp and payments, legal review, a proof-read of the Hindi, Spanish and French wording by a person.
+- Committed on this computer; not pushed yet.
+- Next exact task: the owner's yes for the push; then the agency phone number and the demo pictures from the owner.
+
 ## Latest (2026-12-30): cancellation and refund page
 
 - Done: page "Cancellation and refunds" for websites with bookings or a store (four languages), written from the real rules; saved booking rules reach the public pages at once; smaller headings on the legal pages.

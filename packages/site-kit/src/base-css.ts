@@ -27,8 +27,8 @@ em.accent{font-family:var(--font-accent);font-style:italic;font-weight:500;lette
 .muted,.lead{color:var(--muted)}
 .lead{font-size:1.12rem}
 .eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--link);margin:0 0 .8rem}
-/* Spaced letters pull Devanagari words apart. */
-.eyebrow:lang(hi){letter-spacing:0}
+/* Spaced letters pull Devanagari words apart. The name of the business keeps its own spacing. */
+:lang(hi):not(.brand,.brand *){letter-spacing:0!important}
 .head{max-width:44rem;margin-bottom:clamp(2rem,4vw,3.25rem)}
 .head-center{margin-inline:auto;text-align:center}
 .head .lead{margin:0}
@@ -93,12 +93,15 @@ em.accent{font-family:var(--font-accent);font-style:italic;font-weight:500;lette
 .nav-wide a{font-size:.94rem}
 }
 @media(min-width:960px) and (max-width:1279px){.site-header:not(.header-centered,.header-pill) .header-row{flex-wrap:wrap;row-gap:0;padding-block:.9rem}.site-header:not(.header-centered,.header-pill) .nav-wide{order:3;width:100%}.site-header:not(.header-centered,.header-pill) .nav-wide ul{justify-content:flex-start}}
+/* A long menu has no room beside the name (see Header): it stands on its own line, or behind the menu button in the pill. */
+@media(min-width:1280px){.header-long:not(.header-centered,.header-pill) .header-row{flex-wrap:wrap;row-gap:0;padding-block:.9rem}.header-long:not(.header-centered,.header-pill) .nav-wide{order:3;width:100%}.header-long:not(.header-centered,.header-pill) .nav-wide ul{justify-content:flex-start}}
+@media(min-width:960px) and (max-width:1279px){.header-pill.header-long .nav-wide{display:none}.header-pill.header-long .nav-mobile{display:block}}
 .site-footer{background:var(--surface);border-top:1px solid var(--border);padding-block:3.5rem 2rem;font-size:.98rem}
 .site-footer h2{font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;font-family:var(--font-body)}
 .site-footer nav a{color:var(--text);text-decoration:none;display:inline-block;padding-block:.2rem}
 .site-footer .social{display:flex;flex-wrap:wrap;gap:1rem}
 .site-footer .legal{margin:2.5rem 0 0;padding-top:1.5rem;border-top:1px solid var(--border);font-size:.88rem;color:var(--muted)}
-.site-footer .legal a{display:inline-block;margin-inline-start:.6rem}
+.site-footer .legal span,.legal a{display:inline-block;margin-inline-end:.6rem}
 .footer-columns .cols{display:grid;gap:2rem}
 .footer-centered{text-align:center}
 .footer-centered nav ul,.footer-centered .social{display:flex;flex-wrap:wrap;justify-content:center;gap:1.5rem;margin-top:1.25rem}

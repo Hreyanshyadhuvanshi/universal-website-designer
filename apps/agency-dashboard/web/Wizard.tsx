@@ -413,7 +413,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
             </label>
           ))}
           <label className="wide">
-            Cancellation policy, in the customer's own words (optional)
+            Cancellation and refund rules, in the customer's own words (needed when an advance is asked)
             <textarea rows={2} value={fromText(data.booking?.policy)} onChange={(e) => setRule("policy", e.target.value)} />
           </label>
         </fieldset>
@@ -442,7 +442,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
             </label>
           ))}
           <label className="wide">
-            Cancellation policy, in the customer's own words (optional)
+            Cancellation and refund rules, in the customer's own words (needed when an advance is asked)
             <textarea rows={2} value={fromText(data.seats?.policy)} onChange={(e) => setSeatRule("policy", e.target.value)} />
           </label>
         </fieldset>
@@ -471,7 +471,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
             </label>
           ))}
           <label className="wide">
-            Cancellation policy, in the customer's own words (optional)
+            Cancellation and refund rules, in the customer's own words (needed when an advance is asked)
             <textarea rows={2} value={fromText(data.tables?.policy)} onChange={(e) => setTableRule("policy", e.target.value)} />
           </label>
         </fieldset>
@@ -508,7 +508,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
             <input value={fromText(data.rooms?.checkOutTime)} onChange={(e) => setRoomRule("checkOutTime", e.target.value)} />
           </label>
           <label className="wide">
-            Cancellation policy, in the customer's own words (optional)
+            Cancellation and refund rules, in the customer's own words (needed when an advance is asked)
             <textarea rows={2} value={fromText(data.rooms?.policy)} onChange={(e) => setRoomRule("policy", e.target.value)} />
           </label>
         </fieldset>
@@ -549,7 +549,7 @@ export function Wizard({ registry, initial, projectId, onSaved }: { registry: an
             <input value={fromText(data.store?.deliveryTime)} onChange={(e) => setStoreRule("deliveryTime", e.target.value)} />
           </label>
           <label className="wide">
-            Delivery, returns and refunds, in the customer's own words (optional)
+            Delivery, returns and refunds, in the customer's own words (needed before delivery)
             <textarea rows={2} value={fromText(data.store?.policy)} onChange={(e) => setStoreRule("policy", e.target.value)} />
           </label>
         </fieldset>

@@ -37,7 +37,7 @@ function requestNotices(spec: RequestNoticeSpec): NoticeSource {
           name: `business_new_${id}`,
           body: {
             en: "New request from {{1}}, phone {{2}}. Open the admin area to see it.",
-            hi: "नया अनुरोध: {{1}}, फ़ोन {{2}}। देखने के लिए admin पन्ना खोलें।",
+            hi: "नया अनुरोध: {{1}}, फ़ोन {{2}}। देखने के लिए एडमिन पन्ना खोलें।",
           },
         },
       },

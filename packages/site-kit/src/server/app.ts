@@ -2,6 +2,7 @@
  * The dynamic website server. Access control, same-site checks and CSRF tokens are
  * applied here from each route's declaration, before any module code runs.
  */
+import { refusedPage } from "./views";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { SectionDef } from "../context";
 import { readSession } from "./accounts";
@@ -136,7 +137,7 @@ export async function createApp(options: AppOptions): Promise<{ server: Server; 
 
   const plain = (status: number, message: string): AppResponse => ({ status, headers: { "Content-Type": "text/plain; charset=utf-8" }, body: `${message}\n` });
 
-  async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
+  async function handle(request: IncomingMessage, response: ServerResponse, seen: { request?: AppRequest }): Promise<void> {
     const host = request.headers.host ?? "";
     // Without a public address the server is for this computer only (blocks DNS rebinding).
     if (!config.publicOrigin && !LOCAL_HOST.test(host)) throw new HttpError(403, "This server is set up for local use. Set PUBLIC_ORIGIN to publish it.");
@@ -163,6 +164,10 @@ export async function createApp(options: AppOptions): Promise<{ server: Server; 
     const cookies = parseCookies(request.headers.cookie);
     const session = await readSession(db, cookies[cookieName("sid", secure)] ?? "", idleMs, app.now());
 
+    const headers = Object.fromEntries(Object.entries(request.headers).flatMap(([name, value]) => (typeof value === "string" ? [[name, value]] : [])));
+    const appRequest: AppRequest = { method: route.method, path, id: match.id, query: url.searchParams, form: new URLSearchParams(), raw: "", headers, cookies, ip: clientIp(request), secure, session };
+    seen.request = appRequest;
+
     if (route.access !== PUBLIC) {
       if (!session) {
         if (route.method === "GET") return send(request, response, redirect("/admin/login"));
@@ -171,34 +176,41 @@ export async function createApp(options: AppOptions): Promise<{ server: Server; 
       if (route.access !== SIGNED_IN && !roleMay(modules, session.user.role, route.access)) throw new HttpError(403, "Your account does not have permission for this");
     }
 
-    let form = new URLSearchParams();
-    let raw = "";
     if (route.method === "POST" && route.csrf === "signed") {
       // Another service calls this: no Origin, no form. The handler checks the signature.
-      raw = await readRaw(request, route.maxBody ?? DEFAULT_BODY_LIMIT);
+      appRequest.raw = await readRaw(request, route.maxBody ?? DEFAULT_BODY_LIMIT);
     } else if (route.method === "POST") {
       const expected = config.publicOrigin || `http://${host}`;
       if (request.headers.origin !== expected) throw new HttpError(403, "This form can only be sent from the website itself");
-      form = await readForm(request, route.maxBody ?? DEFAULT_BODY_LIMIT);
-      const token = form.get("_csrf") ?? "";
+      appRequest.form = await readForm(request, route.maxBody ?? DEFAULT_BODY_LIMIT);
+      const token = appRequest.form.get("_csrf") ?? "";
       if (route.csrf === "session" && !sameToken(token, session?.csrf ?? "")) throw new HttpError(403, "This page has expired. Go back, reload it and try again.");
       if (route.csrf === "preauth" && !sameToken(token, cookies[cookieName("lcsrf", secure)] ?? "")) throw new HttpError(403, "This page has expired. Reload it and try again.");
     }
 
-    const headers = Object.fromEntries(Object.entries(request.headers).flatMap(([name, value]) => (typeof value === "string" ? [[name, value]] : [])));
-    const appRequest: AppRequest = { method: route.method, path, id: match.id, query: url.searchParams, form, raw, headers, cookies, ip: clientIp(request), secure, session };
     const run = async () => route.handler(appRequest, app);
     // The cookie is part of the key, so two visitors with different cookies are never taken for one.
     const repeatable = repeatMs && route.method === "POST" && route.access === PUBLIC && route.csrf === "origin" && !route.again;
-    send(request, response, await (repeatable ? once(digest(JSON.stringify([appRequest.ip, path, url.search, headers.cookie, form.toString()])), run) : run()));
+    send(request, response, await (repeatable ? once(digest(JSON.stringify([appRequest.ip, path, url.search, headers.cookie, appRequest.form.toString()])), run) : run()));
   }
 
   const server = createServer((request, response) => {
-    handle(request, response).catch((error: unknown) => {
+    const seen: { request?: AppRequest } = {};
+    handle(request, response, seen).catch((error: unknown) => {
       const known = error instanceof HttpError;
       if (!known) log(`${new Date().toISOString()} ${request.method} ${request.url?.split("?")[0]}: ${(error as Error).stack ?? error}`);
       if (response.headersSent) return void response.end();
-      send(request, response, plain(known ? error.status : 500, known ? error.message : "Something went wrong. Please try again."));
+      const status = known ? error.status : 500;
+      const message = known ? error.message : "Something went wrong. Please try again.";
+      // A person in a browser gets a page they can go on from; a program gets the bare words.
+      if (seen.request && request.headers.accept?.includes("text/html")) {
+        try {
+          return send(request, response, refusedPage(app, seen.request, status, message));
+        } catch (broken) {
+          log(`${new Date().toISOString()} refusal page: ${(broken as Error).message}`);
+        }
+      }
+      send(request, response, plain(status, message));
     });
   });
   server.requestTimeout = 30_000;

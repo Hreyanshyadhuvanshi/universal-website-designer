@@ -2,6 +2,7 @@
  * What depends on the country and the money of a website: how numbers and money are written, and the
  * postal codes a delivery address may have. Pure functions; no server needed.
  */
+import { numberFormat } from "./formats";
 
 /** The country as a two letter upper case code, or "" when it is not one. */
 export const regionOf = (country: string): string => (/^[A-Za-z]{2}$/.test(country.trim()) ? country.trim().toUpperCase() : "");
@@ -21,7 +22,7 @@ export function numberLocale(locale: string, country = "IN"): string {
 /** An amount in whole units of the currency, with at most two decimals, as people read it, for example "₹500" or "$19.99". */
 export function formatPrice(amount: number, currency: string, locale = "en", country = "IN"): string {
   const whole = Math.round(amount * 100) % 100 === 0;
-  return new Intl.NumberFormat(numberLocale(locale, country), { style: "currency", currency, minimumFractionDigits: whole ? 0 : 2 }).format(amount);
+  return numberFormat(numberLocale(locale, country), { style: "currency", currency, minimumFractionDigits: whole ? 0 : 2 }).format(amount);
 }
 
 export interface PostalRule {

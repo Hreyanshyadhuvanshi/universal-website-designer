@@ -1,4 +1,6 @@
 /** The owner looks after the staff accounts and reads the activity log, instead of using commands on the server. */
+import { dateFormat } from "../../../formats";
+import { actionWords } from "./actions";
 import { audit, createUser, normalEmail, setActive, setPassword } from "../../accounts";
 import type { AppContext } from "../../app";
 import { ROLES, type Role, type Route } from "../../contract";
@@ -16,7 +18,7 @@ interface Row {
   last_in: number | null;
 }
 
-const when = (app: AppContext, at: number) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: app.config.env.DISPLAY_TIME_ZONE }).format(at);
+const when = (app: AppContext, at: number) => dateFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: app.config.env.DISPLAY_TIME_ZONE }).format(at);
 const SQL = "SELECT u.id, u.email, u.name, u.role, u.active, (SELECT MAX(at) FROM audit_log WHERE user_id = u.id AND action = 'sign-in') AS last_in FROM users u";
 
 async function find(app: AppContext, id: number): Promise<Row> {
@@ -211,6 +213,18 @@ async function twoStepOff(request: AppRequest, app: AppContext): Promise<AppResp
 
 const PAGE_SIZE = 50;
 
+function told(action: string) {
+  const words = actionWords(action);
+  if (!words) return action;
+  return words[1] ? (
+    <>
+      <span>{words[0]}</span> – <span>{words[1]}</span>
+    </>
+  ) : (
+    words[0]
+  );
+}
+
 async function activity(request: AppRequest, app: AppContext): Promise<AppResponse> {
   const page = Math.min(Math.max(Math.trunc(Number(request.query.get("page"))) || 1, 1), 100_000);
   const total = (await app.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM audit_log"))?.n ?? 0;
@@ -240,7 +254,7 @@ async function activity(request: AppRequest, app: AppContext): Promise<AppRespon
                 <tr key={`${r.at}-${r.action}-${r.detail}-${r.who}`}>
                   <td>{when(app, r.at)}</td>
                   <td>{r.who ?? "nobody signed in"}</td>
-                  <td>{r.action}</td>
+                  <td data-action={r.action}>{told(r.action)}</td>
                   <td>{r.detail}</td>
                 </tr>
               ))}

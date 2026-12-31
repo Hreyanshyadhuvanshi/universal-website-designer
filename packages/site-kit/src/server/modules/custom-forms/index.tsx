@@ -1,4 +1,5 @@
 /** Forms that the business defined itself (questions in the website's configuration), their answers and the admin list. */
+import { dateFormat } from "../../../formats";
 import { CustomFormView } from "../../../sections/customform";
 import { pick } from "../../../i18n";
 import type { CustomForm } from "../../../schema";
@@ -33,7 +34,7 @@ interface Submission {
 
 const limits = (app: AppContext) => ({ perVisitor: envNumber(app.config, "FORM_LIMIT_PER_HOUR", 1, 1000), total: envNumber(app.config, "FORM_TOTAL_PER_HOUR", 1, 100_000) });
 const formsOf = (app: AppContext): CustomForm[] => app.website.current().customForms;
-const when = (app: AppContext, at: number) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: app.config.env.DISPLAY_TIME_ZONE }).format(at);
+const when = (app: AppContext, at: number) => dateFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: app.config.env.DISPLAY_TIME_ZONE }).format(at);
 const answersOf = (row: Submission): Answer[] => JSON.parse(row.answers) as Answer[];
 
 function formPage(app: AppContext, form: CustomForm, locale: string, checked: ReturnType<typeof checkAnswers>): AppResponse {

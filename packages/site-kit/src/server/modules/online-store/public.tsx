@@ -2,6 +2,7 @@
  * The visitor's side of the store: a cart kept by a private cookie, checkout, and the order page
  * reached through a private address. Plain forms and links, no script.
  */
+import { dateFormat } from "../../../formats";
 import { z } from "zod";
 import type { RenderContext } from "../../../context";
 import { pick, type UiKey, ui } from "../../../i18n";
@@ -805,7 +806,7 @@ async function mine(request: AppRequest, app: AppContext): Promise<AppResponse> 
               {ctx.ui("shopTotal")}: {formatMoney(payment.amount, payment.currency, ctx.locale, app.website.current().business.country)}
             </strong>
             <br />
-            {ctx.ui("bookPayBefore")} {new Intl.DateTimeFormat(`${ctx.locale}-IN`, { timeStyle: "short", timeZone: app.config.env.DISPLAY_TIME_ZONE ?? "Asia/Kolkata" }).format(payBefore(row))}
+            {ctx.ui("bookPayBefore")} {dateFormat(`${ctx.locale}-IN`, { timeStyle: "short", timeZone: app.config.env.DISPLAY_TIME_ZONE ?? "Asia/Kolkata" }).format(payBefore(row))}
           </p>
           <p>
             <a className="btn btn-solid" href={payment.url} rel="noopener noreferrer">

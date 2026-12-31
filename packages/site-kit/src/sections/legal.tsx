@@ -1,6 +1,6 @@
 import { addressLine, type RenderContext, type SectionDef } from "../context";
 import { Placeholder, sectionClass } from "../parts";
-import type { LText } from "../schema";
+import { type LText, paidModules } from "../schema";
 
 const css = `
 .legal .wrap{max-width:46rem}
@@ -27,15 +27,15 @@ const TERMS = [
 function refundRules(ctx: RenderContext) {
   const { server, booking, seats, tables, rooms, store } = ctx.site;
   const has = (id: string) => Boolean(server?.modules.includes(id));
-  const paid = (offers: { advanceFixed: number; advancePercent?: number; advancePerGuest?: number }[]) => offers.some((o) => o.advanceFixed || o.advancePercent || o.advancePerGuest);
+  const paid = paidModules(ctx.site).map((m) => m.id);
   const mode = (value: string) => ctx.ui(value === "instant" ? "ruleAtOnce" : "ruleByStaff");
   const hours = (n: number) => `${n ? `${ctx.ui("ruleCancelHours")} ${n}.` : ctx.ui("ruleCancelStart")} ${ctx.ui("ruleLate")}`;
   return [
-    has("appointment-booking") && booking && { title: ctx.ui("ruleBooking"), facts: [mode(booking.mode), hours(booking.cancelHours)], policy: booking.policy, money: paid(booking.services) },
-    has("class-seats") && seats && { title: ctx.ui("ruleSeats"), facts: [mode(seats.mode), hours(seats.cancelHours)], policy: seats.policy, money: paid(seats.classes) },
-    has("table-bookings") && tables && { title: ctx.ui("ruleTables"), facts: [mode(tables.mode), hours(tables.cancelHours)], policy: tables.policy, money: paid([tables]) },
+    has("appointment-booking") && booking && { title: ctx.ui("ruleBooking"), facts: [mode(booking.mode), hours(booking.cancelHours)], policy: booking.policy, money: paid.includes("appointment-booking") },
+    has("class-seats") && seats && { title: ctx.ui("ruleSeats"), facts: [mode(seats.mode), hours(seats.cancelHours)], policy: seats.policy, money: paid.includes("class-seats") },
+    has("table-bookings") && tables && { title: ctx.ui("ruleTables"), facts: [mode(tables.mode), hours(tables.cancelHours)], policy: tables.policy, money: paid.includes("table-bookings") },
     // The day of check-in itself is always too late, so 0 and 1 mean the same.
-    has("room-bookings") && rooms && { title: ctx.ui("ruleRooms"), facts: [mode(rooms.mode), `${ctx.ui("ruleCancelDays")} ${Math.max(1, rooms.cancelDays)}. ${ctx.ui("ruleLate")}`], policy: rooms.policy, money: paid(rooms.rooms) },
+    has("room-bookings") && rooms && { title: ctx.ui("ruleRooms"), facts: [mode(rooms.mode), `${ctx.ui("ruleCancelDays")} ${Math.max(1, rooms.cancelDays)}. ${ctx.ui("ruleLate")}`], policy: rooms.policy, money: paid.includes("room-bookings") },
     has("online-store") && store && { title: ctx.ui("ruleStore"), facts: [ctx.ui("ruleCancelOrder")], policy: store.policy, money: true },
   ].filter((rule) => Boolean(rule)) as { title: string; facts: string[]; policy: LText; money: boolean }[];
 }

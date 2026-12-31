@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-31 — links with a picture, plain words for staff, and pages instead of bare messages
+
+- A link to a website sent in a message now has a picture of the right size (1200 x 630): a cut of the page's own picture, or a card with the business name and colours. The files are part of the delivery package.
+- The activity log says what happened in words, in all four admin languages, instead of codes such as `account.created`.
+- About 150 more sentences of the admin area (mistakes in forms, refusals, payment states) exist in Hindi, Spanish and French. A test now fails when a new refusal has no wording.
+- When something is refused or not found, a person now sees a page in the website's design and language with the way back. Before, the browser showed one bare English line. Programs still get the bare words.
+- Hindi pages no longer jump while the Hindi font loads (measured on Windows).
+- Hindi wording: one spelling and one word for the same thing on every page, sentences that suit men and women alike, no English words in between, and no spaced letters in small headings.
+- A busy website with a server no longer grows by gigabytes: formatters for dates and money are made once (`formats.ts`). The page with free appointment times rose to 3.4 GB of memory under a load test; now it stays near 0.3 GB and answers about three times as many requests.
+- The top menu no longer breaks into two lines beside the name when its words are long (Spanish, French, three languages or more): it gets a line of its own.
+- 58 more headings of the newer designs in Spanish and French, with a test that finds a missing one.
+- Tablets: four contact cards stand two and two, and the tall picture beside a list of services or tours is wide instead of filling the screen.
+- The links at the foot of a page start at the edge again when they fall on a new line on a phone.
+- Setup screens of the booking modules show the website's own currency instead of the rupee sign.
+- Contact cards no longer break opening hours in two on narrow cards. A team without photos is shown as a list instead of large boxes with letters, and the letters leave out titles such as "Dr".
+- The new-project form asks about cancellation and refund rules, and `CLIENT_ONBOARDING_REQUIREMENTS.md` has questions in Hindi that can be sent to a customer.
+- Outdated statements in `KNOWN_ISSUES.md` and `REMAINING_RELEASE_BLOCKERS.md` are corrected.
+
 ## 2026-12-30 — cancellation and refund page
 
 - A website that takes appointments, class seats, tables, rooms or orders now has a page "Cancellation and refunds", linked at the foot of every page, in English, Hindi, Spanish and French. It tells the rules the website really works by (how long before one can cancel, who confirms) and the business's own words. No rule is invented: where money is taken and the business has written no rules, the page shows a placeholder that blocks delivery.

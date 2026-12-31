@@ -1,9 +1,10 @@
+import sharp from "sharp";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { importList, parseCsv } from "@uwe/engine/importers";
 import { fillPhrases, PHRASES } from "@uwe/engine/phrases";
 import { parseInput } from "@uwe/engine/input";
-import { projectDir } from "@uwe/engine/paths";
+import { ENGINE_ROOT, projectDir } from "@uwe/engine/paths";
 import * as projects from "@uwe/engine/project";
 import { assertModulesAvailable, componentCatalogue, getPack, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
 import { absentFeatures, gapSections } from "../packages/quality-engine/src/report";
@@ -13,12 +14,15 @@ import { ownerNotice, templateBody } from "@uwe/site-kit/server/modules/notifica
 import type { Notice, NoticeKind } from "@uwe/site-kit/server/contract";
 import { SECTIONS } from "@uwe/site-kit/server/modules/content-editing/fields";
 import { serverModules } from "@uwe/site-kit/server/modules/index";
+import { actionWords } from "@uwe/site-kit/server/modules/customer-accounts/actions";
 import { STAFF_ES } from "@uwe/site-kit/server/staff-es";
 import { STAFF_FR } from "@uwe/site-kit/server/staff-fr";
 import { STAFF_HI } from "@uwe/site-kit/server/staff-hi";
 import { STAFF_LANGUAGE_NAMES, STAFF_LANGUAGES, staffPhrase, translateStaff } from "@uwe/site-kit/server/staff";
+import { dateFormat } from "@uwe/site-kit/formats";
 import { directionOf, hasInterface, interfaceKeys, LOCALE_NAMES, sentenceEnd, ui } from "@uwe/site-kit/i18n";
 import { buildSite } from "@uwe/site-kit/node/build";
+import { renderSite } from "../packages/site-kit/src/render";
 import { registry } from "@uwe/site-kit/sections/index";
 import { formatPrice, numberLocale, postalOk, postalRule } from "@uwe/site-kit/regions";
 import { moneyAmount, parseSite } from "@uwe/site-kit/schema";
@@ -83,6 +87,23 @@ describe("generation", () => {
     const hidden = (all: [string, string][]) => all.filter(([, text]) => text.includes('<meta name="robots" content="noindex">')).map(([file]) => file);
     expect(hidden(pages())).toEqual(["404.html"]);
     expect(hidden(pages(true))).toEqual(pages().map(([file]) => file));
+  });
+
+  it("shows a team as a list while nobody has a photo, and in the design's own frames once somebody has", async () => {
+    const { id } = projects.createProject({ ...fullInput, team: [{ name: "Sample Person" }, { name: "Second Person" }] });
+    await projects.generate(id);
+    const site = projects.getSite(id);
+    const page = (variant: string, image?: string) => {
+      const team = site.content.team.map((m, i) => (image && i === 0 ? { ...m, image } : m));
+      const section = { ...site.pages.flatMap((x) => x.sections).find((x) => x.type === "team")!, variant };
+      const changed = parseSite({ ...site, assets: { ...site.assets, person: { src: "assets/person.webp", width: 400, height: 500 } }, content: { ...site.content, team }, pages: site.pages.map((x, i) => (i ? x : { ...x, sections: [section] })) });
+      return renderSite(changed, { registry }).files["index.html"]!.split("<main")[1]!;
+    };
+    for (const variant of ["cards", "portrait"]) {
+      expect(page(variant)).toContain("team-rows");
+      expect(page(variant, "person")).toContain(`team-${variant}`);
+    }
+    expect(page("lineup")).toContain("team-lineup");
   });
 
   it("tells the customer what the website really does", async () => {
@@ -252,6 +273,28 @@ describe("projects", () => {
     const { id } = projects.createProject(fullInput);
     await projects.generate(id);
     expect(() => projects.approve(id, "Tester")).toThrow(/quality check/);
+  });
+
+  it("gives a shared link a picture of the right size, without cutting a tall one", async () => {
+    const svg = (w: number, h: number) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#c00"/></svg>`;
+    const { id } = projects.createProject({ ...fullInput, siteUrl: "https://example.com", heroImage: "wide.svg", logo: "", services: [{ name: "Sample service", summary: "Short.", image: "tall.svg" }] });
+    writeFileSync(join(projects.originalsDir(id), "wide.svg"), svg(1600, 900));
+    writeFileSync(join(projects.originalsDir(id), "tall.svg"), svg(300, 900));
+    await projects.generate(id);
+    projects.buildPreview(id);
+    const site = projects.getSite(id);
+    const file = (key = "") => join(projects.siteDir(id), "public", site.assets[key]?.share ?? "missing");
+    const hero = site.pages[0]?.sections.find((s) => s.props.image)?.props.image;
+    const edge = async (path: string) => {
+      const { data, info } = await sharp(path).raw().toBuffer({ resolveWithObject: true });
+      expect([info.width, info.height]).toEqual([1200, 630]);
+      return data[1] as number;
+    };
+    expect(await edge(file(hero))).toBeLessThan(40);
+    expect(await edge(file(site.content.services[0]?.image)), "the background is beside a tall picture").toBeGreaterThan(150);
+    expect(read(id, "index.html")).toMatch(/og:image" content="https:\/\/example\.com\/assets\/wide-[0-9a-f]+-share\.jpg"><meta property="og:image:width" content="1200">/);
+    expect(read(id, "contact/index.html"), "a page without a picture shows the name of the business").toContain('og:image" content="https://example.com/assets/share-card.jpg"');
+    await edge(join(projects.siteDir(id), "public", "assets", "share-card.jpg"));
   });
 
   it("gives the page a profession pack adds the same heading as the other inner pages", async () => {
@@ -514,6 +557,19 @@ describe("imports and scans", () => {
     expect(Object.keys(PHRASES.fr as object).sort()).toEqual(Object.keys(PHRASES.es as object).sort());
   });
 
+  it("has Spanish and French words for every text of the packs and customer designs", () => {
+    const missing = new Set<string>();
+    const walk = (node: unknown): void => {
+      if (typeof node !== "object" || node === null) return;
+      const text = node as Record<string, unknown>;
+      if (typeof text.en === "string" && typeof text.hi === "string") for (const code of ["es", "fr"]) if (!text[code] && !PHRASES[code]?.[text.en]) missing.add(`${code}: ${text.en}`);
+      Object.values(text).forEach(walk);
+    };
+    // The agency's own design is made for its own website, in English and Hindi.
+    for (const folder of ["packs", "templates"]) for (const file of readdirSync(join(ENGINE_ROOT, folder))) if (file.endsWith(".json") && file !== "agency-studio.json") walk(JSON.parse(readFileSync(join(ENGINE_ROOT, folder, file), "utf8")));
+    expect([...missing]).toEqual([]);
+  });
+
   it("fills Spanish into template texts from ready-made phrases and leaves the rest alone", () => {
     const page = { title: { en: "Contact us", hi: "संपर्क करें" }, note: { en: "A sentence nobody translated" }, plain: "Contact us", list: [{ en: "Home" }] };
     const filled = fillPhrases(page, ["en", "es"]);
@@ -567,6 +623,45 @@ describe("imports and scans", () => {
     const shown = Object.values(serverModules).flatMap((m) => [...(m.adminLinks ?? []).map((l) => l.label), ...(m.notices?.kinds ?? []).map((k) => k.label)]);
     const missing = STAFF_LANGUAGES.filter((l) => l !== "en").flatMap((l) => [...names, ...shown].filter((text) => staffPhrase(l, text) === undefined).map((text) => `${l}: ${text}`));
     expect(missing).toEqual([]);
+  });
+
+  it("shows every entry of the activity log in words, in every language of the admin area", () => {
+    const root = join(ENGINE_ROOT, "packages/site-kit/src/server");
+    const source = (readdirSync(root, { recursive: true, encoding: "utf8" }) as string[]).filter((f) => /\.tsx?$/.test(f) && !f.includes(".test.")).map((f) => readFileSync(join(root, f), "utf8")).join("\n");
+    const written = source.split("\n").filter((line) => /\baudit\(|return move\(|=> move\(/.test(line)).join("\n");
+    // Codes put together from parts: `event-enquiry.${as}`, `message.${state}`, `payment.${what}` and `quotation.${to}`.
+    const joined = ["event-enquiry.booked", "event-enquiry.held", "message.sent", "message.skipped", "payment.refunded", "payment.kept", "quotation.accepted", "quotation.declined"];
+    expect(written.match(/`[a-z-]+\.\$\{/g)).toHaveLength(4);
+    const codes = new Set([...joined, "sign-in", "sign-out", ...[...written.matchAll(/"([a-z-]+(?:\.[a-z-]+)+)"/g)].map((m) => m[1] as string)]);
+    for (const permission of Object.values(serverModules).flatMap((m) => m.permissions)) codes.delete(permission.id);
+    expect(codes.size).toBeGreaterThan(100);
+    expect([...codes].filter((code) => !actionWords(code))).toEqual([]);
+    const words = [...codes].flatMap((code) => actionWords(code) ?? []).filter(Boolean);
+    expect(STAFF_LANGUAGES.filter((l) => l !== "en").flatMap((l) => words.filter((w) => staffPhrase(l, w) === undefined).map((w) => `${l}: ${w}`))).toEqual([]);
+    expect(actionWords("made-up.code")).toBeNull();
+  });
+
+  it("makes a formatter for dates and money only once, and only in one place", () => {
+    const options = { dateStyle: "medium", timeZone: "UTC" } as const;
+    expect(dateFormat("en-IN", { ...options })).toBe(dateFormat("en-IN", { ...options }));
+    expect(dateFormat("hi-IN", options)).not.toBe(dateFormat("en-IN", options));
+    expect(dateFormat("en-IN", options).format(Date.UTC(2027, 0, 5))).toBe("5 Jan 2027");
+    const kit = join(ENGINE_ROOT, "packages", "site-kit", "src");
+    const own = readdirSync(kit, { recursive: true, encoding: "utf8" }).filter((file) => /\.tsx?$/.test(file) && file !== "formats.ts" && !file.includes(".test."));
+    expect(own.filter((file) => /new Intl\.(DateTime|Number)Format/.test(readFileSync(join(kit, file), "utf8")))).toEqual([]);
+  });
+
+  it("has a phrase for every refusal and mistake the admin area can answer with", () => {
+    const root = join(ENGINE_ROOT, "packages/site-kit/src/server");
+    // Never shown to staff: answers to a wrong set-up, to programs, and to visitors of the public pages.
+    const technical = ["This server is set up for local use. Set PUBLIC_ORIGIN to publish it.", "Method not allowed", "Only normal web forms are accepted"];
+    const files = (readdirSync(root, { recursive: true, encoding: "utf8" }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.|public\.tsx?$|fake-|config\.ts$|cli\.ts$|restore\.ts$|migrate\.ts$/.test(f));
+    const lines = files.flatMap((f) => readFileSync(join(root, f), "utf8").split("\n")).filter((line) => /new HttpError\(|errors\.push\(|\berror: ["`]|refuse\(/.test(line));
+    const said = lines
+      .flatMap((line) => [...line.matchAll(/"((?:[^"\\]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)].map((m) => (m[1] ?? m[2] ?? "").replace(/\$\{[^}]*\}/g, "7").replace(/\\(.)/g, "$1")))
+      .filter((text) => /^[A-Z7].*[a-z]+ [a-z]+/.test(text) && !technical.includes(text) && !text.startsWith("This website does not take") && !text.includes(": the price is 7"));
+    expect(said.length).toBeGreaterThan(200);
+    expect(STAFF_LANGUAGES.filter((l) => l !== "en").flatMap((l) => said.filter((text) => staffPhrase(l, text) === undefined).map((text) => `${l}: ${text}`))).toEqual([]);
   });
 
   it("writes messages to the business, and WhatsApp wordings, in the website's language", () => {

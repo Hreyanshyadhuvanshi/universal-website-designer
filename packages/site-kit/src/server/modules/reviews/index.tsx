@@ -2,6 +2,7 @@
  * Reviews: visitors write one, staff read it and approve or hide it, and only approved reviews are shown.
  * Nothing is ever written by the agency or edited by staff, so what the page shows is what people said.
  */
+import { dateFormat } from "../../../formats";
 import { createContext } from "../../../context";
 import { type ReviewErrors, type ReviewRow, ReviewsView, type ReviewValues } from "../../../sections/reviews";
 import { audit } from "../../accounts";
@@ -36,7 +37,7 @@ interface Review {
 
 const limits = (app: AppContext) => ({ perVisitor: envNumber(app.config, "REVIEW_LIMIT_PER_HOUR", 1, 1000), total: envNumber(app.config, "REVIEW_TOTAL_PER_HOUR", 1, 100_000) });
 const zone = (app: AppContext) => app.config.env.DISPLAY_TIME_ZONE;
-const staffDate = (app: AppContext, at: number) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: zone(app) }).format(at);
+const staffDate = (app: AppContext, at: number) => dateFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: zone(app) }).format(at);
 const language = (app: AppContext, asked: string) => {
   const site = app.website.current();
   return site.locales.list.includes(asked) ? asked : site.locales.default;
@@ -46,7 +47,7 @@ async function publicPage(app: AppContext, locale: string, extra: { values?: Rev
   const site = app.website.current();
   const stats = await app.db.get<{ n: number; avg: number | null }>("SELECT COUNT(*) AS n, AVG(rating) AS avg FROM reviews WHERE status = 'approved'");
   const found = await app.db.all<Review>("SELECT * FROM reviews WHERE status = 'approved' ORDER BY id DESC LIMIT ?", SHOWN);
-  const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: zone(app) });
+  const day = dateFormat(locale, { dateStyle: "medium", timeZone: zone(app) });
   const rows: ReviewRow[] = found.map((r) => ({ name: r.name, rating: r.rating, body: r.body, date: day.format(r.created_at) }));
   return visitorPage(
     app,

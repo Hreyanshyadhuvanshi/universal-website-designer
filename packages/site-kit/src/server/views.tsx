@@ -133,24 +133,54 @@ export function visitorPage(app: AppContext, locale: string, title: string, buil
   return htmlResponse(status, markup, headers);
 }
 
-/** Shown to a visitor who sends a public form too often. */
-export function busyPage(app: AppContext, locale: string, retryAfter: number): AppResponse {
-  return visitorPage(
+/** A short page in the website's design that says why something did not happen, with the way back. */
+const stopPage = (app: AppContext, locale: string, say: (ctx: RenderContext) => [title: string, text: string], status: number, headers?: AppResponse["headers"]): AppResponse =>
+  visitorPage(
     app,
     locale,
     app.website.current().business.name,
-    (ctx) => (
-      <section className="section">
-        <div className="wrap">
-          <h1>{ctx.ui("tooManyTitle")}</h1>
-          <p className="lead">{ctx.ui("tooManyText")}</p>
-          <a className="btn btn-solid" href={ctx.pageUrl("home")}>
-            {ctx.ui("backHome")}
-          </a>
-        </div>
-      </section>
-    ),
-    429,
-    { "Retry-After": String(retryAfter) },
+    (ctx) => {
+      const [title, text] = say(ctx);
+      return (
+        <section className="section">
+          <div className="wrap">
+            <h1>{title}</h1>
+            <p className="lead">{text}</p>
+            <a className="btn btn-solid" href={ctx.pageUrl("home")}>
+              {ctx.ui("backHome")}
+            </a>
+          </div>
+        </section>
+      );
+    },
+    status,
+    headers,
   );
+
+/** Shown to a visitor who sends a public form too often. */
+export const busyPage = (app: AppContext, locale: string, retryAfter: number): AppResponse =>
+  stopPage(app, locale, (ctx) => [ctx.ui("tooManyTitle"), ctx.ui("tooManyText")], 429, { "Retry-After": String(retryAfter) });
+
+/** Shown when a request is refused or fails: staff read the reason, visitors what they can do now. */
+export function refusedPage(app: AppContext, request: AppRequest, status: number, message: string): AppResponse {
+  if (request.path.startsWith("/admin"))
+    return adminPage(
+      app,
+      { ...request, path: "/admin" },
+      {
+        title: "This could not be done",
+        status,
+        main: (
+          <>
+            <Notice kind="error">{message}</Notice>
+            <p>
+              <a href="/admin">Back to the admin area</a>
+            </p>
+          </>
+        ),
+      },
+    );
+  const locale = request.query.get("lang") ?? request.form.get("lang") ?? request.form.get("locale") ?? "";
+  if (status === 429) return busyPage(app, locale, 60);
+  return stopPage(app, locale, (ctx) => (status === 404 ? [ctx.ui("notFoundTitle"), ctx.ui("refusedMissing")] : [ctx.ui("refusedTitle"), ctx.ui("refusedText")]), status);
 }

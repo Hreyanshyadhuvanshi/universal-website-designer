@@ -2,6 +2,7 @@
  * Which times are free. Pure rules, no database: all times are the business's own wall
  * clock, kept as a calendar day and minutes after midnight.
  */
+import { dateFormat } from "../../../formats";
 import type { Booking } from "../../../schema";
 
 export type Offer = Booking["services"][number];
@@ -23,7 +24,7 @@ export const moment = (date: string, minutes: number) => Date.parse(`${date}T00:
 
 /** The present moment on the business's clock. */
 export function wallClock(timeZone: string, now: number): { date: string; minutes: number } {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now).map((p) => [p.type, p.value]));
+  const parts = Object.fromEntries(dateFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now).map((p) => [p.type, p.value]));
   return { date: `${parts.year}-${parts.month}-${parts.day}`, minutes: Number(parts.hour) * 60 + Number(parts.minute) };
 }
 

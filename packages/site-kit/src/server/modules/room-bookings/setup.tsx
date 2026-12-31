@@ -147,8 +147,8 @@ function explain(error: ZodError, sent: RoomType[], site: SiteConfig): string[] 
       const name = word(sent[Number(index)]?.name) || `Room ${Number(index) + 1}`;
       if (field === "guests") return `${name}: the guests must be a whole number from 1 to 20`;
       if (field === "count") return `${name}: how many there are must be a whole number from 1 to 200`;
-      if (field === "price") return `${name}: the price of a night must be a whole number of rupees`;
-      if (field === "advanceFixed" || field === "advancePercent") return `${name}: the advance is a whole number of rupees or a percentage from 1 to 100, not both, and a percentage needs the price of a night`;
+      if (field === "price") return `${name}: the price of a night must be a whole number`;
+      if (field === "advanceFixed" || field === "advancePercent") return `${name}: the advance is a whole number or a percentage from 1 to 100, not both, and a percentage needs the price of a night`;
       return `${name}: ${issue.message}`;
     }
     if (part === "holdMinutes") return "The time a room is held while the advance is paid: a whole number from 15 to 60";
@@ -266,7 +266,7 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
                       <input type="number" name={`k${i}.count`} min={1} max={200} defaultValue={values.get(`k${i}.count`) ?? ""} />
                     </label>
                     <label>
-                      Price of one night (₹, optional)
+                      Price of one night ({site.business.currency}, optional)
                       <input type="number" name={`k${i}.price`} min={0} max={10000000} defaultValue={values.get(`k${i}.price`) ?? ""} />
                     </label>
                   </div>
@@ -274,7 +274,7 @@ async function editor(request: AppRequest, app: AppContext, options: { status?: 
                 {paying ? (
                   <div className="money">
                     <label>
-                      Advance online for the booking (₹)
+                      Advance online for the booking ({site.business.currency})
                       <input type="number" name={`k${i}.advanceFixed`} min={0} max={10000000} defaultValue={values.get(`k${i}.advanceFixed`) ?? ""} />
                     </label>
                     <label>

@@ -42,11 +42,26 @@ function Languages({ ctx }: { ctx: RenderContext }) {
   );
 }
 
+/**
+ * Roughly how many pixels the name, the menu, the languages and the button need side by side. Letters are
+ * counted without the marks above and below them, so that Hindi is not taken for longer than it is.
+ */
+function headerWidth(ctx: RenderContext, cta: string): number {
+  const letters = (text: string) => text.replace(/\p{M}/gu, "").length;
+  const labels = ctx.site.pages.filter((p) => p.inNav).map((p) => ctx.t(p.navLabel));
+  const languages = ctx.site.locales.list.length > 1 ? ctx.site.locales.list.map((loc) => LOCALE_NAMES[loc] ?? loc) : [];
+  const name = ctx.site.business.logo ? 14 : letters(ctx.site.business.name);
+  const sum = (list: string[], perLetter: number, gap: number) => list.reduce((all, text) => all + letters(text) * perLetter + gap, 0);
+  return name * 11.5 + sum(labels, 8.2, 18) + sum(languages, 7.6, 12) + (cta ? letters(cta) * 9 + 55 : 0) + 60;
+}
+
 export function Header({ ctx }: { ctx: RenderContext }) {
   const { header, business } = ctx.site;
   const cta = header.variant === "minimal" ? undefined : header.cta;
+  // The pill is judged on a small computer screen; the studio design has wider pages than the others.
+  const room = header.variant === "pill" ? 900 : ctx.site.theme.backdrop === "studio" ? 1250 : 1190;
   return (
-    <header className={`site-header header-${header.variant}`}>
+    <header className={`site-header header-${header.variant}${headerWidth(ctx, ctx.t(cta?.label ?? "")) > room ? " header-long" : ""}`}>
       {header.variant === "bar" ? (
         <div className="topbar">
           <div className="wrap">
@@ -93,7 +108,9 @@ export function Footer({ ctx, year }: { ctx: RenderContext; year: number }) {
   ) : null;
   const legal = (
     <p className="legal">
-      © {year} {business.name}. {ctx.ui("rights")} {ctx.t(footer.note)}
+      <span>
+        © {year} {business.name}. {ctx.ui("rights")} {ctx.t(footer.note)}
+      </span>
       {ctx.site.pages.some((p) => p.id === "privacy") ? (
         <>
           {" "}

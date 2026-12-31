@@ -17,7 +17,12 @@ const css = `
 .contact .field-error::before{content:"⚠ "}
 .contact-cards dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
 .contact-cards dl>div{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem}
+.contact-cards table,.contact-cards tbody{display:block}
+.contact-cards tr{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:1.25rem}
+.contact-cards td{padding:.1rem 0}
 .contact-cards .side{max-width:36rem}
+/* Four cards on a tablet: two and two, not three and one. */
+@media(min-width:600px) and (max-width:1099px){.contact-cards dl:has(>div:nth-child(4)){grid-template-columns:1fr 1fr}}
 @media(min-width:900px){.contact-split .cols{grid-template-columns:1fr 1fr;gap:4.5rem}}
 `;
 

@@ -70,7 +70,9 @@ interface DocumentInput {
 function document_({ ctx, title, description, main, slug, structured, ogImage, year, noIndex }: DocumentInput): string {
   const { site, locale } = ctx;
   const canonical = slug === null ? "" : absoluteUrl(site, ctx.path);
-  const image = ogImage && site.assets[ogImage] ? absoluteUrl(site, site.assets[ogImage].src) : "";
+  const picture = ogImage ? site.assets[ogImage] : undefined;
+  const share = picture ? picture.share : site.seo.share;
+  const image = share || picture ? absoluteUrl(site, share ?? picture?.src ?? "") : "";
   const head = [
     `<meta charset="utf-8">`,
     `<meta name="viewport" content="width=device-width, initial-scale=1">`,
@@ -88,7 +90,7 @@ function document_({ ctx, title, description, main, slug, structured, ogImage, y
     `<meta property="og:title" content="${escapeXml(title)}">`,
     description ? `<meta property="og:description" content="${escapeXml(description)}">` : "",
     canonical ? `<meta property="og:url" content="${escapeXml(canonical)}">` : "",
-    image ? `<meta property="og:image" content="${escapeXml(image)}"><meta name="twitter:card" content="summary_large_image">` : "",
+    image ? `<meta property="og:image" content="${escapeXml(image)}">${share ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : ""}<meta name="twitter:card" content="summary_large_image">` : "",
     `<meta name="theme-color" content="${site.theme.colors.bg}">`,
     `<link rel="icon" href="${ctx.file("assets/favicon.svg")}" type="image/svg+xml">`,
     `<link rel="stylesheet" href="${ctx.file("fonts/fonts.css")}">`,

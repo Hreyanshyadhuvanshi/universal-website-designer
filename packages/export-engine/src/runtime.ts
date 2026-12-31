@@ -7,7 +7,7 @@ import { serverModules } from "@uwe/site-kit/server/modules/index";
 import type { SiteConfig } from "@uwe/site-kit/schema";
 
 const KIT = join(ENGINE_ROOT, "packages", "site-kit", "src");
-const CORE_FILES = ["schema.ts", "i18n.ts", "i18n-es.ts", "i18n-fr.ts", "regions.ts", "theme.ts", "studio-css.ts", "flagship-css.ts", "context.ts", "showroom.tsx", "parts.tsx", "layout.tsx", "base-css.ts", "seo.ts", "render.tsx", "node/build.ts", "node/serve.ts"];
+const CORE_FILES = ["schema.ts", "i18n.ts", "i18n-es.ts", "i18n-fr.ts", "formats.ts", "regions.ts", "theme.ts", "studio-css.ts", "flagship-css.ts", "context.ts", "showroom.tsx", "parts.tsx", "layout.tsx", "base-css.ts", "seo.ts", "render.tsx", "node/build.ts", "node/serve.ts"];
 /** Copied only into dynamic websites; each selected module folder is added to these. */
 const SERVER_FILES = ["contract.ts", "db.ts", "migrate.ts", "config.ts", "security.ts", "dates.ts", "http.ts", "accounts.ts", "website.ts", "views.tsx", "staff.ts", "staff-es.ts", "staff-fr.ts", "staff-hi.ts", "app.ts", "cli.ts", "restore.ts", "request-notice.ts", "testing/harness.ts", "testing/fake-mail.ts", "migrations/0001_core.sql"];
 const RUNTIME = ["react", "react-dom", "zod"];
@@ -282,7 +282,7 @@ export function writeWebsiteSource(options: { site: SiteConfig; siteDir: string;
   const css = join(siteDir, "custom", "custom.css");
   put("custom/custom.css", existsSync(css) ? readFileSync(css, "utf8") : "");
   // Only referenced images are shipped; unused uploads stay with the agency.
-  const assetFiles = [...new Set(Object.values(site.assets).flatMap((a) => [a.src, ...a.variants.map((v) => v.src)]))];
+  const assetFiles = [...new Set([site.seo.share, ...Object.values(site.assets).flatMap((a) => [a.src, a.share, ...a.variants.map((v) => v.src)])].filter((file) => file !== undefined))];
   for (const file of assetFiles) copy(join(siteDir, "public", file), join(target, "public", file));
   cpSync(join(siteDir, "public", "fonts"), join(target, "public", "fonts"), { recursive: true });
   // Sample websites shown inside this website (the agency site): pages link to them, so they ship too.

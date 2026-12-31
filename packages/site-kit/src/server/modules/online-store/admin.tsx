@@ -1,4 +1,5 @@
 /** Staff screens: the orders, one order, and the pieces in stock. */
+import { dateFormat } from "../../../formats";
 import { z } from "zod";
 import { digitsForWhatsApp } from "../../../context";
 import { pick, ui } from "../../../i18n";
@@ -126,7 +127,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 function payText(app: AppContext, row: OrderRow): string {
   const money = priceText(app, row.total);
   const zone = app.config.env.DISPLAY_TIME_ZONE ?? "Asia/Kolkata";
-  if (row.pay === "due") return `${money}, waiting. The pieces are kept until ${new Intl.DateTimeFormat("en-IN", { timeStyle: "short", timeZone: zone }).format(payBefore(row))}; the order goes ahead when the payment arrives.`;
+  if (row.pay === "due") return `${money}, waiting. The pieces are kept until ${dateFormat("en-IN", { timeStyle: "short", timeZone: zone }).format(payBefore(row))}; the order goes ahead when the payment arrives.`;
   if (row.pay === "paid") return `${money} paid online${row.status === "cancelled" ? ". The order is cancelled: decide about a refund under Payments" : ""}`;
   if (row.pay === "expired") return `${money} was not paid in time; the pieces were released`;
   return `${money} was never paid; cancelled before paying`;

@@ -16,7 +16,7 @@
 | highlights | 1.3.0 | grid, strip, process, orbit, numbered, badges, quad | Key points supplied by the customer. Never filled with invented claims. |
 | steps | 1.1.0 | numbered, timeline, cards, story | How to get started, as numbered steps. |
 | gallery | 1.1.0 | grid, mosaic, feature | Photo gallery or portfolio from customer-supplied images. |
-| team | 1.4.0 | cards, rows, portrait, lineup | Team, doctor or staff profiles supplied by the customer. |
+| team | 1.5.0 | cards, rows, portrait, lineup | Team, doctor or staff profiles supplied by the customer. |
 | testimonials | 1.0.0 | cards, quote | Real customer quotes supplied by the business. Hidden when none are supplied. |
 | faq | 1.0.0 | accordion, columns | Frequently asked questions supplied by the customer. |
 | cta | 1.2.0 | band, card, panel | Call-to-action band. |

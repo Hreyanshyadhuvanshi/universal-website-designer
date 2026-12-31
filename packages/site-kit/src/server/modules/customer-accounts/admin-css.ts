@@ -1,6 +1,7 @@
 /** Plain, readable admin styles. Kept apart from the website's design on purpose. */
 export const adminCss = `
 *,*::before,*::after{box-sizing:border-box}
+:lang(hi){letter-spacing:0!important}
 body{margin:0;font:16px/1.55 system-ui,"Nirmala UI",sans-serif;background:#f4f5f7;color:#16181d}
 a{color:#14479c}
 .skip{position:absolute;left:-999rem}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem}
@@ -59,6 +60,7 @@ form+form.panel,form.actions+form.panel{margin-top:1.5rem}
 .week .money{grid-column:1/-1;display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));align-items:end}
 .message h3{margin:0;font-size:1.05rem;overflow-wrap:anywhere}
 .words{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f7;border-radius:.5rem;padding:.7rem .85rem;margin:.5rem 0}
+button .words{background:none;padding:0;white-space:nowrap}
 a.open{display:inline-block;font-weight:700}
 .kind{display:grid;gap:.35rem;padding:.8rem 0;border-bottom:1px solid #dde0e6}
 .kind:last-child{border-bottom:0}

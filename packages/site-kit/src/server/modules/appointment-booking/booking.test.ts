@@ -165,6 +165,9 @@ describe("booking on the website", { skip }, () => {
     assert.ok((await offered("2026-12-04")).times.includes("11:00"));
     for (const wrong of ["", "short", "x".repeat(43)]) {
       assert.equal((await site.browser().send(`/book/mine?key=${wrong}`)).status, 404);
+      const page = await site.browser().send(`/book/mine?key=${wrong}`, { headers: { accept: "text/html" } });
+      assert.equal(page.status, 404);
+      assert.ok(page.body.includes("<h1>") && page.body.includes("/assets/site.css"), "a person sees a page of the website, not bare words");
       assert.equal((await site.browser().send("/book/cancel", { form: { key: wrong, confirm: "yes" } })).status, 404);
     }
   });

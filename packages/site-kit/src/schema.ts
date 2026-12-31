@@ -39,6 +39,8 @@ export const assetSchema = z.object({
   license: z.string().default("customer-supplied"),
   /** True when the picture has a transparent background (a cut-out). */
   cutout: z.boolean().default(false),
+  /** The same picture as a JPEG of 1200 × 630, for messages that show a link to a page */
+  share: z.string().regex(/^assets\/[a-z0-9._-]+$/).optional(),
 });
 export type Asset = z.infer<typeof assetSchema>;
 
@@ -678,6 +680,8 @@ export const siteSchema = z
     seo: z.object({
       siteUrl: webUrlSchema.default(""),
       schemaType: z.string().regex(/^[A-Za-z]+$/).default("LocalBusiness"),
+      /** A card with the name of the business (1200 × 630), for links to pages without a picture */
+      share: z.string().regex(/^assets\/[a-z0-9._-]+$/).optional(),
     }),
     forms: z.object({ endpoint: webUrlSchema.default("") }).default({ endpoint: "" }),
     features: z
@@ -795,6 +799,18 @@ export const siteSchema = z
   });
 
 export type SiteConfig = z.infer<typeof siteSchema>;
+
+/** The modules that take money on this website, each with the business's own words about cancelling. */
+export function paidModules({ server, booking, seats, tables, rooms, store }: SiteConfig): { id: string; policy: LText }[] {
+  const asks = (offers: { advanceFixed: number; advancePercent?: number; advancePerGuest?: number }[]) => offers.some((o) => o.advanceFixed || o.advancePercent || o.advancePerGuest);
+  return [
+    { id: "appointment-booking", policy: booking?.policy ?? "", paid: asks(booking?.services ?? []) },
+    { id: "class-seats", policy: seats?.policy ?? "", paid: asks(seats?.classes ?? []) },
+    { id: "table-bookings", policy: tables?.policy ?? "", paid: asks(tables ? [tables] : []) },
+    { id: "room-bookings", policy: rooms?.policy ?? "", paid: asks(rooms?.rooms ?? []) },
+    { id: "online-store", policy: store?.policy ?? "", paid: Boolean(store) },
+  ].filter((m) => m.paid && server?.modules.includes(m.id));
+}
 
 export function parseSite(input: unknown): SiteConfig {
   const result = siteSchema.safeParse(input);

@@ -23,8 +23,11 @@ const DEVANAGARI = "Noto Sans Devanagari Variable";
 
 function fontStack(id: FontId): string {
   const f = FONTS[id];
-  return `"${f.family}", "${f.family} Fallback", "${DEVANAGARI}", system-ui, ${f.fallback}`;
+  return `"${f.family}", "${f.family} Fallback", "${DEVANAGARI}", "Devanagari Fallback", system-ui, ${f.fallback}`;
 }
+
+/** The same for Hindi on Windows, measured on the Hindi words of the interface. Android's own Hindi font is the real one already. */
+const HINDI = [["100 500", "", 91.9], ["600 900", " Bold", 91]].map(([weight, bold, width]) => `@font-face{font-family:"Devanagari Fallback";font-weight:${weight};src:local("Nirmala UI${bold}");size-adjust:${width}%}`);
 
 /** The phone's own font at the width of the real one, so that lines do not break anew when the real one arrives. */
 export function fallbackFaces(theme: Theme): string {
@@ -33,6 +36,7 @@ export function fallbackFaces(theme: Theme): string {
   return [...new Set([theme.fonts.heading, theme.fonts.body, ...(theme.fonts.accent ? [theme.fonts.accent] : [])])]
     .map((id) => FONTS[id])
     .map((f) => face(f.family, "100 500", "", f.width[0]) + face(f.family, "600 900", " Bold", f.width[1]))
+    .concat(HINDI)
     .join("");
 }
 

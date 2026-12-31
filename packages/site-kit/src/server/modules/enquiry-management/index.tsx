@@ -1,4 +1,5 @@
 /** Public enquiry form, stored enquiries and the admin list. */
+import { dateFormat } from "../../../formats";
 import { z } from "zod";
 import { emailSchema, phoneSchema } from "../../../schema";
 import { type EnquiryErrors, type EnquiryValues, EnquiryForm } from "../../../sections/contact";
@@ -103,7 +104,7 @@ async function receive(request: AppRequest, app: AppContext): Promise<AppRespons
 }
 
 function when(app: AppContext, at: number): string {
-  return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: app.config.env.DISPLAY_TIME_ZONE }).format(at);
+  return dateFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: app.config.env.DISPLAY_TIME_ZONE }).format(at);
 }
 
 async function list(request: AppRequest, app: AppContext): Promise<AppResponse> {
