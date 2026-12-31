@@ -64,6 +64,32 @@ describe("public form", () => {
     assert.equal(await count(), 0);
   });
 
+  test("an accepted enquiry is on the disk before the visitor is thanked", async () => {
+    const settle = site.db.settle;
+    const seen: number[] = [];
+    site.db.settle = async () => {
+      seen.push((await count()) ?? 0);
+      await settle();
+    };
+    try {
+      assert.equal((await send(valid)).status, 303);
+      assert.deepEqual(seen, [1], "stored first, then written to the disk, once");
+      assert.deepEqual(await site.db.get("PRAGMA synchronous"), { synchronous: 1 }, "the other writes stay fast");
+    } finally {
+      site.db.settle = settle;
+    }
+  });
+
+  test("says in the log when a proxy is used but not set up", async () => {
+    const proxied = await startTestServer({ PUBLIC_ORIGIN: "https://www.example.test" });
+    try {
+      for (let i = 0; i < 2; i++) await proxied.browser().send("/admin/login", { headers: { "x-forwarded-for": "203.0.113.9" } });
+      assert.equal(proxied.logs.filter((line) => line.includes("TRUST_PROXY=1")).length, 1, "once, not for every visitor");
+    } finally {
+      await proxied.close();
+    }
+  });
+
   test("silently drops automatic form fillers", async () => {
     assert.equal((await send({ ...valid, company_url: "https://spam.example" })).status, 303);
     assert.equal(await count(), 0);

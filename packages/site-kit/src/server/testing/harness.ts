@@ -110,6 +110,8 @@ export interface TestServer {
   dir: string;
   databaseFile: string;
   clock: { now: number };
+  /** What the server wrote to its log */
+  logs: string[];
   browser(): Browser;
   account(role: Role): Promise<{ email: string; password: string; id: number }>;
   signedIn(role: Role): Promise<Browser>;
@@ -125,12 +127,12 @@ export async function startTestServer(env: Record<string, string> = {}, options:
   let server: Server;
   let accounts = 0;
 
-  const state = { dir, databaseFile, clock } as TestServer;
+  const state = { dir, databaseFile, clock, logs: [] as string[] } as TestServer;
   const start = async () => {
     const config = loadConfig({ DATABASE_FILE: databaseFile, PORT: "0", STAFF_LANGUAGE: process.env.STAFF_LANGUAGE || "en", DUPLICATE_SECONDS: "0", ...env }, modules, siteRoot);
     state.db = openSqlite(config.databaseFile);
     await migrate(state.db, modules);
-    const created = await createApp({ siteDir: options.siteDir ?? siteRoot, registry, modules, db: state.db, config, now: () => clock.now, log: () => {} });
+    const created = await createApp({ siteDir: options.siteDir ?? siteRoot, registry, modules, db: state.db, config, now: () => clock.now, log: (line) => void state.logs.push(line) });
     server = created.server;
     state.app = created.app;
     await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));

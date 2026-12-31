@@ -21,6 +21,8 @@ export interface Database {
    * Other requests wait meanwhile, so never call another service inside it.
    */
   transaction<T>(work: () => Promise<T>): Promise<T>;
+  /** Everything written so far is on the disk afterwards and survives a power failure. */
+  settle(): Promise<void>;
   /** Write a consistent copy of the database to a new file. */
   backupTo(file: string): Promise<void>;
   close(): Promise<void>;
@@ -30,6 +32,7 @@ export function openSqlite(file: string): Database {
   if (file !== ":memory:") mkdirSync(dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec("PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+  // NORMAL leaves the last writes to the system for some seconds; settle() puts them on the disk.
   if (file !== ":memory:") db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;");
   const plain = <T>(row: unknown): T => ({ ...(row as object) }) as T;
   // There is one connection: while a transaction is open, only the code that opened it may use it.
@@ -88,6 +91,11 @@ export function openSqlite(file: string): Database {
         db.exec("ROLLBACK");
         throw error;
       }
+    },
+    async settle() {
+      await turn();
+      // One small write in FULL mode puts the whole write-ahead log on the disk; doing that for every write is slow.
+      db.exec("PRAGMA synchronous = FULL; PRAGMA user_version = 1; PRAGMA synchronous = NORMAL;");
     },
     async backupTo(target) {
       await turn();

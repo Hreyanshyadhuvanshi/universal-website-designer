@@ -115,7 +115,12 @@ export async function createApp(options: AppOptions): Promise<{ server: Server; 
     return reply;
   }
 
+  let proxyNoted = false;
   function clientIp(request: IncomingMessage): string {
+    if (secure && !config.trustProxy && !proxyNoted && request.headers["x-forwarded-for"]) {
+      proxyNoted = true;
+      log("Requests arrive through a proxy but TRUST_PROXY is not 1: all visitors then share one limit for bookings, orders and forms. Set TRUST_PROXY=1 if the proxy is your own.");
+    }
     if (config.trustProxy) {
       const forwarded = String(request.headers["x-forwarded-for"] ?? "").split(",").pop()?.trim();
       if (forwarded) return forwarded;
@@ -191,7 +196,10 @@ export async function createApp(options: AppOptions): Promise<{ server: Server; 
     const run = async () => route.handler(appRequest, app);
     // The cookie is part of the key, so two visitors with different cookies are never taken for one.
     const repeatable = repeatMs && route.method === "POST" && route.access === PUBLIC && route.csrf === "origin" && !route.again;
-    send(request, response, await (repeatable ? once(digest(JSON.stringify([appRequest.ip, path, url.search, headers.cookie, appRequest.form.toString()])), run) : run()));
+    const result = await (repeatable ? once(digest(JSON.stringify([appRequest.ip, path, url.search, headers.cookie, appRequest.form.toString()])), run) : run());
+    // The visitor is told that something is kept only when it is.
+    if (route.method === "POST" && result.status < 400) await db.settle();
+    send(request, response, result);
   }
 
   const server = createServer((request, response) => {

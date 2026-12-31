@@ -93,6 +93,9 @@ describe("restore", () => {
       await assert.rejects(restoreDatabase(live, live, join(dir, "safe")), /not the database itself/);
       db = openSqlite(live);
       assert.equal((await listUsers(db)).length, 2, "a refused restore leaves the database as it was");
+      // The website still has the database open: it would go on writing into the replaced file.
+      await assert.rejects(restoreDatabase(live, copy, join(dir, "safe")), /still running/);
+      assert.equal((await listUsers(db)).length, 2);
       await db.close();
 
       const safety = await restoreDatabase(live, copy, join(dir, "safe"));

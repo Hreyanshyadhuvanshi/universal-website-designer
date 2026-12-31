@@ -28,6 +28,22 @@ function check(source: string): void {
 }
 
 /**
+ * A running website would go on writing into the file that was replaced, and lose those bookings. Only the last
+ * user of a database can leave the write-ahead log, on every system.
+ */
+function checkUnused(file: string): void {
+  const db = new DatabaseSync(file);
+  try {
+    db.exec("PRAGMA busy_timeout = 1000; PRAGMA journal_mode = DELETE;");
+  } catch (error) {
+    if (!/locked|busy/i.test((error as Error).message)) throw error;
+    throw new Error("The website is still running. Stop it, then restore. Nothing was changed.");
+  } finally {
+    db.close();
+  }
+}
+
+/**
  * Replaces `target` with the backup. The website must be stopped. The database that is replaced is first
  * copied to `safetyDir`; its path is returned (empty when there was no database yet).
  * Run the migrate command afterwards when the backup is older than the website's software.
@@ -39,6 +55,7 @@ export async function restoreDatabase(target: string, source: string, safetyDir:
   check(from);
   let safety = "";
   if (existsSync(to)) {
+    checkUnused(to);
     safety = join(safetyDir, `before-restore-${new Date(now).toISOString().replace(/[:.]/g, "-")}.db`);
     if (existsSync(safety)) throw new Error("A safety copy with this name exists already; try again in a second");
     const current = openSqlite(to);

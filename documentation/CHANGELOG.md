@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-31 — many bookings at once, a killed server, and backups under load
+
+- An accepted form (booking, order, enquiry, admin change) is written to the disk before the visitor is thanked. Before, the last seconds could be lost when the power of the server failed. Costs about 1.3 ms for each accepted form on this PC.
+- `restore` refuses while the website is still running. On Linux nothing stopped it before, and the running website would have gone on writing into the replaced file.
+- The server says once in its log when requests arrive through a proxy and `TRUST_PROXY` is not set, because all visitors then share one limit (5 bookings an hour).
+
 ## 2026-12-31 — links with a picture, plain words for staff, and pages instead of bare messages
 
 - A link to a website sent in a message now has a picture of the right size (1200 x 630): a cut of the page's own picture, or a card with the business name and colours. The files are part of the delivery package.

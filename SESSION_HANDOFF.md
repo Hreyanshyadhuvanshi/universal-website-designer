@@ -2,6 +2,15 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2026-12-31, day): many bookings at once, killed server, backups
+
+- Checked with the real commands (`migrate`, `serve`, `backup`, `restore`) on five demos (salon, tables, classes, rooms, store): 200 visitors at the same moment, the server killed 40 times during bookings, a backup taken during bookings and restored. PASS: nothing given twice, nothing accepted was lost, every backup whole.
+- Fixed: accepted forms reach the disk before the answer; `restore` refuses while the website runs; a log line when `TRUST_PROXY` is missing.
+- PASS: type check and the full run on the final code (191 of 191 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
+- NOT TESTED: a real power failure, Linux, a real server, sending real messages.
+- Committed on this computer; not pushed yet.
+- Next exact task: the owner's yes for the push; then the agency phone number and the choice of hosting from the owner.
+
 ## Latest (2026-12-31): shared links, plain words for staff, error pages
 
 - Done (see CHANGELOG): pictures for shared links, activity log in words, about 150 more admin sentences in Hindi, Spanish and French, refusals shown as a page of the website, Hindi pages without a jump, corrected Hindi wording, questions in Hindi for a new customer, outdated documents corrected. CLIENT-0023 rebuilt after a backup.
@@ -9,8 +18,7 @@
 - PASS: type check, the full run on the final code (191 of 191 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The inner pages of 20 designs and the Hindi pages of 17 demos were looked at on desktop and phone, the 20 designs on a tablet width as well, and four demos in Spanish and French. A booking on the salon demo was made with the keyboard only.
 - The agency website has one FAIL (no phone number) and one WARNING (no domain).
 - NOT TESTED: how WhatsApp or Facebook show the link picture, real phones, other browsers, screen reader, Lighthouse, public hosting, real email, WhatsApp and payments, legal review, a proof-read of the Hindi, Spanish and French wording by a person.
-- Committed on this computer; not pushed yet.
-- Next exact task: the owner's yes for the push; then the agency phone number and the demo pictures from the owner.
+- Committed and pushed (`0e35978`, public `d5e1f41`).
 
 ## Latest (2026-12-30): cancellation and refund page
 
