@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-31 — updating a website that is already running
+
+- Every package of a website with a server holds `website-source/deploy/update.sh`. It builds the new version beside the running one, tries the database changes on a copy, changes over in a few seconds, and puts the version before back by itself when the new one does not start or its home page fails. The same command goes back to the version before and keeps the orders and bookings that came in since.
+- `DEPLOYMENT.md` has the steps. Its old sentence ("replace the source") did not say that the data is inside the folder that is replaced.
+
 ## 2026-12-31 — websites on Linux, with HTTPS, a service and a nightly backup
 
 - Every package of a website with a server now holds three more files in `website-source/deploy`: `website.service` (starts with the server and again after a crash, own user, may write only its data and backups), `website-backup.service` and `website-backup.timer` (a backup every night, older than 30 days deleted). `DEPLOYMENT.md` has the steps for an Ubuntu server, word for word as they were tried.

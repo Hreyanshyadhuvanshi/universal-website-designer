@@ -2,6 +2,14 @@
 
 **2026-12-25:** old delivery packages can no longer be marked delivered and download as `OUTDATED-…` (`npm run check` 173/173; regression not re-run; local commit only). Nothing has been tried on a real server.
 
+## Latest (2026-12-31, evening): updating a running website
+
+- Added `packages/export-engine/src/update.sh`, shipped as `deploy/update.sh`, and the steps in `DEPLOYMENT.md`.
+- Tried on Ubuntu in WSL: packages made by the engine of 2026-12-06 (store) and 2026-12-07 (salon), filled with an order, a booking, owner's texts, settings and stock, then updated to today's engine. PASS: every database row unchanged (28 and 39 rows), private links, sign-in, texts, settings and stock work; back to the old version with a newer order and forward again; six kinds of broken updates (crash at start, build, database change on the copy, database change on the real data, stopped halfway, broken home page) end with the version before running. Fixed on the way: the script's own way back did not run after some failures.
+- PASS: type check and the full run on the final code (191 of 191 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
+- NOT TESTED: a rented server, updates with a large database, Docker, a power failure in the middle of the change.
+- Committed and pushed on the owner's yes. Next exact task: the agency phone number and the choice of hosting.
+
 ## Latest (2026-12-31, afternoon): websites on Linux with HTTPS
 
 - Tried on Ubuntu 24.04 with Node.js 24.24.0 and nginx (WSL on this PC, files in `D:\WSL`, outside the project): PASS for the shipped tests of three packages (agency 106 with 8 skipped, salon 148, store 173), the steps of `DEPLOYMENT.md` followed word for word (in place of the editor, the password prompt and `certbot`: a script and a test certificate), a booking, sign-in and confirmation in Chrome over HTTPS, a crash, a restart of Linux, the backup service, a restore, and a second user who cannot read the data.
@@ -9,7 +17,7 @@
 - PASS: type check and the full run on the final code (191 of 191 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
 - NOT TESTED: a rented server, a real domain and certificate, the timer over a real night, Docker, a real power failure.
 - To remove the Linux test: `wsl --unregister UWE-Ubuntu`, then delete `D:\WSL`.
-- Committed on this computer; not pushed yet. Next exact task: the owner's yes for the push; then the agency phone number and the choice of hosting.
+- Committed and pushed (`0b1fec8`, public `b244298`).
 
 ## Latest (2026-12-31, day): many bookings at once, killed server, backups
 

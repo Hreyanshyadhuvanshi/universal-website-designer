@@ -30,7 +30,7 @@ No hosting service is chosen and nothing has been deployed. Every item below is 
 - [ ] An outside monitor calls `/healthz` every few minutes and tells a person.
 - [ ] Server output is kept (journal or log file with rotation). Errors are written there only.
 - [ ] Disk space alert.
-- [ ] Rollback written down: previous source plus the backup taken before the update.
+- [ ] Updates with `deploy/update.sh` (see `DEPLOYMENT.md`): it keeps the data and goes back by itself. Try it once before the customer uses the website.
 
 ## Before handing over
 - [ ] Privacy policy and terms read and accepted by the customer.

@@ -1334,7 +1334,7 @@ describe("delivery", () => {
     // Every server file that the instructions name is in the package.
     const deployment = Buffer.from(zip[`${root}/DEPLOYMENT.md`]!).toString("utf8");
     const named = [...new Set(deployment.match(/deploy\/[\w.-]+\w/g))].sort();
-    expect(named).toEqual(["deploy/nginx.conf", "deploy/website-backup.service", "deploy/website-backup.timer", "deploy/website.service"]);
+    expect(named).toEqual(["deploy/nginx.conf", "deploy/update.sh", "deploy/website-backup.service", "deploy/website-backup.timer", "deploy/website.service"]);
     for (const file of named) expect(names).toContain(`${source}/${file}`);
     const { seo, assets } = projects.getSite(id);
     for (const file of [seo.share, ...Object.values(assets).map((x) => x.share)]) if (file) expect(names).toContain(`${source}/public/${file}`);
