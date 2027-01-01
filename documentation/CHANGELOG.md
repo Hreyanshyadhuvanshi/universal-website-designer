@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 — locked copies of live databases
+
+- The copies made by `fetch-backups` are encrypted before they are written to this PC. `npm run uwe -- backup-password` chooses the password, `npm run uwe -- open-backup <id> --to <file.db>` opens a copy. Fetching needs no password, and refuses to work before one was chosen.
+
 ## 2027-01-01 — database backups outside the server
 
 - `npm run uwe -- fetch-backups` copies the newest database backup of every live website to this PC over SSH, checks that it is whole, warns when it is older than 36 hours, and keeps 14 daily and 6 monthly copies. `npm run uwe -- server <id> --address ...` remembers where a website runs.

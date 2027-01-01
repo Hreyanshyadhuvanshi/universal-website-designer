@@ -21,7 +21,7 @@ No hosting service is chosen and nothing has been deployed. Every item below is 
 
 ## Backups (only the nightly copy on the same server is automatic)
 - [ ] `website-backup.timer` is switched on (`systemctl list-timers`), or `npm run backup` is scheduled daily another way. Look the next day that a new file exists.
-- [ ] Copy each backup to a second place that is not this server, encrypted: it holds customer data (`fetch-backups`, see `DEPLOYMENT_GUIDE.md`; encryption is that of the disk).
+- [ ] Copy each backup to a second place that is not this server, encrypted: it holds customer data (`fetch-backups` does both, see `DEPLOYMENT_GUIDE.md`), and open one copy with the password to try it.
 - [ ] Decide how long backups are kept (`website-backup.service` deletes those older than 30 days).
 - [ ] Rehearse a restore on the server: stop the site, `npm run restore -- --from <file>`, `npm run migrate`, start, sign in, check the last enquiry.
 - [ ] Note who does the restore and how long it took.

@@ -5,13 +5,12 @@
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { createInterface } from "node:readline";
-import { Writable } from "node:stream";
 import { parseArgs } from "node:util";
 import { registry } from "../sections/index";
 import { parseSite } from "../schema";
 import { createUser, findUser, listUsers, setActive, setPassword } from "./accounts";
 import { createApp } from "./app";
+import { askPassword } from "./ask-password";
 import { loadConfig } from "./config";
 import type { ServerModule } from "./contract";
 import { openSqlite } from "./db";
@@ -30,24 +29,6 @@ const HELP = `Commands:
   backup [--to FILE]                     consistent copy of the database
   restore --from FILE                    put a backup back (stop the website first; the old database is kept in backups/)
   export-content --to FILE               current content, including admin edits`;
-
-/** Typed passwords are not shown. Without a keyboard, ADMIN_PASSWORD or one input line is used. */
-async function askPassword(): Promise<string> {
-  if (process.env.ADMIN_PASSWORD) return process.env.ADMIN_PASSWORD;
-  const terminal = !!process.stdin.isTTY;
-  const silent = new Writable({ write: (_chunk, _encoding, done) => done() });
-  const reader = createInterface({ input: process.stdin, output: silent, terminal });
-  const line = () => new Promise<string>((done) => reader.once("line", done));
-  process.stdout.write("Password (not shown): ");
-  const first = await line();
-  if (terminal) {
-    process.stdout.write("\nSame password again: ");
-    if ((await line()) !== first) throw new Error("The two passwords are different");
-  }
-  process.stdout.write("\n");
-  reader.close();
-  return first;
-}
 
 export async function run(argv: string[], root = process.cwd()): Promise<void> {
   const { positionals, values } = parseArgs({ args: argv, allowPositionals: true, options: { email: { type: "string" }, name: { type: "string" }, role: { type: "string" }, to: { type: "string" }, from: { type: "string" } } });

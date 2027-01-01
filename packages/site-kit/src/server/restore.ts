@@ -7,8 +7,16 @@ import { openSqlite } from "./db";
 
 export const checksum = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 
+/** Throws unless this is an undamaged database of a website of this kind. */
+export function checkHealthy(db: DatabaseSync): void {
+  const integrity = db.prepare("PRAGMA integrity_check").get() as { integrity_check?: string } | undefined;
+  if (integrity?.integrity_check !== "ok") throw new Error("damaged");
+  db.prepare("SELECT COUNT(*) FROM schema_migrations").get();
+  db.prepare("SELECT COUNT(*) FROM users").get();
+}
+
 /** The backup must be a whole, healthy database of a website of this kind; nothing is replaced otherwise. */
-export function checkBackup(source: string): void {
+function check(source: string): void {
   if (!existsSync(source)) throw new Error("The backup file does not exist");
   // SQLite cannot see a changed character inside a value; the checksum written with the backup can.
   const sum = `${source}.sha256`;
@@ -16,10 +24,7 @@ export function checkBackup(source: string): void {
   let db: DatabaseSync | undefined;
   try {
     db = new DatabaseSync(source, { readOnly: true });
-    const integrity = db.prepare("PRAGMA integrity_check").get() as { integrity_check?: string } | undefined;
-    if (integrity?.integrity_check !== "ok") throw new Error("damaged");
-    db.prepare("SELECT COUNT(*) FROM schema_migrations").get();
-    db.prepare("SELECT COUNT(*) FROM users").get();
+    checkHealthy(db);
   } catch {
     throw new Error("This file is not a usable backup of this website's database");
   } finally {
@@ -52,7 +57,7 @@ export async function restoreDatabase(target: string, source: string, safetyDir:
   const from = resolve(source);
   const to = resolve(target);
   if (from === to) throw new Error("Choose a backup file, not the database itself");
-  checkBackup(from);
+  check(from);
   let safety = "";
   if (existsSync(to)) {
     checkUnused(to);
@@ -70,7 +75,7 @@ export async function restoreDatabase(target: string, source: string, safetyDir:
   const staged = `${to}.restoring`;
   try {
     copyFileSync(from, staged);
-    checkBackup(staged);
+    check(staged);
     if (checksum(staged) !== checksum(from)) throw new Error("The copy of the backup does not match it. Nothing was changed.");
     for (const extra of ["-wal", "-shm"]) rmSync(`${to}${extra}`, { force: true });
     renameSync(staged, to);

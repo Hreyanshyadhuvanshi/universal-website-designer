@@ -2,7 +2,15 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
-## Latest (2027-01-01, noon): database backups outside the server
+## Latest (2027-01-01, afternoon): the copies of live databases are locked
+
+- Added: `packages/engine/src/lock.ts` (Node's own crypto, no new dependency), commands `backup-password` and `open-backup`; `fetch-backups` checks a copy in memory and writes only the locked file.
+- Tried with the Ubuntu test server. PASS: no open database on the disk; a wrong password and a changed file are refused and write nothing; with the right password the website was restored with all 24 database rows.
+- PASS: type check, the test of the lock, and the try-out above. Lint: 3 old warnings. NOT FINISHED when this was committed: the full run of all tests and demo exports.
+- NOT TESTED: a rented server, a large database. The owner has not chosen the real password yet; that is needed before the first live website.
+- Committed, not pushed. Next exact task: read the result of the full run, then push on the owner's yes; then the agency phone number and the choice of hosting.
+
+## Earlier (2027-01-01, noon): database backups outside the server
 
 - Added: commands `server` and `fetch-backups` (`packages/engine/src/server-backups.ts`), `deploy/send-backup.sh` in every package with a server, steps in `BACKUP_GUIDE.md` and `DEPLOYMENT_GUIDE.md`.
 - Tried on Ubuntu in WSL over SSH. PASS: the copy is whole; the key cannot run another command, open files or sign in as root; a dead server gives FAIL, an old backup WARNING; after the test website was deleted from the server, a new one from the package and the copy had all 29 database rows, with the steps of the document.

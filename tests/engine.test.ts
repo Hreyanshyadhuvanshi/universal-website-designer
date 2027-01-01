@@ -8,7 +8,7 @@ import { parseInput } from "@uwe/engine/input";
 import { ENGINE_ROOT, projectDir, sha256 } from "@uwe/engine/paths";
 import * as projects from "@uwe/engine/project";
 import { assertModulesAvailable, componentCatalogue, getPack, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
-import { fetchBackup, fetchBackups, setServer } from "@uwe/engine/server-backups";
+import { fetchBackup, fetchBackups, listCopies, openBackup, setBackupPassword, setServer } from "@uwe/engine/server-backups";
 import { absentFeatures, gapSections } from "../packages/quality-engine/src/report";
 import { packageDocuments } from "@uwe/export-engine/documents";
 import { scanTree } from "@uwe/quality-engine/scan";
@@ -316,7 +316,7 @@ describe("projects", () => {
     expect(copies.every((file) => existsSync(file) && file.startsWith(to))).toBe(true);
   });
 
-  it("fetches database backups from live servers, keeps only whole ones and thins them out", () => {
+  it("fetches database backups from live servers, locks them, keeps only whole ones and thins them out", () => {
     const { id } = projects.createProject(fullInput);
     for (const bad of ["-oProxyCommand=x@host", "website@-host", "website@host;id", "host"]) expect(() => setServer(id, bad)).toThrow(/user@host/);
     expect(() => fetchBackups(id)).toThrow(/No server is known/);
@@ -333,20 +333,38 @@ describe("projects", () => {
       return () => Buffer.concat([Buffer.from(`site-${new Date(made).toISOString().replace(/[:.]/g, "-")}.db ${made / 1000} ${sum}\n`), body]);
     };
     const last = 19 + 214; // 19 January 2027, counted from June 2026
-    const kept = () => readdirSync(join(data.dir, "backups", id, "server"));
+    const dir = join(data.dir, "backups", id, "server");
 
+    expect(() => fetchBackup(id, now, answer(last))).toThrow(/backup-password/);
+    expect(() => setBackupPassword("too short")).toThrow(/at least 12/);
+    setBackupPassword("a sample password");
     expect(() => fetchBackup(id, now, answer(last, whole.subarray(0, 900), sha256(whole)))).toThrow(/damaged or cut off/);
     expect(() => fetchBackup(id, now, answer(last, Buffer.from("not a database")))).toThrow(/not a usable backup/);
     expect(() => fetchBackup(id, now, () => Buffer.from(`site-../../x.db 1 ${"0".repeat(64)}\n`))).toThrow(/did not send/);
     for (let day = 1; day <= last; day++) fetchBackup(id, now, answer(day));
-    const files = kept().filter((f) => f.endsWith(".db")).sort();
-    expect(kept()).toHaveLength(files.length * 2);
+    const files = listCopies(id).reverse();
+    expect(readdirSync(dir).sort()).toEqual(files);
     expect(files.slice(0, 5).map((f) => f.slice(5, 15))).toEqual(["2026-08-31", "2026-09-30", "2026-10-31", "2026-11-30", "2026-12-31"]);
     expect(files).toHaveLength(5 + 14);
 
     expect(fetchBackup(id, now, answer(last))).toMatchObject({ isNew: false, hours: 34, tooOld: false });
     expect(fetchBackup(id, now + 3 * 3_600_000, answer(last)).tooOld).toBe(true);
     expect(projects.listBackups(id)).toEqual([]);
+
+    const newest = join(dir, files.at(-1) as string);
+    expect(readFileSync(newest).includes("SQLite format 3")).toBe(false);
+    setBackupPassword("another password"); // copies made before keep theirs
+    const to = join(data.dir, "opened.db");
+    expect(() => openBackup(id, to, "another password")).toThrow(/password is wrong/);
+    expect(() => openBackup(id, to, "a sample password", "../../lock.json")).toThrow(/does not exist/);
+    expect(existsSync(to)).toBe(false);
+    openBackup(id, to, "a sample password");
+    expect(readFileSync(to).equals(whole)).toBe(true);
+    expect(() => openBackup(id, to, "a sample password")).toThrow(/already exists/);
+    const changed = readFileSync(newest);
+    changed[changed.length - 5]! ^= 1;
+    writeFileSync(newest, changed);
+    expect(() => openBackup(id, join(data.dir, "changed.db"), "a sample password")).toThrow(/file is damaged/);
   });
 
   it("backs up and restores", () => {

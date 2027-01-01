@@ -35,7 +35,7 @@ The tests beside each module (`packages/site-kit/src/server/modules/*/*.test.ts`
 
 ## Not in place
 - No dashboard login: anyone using this Windows account can use it.
-- Client data and customer databases are not encrypted at rest; backups stay on the same disk unless copied.
+- Client data on this PC and the databases on the servers are not encrypted at rest. The copies of live databases that `fetch-backups` brings to this PC are (password, AES-256-GCM).
 - `custom.css` is trusted agency input.
 - Booking does not verify phone numbers. Anyone can hold real times with invented details until staff decline them; limits only slow this down. Watch the **waiting** list.
 - The private booking link is a password in an address: whoever has it can see the visitor's name and appointment and cancel it. It may remain in browser history, and in a proxy's access log unless query strings are left out.

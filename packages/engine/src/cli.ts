@@ -4,11 +4,12 @@ import { parseArgs } from "node:util";
 import { exportProject } from "@uwe/export-engine";
 import { runQc } from "@uwe/quality-engine";
 import { startStaticServer } from "@uwe/site-kit/node/serve";
+import { askPassword } from "@uwe/site-kit/server/ask-password";
 import { startDynamicPreview } from "./dynamic-preview";
 import { readJson } from "./paths";
 import { approve, backupAll, backupProject, buildPreview, createProject, generate, getSite, listBackups, listProjects, metrics, previewDir, restoreBackup, setArchived } from "./project";
 import { componentCatalogue, loadIndustries, loadModules, loadTemplates } from "./registries";
-import { fetchBackups, setServer } from "./server-backups";
+import { fetchBackups, listCopies, openBackup, setBackupPassword, setServer } from "./server-backups";
 
 const HELP = `Usage: npm run uwe -- <command>
   new --file <details.json>        create a customer project
@@ -20,7 +21,9 @@ const HELP = `Usage: npm run uwe -- <command>
   backup <id> | backups <id> | restore <id> --file <name>
   backup-all --to <folder>         back up every project and copy the backups there
   server <id> --address <user@host[:port]>   remember where the website of this customer runs
+  backup-password                  choose the password that locks the copies of live databases
   fetch-backups [id]               copy the newest database backup from the servers of live websites
+  open-backup <id> --to <file.db> [--file <name>]   unlock a copy (the newest) to restore it
   archive <id> | unarchive <id>
   list | metrics | industries | templates | modules | components`;
 
@@ -98,6 +101,18 @@ async function main(): Promise<void> {
       setServer(need(id, "project id"), need(values.address, "--address"));
       console.log("Saved");
       break;
+    case "backup-password":
+      console.log("Without this password nobody can open the copies. Write it down in two safe places, not on this computer.");
+      setBackupPassword(await askPassword());
+      console.log("Saved. Copies made before still need the password they were made with.");
+      break;
+    case "open-backup": {
+      const to = resolve(need(values.to, "--to"));
+      if (!listCopies(need(id, "project id")).length) throw new Error(`There is no copy of ${id}`);
+      const name = openBackup(id, to, await askPassword(false), values.file);
+      console.log(`Opened ${name}: ${to}\nThis file is not locked. Delete it and its .sha256 file when the website is restored.`);
+      break;
+    }
     case "fetch-backups": {
       const all = fetchBackups(id || undefined);
       if (!all.length) console.log("No website has a server yet; use the server command first.");
