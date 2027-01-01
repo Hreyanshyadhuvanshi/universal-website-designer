@@ -1,14 +1,18 @@
 import sharp from "sharp";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { importList, parseCsv } from "@uwe/engine/importers";
 import { fillPhrases, PHRASES } from "@uwe/engine/phrases";
 import { parseInput } from "@uwe/engine/input";
-import { ENGINE_ROOT, projectDir, sha256 } from "@uwe/engine/paths";
+import { checkLive } from "@uwe/engine/live";
+import { setBackupPassword } from "@uwe/engine/lock";
+import { ENGINE_ROOT, listFiles, projectDir, sha256 } from "@uwe/engine/paths";
 import * as projects from "@uwe/engine/project";
 import { assertModulesAvailable, componentCatalogue, getPack, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
-import { fetchBackup, fetchBackups, listCopies, openBackup, setBackupPassword, setServer } from "@uwe/engine/server-backups";
+import { fetchBackup, fetchBackups, listCopies, openBackup, setServer } from "@uwe/engine/server-backups";
 import { absentFeatures, gapSections } from "../packages/quality-engine/src/report";
 import { packageDocuments } from "@uwe/export-engine/documents";
 import { scanTree } from "@uwe/quality-engine/scan";
@@ -316,6 +320,53 @@ describe("projects", () => {
     expect(copies.every((file) => existsSync(file) && file.startsWith(to))).toBe(true);
   });
 
+  it("brings every project back on a new PC from the locked copies, and never touches one that is there", async () => {
+    const { id } = projects.createProject(fullInput);
+    const other = projects.createProject({ ...fullInput, businessName: "Other Traders" }).id;
+    const to = join(data.dir, "cloud");
+    mkdirSync(to);
+    setBackupPassword("a sample password");
+    const copies = projects.backupAll(to);
+    expect(copies.every((file) => file.endsWith(".zip.locked") && !readFileSync(file).includes("project.json"))).toBe(true);
+    const file = join(projectDir(id), "project.json");
+    const before = readFileSync(file);
+
+    renameSync(projectDir(id), join(data.dir, "lost"));
+    const wrong = projects.recoverAll(to, "another password").find((r) => r.id === id);
+    expect(wrong).toMatchObject({ result: "failed", error: expect.stringMatching(/password is wrong/) });
+    expect(existsSync(projectDir(id))).toBe(false);
+
+    const results = projects.recoverAll(to, "a sample password");
+    expect(results.filter((r) => r.result === "recovered").map((r) => r.id)).toEqual([id]);
+    expect(results.find((r) => r.id === other)?.result).toBe("already here");
+    expect(readFileSync(file).equals(before)).toBe(true);
+    expect(listFiles(projectDir(id))).toEqual(listFiles(join(data.dir, "lost")));
+    projects.addUpload(id, "logo.svg", Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"></svg>'));
+    expect((await projects.generate(id)).status).toBe("generated");
+
+    // A copy that lies in the folder of another project is refused.
+    renameSync(projectDir(other), join(data.dir, "lost-other"));
+    const newest = (of: string) => copies.find((c) => c.includes(`${of}_`)) as string;
+    writeFileSync(newest(other), readFileSync(newest(id)));
+    expect(projects.recoverAll(to, "a sample password").find((r) => r.id === other)?.error).toMatch(/different project/);
+    renameSync(join(data.dir, "lost-other"), projectDir(other));
+  });
+
+  it("says which live websites do not answer", async () => {
+    const { id } = projects.createProject(fullInput);
+    await projects.generate(id);
+    await expect((async () => checkLive(id))()).rejects.toThrow(/no published address/);
+    let status = 200;
+    const server = createServer((_request, response) => response.writeHead(status).end("ok"));
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    projects.saveRecord({ ...projects.getProject(id), publishedUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}` });
+    expect(await checkLive(id)).toMatchObject([{ id, result: "WARNING", detail: expect.stringMatching(/without https/) }]);
+    status = 503;
+    expect(await checkLive(id)).toMatchObject([{ result: "FAIL", detail: expect.stringMatching(/503/) }]);
+    await new Promise((done) => server.close(done));
+    expect(await checkLive()).toMatchObject([{ id, result: "FAIL", detail: expect.stringMatching(/ECONNREFUSED/) }]);
+  });
+
   it("fetches database backups from live servers, locks them, keeps only whole ones and thins them out", () => {
     const { id } = projects.createProject(fullInput);
     for (const bad of ["-oProxyCommand=x@host", "website@-host", "website@host;id", "host"]) expect(() => setServer(id, bad)).toThrow(/user@host/);
@@ -335,6 +386,7 @@ describe("projects", () => {
     const last = 19 + 214; // 19 January 2027, counted from June 2026
     const dir = join(data.dir, "backups", id, "server");
 
+    rmSync(join(data.dir, "backups", "lock.json"), { force: true });
     expect(() => fetchBackup(id, now, answer(last))).toThrow(/backup-password/);
     expect(() => setBackupPassword("too short")).toThrow(/at least 12/);
     setBackupPassword("a sample password");

@@ -11,6 +11,7 @@ import { installFonts } from "./fonts";
 import { generateSite } from "./generator";
 import { importList } from "./importers";
 import { type ProjectInput, parseInput } from "./input";
+import { lock, savedLockKey, unlock } from "./lock";
 import { backupsDir, clientsDir, ENGINE_ROOT, ENGINE_VERSION, listFiles, PROJECT_ID, projectDir, readJson, sha256, timestamp, writeFileAtomic, writeJson } from "./paths";
 import { getTemplate } from "./registries";
 
@@ -359,8 +360,7 @@ export function duplicateProject(id: string, customerName: string): ProjectRecor
 }
 
 /** Unpacks a ZIP and refuses it when a file does not match its checksum; fflate does not look at them. */
-export function readBackup(file: string): Record<string, Uint8Array> {
-  const zip = readFileSync(file);
+function readBackup(zip: Buffer): Record<string, Uint8Array> {
   const archive = unzipSync(zip);
   // shortcut: reads the plain ZIP directory only; ZIP64 (over 4 GB or 65,535 files) is refused.
   const end = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
@@ -385,7 +385,7 @@ export function backupProject(id: string): string {
   for (const file of listFiles(root, (n) => n === "build")) entries[file] = readFileSync(join(root, file));
   const target = join(backupsDir(), id, `${id}_${timestamp()}.zip`);
   writeFileAtomic(target, zipSync(entries));
-  readBackup(target);
+  readBackup(readFileSync(target));
   logEvent(id, `backup created: ${basename(target)}`);
   return target;
 }
@@ -398,32 +398,31 @@ export function listBackups(id: string): string[] {
 
 /**
  * Backs up every project and puts a copy of each backup under another folder, for example one that a
- * cloud service syncs. Nothing there is ever replaced or removed. The copies are not encrypted.
+ * cloud service syncs. Nothing there is ever replaced or removed. The copies are locked once a password
+ * was chosen for them.
  */
 export function backupAll(to: string): string[] {
   if (!existsSync(to)) throw new Error(`Folder not found: ${to}`);
+  const key = savedLockKey();
   return listProjects().map(({ id }) => {
     const source = backupProject(id);
-    const target = join(to, id, basename(source));
-    mkdirSync(dirname(target), { recursive: true });
-    copyFileSync(source, target);
-    if (sha256(readFileSync(target)) !== sha256(readFileSync(source))) throw new Error(`The copy of ${id} does not match its backup`);
+    const data = key ? lock(readFileSync(source), key) : readFileSync(source);
+    const target = join(to, id, `${basename(source)}${key ? ".locked" : ""}`);
+    writeFileAtomic(target, data);
+    if (!readFileSync(target).equals(data)) throw new Error(`The copy of ${id} does not match its backup`);
     return target;
   });
 }
 
-/** Restores a backup after first backing up the current state. */
-export function restoreBackup(id: string, name: string): ProjectRecord {
-  if (!listBackups(id).includes(name)) throw new Error("That backup does not exist");
-  const archive = readBackup(join(backupsDir(), id, name));
+/** Checks a backup and writes it to a folder beside the project, so that a failure half way changes nothing. */
+function stage(id: string, zip: Buffer): string {
+  const archive = readBackup(zip);
   const record = JSON.parse(Buffer.from(archive["project.json"] as Uint8Array).toString("utf8")) as ProjectRecord;
   if (record.id !== id) throw new Error("Backup belongs to a different project");
   const root = projectDir(id);
-  // Every path is checked before anything is removed; "CLIENT-00011" also starts with "CLIENT-0001", hence the separator.
+  // Every path is checked before anything is written; "CLIENT-00011" also starts with "CLIENT-0001", hence the separator.
   const files = Object.entries(archive).map(([file, data]) => [resolve(root, file), data] as const);
   if (files.some(([target]) => !target.startsWith(resolve(root) + sep))) throw new Error("Backup contains an unsafe path");
-  backupProject(id);
-  // Written beside the project first, so that a failure half way leaves the project as it was.
   const staging = `${root}.restoring`;
   rmSync(staging, { recursive: true, force: true });
   for (const [target, data] of files) {
@@ -431,6 +430,39 @@ export function restoreBackup(id: string, name: string): ProjectRecord {
     mkdirSync(dirname(staged), { recursive: true });
     writeFileSync(staged, data);
   }
+  return staging;
+}
+
+/** The newest copy of each project that `backupAll` left in a folder. The names hold the time. */
+export const copiesIn = (from: string) =>
+  readdirSync(from)
+    .filter((id) => PROJECT_ID.test(id))
+    .flatMap((id) => {
+      const newest = readdirSync(join(from, id)).filter((f) => f.startsWith(`${id}_`) && /\.zip(\.locked)?$/.test(f)).sort().at(-1);
+      return newest ? [{ id, file: join(from, id, newest) }] : [];
+    });
+
+/** For a new PC: brings back every project that is not here. One that is here is never touched. */
+export function recoverAll(from: string, password = ""): { id: string; file: string; result: "recovered" | "already here" | "failed"; error?: string }[] {
+  return copiesIn(from).map(({ id, file }) => {
+    if (existsSync(projectDir(id))) return { id, file, result: "already here" };
+    try {
+      const data = readFileSync(file);
+      renameSync(stage(id, file.endsWith(".locked") ? unlock(data, password) : data), projectDir(id));
+      logEvent(id, `recovered from ${basename(file)}`);
+      return { id, file, result: "recovered" };
+    } catch (error) {
+      return { id, file, result: "failed", error: (error as Error).message };
+    }
+  });
+}
+
+/** Restores a backup after first backing up the current state. */
+export function restoreBackup(id: string, name: string): ProjectRecord {
+  if (!listBackups(id).includes(name)) throw new Error("That backup does not exist");
+  const root = projectDir(id);
+  const staging = stage(id, readFileSync(join(backupsDir(), id, name)));
+  backupProject(id);
   const replaced = `${root}.replaced`;
   rmSync(replaced, { recursive: true, force: true });
   renameSync(root, replaced);

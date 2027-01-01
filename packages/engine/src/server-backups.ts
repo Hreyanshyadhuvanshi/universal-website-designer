@@ -9,7 +9,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { checkHealthy } from "@uwe/site-kit/server/restore";
-import { type LockKey, lock, makeLockKey, unlock } from "./lock";
+import { lock, savedLockKey, unlock } from "./lock";
 import { backupsDir, projectDir, readJson, sha256, writeFileAtomic, writeJson } from "./paths";
 import { getProject, listProjects } from "./project";
 
@@ -17,11 +17,7 @@ const KEY = join(homedir(), ".ssh", "uwe-backup");
 const TOO_OLD_HOURS = 36;
 const serverFile = (id: string) => join(projectDir(id), "server.json");
 
-const lockFile = () => join(backupsDir(), "lock.json");
 const copiesDir = (id: string) => join(backupsDir(), id, "server");
-
-/** From now on copies are locked with this password; copies made before still need the one they were made with. */
-export const setBackupPassword = (password: string) => writeJson(lockFile(), makeLockKey(password));
 
 /** Remembers where the website runs: user@host or user@host:port. */
 export function setServer(id: string, address: string): void {
@@ -61,7 +57,8 @@ function checkWhole(data: Buffer): void {
 }
 
 export function fetchBackup(id: string, now = Date.now(), receive = overSsh): FetchedBackup {
-  if (!existsSync(lockFile())) throw new Error("Choose the password for the copies first: npm run uwe -- backup-password");
+  const key = savedLockKey();
+  if (!key) throw new Error("Choose the password for the copies first: npm run uwe -- backup-password");
   const { address } = readJson<{ address: string }>(serverFile(id));
   const answer = receive(address);
   const end = answer.indexOf("\n");
@@ -74,7 +71,7 @@ export function fetchBackup(id: string, now = Date.now(), receive = overSsh): Fe
   const isNew = !existsSync(file);
   if (isNew) {
     checkWhole(data);
-    writeFileAtomic(file, lock(data, readJson<LockKey>(lockFile())));
+    writeFileAtomic(file, lock(data, key));
     thinOut(id);
   }
   const hours = Math.round((now - Number(seconds) * 1000) / 3_600_000);

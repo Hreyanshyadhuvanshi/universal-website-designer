@@ -6,10 +6,12 @@ import { runQc } from "@uwe/quality-engine";
 import { startStaticServer } from "@uwe/site-kit/node/serve";
 import { askPassword } from "@uwe/site-kit/server/ask-password";
 import { startDynamicPreview } from "./dynamic-preview";
+import { checkLive } from "./live";
+import { savedLockKey, setBackupPassword } from "./lock";
 import { readJson } from "./paths";
-import { approve, backupAll, backupProject, buildPreview, createProject, generate, getSite, listBackups, listProjects, metrics, previewDir, restoreBackup, setArchived } from "./project";
+import { approve, backupAll, backupProject, buildPreview, copiesIn, createProject, generate, getSite, listBackups, listProjects, metrics, previewDir, recoverAll, restoreBackup, setArchived } from "./project";
 import { componentCatalogue, loadIndustries, loadModules, loadTemplates } from "./registries";
-import { fetchBackups, listCopies, openBackup, setBackupPassword, setServer } from "./server-backups";
+import { fetchBackups, listCopies, openBackup, setServer } from "./server-backups";
 
 const HELP = `Usage: npm run uwe -- <command>
   new --file <details.json>        create a customer project
@@ -20,15 +22,17 @@ const HELP = `Usage: npm run uwe -- <command>
   export <id> [--draft]            create and verify the delivery ZIP
   backup <id> | backups <id> | restore <id> --file <name>
   backup-all --to <folder>         back up every project and copy the backups there
+  recover --from <folder>          on a new PC: bring back the projects from those copies
   server <id> --address <user@host[:port]>   remember where the website of this customer runs
-  backup-password                  choose the password that locks the copies of live databases
+  check-live [id]                  do the published websites answer, and is their certificate valid
+  backup-password                  choose the password that locks the copies (live databases, backup-all)
   fetch-backups [id]               copy the newest database backup from the servers of live websites
   open-backup <id> --to <file.db> [--file <name>]   unlock a copy (the newest) to restore it
   archive <id> | unarchive <id>
   list | metrics | industries | templates | modules | components`;
 
 async function main(): Promise<void> {
-  const { positionals, values } = parseArgs({ allowPositionals: true, options: { file: { type: "string" }, by: { type: "string" }, port: { type: "string" }, draft: { type: "boolean" }, overwrite: { type: "boolean" }, to: { type: "string" }, address: { type: "string" } } });
+  const { positionals, values } = parseArgs({ allowPositionals: true, options: { file: { type: "string" }, by: { type: "string" }, port: { type: "string" }, draft: { type: "boolean" }, overwrite: { type: "boolean" }, to: { type: "string" }, from: { type: "string" }, address: { type: "string" } } });
   const [command, id = ""] = positionals;
   const need = (value: string | undefined, what: string) => {
     if (!value) throw new Error(`Missing ${what}.\n${HELP}`);
@@ -88,6 +92,23 @@ async function main(): Promise<void> {
     case "backup-all": {
       const copies = backupAll(resolve(need(values.to, "--to")));
       console.log(`${copies.length} projects backed up and copied to ${resolve(values.to!)}`);
+      if (!savedLockKey()) console.log("WARNING: the copies are not locked. Choose a password first: npm run uwe -- backup-password");
+      break;
+    }
+    case "recover": {
+      const from = resolve(need(values.from, "--from"));
+      const password = copiesIn(from).some((c) => c.file.endsWith(".locked")) ? await askPassword(false) : "";
+      const all = recoverAll(from, password);
+      for (const r of all) console.log(`${r.id}  ${r.result}${r.error ? `: ${r.error}` : ""}`);
+      if (!all.length) throw new Error("There are no copies made by backup-all in this folder");
+      if (all.some((r) => r.error)) process.exitCode = 2;
+      break;
+    }
+    case "check-live": {
+      const all = await checkLive(id || undefined);
+      if (!all.length) console.log("No website has a published address yet.");
+      for (const r of all) console.log(`${r.result.padEnd(8)}${r.id}  ${r.url}  ${r.detail}`);
+      if (all.some((r) => r.result !== "PASS")) process.exitCode = 2;
       break;
     }
     case "backups":

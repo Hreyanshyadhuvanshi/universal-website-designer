@@ -5,10 +5,10 @@
 | # | Blocker | Status | Who acts |
 |---|---|---|---|
 | 1 | Agency phone and WhatsApp number missing (the name, Webora Studio, is known); agency site fails "No missing information placeholders" | FAIL | Owner supplies them |
-| 2 | Off-machine backup of projects: `npm run uwe -- backup-all --to <cloud folder>`. Run by hand, not encrypted; deployed databases not covered | WARNING | Run after every working day; decide on encryption and a schedule |
+| 2 | Off-machine backup of projects: `npm run uwe -- backup-all --to <cloud folder>`. Run by hand; locked once a password is chosen (`backup-password`); deployed databases with `fetch-backups` | WARNING | Owner chooses the password, then after every working day; decide on a schedule |
 | 3 | Never deployed: HTTPS, domain, restart, restore on a server | NOT TESTED | Owner picks hosting; `PRODUCTION_DEPLOYMENT_CHECKLIST.md` |
 | 4 | Razorpay, Stripe, email, WhatsApp never tried against a real sandbox | NOT TESTED | Owner enters test credentials; `INTEGRATION_TEST_MATRIX.md` |
-| 5 | No monitoring or alerting; logs go to the console only | WARNING | With deployment |
+| 5 | `check-live` by hand only; no alerting; logs go to the console only | WARNING | With deployment |
 
 Items 4 blocks only customers who need payments or messages.
 

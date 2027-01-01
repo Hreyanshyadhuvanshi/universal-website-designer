@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01 — a lost PC, and a look at the live websites
+
+- `npm run uwe -- recover --from <folder>` brings all projects back on a new PC from the copies of `backup-all`. Until now `restore` worked only where the project was still there.
+- `backup-all` locks its copies with the backup password, and warns while none was chosen.
+- `npm run uwe -- check-live` says which published websites do not answer, or whose certificate ends soon.
+
 ## 2027-01-01 — locked copies of live databases
 
 - The copies made by `fetch-backups` are encrypted before they are written to this PC. `npm run uwe -- backup-password` chooses the password, `npm run uwe -- open-backup <id> --to <file.db>` opens a copy. Fetching needs no password, and refuses to work before one was chosen.

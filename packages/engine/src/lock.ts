@@ -4,6 +4,9 @@
  * and its password are enough on any computer.
  */
 import { createCipheriv, createDecipheriv, createPrivateKey, generateKeyPairSync, privateDecrypt, publicEncrypt, randomBytes, scryptSync } from "node:crypto";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { backupsDir, readJson, writeJson } from "./paths";
 
 export interface LockKey {
   publicKey: string;
@@ -36,6 +39,12 @@ export function makeLockKey(password: string): LockKey {
   const salt = randomBytes(16);
   return { publicKey: pair.publicKey, salt: salt.toString("base64"), locked: seal(fromPassword(password, salt), pair.privateKey).toString("base64") };
 }
+
+const keyFile = () => join(backupsDir(), "lock.json");
+
+/** From now on copies are locked with this password; copies made before still need the one they were made with. */
+export const setBackupPassword = (password: string) => writeJson(keyFile(), makeLockKey(password));
+export const savedLockKey = () => (existsSync(keyFile()) ? readJson<LockKey>(keyFile()) : undefined);
 
 /** One line of text (what is needed to open it), then the locked data. */
 export function lock(data: Uint8Array, { publicKey, salt, locked }: LockKey): Buffer {

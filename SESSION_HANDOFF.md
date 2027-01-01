@@ -2,13 +2,21 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
-## Latest (2027-01-01, afternoon): the copies of live databases are locked
+## Latest (2027-01-01, 1 pm): a lost PC, and a look at the live websites
+
+- Added: `recover --from` (all projects back on a new PC), locked copies in `backup-all`, `check-live` (`packages/engine/src/live.ts`).
+- Tried with the commands themselves. PASS: 10 fictional projects locked, brought back in an empty folder and equal to the originals, one of them passed the quality check; a wrong password leaves nothing behind; a second run touches nothing. `check-live` told eight local test addresses apart (well, certificate ending, expired, untrusted, moved, silent, database down, no such name).
+- PASS: type check and the full run on the final code (194 of 194 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
+- NOT TESTED: a real second PC, a real live website. Not done: a daily schedule and messages when a website goes down.
+- Committed and pushed on the owner's yes. Next exact task: the owner chooses the backup password; the agency phone number and the choice of hosting.
+
+## Earlier (2027-01-01, afternoon): the copies of live databases are locked
 
 - Added: `packages/engine/src/lock.ts` (Node's own crypto, no new dependency), commands `backup-password` and `open-backup`; `fetch-backups` checks a copy in memory and writes only the locked file.
 - Tried with the Ubuntu test server. PASS: no open database on the disk; a wrong password and a changed file are refused and write nothing; with the right password the website was restored with all 24 database rows.
-- PASS: type check, the test of the lock, and the try-out above. Lint: 3 old warnings. NOT FINISHED when this was committed: the full run of all tests and demo exports.
+- PASS: type check, the test of the lock, and the try-out above. Lint: 3 old warnings. The full run ended after the commit: 192 of 192 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified.
 - NOT TESTED: a rented server, a large database. The owner has not chosen the real password yet; that is needed before the first live website.
-- Committed, not pushed. Next exact task: read the result of the full run, then push on the owner's yes; then the agency phone number and the choice of hosting.
+- Committed and pushed on the owner's yes. Next exact task: the agency phone number and the choice of hosting.
 
 ## Earlier (2027-01-01, noon): database backups outside the server
 
