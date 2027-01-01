@@ -1,12 +1,14 @@
 import sharp from "sharp";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { importList, parseCsv } from "@uwe/engine/importers";
 import { fillPhrases, PHRASES } from "@uwe/engine/phrases";
 import { parseInput } from "@uwe/engine/input";
-import { ENGINE_ROOT, projectDir } from "@uwe/engine/paths";
+import { ENGINE_ROOT, projectDir, sha256 } from "@uwe/engine/paths";
 import * as projects from "@uwe/engine/project";
 import { assertModulesAvailable, componentCatalogue, getPack, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
+import { fetchBackup, fetchBackups, setServer } from "@uwe/engine/server-backups";
 import { absentFeatures, gapSections } from "../packages/quality-engine/src/report";
 import { packageDocuments } from "@uwe/export-engine/documents";
 import { scanTree } from "@uwe/quality-engine/scan";
@@ -312,6 +314,39 @@ describe("projects", () => {
     const copies = projects.backupAll(to);
     expect(copies).toHaveLength(projects.listProjects().length);
     expect(copies.every((file) => existsSync(file) && file.startsWith(to))).toBe(true);
+  });
+
+  it("fetches database backups from live servers, keeps only whole ones and thins them out", () => {
+    const { id } = projects.createProject(fullInput);
+    for (const bad of ["-oProxyCommand=x@host", "website@-host", "website@host;id", "host"]) expect(() => setServer(id, bad)).toThrow(/user@host/);
+    expect(() => fetchBackups(id)).toThrow(/No server is known/);
+    setServer(id, "website@203.0.113.9:2222");
+
+    const source = join(data.dir, "source.db");
+    const db = new DatabaseSync(source);
+    db.exec("CREATE TABLE schema_migrations (id TEXT); CREATE TABLE users (id INTEGER);");
+    db.close();
+    const whole = readFileSync(source);
+    const now = Date.UTC(2027, 0, 20, 12);
+    const answer = (day: number, body: Buffer = whole, sum = sha256(body)) => {
+      const made = Date.UTC(2026, 5, day, 2, 30);
+      return () => Buffer.concat([Buffer.from(`site-${new Date(made).toISOString().replace(/[:.]/g, "-")}.db ${made / 1000} ${sum}\n`), body]);
+    };
+    const last = 19 + 214; // 19 January 2027, counted from June 2026
+    const kept = () => readdirSync(join(data.dir, "backups", id, "server"));
+
+    expect(() => fetchBackup(id, now, answer(last, whole.subarray(0, 900), sha256(whole)))).toThrow(/damaged or cut off/);
+    expect(() => fetchBackup(id, now, answer(last, Buffer.from("not a database")))).toThrow(/not a usable backup/);
+    expect(() => fetchBackup(id, now, () => Buffer.from(`site-../../x.db 1 ${"0".repeat(64)}\n`))).toThrow(/did not send/);
+    for (let day = 1; day <= last; day++) fetchBackup(id, now, answer(day));
+    const files = kept().filter((f) => f.endsWith(".db")).sort();
+    expect(kept()).toHaveLength(files.length * 2);
+    expect(files.slice(0, 5).map((f) => f.slice(5, 15))).toEqual(["2026-08-31", "2026-09-30", "2026-10-31", "2026-11-30", "2026-12-31"]);
+    expect(files).toHaveLength(5 + 14);
+
+    expect(fetchBackup(id, now, answer(last))).toMatchObject({ isNew: false, hours: 34, tooOld: false });
+    expect(fetchBackup(id, now + 3 * 3_600_000, answer(last)).tooOld).toBe(true);
+    expect(projects.listBackups(id)).toEqual([]);
   });
 
   it("backs up and restores", () => {

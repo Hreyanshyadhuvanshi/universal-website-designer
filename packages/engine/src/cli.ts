@@ -8,6 +8,7 @@ import { startDynamicPreview } from "./dynamic-preview";
 import { readJson } from "./paths";
 import { approve, backupAll, backupProject, buildPreview, createProject, generate, getSite, listBackups, listProjects, metrics, previewDir, restoreBackup, setArchived } from "./project";
 import { componentCatalogue, loadIndustries, loadModules, loadTemplates } from "./registries";
+import { fetchBackups, setServer } from "./server-backups";
 
 const HELP = `Usage: npm run uwe -- <command>
   new --file <details.json>        create a customer project
@@ -18,11 +19,13 @@ const HELP = `Usage: npm run uwe -- <command>
   export <id> [--draft]            create and verify the delivery ZIP
   backup <id> | backups <id> | restore <id> --file <name>
   backup-all --to <folder>         back up every project and copy the backups there
+  server <id> --address <user@host[:port]>   remember where the website of this customer runs
+  fetch-backups [id]               copy the newest database backup from the servers of live websites
   archive <id> | unarchive <id>
   list | metrics | industries | templates | modules | components`;
 
 async function main(): Promise<void> {
-  const { positionals, values } = parseArgs({ allowPositionals: true, options: { file: { type: "string" }, by: { type: "string" }, port: { type: "string" }, draft: { type: "boolean" }, overwrite: { type: "boolean" }, to: { type: "string" } } });
+  const { positionals, values } = parseArgs({ allowPositionals: true, options: { file: { type: "string" }, by: { type: "string" }, port: { type: "string" }, draft: { type: "boolean" }, overwrite: { type: "boolean" }, to: { type: "string" }, address: { type: "string" } } });
   const [command, id = ""] = positionals;
   const need = (value: string | undefined, what: string) => {
     if (!value) throw new Error(`Missing ${what}.\n${HELP}`);
@@ -91,6 +94,20 @@ async function main(): Promise<void> {
       restoreBackup(need(id, "project id"), need(values.file, "--file"));
       console.log("Restored");
       break;
+    case "server":
+      setServer(need(id, "project id"), need(values.address, "--address"));
+      console.log("Saved");
+      break;
+    case "fetch-backups": {
+      const all = fetchBackups(id || undefined);
+      if (!all.length) console.log("No website has a server yet; use the server command first.");
+      for (const { id: project, fetched: f, error } of all) {
+        if (f) console.log(`${f.tooOld ? "WARNING" : "OK     "} ${project}  ${f.isNew ? "copied" : "already here"}: ${f.file} (made ${f.hours} hours ago)${f.tooOld ? " - the nightly backup on the server does not work" : ""}`);
+        else console.log(`FAIL    ${project}  ${error}`);
+      }
+      if (all.some((x) => x.error || x.fetched?.tooOld)) process.exitCode = 2;
+      break;
+    }
     case "archive":
     case "unarchive":
       setArchived(need(id, "project id"), command === "archive");

@@ -2,6 +2,14 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2027-01-01, noon): database backups outside the server
+
+- Added: commands `server` and `fetch-backups` (`packages/engine/src/server-backups.ts`), `deploy/send-backup.sh` in every package with a server, steps in `BACKUP_GUIDE.md` and `DEPLOYMENT_GUIDE.md`.
+- Tried on Ubuntu in WSL over SSH. PASS: the copy is whole; the key cannot run another command, open files or sign in as root; a dead server gives FAIL, an old backup WARNING; after the test website was deleted from the server, a new one from the package and the copy had all 29 database rows, with the steps of the document.
+- PASS: type check and the full run (192 of 192 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
+- NOT TESTED: a rented server, a large database. Not done: a daily schedule on this PC, encryption of the copies (needs the owner's decision).
+- Committed and pushed on the owner's yes. Next exact task: lock these copies with a password (the owner said yes); then the agency phone number and the choice of hosting.
+
 ## Latest (2027-01-01): a page for the seconds of an update
 
 - Done: `deploy/nginx.conf` of every website with a server shows a short page while the server does not answer. Tried on Ubuntu in WSL with nginx, with two, four and one unknown language: status 503, normal pages again after the start; looked at on phone and desktop width.

@@ -1332,9 +1332,9 @@ describe("delivery", () => {
     for (const file of ["src/kit/server/cli.ts", "src/kit/server/modules/enquiry-management/migrations/0001_enquiries.sql", "package-lock.json", ".env.example"]) expect(names).toContain(`${source}/${file}`);
     expect(names).toContain(`${root}/database/migrations/content-editing/0001_content.sql`);
     // Every server file that the instructions name is in the package.
-    const deployment = Buffer.from(zip[`${root}/DEPLOYMENT.md`]!).toString("utf8");
+    const deployment = ["DEPLOYMENT.md", "BACKUP_GUIDE.md"].map((f) => Buffer.from(zip[`${root}/${f}`]!).toString("utf8")).join();
     const named = [...new Set(deployment.match(/deploy\/[\w.-]+\w/g))].sort();
-    expect(named).toEqual(["deploy/nginx.conf", "deploy/update.sh", "deploy/website-backup.service", "deploy/website-backup.timer", "deploy/website.service"]);
+    expect(named).toEqual(["deploy/nginx.conf", "deploy/send-backup.sh", "deploy/update.sh", "deploy/website-backup.service", "deploy/website-backup.timer", "deploy/website.service"]);
     for (const file of named) expect(names).toContain(`${source}/${file}`);
     const away = /return 503 '(.*)';/.exec(Buffer.from(zip[`${source}/deploy/nginx.conf`]!).toString("utf8"))?.[1] ?? "";
     expect(away.match(/<section lang="\w+"/g)).toEqual(projects.getSite(id).locales.list.map((l) => `<section lang="${l}"`));

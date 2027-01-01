@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — database backups outside the server
+
+- `npm run uwe -- fetch-backups` copies the newest database backup of every live website to this PC over SSH, checks that it is whole, warns when it is older than 36 hours, and keeps 14 daily and 6 monthly copies. `npm run uwe -- server <id> --address ...` remembers where a website runs.
+- Packages hold `deploy/send-backup.sh`: the key for it can receive the newest backup and do nothing else on the server. `BACKUP_GUIDE.md` has the steps, also for a server that is lost.
+
 ## 2027-01-01 — a page for the seconds of an update
 
 - While the website server does not answer (update, crash, restart), visitors see "We will be right back" in the languages of the website instead of the bare error of nginx. The page is written in `deploy/nginx.conf` and tells search engines to come back later (503).

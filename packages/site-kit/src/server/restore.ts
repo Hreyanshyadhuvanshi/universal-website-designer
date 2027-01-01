@@ -8,7 +8,7 @@ import { openSqlite } from "./db";
 export const checksum = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 
 /** The backup must be a whole, healthy database of a website of this kind; nothing is replaced otherwise. */
-function check(source: string): void {
+export function checkBackup(source: string): void {
   if (!existsSync(source)) throw new Error("The backup file does not exist");
   // SQLite cannot see a changed character inside a value; the checksum written with the backup can.
   const sum = `${source}.sha256`;
@@ -52,7 +52,7 @@ export async function restoreDatabase(target: string, source: string, safetyDir:
   const from = resolve(source);
   const to = resolve(target);
   if (from === to) throw new Error("Choose a backup file, not the database itself");
-  check(from);
+  checkBackup(from);
   let safety = "";
   if (existsSync(to)) {
     checkUnused(to);
@@ -70,7 +70,7 @@ export async function restoreDatabase(target: string, source: string, safetyDir:
   const staged = `${to}.restoring`;
   try {
     copyFileSync(from, staged);
-    check(staged);
+    checkBackup(staged);
     if (checksum(staged) !== checksum(from)) throw new Error("The copy of the backup does not match it. Nothing was changed.");
     for (const extra of ["-wal", "-shm"]) rmSync(`${to}${extra}`, { force: true });
     renameSync(staged, to);
