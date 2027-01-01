@@ -30,6 +30,7 @@ export const classSeats: ServerModule = {
   ],
   migrations: ["0001_seats.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
+  people: { table: "seat_bookings", who: "name", path: "/admin/class-seats", day: "date" },
   adminLinks: [
     { path: "/admin/class-seats", label: "Class bookings", permission: "seats.read" },
     { path: "/admin/class-seat-setup", label: "Class times", permission: "seats.setup" },

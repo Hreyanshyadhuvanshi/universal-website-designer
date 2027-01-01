@@ -30,6 +30,7 @@ export const tableBookings: ServerModule = {
   ],
   migrations: ["0001_tables.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
+  people: { table: "table_bookings", who: "name", path: "/admin/table-bookings", day: "date" },
   adminLinks: [
     { path: "/admin/table-bookings", label: "Table bookings", permission: "tables.read" },
     { path: "/admin/table-setup", label: "Table setup", permission: "tables.setup" },

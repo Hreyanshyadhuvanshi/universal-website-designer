@@ -20,7 +20,7 @@ export interface RequestNoticeSpec {
 }
 
 /** What a request module declares: its message to the business, and which requests may be cleared out when they are old */
-export const requestParts = (spec: RequestNoticeSpec) => ({ notices: requestNotices(spec), requests: { table: spec.table, done: spec.done } });
+export const requestParts = (spec: RequestNoticeSpec) => ({ notices: requestNotices(spec), requests: { table: spec.table, done: spec.done }, people: { table: spec.table, who: spec.who ?? "name", path: spec.path } });
 
 function requestNotices(spec: RequestNoticeSpec): NoticeSource {
   const row = (app: AppContext, ref: number) => app.db.get<{ who: string; phone: string }>(`SELECT ${spec.who ?? "name"} AS who, phone FROM ${spec.table} WHERE id = ?`, ref);

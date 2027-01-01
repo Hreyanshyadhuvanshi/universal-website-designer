@@ -770,6 +770,7 @@ export const invoicing: ServerModule = {
   envVars: [{ name: "DISPLAY_TIME_ZONE", description: "Time zone used to show dates in the admin area.", default: "Asia/Kolkata", requiredInProduction: false, secret: false }],
   migrations: ["0001_invoicing.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
+  people: { table: "invoices", who: "customer_name", path: "/admin/invoices", day: "issue_date", phone: false },
   adminLinks: [{ path: "/admin/invoices", label: "Invoices", permission: "invoices.read" }],
   async maintain(app) {
     // Fails at start, not on the first invoice, when the time zone is wrong.

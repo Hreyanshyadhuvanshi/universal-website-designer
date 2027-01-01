@@ -2,11 +2,12 @@
 import { audit, createSession, endSession, findUser, setPassword } from "../../accounts";
 import type { AppContext } from "../../app";
 import { envNumber } from "../../config";
-import { PUBLIC, roleMay, type ServerModule, SIGNED_IN } from "../../contract";
+import { peopleOf, PUBLIC, roleMay, type ServerModule, SIGNED_IN } from "../../contract";
 import { type AppRequest, type AppResponse, cookieName, redirect, setCookie } from "../../http";
 import { STAFF_COOKIE, STAFF_LANGUAGES } from "../../staff";
 import { digest, hashPassword, hit, newToken, PASSWORD_MAX, PASSWORD_MIN, resetLimit, verifyPassword } from "../../security";
 import { adminPage, Csrf, Notice } from "../../views";
+import { FindForm, findPage } from "./find";
 import { adminCss } from "./admin-css";
 import { resetAvailable, resetNotices, resetRoutes } from "./reset";
 import { clearOldRequests, keepMonths } from "./retention";
@@ -199,19 +200,23 @@ export const customerAccounts: ServerModule = {
         return adminPage(app, request, {
           title: "Admin",
           main: links.length ? (
-            <ul className="tiles">
-              {links.map((l) => (
-                <li key={l.path}>
-                  <a href={l.path}>{l.label}</a>
-                </li>
-              ))}
-            </ul>
+            <>
+              {peopleOf(app.modules, request.session!.user.role).length ? <FindForm /> : null}
+              <ul className="tiles">
+                {links.map((l) => (
+                  <li key={l.path}>
+                    <a href={l.path}>{l.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : (
             <p>Your account has no admin tasks yet.</p>
           ),
         });
       },
     },
+    { method: "GET", path: "/admin/find", access: SIGNED_IN, csrf: "none", description: "Find a person in all lists the role may see", handler: findPage },
     {
       method: "GET",
       path: "/admin/password",

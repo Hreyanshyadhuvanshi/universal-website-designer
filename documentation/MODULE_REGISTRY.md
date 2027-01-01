@@ -81,6 +81,7 @@ Migrations: 0001_accounts.sql, 0002_password_reset.sql, 0003_two_step.sql.
 | POST | /admin/login | public | preauth | Sign in |
 | POST | /admin/logout | signed-in | session | Sign out |
 | GET | /admin | signed-in | none | Admin start page |
+| GET | /admin/find | signed-in | none | Find a person in all lists the role may see |
 | GET | /admin/password | signed-in | none | Password form |
 | POST | /admin/password | signed-in | session | Change own password |
 | POST | /admin/language | signed-in | session | Choose the language of the admin screens (kept in a cookie of this browser) |

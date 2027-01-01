@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createContext, type RenderContext } from "../context";
 import { Footer, Header } from "../layout";
 import type { AppContext } from "./app";
-import { roleMay } from "./contract";
+import { peopleOf, roleMay } from "./contract";
 import type { AppRequest, AppResponse } from "./http";
 import { STAFF_LANGUAGE_NAMES, STAFF_LANGUAGES, staffLocale, translateStaff } from "./staff";
 
@@ -49,6 +49,13 @@ export function adminPage(app: AppContext, request: AppRequest, options: { title
             <>
               <nav aria-label="Admin">
                 <ul>
+                  {peopleOf(app.modules, session.user.role).length ? (
+                    <li>
+                      <a href="/admin/find" aria-current={request.path === "/admin/find" ? "page" : undefined}>
+                        Find a customer
+                      </a>
+                    </li>
+                  ) : null}
                   {links.map((l) => (
                     <li key={l.path}>
                       <a href={l.path} aria-current={request.path === l.path || request.path.startsWith(`${l.path}/`) ? "page" : undefined}>

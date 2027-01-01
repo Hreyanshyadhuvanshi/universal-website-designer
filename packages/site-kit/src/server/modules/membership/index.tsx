@@ -423,6 +423,7 @@ export const membership: ServerModule = {
   envVars: [{ name: "DISPLAY_TIME_ZONE", description: "Time zone used to decide what day it is at the business.", default: "Asia/Kolkata", requiredInProduction: false, secret: false }],
   migrations: ["0001_members.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
+  people: { table: "members", who: "name", path: "/admin/members", day: "ends" },
   adminLinks: [{ path: "/admin/members", label: "Members", permission: "members.read" }],
   async maintain(app) {
     today(app);

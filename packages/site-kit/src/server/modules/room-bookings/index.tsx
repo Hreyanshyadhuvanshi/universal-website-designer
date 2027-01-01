@@ -31,6 +31,7 @@ export const roomBookings: ServerModule = {
   ],
   migrations: ["0001_rooms.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
+  people: { table: "room_bookings", who: "name", path: "/admin/room-bookings", day: "check_in" },
   adminLinks: [
     { path: "/admin/room-bookings", label: "Room bookings", permission: "rooms.read" },
     { path: "/admin/room-setup", label: "Room setup", permission: "rooms.setup" },

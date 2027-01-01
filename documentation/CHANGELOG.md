@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01 — find a customer
+
+- The admin area has **Find a customer**: a part of the name or at least 4 digits of the phone number shows the person's bookings, orders, enquiries, memberships and invoices on one page. A role finds only what it may open. Until now bookings, orders and enquiries could not be searched.
+- For modules: `people: { table, who, path, day?, phone? }` in the server module; modules that use `requestParts` have it already.
+- Measured with five years of made-up data (50,000 records in each main list, 100,000 messages and log entries) on 12 demo websites: no admin page took longer than 42 ms on this PC, the search at most 0.2 s.
+
 ## 2027-01-01 — a lost PC, and a look at the live websites
 
 - `npm run uwe -- recover --from <folder>` brings all projects back on a new PC from the copies of `backup-all`. Until now `restore` worked only where the project was still there.

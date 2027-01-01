@@ -30,6 +30,7 @@ export const appointmentBooking: ServerModule = {
   ],
   migrations: ["0001_booking.sql", "0002_messages.sql", "0003_payments.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
+  people: { table: "bookings", who: "name", path: "/admin/appointment-bookings", day: "date" },
   adminLinks: [
     { path: "/admin/appointment-bookings", label: "Bookings", permission: "bookings.read" },
     { path: "/admin/booking-setup", label: "Booking times", permission: "bookings.setup" },

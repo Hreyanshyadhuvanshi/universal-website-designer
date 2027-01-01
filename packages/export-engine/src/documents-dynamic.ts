@@ -177,6 +177,8 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "",
       "Open `/admin` on your website and sign in. Sign out when you use a shared computer.",
       "",
+      "When a customer calls: **Find a customer** in the menu. Type a part of the name or at least 4 digits of the phone number to see everything the website keeps about this person.",
+      "",
       "## Roles",
       "",
       ...roleTable,

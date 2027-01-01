@@ -2,7 +2,15 @@
 
 **2026-12-25:** old delivery packages can no longer be marked delivered and download as `OUTDATED-…` (`npm run check` 173/173; regression not re-run; local commit only). Nothing has been tried on a real server.
 
-## Latest (2027-01-01, 1 pm): a lost PC, and a look at the live websites
+## Latest (2027-01-01, 3 pm): find a customer, and years of data
+
+- Added: `/admin/find` (`modules/customer-accounts/find.tsx`), in the menu and on the admin start page, in four languages; `people` in the module contract.
+- Measured with five years of made-up data on 12 demo websites: all admin pages under 50 ms, a visitor's booking 4 to 28 ms, a database backup 2 to 4 s. PASS on this PC. The salon again in Ubuntu with a quarter of one processor and 512 MB: pages usually under 0.1 s (slowest 0.6 s, the first after the start), the search by phone 0.2 to 0.3 s, during which other visitors wait. NOT TESTED on a rented server.
+- PASS: type check and the full run on the final code (194 of 194 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
+- NOT TESTED: a person using the search at a counter; proof-reading of the new Hindi, Spanish and French words.
+- Committed with the owner's yes. Next exact task: the backup password, the agency phone number and the choice of hosting.
+
+## Earlier (2027-01-01, 1 pm): a lost PC, and a look at the live websites
 
 - Added: `recover --from` (all projects back on a new PC), locked copies in `backup-all`, `check-live` (`packages/engine/src/live.ts`).
 - Tried with the commands themselves. PASS: 10 fictional projects locked, brought back in an empty folder and equal to the originals, one of them passed the quality check; a wrong password leaves nothing behind; a second run touches nothing. `check-live` told eight local test addresses apart (well, certificate ending, expired, untrusted, moved, silent, database down, no such name).

@@ -171,6 +171,19 @@ export interface Payer {
   cancel: (app: AppContext, source: string, ref: number) => Promise<void>;
 }
 
+export interface PeopleSource {
+  /** Has the columns id, created_at and status; like `who` and `day` fixed in code, never from a visitor */
+  table: string;
+  /** SQL for the person's name */
+  who: string;
+  /** The admin list, which is also in the menu; a record is at its path plus "/id" */
+  path: string;
+  /** The column with the day that matters, such as the day of the booking; the day it was made when left out */
+  day?: string;
+  /** false when the table has no phone column */
+  phone?: boolean;
+}
+
 export interface ServerModule {
   id: string;
   version: string;
@@ -193,6 +206,8 @@ export interface ServerModule {
   notices?: NoticeSource;
   /** The table of requests that visitors send, and the statuses that mean a request is over; the owner may have old finished ones deleted */
   requests?: { table: string; done: string[] };
+  /** Records about a person, for "Find a customer" in the admin area */
+  people?: PeopleSource;
   /** Set by the module that sends messages */
   messenger?: Messenger;
   /** Payments this module asks for: how to treat the result */
@@ -206,6 +221,13 @@ export const payerOf = (modules: ServerModule[]): Payer | undefined => modules.f
 
 /** The module that sends messages, if the website has one. */
 export const messengerOf = (modules: ServerModule[]): Messenger | undefined => modules.find((m) => m.messenger)?.messenger;
+
+/** Where a person can be found, for a role: only lists that it may open. */
+export const peopleOf = (modules: ServerModule[], role: Role) =>
+  modules.flatMap(({ people, adminLinks }) => {
+    const link = adminLinks?.find((l) => l.path === people?.path);
+    return people && link && roleMay(modules, role, link.permission) ? [{ ...people, label: link.label }] : [];
+  });
 
 /** Validate a module and its internal references. Throws on the first mistake. */
 export function checkModule(module: ServerModule): ModuleContract {

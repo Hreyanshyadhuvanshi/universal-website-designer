@@ -51,7 +51,7 @@ dl{display:grid;gap:.9rem;margin:0}
 dt{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#4a505c}
 dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .hint{color:#4a505c;font-size:.92rem}
-form+form.panel,form.actions+form.panel{margin-top:1.5rem}
+form+form.panel,form.actions+form.panel,form.actions+.tiles{margin-top:1.5rem}
 .week{display:grid;gap:.5rem}
 .week>div{display:grid;gap:.5rem;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
 .week label{min-width:0;grid-template-columns:minmax(0,1fr)}
