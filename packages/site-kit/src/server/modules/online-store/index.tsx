@@ -33,7 +33,7 @@ export const onlineStore: ServerModule = {
   ],
   migrations: ["0001_store.sql", "0002_choices.sql", "0003_coupons.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
-  people: { table: "store_orders", who: "name", path: "/admin/store-orders" },
+  people: { table: "store_orders", who: "name", path: "/admin/store-orders", number: "'#' || id", shortNumber: "id" },
   adminLinks: [
     { path: "/admin/store-orders", label: "Orders", permission: "shop.read" },
     { path: "/admin/store-stock", label: "Stock", permission: "shop.stock" },

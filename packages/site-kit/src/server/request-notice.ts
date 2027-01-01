@@ -13,6 +13,8 @@ export interface RequestNoticeSpec {
   who?: string;
   /** English, for example "New consultation request from the website" */
   label: string;
+  /** false when the table has no email column */
+  email?: false;
   /** The admin list, for example "/admin/consultations"; a request is at its path plus "/id" */
   path: string;
   /** The statuses that mean the request is over; only such requests may be deleted when they get old */
@@ -20,7 +22,7 @@ export interface RequestNoticeSpec {
 }
 
 /** What a request module declares: its message to the business, and which requests may be cleared out when they are old */
-export const requestParts = (spec: RequestNoticeSpec) => ({ notices: requestNotices(spec), requests: { table: spec.table, done: spec.done }, people: { table: spec.table, who: spec.who ?? "name", path: spec.path } });
+export const requestParts = (spec: RequestNoticeSpec) => ({ notices: requestNotices(spec), requests: { table: spec.table, done: spec.done }, people: { table: spec.table, who: spec.who ?? "name", path: spec.path, email: spec.email } });
 
 function requestNotices(spec: RequestNoticeSpec): NoticeSource {
   const row = (app: AppContext, ref: number) => app.db.get<{ who: string; phone: string }>(`SELECT ${spec.who ?? "name"} AS who, phone FROM ${spec.table} WHERE id = ?`, ref);

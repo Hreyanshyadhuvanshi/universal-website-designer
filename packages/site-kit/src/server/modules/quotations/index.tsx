@@ -583,7 +583,7 @@ export const quotations: ServerModule = {
   ],
   migrations: ["0001_quotations.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
-  people: { table: "quotations", who: "customer_name", path: "/admin/quotations", day: "issue_date", phone: false },
+  people: { table: "quotations", who: "customer_name", path: "/admin/quotations", day: "issue_date", phone: false, email: "customer_email", number: "CASE WHEN seq THEN prefix || printf('%04d', seq) ELSE '' END", shortNumber: "seq" },
   adminLinks: [{ path: "/admin/quotations", label: "Quotations", permission: "quotations.read" }],
   async maintain(app) {
     // Fails at start, not on the first quotation, when a setting is wrong.

@@ -182,6 +182,12 @@ export interface PeopleSource {
   day?: string;
   /** false when the table has no phone column */
   phone?: boolean;
+  /** The column with the email address ("email" when left out); false when there is none */
+  email?: string | false;
+  /** SQL for the number that customers are given, such as "INV-0012" */
+  number?: string;
+  /** SQL for the same number without its prefix and zeros */
+  shortNumber?: string;
 }
 
 export interface ServerModule {

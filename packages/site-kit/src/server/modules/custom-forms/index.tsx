@@ -275,7 +275,7 @@ export const customForms: ServerModule = {
   migrations: ["0001_custom_forms.sql"],
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/forms", label: "Form answers", permission: "forms.read" }],
-  ...requestParts({ table: "form_submissions", who: "who", label: "New form answer from the website", path: "/admin/forms", done: ["closed"] }),
+  ...requestParts({ table: "form_submissions", who: "who", email: false, label: "New form answer from the website", path: "/admin/forms", done: ["closed"] }),
   async maintain(app) {
     limits(app);
     when(app, app.now());

@@ -2,7 +2,15 @@
 
 **2026-12-25:** old delivery packages can no longer be marked delivered and download as `OUTDATED-…` (`npm run check` 173/173; regression not re-run; local commit only). Nothing has been tried on a real server.
 
-## Latest (2027-01-01, 4 pm): live websites in the dashboard
+## Latest (2027-01-01, 5 pm): find a customer by email or number
+
+- Added to `/admin/find`: email addresses, and the numbers of orders, invoices and quotations; new fields `email`, `number`, `shortNumber` in `people` of the module contract; four phrases in three languages.
+- Measured with 50,000 rows per main list on the store, salon and hotel demos: 11 to 242 ms, a search by phone is the slowest as before. Looked at on 1280 and 375 px in four languages.
+- PASS: type check and the full run on the final code (195 of 195 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
+- NOT TESTED: a person using the search at a counter; proof-reading of the new Hindi, Spanish and French words.
+- Committed and pushed on the owner's yes. Next exact task: the backup password, the agency phone number and the choice of hosting.
+
+## Earlier (2027-01-01, 4 pm): live websites in the dashboard
 
 - Added: dashboard page `#live` (`apps/agency-dashboard/web/Live.tsx`, `/api/live`, `liveWebsites` in `packages/engine/src/live.ts`). `fetchBackup(s)` are asynchronous now.
 - Tried with five fictional websites: valid certificate, certificate that ends soon, answer 503, no https, no address; two real copies over SSH from the test Ubuntu in 3 to 4 s, one server that refuses. PASS. Looked at on 1280 and 375 px.

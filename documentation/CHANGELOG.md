@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — find a customer by email or number
+
+- **Find a customer** also looks at email addresses, and finds an order, an invoice or a quotation by its number (`12`, `#12`, `INV-0012`). The results show the email address and the number.
+- For modules: `people` may name the column of the email address and the SQL of the number (`email`, `number`, `shortNumber`).
+
 ## 2027-01-01 — live websites in the dashboard
 
 - The dashboard has a page **Live websites**: does each website answer, how long is its certificate valid, how old is the newest database copy on this computer, with the buttons **Check now** and **Fetch backups now**. Until now this needed commands.

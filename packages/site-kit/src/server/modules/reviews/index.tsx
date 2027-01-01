@@ -254,7 +254,7 @@ export const reviews: ServerModule = {
   migrationsDir: new URL("./migrations/", import.meta.url),
   adminLinks: [{ path: "/admin/reviews", label: "Reviews", permission: "reviews.read" }],
   // Only a hidden review is ever cleared out when old requests are deleted: an approved one is shown on the website.
-  ...requestParts({ table: "reviews", who: "name", label: "New review from the website", path: "/admin/reviews", done: ["hidden"] }),
+  ...requestParts({ table: "reviews", who: "name", email: false, label: "New review from the website", path: "/admin/reviews", done: ["hidden"] }),
   async maintain(app) {
     limits(app);
     staffDate(app, app.now());
