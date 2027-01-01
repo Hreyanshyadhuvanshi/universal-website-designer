@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01-01 — live websites in the dashboard
+
+- The dashboard has a page **Live websites**: does each website answer, how long is its certificate valid, how old is the newest database copy on this computer, with the buttons **Check now** and **Fetch backups now**. Until now this needed commands.
+- Fetching backups no longer stops the rest of the program while a server sends its database.
+- `check-live` no longer calls a website down when only its project file on this PC needs to be generated again.
+- On a narrow screen the pages of the dashboard no longer run out of the window to the right.
+
 ## 2027-01-01 — find a customer
 
 - The admin area has **Find a customer**: a part of the name or at least 4 digits of the phone number shows the person's bookings, orders, enquiries, memberships and invoices on one page. A role finds only what it may open. Until now bookings, orders and enquiries could not be searched.

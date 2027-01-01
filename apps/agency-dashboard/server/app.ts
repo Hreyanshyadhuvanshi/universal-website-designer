@@ -5,9 +5,11 @@
 import { createReadStream, existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { join } from "node:path";
+import { checkLive, liveWebsites } from "@uwe/engine/live";
 import { ENGINE_ROOT, exportsDir, listFiles, PROJECT_ID, projectDir, readJson } from "@uwe/engine/paths";
 import * as projects from "@uwe/engine/project";
 import { AVAILABLE_MODES, componentCatalogue, loadIndustries, loadPacks, loadModules, loadTemplates, templateComponents } from "@uwe/engine/registries";
+import { fetchBackups } from "@uwe/engine/server-backups";
 import { exportProject } from "@uwe/export-engine";
 import { runQc } from "@uwe/quality-engine";
 import { safeResolve, serveStatic } from "@uwe/site-kit/node/serve";
@@ -142,6 +144,21 @@ async function api(req: IncomingMessage, res: ServerResponse, parts: string[]): 
       fonts: FONT_IDS,
       availableModes: AVAILABLE_MODES,
     });
+  }
+  if (resource === "live") {
+    if (method === "GET" && !id) return send(res, 200, liveWebsites());
+    if (method === "POST" && id === "check") return send(res, 200, { results: await checkLive() });
+    if (method === "POST" && id === "backups") {
+      if (busy.has("live")) throw new HttpError(409, "The backups are already being fetched");
+      busy.add("live");
+      try {
+        const results = (await fetchBackups()).map(({ id, error }) => ({ id, error }));
+        return send(res, 200, { results, ...liveWebsites() });
+      } finally {
+        busy.delete("live");
+      }
+    }
+    throw new HttpError(404, "Unknown address");
   }
   if (resource !== "projects") throw new HttpError(404, "Unknown address");
   if (!id) {

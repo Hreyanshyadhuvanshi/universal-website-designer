@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api } from "./api";
+import { Live } from "./Live";
 import { Project } from "./Project";
 import "./style.css";
 import { Wizard } from "./Wizard";
@@ -9,6 +10,7 @@ const PAGES = [
   ["overview", "Overview"],
   ["new", "Create New Website"],
   ["projects", "Customer Projects"],
+  ["live", "Live websites"],
   ["industries", "Industry Library"],
   ["templates", "Template Library"],
   ["components", "Component Library"],
@@ -220,6 +222,7 @@ function App() {
         </section>
       );
     else if (route === "projects") body = <Projects projects={projects} open={open} />;
+    else if (route === "live") body = <Live open={open} />;
     else if (["industries", "templates", "components", "modules"].includes(route)) body = <Library page={route} registry={registry} />;
     else if (route === "roadmap")
       body = (

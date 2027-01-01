@@ -12,7 +12,7 @@ import { setBackupPassword } from "@uwe/engine/lock";
 import { ENGINE_ROOT, listFiles, projectDir, sha256 } from "@uwe/engine/paths";
 import * as projects from "@uwe/engine/project";
 import { assertModulesAvailable, componentCatalogue, getPack, loadIndustries, loadModules, loadTemplates, type ModuleDef, resolveModules } from "@uwe/engine/registries";
-import { fetchBackup, fetchBackups, listCopies, openBackup, setServer } from "@uwe/engine/server-backups";
+import { fetchBackup, fetchBackups, listCopies, newestCopy, openBackup, setServer } from "@uwe/engine/server-backups";
 import { absentFeatures, gapSections } from "../packages/quality-engine/src/report";
 import { packageDocuments } from "@uwe/export-engine/documents";
 import { scanTree } from "@uwe/quality-engine/scan";
@@ -367,10 +367,10 @@ describe("projects", () => {
     expect(await checkLive()).toMatchObject([{ id, result: "FAIL", detail: expect.stringMatching(/ECONNREFUSED/) }]);
   });
 
-  it("fetches database backups from live servers, locks them, keeps only whole ones and thins them out", () => {
+  it("fetches database backups from live servers, locks them, keeps only whole ones and thins them out", async () => {
     const { id } = projects.createProject(fullInput);
     for (const bad of ["-oProxyCommand=x@host", "website@-host", "website@host;id", "host"]) expect(() => setServer(id, bad)).toThrow(/user@host/);
-    expect(() => fetchBackups(id)).toThrow(/No server is known/);
+    await expect(fetchBackups(id)).rejects.toThrow(/No server is known/);
     setServer(id, "website@203.0.113.9:2222");
 
     const source = join(data.dir, "source.db");
@@ -387,20 +387,22 @@ describe("projects", () => {
     const dir = join(data.dir, "backups", id, "server");
 
     rmSync(join(data.dir, "backups", "lock.json"), { force: true });
-    expect(() => fetchBackup(id, now, answer(last))).toThrow(/backup-password/);
+    await expect(fetchBackup(id, now, answer(last))).rejects.toThrow(/backup-password/);
     expect(() => setBackupPassword("too short")).toThrow(/at least 12/);
     setBackupPassword("a sample password");
-    expect(() => fetchBackup(id, now, answer(last, whole.subarray(0, 900), sha256(whole)))).toThrow(/damaged or cut off/);
-    expect(() => fetchBackup(id, now, answer(last, Buffer.from("not a database")))).toThrow(/not a usable backup/);
-    expect(() => fetchBackup(id, now, () => Buffer.from(`site-../../x.db 1 ${"0".repeat(64)}\n`))).toThrow(/did not send/);
-    for (let day = 1; day <= last; day++) fetchBackup(id, now, answer(day));
+    await expect(fetchBackup(id, now, answer(last, whole.subarray(0, 900), sha256(whole)))).rejects.toThrow(/damaged or cut off/);
+    await expect(fetchBackup(id, now, answer(last, Buffer.from("not a database")))).rejects.toThrow(/not a usable backup/);
+    await expect(fetchBackup(id, now, () => Buffer.from(`site-../../x.db 1 ${"0".repeat(64)}\n`))).rejects.toThrow(/did not send/);
+    for (let day = 1; day <= last; day++) await fetchBackup(id, now, answer(day));
     const files = listCopies(id).reverse();
     expect(readdirSync(dir).sort()).toEqual(files);
     expect(files.slice(0, 5).map((f) => f.slice(5, 15))).toEqual(["2026-08-31", "2026-09-30", "2026-10-31", "2026-11-30", "2026-12-31"]);
     expect(files).toHaveLength(5 + 14);
 
-    expect(fetchBackup(id, now, answer(last))).toMatchObject({ isNew: false, hours: 34, tooOld: false });
-    expect(fetchBackup(id, now + 3 * 3_600_000, answer(last)).tooOld).toBe(true);
+    expect(await fetchBackup(id, now, answer(last))).toMatchObject({ isNew: false, hours: 34, tooOld: false });
+    expect((await fetchBackup(id, now + 3 * 3_600_000, answer(last))).tooOld).toBe(true);
+    expect(newestCopy(id, now)).toEqual({ hours: 34, tooOld: false });
+    expect(newestCopy(id, now + 3 * 3_600_000)).toEqual({ hours: 37, tooOld: true });
     expect(projects.listBackups(id)).toEqual([]);
 
     const newest = join(dir, files.at(-1) as string);

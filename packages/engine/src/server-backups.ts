@@ -3,7 +3,7 @@
  * The key on the server may do one thing: send the newest backup (deploy/send-backup.sh in the package).
  * They hold customers' data, so they are locked before they touch the disk.
  */
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -27,13 +27,17 @@ export function setServer(id: string, address: string): void {
   writeJson(serverFile(id), { address });
 }
 
-const overSsh = (address: string): Buffer => {
+const overSsh = async (address: string): Promise<Buffer> => {
   if (!existsSync(KEY)) throw new Error(`There is no key ${KEY} yet; DEPLOYMENT_GUIDE.md says how to make it`);
   const [host = "", port = "22"] = address.split(":");
   // shortcut: the whole backup is held in memory, write it in pieces when a database comes near 1 GB
-  const run = spawnSync("ssh", ["-T", "-i", KEY, "-p", port, "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "StrictHostKeyChecking=accept-new", host], { maxBuffer: 2 ** 30, timeout: 600_000, windowsHide: true });
-  if (run.error || run.status !== 0) throw new Error(run.error?.message || run.stderr.toString("utf8").trim() || `ssh ended with ${run.status}`);
-  return run.stdout;
+  const args = ["-T", "-i", KEY, "-p", port, "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "StrictHostKeyChecking=accept-new", host];
+  return new Promise((done, fail) => {
+    const ssh = execFile("ssh", args, { encoding: "buffer", maxBuffer: 2 ** 30, timeout: 600_000, windowsHide: true }, (error, stdout, stderr) =>
+      error ? fail(new Error(stderr.toString("utf8").trim() || error.message)) : done(stdout),
+    );
+    ssh.stdin?.end();
+  });
 };
 
 export interface FetchedBackup {
@@ -56,11 +60,11 @@ function checkWhole(data: Buffer): void {
   }
 }
 
-export function fetchBackup(id: string, now = Date.now(), receive = overSsh): FetchedBackup {
+export async function fetchBackup(id: string, now = Date.now(), receive: (address: string) => Buffer | Promise<Buffer> = overSsh): Promise<FetchedBackup> {
   const key = savedLockKey();
   if (!key) throw new Error("Choose the password for the copies first: npm run uwe -- backup-password");
   const { address } = readJson<{ address: string }>(serverFile(id));
-  const answer = receive(address);
+  const answer = await receive(address);
   const end = answer.indexOf("\n");
   const [, name = "", seconds, sum] = /^(site-[\w-]+\.db) (\d+) ([0-9a-f]{64})$/.exec(answer.subarray(0, Math.max(end, 0)).toString("latin1")) ?? [];
   if (!name) throw new Error("The server did not send a backup");
@@ -80,6 +84,16 @@ export function fetchBackup(id: string, now = Date.now(), receive = overSsh): Fe
 
 /** The copies of one website, newest first. The names begin with the date. */
 export const listCopies = (id: string) => (existsSync(copiesDir(id)) ? readdirSync(copiesDir(id)).filter((f) => f.endsWith(".db.locked")).sort().reverse() : []);
+
+export const hasServer = (id: string) => existsSync(serverFile(id));
+
+/** How old the newest copy on this computer is, from the time in its name (site-2027-01-01T02-30-00-000Z.db.locked). */
+export function newestCopy(id: string, now = Date.now()): { hours: number; tooOld: boolean } | undefined {
+  const [, day, h, m] = /^site-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-/.exec(listCopies(id)[0] ?? "") ?? [];
+  if (!day) return undefined;
+  const hours = Math.round((now - Date.parse(`${day}T${h}:${m}:00Z`)) / 3_600_000);
+  return { hours, tooOld: hours > TOO_OLD_HOURS };
+}
 
 /** Writes one copy (the newest when none is named) as an open database, ready for the restore command of the website. */
 export function openBackup(id: string, to: string, password: string, name = listCopies(id)[0]): string {
@@ -101,14 +115,17 @@ function thinOut(id: string): void {
 }
 
 /** Every website with a known server, or one. A server that fails does not stop the others. */
-export function fetchBackups(only?: string): { id: string; fetched?: FetchedBackup; error?: string }[] {
-  const ids = only ? [getProject(only).id] : listProjects().filter((p) => !p.archived && existsSync(serverFile(p.id))).map((p) => p.id);
-  if (only && !existsSync(serverFile(only))) throw new Error(`No server is known for ${only}; use the server command first`);
-  return ids.map((id) => {
+export async function fetchBackups(only?: string): Promise<{ id: string; fetched?: FetchedBackup; error?: string }[]> {
+  const ids = only ? [getProject(only).id] : listProjects().filter((p) => !p.archived && hasServer(p.id)).map((p) => p.id);
+  if (only && !hasServer(only)) throw new Error(`No server is known for ${only}; use the server command first`);
+  const all = [];
+  // One after the other: each holds a whole database in memory.
+  for (const id of ids) {
     try {
-      return { id, fetched: fetchBackup(id) };
+      all.push({ id, fetched: await fetchBackup(id) });
     } catch (error) {
-      return { id, error: (error as Error).message };
+      all.push({ id, error: (error as Error).message });
     }
-  });
+  }
+  return all;
 }

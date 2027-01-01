@@ -135,7 +135,7 @@ async function main(): Promise<void> {
       break;
     }
     case "fetch-backups": {
-      const all = fetchBackups(id || undefined);
+      const all = await fetchBackups(id || undefined);
       if (!all.length) console.log("No website has a server yet; use the server command first.");
       for (const { id: project, fetched: f, error } of all) {
         if (f) console.log(`${f.tooOld ? "WARNING" : "OK     "} ${project}  ${f.isNew ? "copied" : "already here"}: ${f.file} (made ${f.hours} hours ago)${f.tooOld ? " - the nightly backup on the server does not work" : ""}`);

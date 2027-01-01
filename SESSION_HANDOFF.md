@@ -2,13 +2,21 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
-## Latest (2027-01-01, 3 pm): find a customer, and years of data
+## Latest (2027-01-01, 4 pm): live websites in the dashboard
+
+- Added: dashboard page `#live` (`apps/agency-dashboard/web/Live.tsx`, `/api/live`, `liveWebsites` in `packages/engine/src/live.ts`). `fetchBackup(s)` are asynchronous now.
+- Tried with five fictional websites: valid certificate, certificate that ends soon, answer 503, no https, no address; two real copies over SSH from the test Ubuntu in 3 to 4 s, one server that refuses. PASS. Looked at on 1280 and 375 px.
+- PASS: type check and the full run on the final code (195 of 195 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
+- NOT TESTED: a real live website, a rented server.
+- Committed and pushed on the owner's yes. Next exact task: the backup password, the agency phone number and the choice of hosting.
+
+## Earlier (2027-01-01, 3 pm): find a customer, and years of data
 
 - Added: `/admin/find` (`modules/customer-accounts/find.tsx`), in the menu and on the admin start page, in four languages; `people` in the module contract.
 - Measured with five years of made-up data on 12 demo websites: all admin pages under 50 ms, a visitor's booking 4 to 28 ms, a database backup 2 to 4 s. PASS on this PC. The salon again in Ubuntu with a quarter of one processor and 512 MB: pages usually under 0.1 s (slowest 0.6 s, the first after the start), the search by phone 0.2 to 0.3 s, during which other visitors wait. NOT TESTED on a rented server.
 - PASS: type check and the full run on the final code (194 of 194 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
 - NOT TESTED: a person using the search at a counter; proof-reading of the new Hindi, Spanish and French words.
-- Committed with the owner's yes. Next exact task: the backup password, the agency phone number and the choice of hosting.
+- Committed and pushed on the owner's yes. Next exact task: the backup password, the agency phone number and the choice of hosting.
 
 ## Earlier (2027-01-01, 1 pm): a lost PC, and a look at the live websites
 

@@ -20,7 +20,7 @@ Then choose the password that locks the copies: `npm run uwe -- backup-password`
 
 Once for each customer: on the server, the three lines of "A copy on another computer" in the package's `BACKUP_GUIDE.md` with the text of `uwe-backup.pub`; on this PC `npm run uwe -- server CLIENT-0001 --address website@the-server`.
 
-Every working day: `npm run uwe -- fetch-backups`. It copies the newest backup of every live website to `backups/<id>/server/`, checks that it is whole, and keeps the newest 14 and one for each of the last 6 months. `WARNING` means that the newest backup on the server is older than 36 hours, `FAIL` that none could be fetched. Nothing runs by itself on this PC yet.
+Every working day: **Live websites** in the dashboard, button **Fetch backups now** (or `npm run uwe -- fetch-backups`). It copies the newest backup of every live website to `backups/<id>/server/`, checks that it is whole, and keeps the newest 14 and one for each of the last 6 months. `WARNING` means that the newest backup on the server is older than 36 hours, `FAIL` that none could be fetched. Nothing runs by itself on this PC yet.
 
 The copies hold customers' personal data and are encrypted (AES-256-GCM; a changed or cut file is refused). The folders `clients/`, `exports/` and `backups/<id>/*.zip` on this PC are not: that needs an encrypted disk. `backup-all` does not copy the database copies. Say in the agreement with the customer that the agency keeps them.
 
@@ -28,7 +28,7 @@ A lost server: `npm run uwe -- open-backup CLIENT-0001 --to D:\site.db` opens th
 
 ## Are the live websites well?
 
-`npm run uwe -- check-live` opens every website whose published address was entered in the dashboard. `FAIL`: it does not answer, moves visitors elsewhere, has a wrong certificate, or its database does not answer. `WARNING`: no https, or a certificate with less than 14 days left. It runs only when it is started; nobody is told about a website that goes down in between. For that, use the host's own monitoring.
+The dashboard page **Live websites** shows it at a glance. `npm run uwe -- check-live` does the same in a terminal: it opens every website whose published address was entered in the dashboard. `FAIL`: it does not answer, moves visitors elsewhere, has a wrong certificate, or its database does not answer. `WARNING`: no https, or a certificate with less than 14 days left. It runs only when it is started; nobody is told about a website that goes down in between. For that, use the host's own monitoring.
 
 ## When this PC is lost
 

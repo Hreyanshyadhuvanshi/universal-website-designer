@@ -1,4 +1,7 @@
-import { request } from "node:http";
+import { createServer, request } from "node:http";
+import type { AddressInfo } from "node:net";
+import * as projects from "@uwe/engine/project";
+import { setServer } from "@uwe/engine/server-backups";
 import { createDashboard } from "../apps/agency-dashboard/server/app";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { minimalInput, tempData } from "./helpers";
@@ -57,4 +60,28 @@ it("accepts only a plain project id, so one project's address cannot reach anoth
     expect(result.status, id).toBeGreaterThanOrEqual(400);
     expect(result.body).not.toContain("customerName");
   }
+});
+
+it("shows the live websites, checks them and says why a backup did not come", async () => {
+  const own = { "x-uwe-dashboard": "1", origin: `http://127.0.0.1:${port}` };
+  const live = async (path = "", method = "GET") => JSON.parse((await call(`/api/live${path}`, { method, headers: own })).body);
+  expect(await live()).toEqual({ hasPassword: false, websites: [] });
+
+  const { id } = projects.createProject(minimalInput);
+  await projects.generate(id);
+  const website = createServer((_request, response) => response.end("ok"));
+  await new Promise<void>((done) => website.listen(0, "127.0.0.1", done));
+  const url = `http://127.0.0.1:${(website.address() as AddressInfo).port}`;
+  projects.saveRecord({ ...projects.getProject(id), publishedUrl: url });
+  expect((await live()).websites).toEqual([{ id, businessName: minimalInput.businessName, url, hasDatabase: false, hasServer: false }]);
+  expect((await live("/check", "POST")).results).toMatchObject([{ id, result: "WARNING" }]);
+  website.close();
+
+  setServer(id, "website@203.0.113.9");
+  const after = await live("/backups", "POST");
+  expect(after.results).toEqual([{ id, error: expect.stringMatching(/backup-password/) }]);
+  expect(after.websites[0]).toMatchObject({ hasDatabase: true, hasServer: true });
+
+  for (const path of ["/check", "/backups"]) expect((await call(`/api/live${path}`, { method: "POST" })).status).toBe(403);
+  expect((await call("/api/live/other", { headers: own })).status).toBe(404);
 });
