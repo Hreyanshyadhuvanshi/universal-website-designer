@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 — a page for the seconds of an update
+
+- While the website server does not answer (update, crash, restart), visitors see "We will be right back" in the languages of the website instead of the bare error of nginx. The page is written in `deploy/nginx.conf` and tells search engines to come back later (503).
+
 ## 2026-12-31 — updating a website that is already running
 
 - Every package of a website with a server holds `website-source/deploy/update.sh`. It builds the new version beside the running one, tries the database changes on a copy, changes over in a few seconds, and puts the version before back by itself when the new one does not start or its home page fails. The same command goes back to the version before and keeps the orders and bookings that came in since.

@@ -183,7 +183,22 @@ const TSCONFIG = {
   include: ["src/**/*", "scripts/**/*"],
 };
 
-const SERVER_NGINX = `# Reverse proxy in front of the website server. Put your domain in server_name; certbot adds the HTTPS part (see DEPLOYMENT.md).
+/** Heading, sentence and link of the page shown while the server does not answer. No straight quotes: nginx ends the text there. */
+const AWAY: Record<string, [string, string, string]> = {
+  en: ["We will be right back", "The website is not available for a moment. Please try again in a minute. If you were sending a form, please send it again.", "Try again"],
+  hi: ["हम अभी लौट रहे हैं", "वेबसाइट कुछ देर के लिए बंद है। कृपया एक मिनट बाद फिर कोशिश करें। अगर आप कोई फ़ॉर्म भेज रहे थे, तो उसे दोबारा भेजें।", "फिर कोशिश करें"],
+  es: ["Volvemos enseguida", "El sitio web no está disponible por un momento. Inténtelo de nuevo en un minuto. Si estaba enviando un formulario, envíelo otra vez.", "Intentar de nuevo"],
+  fr: ["Nous revenons tout de suite", "Le site est indisponible pour un instant. Réessayez dans une minute. Si vous envoyiez un formulaire, renvoyez-le.", "Réessayer"],
+};
+
+const awayPage = ({ locales }: SiteConfig) => {
+  const known = [locales.default, ...locales.list.filter((l) => l !== locales.default)].filter((l) => AWAY[l]);
+  const shown = (known.length ? known : ["en"]).map((l) => [l, ...(AWAY[l] as [string, string, string])] as const);
+  const parts = shown.map(([l, title, text, again]) => `<section lang="${l}"><h1>${title}</h1><p>${text}</p><p><a href="">${again}</a></p></section>`);
+  return `<!doctype html><html lang="${shown[0]?.[0]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>${shown[0]?.[1]}</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:2.5rem;padding:1.5rem;box-sizing:border-box;font:1.125rem/1.6 system-ui,sans-serif;color:#222;background:#faf9f7}section{max-width:32rem}h1{font-size:1.75rem;line-height:1.3;margin:0}p{margin:.75rem 0 0}a{display:inline-block;padding:.6rem 1.2rem;border-radius:.4rem;background:#222;color:#fff;text-decoration:none}</style></head><body>${parts.join("")}</body></html>`;
+};
+
+const serverNginx = (site: SiteConfig) => `# Reverse proxy in front of the website server. Put your domain in server_name; certbot adds the HTTPS part (see DEPLOYMENT.md).
 # Start the server with PUBLIC_ORIGIN=https://your-domain and TRUST_PROXY=1.
 server {
   listen 80;
@@ -194,6 +209,14 @@ server {
     proxy_pass http://127.0.0.1:4321;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  }
+  # Shown while the website server does not answer, for example during an update.
+  error_page 502 504 = @away;
+  location @away {
+    default_type text/html;
+    add_header Retry-After 60 always;
+    add_header Cache-Control no-store always;
+    return 503 '${awayPage(site)}';
   }
 }
 `;
@@ -324,7 +347,7 @@ export function writeWebsiteSource(options: { site: SiteConfig; siteDir: string;
     for (const file of SERVER_FILES) copy(join(KIT, "server", file), join(target, "src", "kit", "server", file));
     for (const id of modules) for (const file of listFiles(join(KIT, "server", "modules", id))) copy(join(KIT, "server", "modules", id, file), join(target, "src", "kit", "server", "modules", id, file));
     put("src/kit/server/modules/index.ts", moduleIndex(modules));
-    put("deploy/nginx.conf", SERVER_NGINX);
+    put("deploy/nginx.conf", serverNginx(site));
     put("deploy/website.service", SERVICE);
     put("deploy/website-backup.service", BACKUP_SERVICE);
     put("deploy/website-backup.timer", BACKUP_TIMER);

@@ -155,7 +155,7 @@ export function dynamicDocuments({ site, version, draft, pageCount, components }
       "sudo bash website-source/deploy/update.sh website-source",
       "```",
       "",
-      "- The new version is built and its database changes are tried on a copy while the website keeps running. Then the website stops for a few seconds. Data, `.env` and backups are carried over.",
+      "- The new version is built and its database changes are tried on a copy while the website keeps running. Then the website stops for a few seconds; visitors see a short page that says so (written in `deploy/nginx.conf`). Data, `.env` and backups are carried over.",
       "- When the new version does not start or its home page fails, the version before comes back by itself, with its data as it was. The failed one stays in `/srv/website/failed`, with whatever it stored in that moment.",
       "- To go back later and keep the orders, bookings and enquiries that came in since: `sudo bash website-source/deploy/update.sh /srv/website/previous` (started from your home folder).",
       "- What was changed by hand in `content/` or `custom/` on the server is not carried over; it is in `/srv/website/previous`. Changes made in the admin area are data and stay.",

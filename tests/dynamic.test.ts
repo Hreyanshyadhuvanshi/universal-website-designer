@@ -1336,6 +1336,9 @@ describe("delivery", () => {
     const named = [...new Set(deployment.match(/deploy\/[\w.-]+\w/g))].sort();
     expect(named).toEqual(["deploy/nginx.conf", "deploy/update.sh", "deploy/website-backup.service", "deploy/website-backup.timer", "deploy/website.service"]);
     for (const file of named) expect(names).toContain(`${source}/${file}`);
+    const away = /return 503 '(.*)';/.exec(Buffer.from(zip[`${source}/deploy/nginx.conf`]!).toString("utf8"))?.[1] ?? "";
+    expect(away.match(/<section lang="\w+"/g)).toEqual(projects.getSite(id).locales.list.map((l) => `<section lang="${l}"`));
+    expect(away).not.toMatch(/['$]/); // either would break the nginx file
     const { seo, assets } = projects.getSite(id);
     for (const file of [seo.share, ...Object.values(assets).map((x) => x.share)]) if (file) expect(names).toContain(`${source}/public/${file}`);
     expect(names.some((n) => /\.db$|netlify\.toml$|scripts\/preview\.ts$/.test(n))).toBe(false);

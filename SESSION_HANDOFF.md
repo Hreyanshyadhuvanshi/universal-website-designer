@@ -2,6 +2,13 @@
 
 **2026-12-23, agency website.** Next exact task: put the owner's name, contacts and optional prices in `agency/config.json`, rebuild, run `qc`, and show the owner. Do not approve or deploy.
 
+## Latest (2027-01-01): a page for the seconds of an update
+
+- Done: `deploy/nginx.conf` of every website with a server shows a short page while the server does not answer. Tried on Ubuntu in WSL with nginx, with two, four and one unknown language: status 503, normal pages again after the start; looked at on phone and desktop width.
+- PASS: type check and the full run on the final code (191 of 191 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
+- NOT TESTED: proof-read of the Hindi, Spanish and French words; a rented server.
+- Committed and pushed on the owner's yes. Next exact task: backups outside the server; then the agency phone number and the choice of hosting.
+
 ## Latest (2026-12-31, evening): updating a running website
 
 - Added `packages/export-engine/src/update.sh`, shipped as `deploy/update.sh`, and the steps in `DEPLOYMENT.md`.
