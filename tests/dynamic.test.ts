@@ -1334,8 +1334,13 @@ describe("delivery", () => {
     // Every server file that the instructions name is in the package.
     const deployment = ["DEPLOYMENT.md", "BACKUP_GUIDE.md"].map((f) => Buffer.from(zip[`${root}/${f}`]!).toString("utf8")).join();
     const named = [...new Set(deployment.match(/deploy\/[\w.-]+\w/g))].sort();
-    expect(named).toEqual(["deploy/nginx.conf", "deploy/send-backup.sh", "deploy/update.sh", "deploy/website-backup.service", "deploy/website-backup.timer", "deploy/website.service"]);
+    expect(named).toEqual(["deploy/nginx.conf", "deploy/send-backup.sh", "deploy/setup.sh", "deploy/update.sh", "deploy/website-backup.service", "deploy/website-backup.timer", "deploy/website.service"]);
     for (const file of named) expect(names).toContain(`${source}/${file}`);
+    // deploy/setup.sh fills these in by name.
+    const shipped = (file: string) => Buffer.from(zip[`${source}/${file}`]!).toString("utf8");
+    expect(shipped("deploy/nginx.conf")).toMatch(/server_name your-domain\.example;[\s\S]*proxy_pass http:\/\/127\.0\.0\.1:4321;/);
+    for (const name of ["PUBLIC_ORIGIN", "TRUST_PROXY"]) expect(shipped(".env.example")).toMatch(new RegExp(`^${name}=`, "m"));
+    expect(shipped("deploy/setup.sh")).not.toContain("\r");
     const away = /return 503 '(.*)';/.exec(Buffer.from(zip[`${source}/deploy/nginx.conf`]!).toString("utf8"))?.[1] ?? "";
     expect(away.match(/<section lang="\w+"/g)).toEqual(projects.getSite(id).locales.list.map((l) => `<section lang="${l}"`));
     expect(away).not.toMatch(/['$]/); // either would break the nginx file

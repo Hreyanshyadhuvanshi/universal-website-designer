@@ -2,7 +2,15 @@
 
 **2026-12-25:** old delivery packages can no longer be marked delivered and download as `OUTDATED-…` (`npm run check` 173/173; regression not re-run; local commit only). Nothing has been tried on a real server.
 
-## Latest (2027-01-01, 5 pm): find a customer by email or number
+## Latest (2027-01-02, morning): a new server in one command
+
+- Added: `packages/export-engine/src/setup.sh`, shipped as `deploy/setup.sh`; `DEPLOYMENT.md` in the package begins with it.
+- Tried in Ubuntu 24.04 (WSL) without nginx, certbot and Node.js, as a person at a terminal, with 1 GB of memory: PASS. Also: seven wrong starts refused, a busy port, a mistyped password, started again after stopping halfway, a domain that does not lead there yet. `certbot` was a stand-in. Programs took about 4 minutes, the rest about 1 to 1.5.
+- PASS: type check and the full run on the final code (195 of 195 tests, 20 of 20 demo exports, draft export of CLIENT-0023 verified). Lint: 3 old warnings. The agency website still has one FAIL (no phone number) and one WARNING (no domain).
+- NOT TESTED: a rented server, a real domain, a real certificate, ARM, Debian, a server with `ufw` on.
+- Committed and pushed on the owner's yes. Next exact task: the backup password, the agency phone number and the choice of hosting; then a trial with `deploy/setup.sh`.
+
+## Earlier (2027-01-01, 5 pm): find a customer by email or number
 
 - Added to `/admin/find`: email addresses, and the numbers of orders, invoices and quotations; new fields `email`, `number`, `shortNumber` in `people` of the module contract; four phrases in three languages.
 - Measured with 50,000 rows per main list on the store, salon and hotel demos: 11 to 242 ms, a search by phone is the slowest as before. Looked at on 1280 and 375 px in four languages.

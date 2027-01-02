@@ -2,6 +2,8 @@
 
 No hosting service is chosen and nothing has been deployed. Every item below is **NOT TESTED** on a server until ticked there. Buying hosting or a domain needs the owner's yes. Settings and commands: the exported `DEPLOYMENT.md`; agency notes: `DEPLOYMENT_GUIDE.md`.
 
+On a new Ubuntu server `deploy/setup.sh` does the steps of the next three parts; the boxes are still ticked by looking.
+
 ## Server
 - [ ] A host with Node.js 24+ and a disk that survives restarts and redeploys (a VPS, or Docker with a volume). Static and serverless hosting do not work.
 - [ ] One running copy only: SQLite and the limit on forms sent twice live in that one process.

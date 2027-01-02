@@ -352,7 +352,7 @@ export function writeWebsiteSource(options: { site: SiteConfig; siteDir: string;
     put("deploy/website-backup.service", BACKUP_SERVICE);
     put("deploy/website-backup.timer", BACKUP_TIMER);
     // Bash refuses Windows line endings.
-    for (const script of ["update.sh", "send-backup.sh"]) put(`deploy/${script}`, readFileSync(join(ENGINE_ROOT, "packages", "export-engine", "src", script), "utf8").replace(/\r\n/g, "\n"));
+    for (const script of ["setup.sh", "update.sh", "send-backup.sh"]) put(`deploy/${script}`, readFileSync(join(ENGINE_ROOT, "packages", "export-engine", "src", script), "utf8").replace(/\r\n/g, "\n"));
     put("Dockerfile", SERVER_DOCKERFILE);
   } else {
     put("scripts/preview.ts", PREVIEW_SCRIPT);

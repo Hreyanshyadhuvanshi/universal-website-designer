@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-02 — a new server in one command
+
+- Every package of a website with a server holds `website-source/deploy/setup.sh`. On a new Ubuntu server it installs the programs, puts the website in its place, makes the settings, the owner account and the nightly backup, and asks for the HTTPS certificate. It may be started again when it stopped halfway, and refuses a server that already has the website. Until now this was about 20 commands and two files to change by hand.
+
 ## 2027-01-01 — find a customer by email or number
 
 - **Find a customer** also looks at email addresses, and finds an order, an invoice or a quotation by its number (`12`, `#12`, `INV-0012`). The results show the email address and the number.
